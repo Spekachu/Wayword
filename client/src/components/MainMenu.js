@@ -346,7 +346,7 @@ export const MainMenu = () => {
                 setSearchOpen(true);
               }}
               placeholder={t('menu.searchPlaceholder')}
-              className="w-full pl-8 pr-8 py-2 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-300/70"
+              className="w-full pl-8 pr-8 py-2 rounded-xl bg-white/10 border border-white/15 text-base sm:text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-300/70"
             />
             {query && (
               <button
