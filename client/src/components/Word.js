@@ -1,4 +1,4 @@
-import { forwardRef, useContext, useEffect, useRef, useCallback } from 'react';
+import { forwardRef, useContext, useEffect, useRef, useCallback, useState } from 'react';
 import { AppContext } from '../contexts/AppContext';
 import { useAuth } from '../contexts/AuthContext';
 import { WordMapContext } from '../contexts/WordMapContext';
@@ -39,6 +39,36 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
   const isMastered =
     assoc?.masteredLanguages?.includes(userLearningLanguage) || false;
   const isSelected = selectedWord?.id === word.id && activeContent;
+  const hasCustomHighlight = Boolean(highlight && highlight !== '#ffffff');
+  const isPermanentlyMarked = Boolean(sticker || hasCustomHighlight || isMastered);
+
+  // Ephemeral footprint: casually clicked words fade back to undiscovered (~9s)
+  // unless the user adds a highlight color, sticker, or marks them learned.
+  const [fadeStage, setFadeStage] = useState(0); // 2 = bright footprint, 1 = soft echo, 0 = undiscovered
+  const wasSelectedRef = useRef(false);
+  const fadeTimersRef = useRef([]);
+
+  const clearFadeTimers = useCallback(() => {
+    fadeTimersRef.current.forEach((id) => clearTimeout(id));
+    fadeTimersRef.current = [];
+  }, []);
+
+  useEffect(() => {
+    if (isSelected || isPermanentlyMarked) {
+      clearFadeTimers();
+      setFadeStage(0);
+    } else if (wasSelectedRef.current) {
+      clearFadeTimers();
+      setFadeStage(2);
+      const t1 = setTimeout(() => setFadeStage(1), 4500);
+      const t2 = setTimeout(() => setFadeStage(0), 9000);
+      fadeTimersRef.current = [t1, t2];
+    }
+    wasSelectedRef.current = isSelected;
+    return () => {};
+  }, [isSelected, isPermanentlyMarked, clearFadeTimers]);
+
+  useEffect(() => clearFadeTimers, [clearFadeTimers]);
 
   const hasLiteral = !!(
     word.translations.target?.literal_translation ||
@@ -178,7 +208,7 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
     resetHoverPinPosition();
   };
 
-  const hasCustomHighlight = highlight && highlight !== '#ffffff';
+  const isVisuallyLit = isSelected || isPermanentlyMarked || fadeStage === 2;
 
   return (
     <>
@@ -200,15 +230,21 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
         onMouseUp={handleMouseUp}
         onMouseEnter={handleWordHover}
         onMouseLeave={handleWordHoverEnd}
-        className={`word select-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full px-5 py-2 whitespace-nowrap font-bold tracking-tight transition-all duration-200 ${
+        className={`word select-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full px-5 py-2 whitespace-nowrap font-bold tracking-tight transition-all ${
+          fadeStage > 0 ? 'duration-1000' : 'duration-500'
+        } ${
           isSelected
             ? 'bg-white text-slate-950 ring-4 ring-amber-300 shadow-[0_0_32px_rgba(251,191,36,0.55)] z-20 scale-105'
             : isRelatedToSelected
-            ? discoveredThisLanguage
+            ? isPermanentlyMarked || fadeStage === 2
               ? 'bg-white text-slate-900 ring-2 ring-amber-300/90 shadow-[0_0_22px_rgba(251,191,36,0.38)] hover:scale-105 z-[15]'
               : 'bg-[#2b1930]/90 backdrop-blur-md text-amber-100 border-2 border-amber-300/75 shadow-[0_0_22px_rgba(251,191,36,0.32)] hover:scale-105 z-[15]'
-            : discoveredThisLanguage
+            : isPermanentlyMarked
             ? 'bg-white/95 text-slate-900 border-2 border-white shadow-lg shadow-black/30 hover:scale-105 z-10'
+            : fadeStage === 2
+            ? 'bg-white/85 text-slate-900 border-2 border-white/80 shadow-md shadow-black/25 hover:scale-105 z-10'
+            : fadeStage === 1
+            ? 'bg-white/25 backdrop-blur-md text-white border border-white/45 hover:border-white hover:scale-105 z-10'
             : 'bg-[#1a1326]/75 backdrop-blur-md text-slate-100 border border-dashed border-rose-200/35 hover:border-white hover:bg-white/15 hover:scale-105'
         }`}
         style={{
@@ -216,7 +252,7 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
           left: `calc(50% + ${position.centerX}px)`,
           fontSize: '1.65rem',
           ...(hasCustomHighlight &&
-            (discoveredThisLanguage || isSelected) && {
+            (isPermanentlyMarked || isSelected) && {
               backgroundColor: highlight,
               borderColor: highlight,
               color: '#0f172a',
@@ -234,7 +270,7 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
               ✦
             </span>
           )}
-          {hasLiteral && !discoveredThisLanguage && !isRelatedToSelected && (
+          {hasLiteral && !isVisuallyLit && !isRelatedToSelected && (
             <span
               title="Includes literal compound breakdown"
               className="w-2 h-2 rounded-full bg-amber-300/80 inline-block"
