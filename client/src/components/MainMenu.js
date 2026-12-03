@@ -638,19 +638,20 @@ export const MainMenu = () => {
         </div>
       )}
 
-      {/* DESKTOP ALWAYS-VISIBLE SUB-BAR */}
+      {/* DESKTOP ALWAYS-VISIBLE SUB-BAR (single-line, never wraps on mid-range screens) */}
       {isMapRoute && (
         <div className="hidden lg:block border-t border-white/10 bg-[#27141f]/80">
-          <div className="max-w-7xl mx-auto px-5 py-2 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 flex-wrap">
-              <div className="flex items-center bg-black/30 border border-white/15 rounded-lg p-0.5 text-[11px] font-bold">
+          <div className="max-w-7xl mx-auto px-5 py-2 flex flex-nowrap items-center justify-between gap-3">
+            {/* Left Mode Toggle + Horizontally Scrollable Primary Rail */}
+            <div className="flex items-center gap-2 flex-1 min-w-0">
+              <div className="flex items-center bg-black/30 border border-white/15 rounded-lg p-0.5 text-[11px] font-bold shrink-0">
                 <button
                   type="button"
                   onClick={() => {
                     setBrowseMode('grammar');
                     resetContentWindow();
                   }}
-                  className={`px-2 py-0.5 rounded-md transition-colors ${
+                  className={`px-2 py-0.5 rounded-md transition-colors whitespace-nowrap ${
                     browseMode === 'grammar'
                       ? 'bg-[#8a5663] text-white'
                       : 'text-rose-200/80 hover:text-white'
@@ -664,7 +665,7 @@ export const MainMenu = () => {
                     setBrowseMode('theme');
                     resetContentWindow();
                   }}
-                  className={`px-2 py-0.5 rounded-md transition-colors ${
+                  className={`px-2 py-0.5 rounded-md transition-colors whitespace-nowrap ${
                     browseMode === 'theme'
                       ? 'bg-amber-400 text-slate-950'
                       : 'text-rose-200/80 hover:text-white'
@@ -675,7 +676,7 @@ export const MainMenu = () => {
               </div>
 
               {browseMode === 'grammar' ? (
-                <div className="flex items-center gap-1 flex-wrap">
+                <div className="flex items-center gap-1 overflow-x-auto no-scrollbar whitespace-nowrap">
                   {LEVELS.map((lvl) => {
                     const active = cefrLevel === lvl;
                     return (
@@ -686,7 +687,7 @@ export const MainMenu = () => {
                           set_cefrLevel(lvl);
                           resetContentWindow();
                         }}
-                        className={`px-2.5 py-0.5 rounded-lg text-xs font-bold uppercase transition-all ${
+                        className={`px-2.5 py-0.5 rounded-lg text-xs font-bold uppercase transition-all shrink-0 ${
                           active
                             ? 'bg-gradient-to-r from-[#a86475] to-[#8a5663] text-white shadow-sm border border-rose-200/40'
                             : 'bg-white/5 text-slate-200 hover:bg-white/15 hover:text-white'
@@ -698,7 +699,7 @@ export const MainMenu = () => {
                   })}
                 </div>
               ) : (
-                <div className="flex items-center gap-1 flex-wrap">
+                <div className="flex items-center gap-1 overflow-x-auto no-scrollbar whitespace-nowrap">
                   {THEMES.map((th) => {
                     const active = selectedTheme === th.id;
                     return (
@@ -709,7 +710,7 @@ export const MainMenu = () => {
                           setSelectedTheme(th.id);
                           resetContentWindow();
                         }}
-                        className={`px-2.5 py-0.5 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1 ${
+                        className={`px-2 py-0.5 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1 shrink-0 whitespace-nowrap ${
                           active
                             ? 'bg-white text-slate-950 shadow-sm font-bold'
                             : 'bg-white/5 text-slate-200 hover:bg-white/15 hover:text-white'
@@ -724,8 +725,9 @@ export const MainMenu = () => {
               )}
             </div>
 
+            {/* Right Secondary Rail (never wraps) */}
             {browseMode === 'grammar' ? (
-              <div className="flex items-center gap-1 flex-wrap">
+              <div className="flex items-center gap-1 shrink-0 whitespace-nowrap">
                 {POS_LIST.map((pos) => {
                   const active = partOfSpeech === pos;
                   return (
@@ -736,7 +738,7 @@ export const MainMenu = () => {
                         set_partOfSpeech(pos);
                         resetContentWindow();
                       }}
-                      className={`px-3 py-0.5 rounded-lg text-xs font-semibold transition-all ${
+                      className={`px-3 py-0.5 rounded-lg text-xs font-semibold transition-all shrink-0 ${
                         active
                           ? 'bg-white text-slate-950 shadow-sm'
                           : 'bg-white/5 text-slate-200 hover:bg-white/15 hover:text-white'
@@ -748,7 +750,7 @@ export const MainMenu = () => {
                 })}
               </div>
             ) : (
-              <div className="flex items-center gap-1 flex-wrap">
+              <div className="flex items-center gap-1 shrink-0 whitespace-nowrap">
                 {THEME_TIERS.map((tier) => {
                   const active = themeTier === tier.id;
                   return (
@@ -759,7 +761,7 @@ export const MainMenu = () => {
                         setThemeTier(tier.id);
                         resetContentWindow();
                       }}
-                      className={`px-2.5 py-0.5 rounded-lg text-[11px] font-bold transition-all ${
+                      className={`px-2.5 py-0.5 rounded-lg text-[11px] font-bold transition-all shrink-0 ${
                         active
                           ? 'bg-gradient-to-r from-[#a86475] to-[#8a5663] text-white border border-rose-200/40'
                           : 'bg-white/5 text-slate-200 hover:bg-white/15 hover:text-white'
