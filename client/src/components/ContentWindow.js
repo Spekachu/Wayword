@@ -1,7 +1,8 @@
-import React, { useContext, useState, useEffect, useMemo } from 'react';
+import React, { useContext, useState, useEffect, useMemo, useCallback } from 'react';
 import { AppContext } from '../contexts/AppContext';
 import { WordMapContext } from '../contexts/WordMapContext';
 import { useAuth } from '../contexts/AuthContext';
+import { THEMES } from '../api/fetchWords';
 import EmojiPicker from 'emoji-picker-react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -11,6 +12,7 @@ import {
   FaLightbulb,
   FaArrowRight,
   FaFaceSmile,
+  FaCompass,
 } from 'react-icons/fa6';
 
 const HIGHLIGHT_SWATCHES = [
@@ -44,6 +46,8 @@ const SPEECH_LOCALE = {
   pt: 'pt-PT',
 };
 
+const THEME_ICON_MAP = Object.fromEntries(THEMES.map((th) => [th.id, th.icon]));
+
 const ContentWindow = () => {
   const { t } = useTranslation();
   const {
@@ -65,6 +69,16 @@ const ContentWindow = () => {
     userLearningLanguage,
     interactionMode,
     setFocusWordId,
+    setPinPosition,
+    browseMode,
+    setBrowseMode,
+    selectedTheme,
+    setSelectedTheme,
+    setThemeTier,
+    cefrLevel,
+    set_cefrLevel,
+    partOfSpeech,
+    set_partOfSpeech,
   } = useContext(AppContext);
   const { currentWordList } = useContext(WordMapContext);
 
@@ -78,14 +92,24 @@ const ContentWindow = () => {
     setShowEmojiPicker(false);
   }, [selectedWord?.id, interactionMode, setShowEmojiPicker]);
 
-  const playPronunciation = (text, langCode = userLearningLanguage, rate = 1.0) => {
-    if (!text || !('speechSynthesis' in window)) return;
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = SPEECH_LOCALE[langCode] || langCode;
-    utterance.rate = rate;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utterance);
-  };
+  const playPronunciation = useCallback(
+    (text, langCode = userLearningLanguage, rate = 1.0) => {
+      if (!text || !('speechSynthesis' in window)) return;
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = SPEECH_LOCALE[langCode] || langCode;
+      utterance.rate = rate;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utterance);
+    },
+    [userLearningLanguage]
+  );
+
+  const closeCard = useCallback(() => {
+    setActiveContent(false);
+    setShowEmojiPicker(false);
+    setSelectedWord(null);
+    setPinPosition(null);
+  }, [setActiveContent, setShowEmojiPicker, setSelectedWord, setPinPosition]);
 
   // Build 4 multiple-choice options for Quiz Mode
   const quizOptions = useMemo(() => {
@@ -103,7 +127,6 @@ const ContentWindow = () => {
         w.translations.source.translation !== correctOption.sourceText
     );
 
-    // Deterministic pseudo-shuffle seeded by word ID so layout doesn't jump mid-render
     const seeded = [...pool].sort((a, b) => {
       const ha = ((a.id * 2654435761 + selectedWord.id * 40503) >>> 0) % 1000;
       const hb = ((b.id * 2654435761 + selectedWord.id * 40503) >>> 0) % 1000;
@@ -124,6 +147,97 @@ const ContentWindow = () => {
     });
   }, [selectedWord, currentWordList]);
 
+  const handleQuizChoice = useCallback(
+    (opt) => {
+      if (!selectedWord || !opt || answeredCorrectly) return;
+      const targetTxt = selectedWord.translations.target.translation;
+      if (opt.isCorrect) {
+        setAnsweredCorrectly(true);
+        recordQuizResult(true, selectedWord.id, userLearningLanguage);
+        playPronunciation(targetTxt, userLearningLanguage, 1.0);
+      } else {
+        setWrongAttempts((prev) => {
+          if (!prev[opt.id]) {
+            recordQuizResult(false, selectedWord.id, userLearningLanguage);
+          }
+          return { ...prev, [opt.id]: true };
+        });
+      }
+    },
+    [selectedWord, answeredCorrectly, recordQuizResult, userLearningLanguage, playPronunciation]
+  );
+
+  const jumpToNextQuizWord = useCallback(() => {
+    if (!selectedWord || !currentWordList?.length) return;
+    const unmastered = currentWordList.filter(
+      (w) =>
+        w.id !== selectedWord.id &&
+        !userWordAssociations[w.id]?.masteredLanguages?.includes(userLearningLanguage)
+    );
+    const candidates =
+      unmastered.length > 0
+        ? unmastered
+        : currentWordList.filter((w) => w.id !== selectedWord.id);
+    if (!candidates.length) return;
+    const next = candidates[Math.floor(Math.random() * candidates.length)];
+    setFocusWordId(next.id);
+  }, [selectedWord, currentWordList, userWordAssociations, userLearningLanguage, setFocusWordId]);
+
+  // Keyboard shortcuts for active Detail Card & Quiz Mode
+  useEffect(() => {
+    if (!activeContent || !selectedWord) return;
+
+    const onKeyDown = (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeCard();
+        return;
+      }
+
+      if (e.code === 'Space' && tag !== 'BUTTON') {
+        e.preventDefault();
+        const targetTxt = selectedWord.translations.target.translation;
+        const targetEx = selectedWord.translations.target.example;
+        if (e.shiftKey && targetEx) {
+          playPronunciation(targetEx, userLearningLanguage, 0.95);
+        } else {
+          playPronunciation(targetTxt, userLearningLanguage, 1.0);
+        }
+        return;
+      }
+
+      if (interactionMode === 'quiz') {
+        if (['1', '2', '3', '4'].includes(e.key)) {
+          const idx = Number(e.key) - 1;
+          if (quizOptions[idx]) {
+            e.preventDefault();
+            handleQuizChoice(quizOptions[idx]);
+          }
+        } else if (e.key === 'Enter' && answeredCorrectly) {
+          e.preventDefault();
+          jumpToNextQuizWord();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    activeContent,
+    selectedWord,
+    interactionMode,
+    quizOptions,
+    answeredCorrectly,
+    userLearningLanguage,
+    closeCard,
+    playPronunciation,
+    handleQuizChoice,
+    jumpToNextQuizWord,
+  ]);
+
   if (!activeContent || !selectedWord) {
     return null;
   }
@@ -138,44 +252,45 @@ const ContentWindow = () => {
     selectedWord.translations.target.literal_translation ||
     selectedWord.translations.source.literal_translation ||
     null;
+  const targetExample = selectedWord.translations.target.example || null;
+  const sourceExample = selectedWord.translations.source.example || null;
+  const relatedWords = selectedWord.relatedWords || [];
+  const wordThemes = selectedWord.themes || [];
 
-  const closeCard = () => {
-    setActiveContent(false);
-    setShowEmojiPicker(false);
-    setSelectedWord(null);
-  };
-
-  const handleQuizChoice = (opt) => {
-    if (answeredCorrectly) return;
-    if (opt.isCorrect) {
-      setAnsweredCorrectly(true);
-      recordQuizResult(true, selectedWord.id, userLearningLanguage);
-      playPronunciation(targetText, userLearningLanguage, 1.0);
-    } else {
-      if (!wrongAttempts[opt.id]) {
-        recordQuizResult(false, selectedWord.id, userLearningLanguage);
-      }
-      setWrongAttempts((prev) => ({ ...prev, [opt.id]: true }));
+  const handleWanderToWord = (rel) => {
+    const onCurrentMap = currentWordList?.some((w) => w.id === rel.id);
+    if (onCurrentMap) {
+      setFocusWordId(rel.id);
+      return;
     }
+
+    // Switch cleanly to the related word's constellation and fly straight to it
+    if (browseMode === 'theme' && rel.themes?.includes(selectedTheme)) {
+      setThemeTier('all');
+    } else {
+      setBrowseMode('grammar');
+      if (cefrLevel !== rel.level) set_cefrLevel(rel.level);
+      if (partOfSpeech !== rel.partOfSpeech) set_partOfSpeech(rel.partOfSpeech);
+    }
+
+    setTimeout(() => {
+      setFocusWordId(rel.id);
+    }, 55);
   };
 
-  const jumpToNextQuizWord = () => {
-    if (!currentWordList?.length) return;
-    const unmastered = currentWordList.filter(
-      (w) =>
-        w.id !== selectedWord.id &&
-        !userWordAssociations[w.id]?.masteredLanguages?.includes(userLearningLanguage)
-    );
-    const candidates = unmastered.length > 0 ? unmastered : currentWordList.filter((w) => w.id !== selectedWord.id);
-    if (!candidates.length) return;
-    const next = candidates[Math.floor(Math.random() * candidates.length)];
-    setFocusWordId(next.id);
+  const handleOpenTheme = (themeId) => {
+    setBrowseMode('theme');
+    setSelectedTheme(themeId);
+    setThemeTier('all');
+    setTimeout(() => {
+      setFocusWordId(selectedWord.id);
+    }, 55);
   };
 
   return (
     <aside
       aria-label="Word details"
-      className="fixed bottom-3 right-3 left-3 sm:left-auto sm:bottom-5 sm:right-5 sm:w-[27rem] z-30 bg-[#0d1329]/95 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-[0_24px_60px_rgba(0,0,0,0.65)] text-white overflow-hidden animate-in fade-in"
+      className="fixed bottom-3 right-3 left-3 sm:left-auto sm:bottom-5 sm:right-5 sm:w-[27.5rem] z-30 bg-[#0d1329]/95 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-[0_24px_60px_rgba(0,0,0,0.65)] text-white overflow-hidden animate-in fade-in"
     >
       {/* Top Accent Strip */}
       <div
@@ -184,17 +299,31 @@ const ContentWindow = () => {
           background:
             selectedHighlight && selectedHighlight !== '#ffffff'
               ? selectedHighlight
-              : 'linear-gradient(90deg, #6366f1, #a855f7, #ec4899)',
+              : 'linear-gradient(90deg, #8a5663, #a855f7, #f59e0b)',
         }}
       />
 
-      <div className="p-5 space-y-4 max-h-[80dvh] overflow-y-auto">
-        {/* Header Row: Badges + Close */}
+      <div className="p-4 sm:p-5 space-y-3.5 max-h-[82dvh] overflow-y-auto">
+        {/* Header Row: Level/POS + Theme Tags + Mastered + Close */}
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 flex-wrap">
             <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
               {selectedWord.level.toUpperCase()} · {selectedWord.partOfSpeech}
             </span>
+
+            {wordThemes.slice(0, 2).map((thId) => (
+              <button
+                key={thId}
+                type="button"
+                onClick={() => handleOpenTheme(thId)}
+                title={`Browse ${t(`themes.${thId}`)} theme`}
+                className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#8a5663]/30 hover:bg-[#8a5663]/50 text-rose-100 border border-[#c58b99]/30 transition-colors inline-flex items-center gap-1"
+              >
+                <span>{THEME_ICON_MAP[thId] || '🏷️'}</span>
+                <span>{t(`themes.${thId}`)}</span>
+              </button>
+            ))}
+
             {interactionMode === 'explore' && (
               <button
                 type="button"
@@ -215,7 +344,8 @@ const ContentWindow = () => {
             type="button"
             onClick={closeCard}
             aria-label="Close card"
-            className="p-1.5 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/15 transition-colors"
+            title="Close (Esc)"
+            className="p-1.5 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/15 transition-colors shrink-0"
           >
             <FaXmark className="text-sm" />
           </button>
@@ -235,7 +365,7 @@ const ContentWindow = () => {
               <button
                 type="button"
                 onClick={() => playPronunciation(targetText, userLearningLanguage, 1.0)}
-                title={t('card.listen')}
+                title={`${t('card.listen')} (Space)`}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold transition-colors shadow-sm"
               >
                 <FaVolumeHigh />
@@ -244,7 +374,7 @@ const ContentWindow = () => {
                 type="button"
                 onClick={() => playPronunciation(targetText, userLearningLanguage, 0.68)}
                 title={`${t('card.slow')} (0.7x)`}
-                className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/12 text-xs font-semibold text-slate-200 transition-colors"
+                className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-slate-200 transition-colors"
               >
                 🐢
               </button>
@@ -253,7 +383,7 @@ const ContentWindow = () => {
 
           {/* EXPLORE MODE CONTENT */}
           {interactionMode === 'explore' && (
-            <div className="mt-2.5 space-y-2.5">
+            <div className="mt-2 space-y-2.5">
               <p className="text-lg font-semibold text-indigo-100">
                 {sourceText}
                 {selectedWord.translations.source.alternateTranslations?.length > 0 && (
@@ -267,7 +397,7 @@ const ContentWindow = () => {
               </p>
 
               {literalText && (
-                <div className="flex items-start gap-2 px-3 py-2 rounded-xl bg-amber-400/12 border border-amber-300/25 text-amber-200 text-xs">
+                <div className="flex items-start gap-2 px-3 py-2 rounded-xl bg-amber-400/10 border border-amber-300/25 text-amber-200 text-xs">
                   <FaLightbulb className="text-amber-300 mt-0.5 shrink-0" />
                   <span>
                     <strong className="font-semibold text-amber-100">
@@ -275,6 +405,32 @@ const ContentWindow = () => {
                     </strong>{' '}
                     “{literalText}”
                   </span>
+                </div>
+              )}
+
+              {/* Contextual Example Sentence */}
+              {targetExample && (
+                <div className="px-3.5 py-2.5 rounded-2xl bg-white/5 border border-white/10 space-y-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-xs sm:text-[13px] font-medium text-slate-100 leading-snug">
+                      “{targetExample}”
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        playPronunciation(targetExample, userLearningLanguage, 0.94)
+                      }
+                      title="Listen to example sentence (Shift+Space)"
+                      className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-indigo-200 hover:text-white transition-colors shrink-0"
+                    >
+                      <FaVolumeHigh className="text-[10px]" />
+                    </button>
+                  </div>
+                  {sourceExample && (
+                    <p className="text-[11px] text-slate-400 leading-snug">
+                      {sourceExample}
+                    </p>
+                  )}
                 </div>
               )}
             </div>
@@ -288,7 +444,7 @@ const ContentWindow = () => {
               {t('card.quizPrompt')}
             </p>
             <div className="grid grid-cols-1 gap-2">
-              {quizOptions.map((opt) => {
+              {quizOptions.map((opt, idx) => {
                 const isWrong = !!wrongAttempts[opt.id];
                 const showCorrect = answeredCorrectly && opt.isCorrect;
 
@@ -302,10 +458,15 @@ const ContentWindow = () => {
                         ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100'
                         : isWrong
                         ? 'bg-rose-500/20 border-rose-400/60 text-rose-200'
-                        : 'bg-white/6 border-white/12 text-slate-100 hover:bg-white/12 hover:border-white/30'
+                        : 'bg-white/5 border-white/15 text-slate-100 hover:bg-white/10 hover:border-white/30'
                     }`}
                   >
-                    <span>{opt.sourceText}</span>
+                    <span className="inline-flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-md bg-white/10 text-[11px] font-mono text-slate-300 inline-flex items-center justify-center shrink-0">
+                        {idx + 1}
+                      </span>
+                      <span>{opt.sourceText}</span>
+                    </span>
                     {showCorrect && (
                       <span className="text-xs font-bold text-emerald-300">
                         ✓ {t('card.correct')}
@@ -323,6 +484,11 @@ const ContentWindow = () => {
 
             {answeredCorrectly && (
               <div className="pt-1 space-y-2">
+                {targetExample && (
+                  <p className="text-xs text-slate-200 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
+                    💬 “{targetExample}”
+                  </p>
+                )}
                 {literalText && (
                   <p className="text-xs text-amber-200 bg-amber-400/10 border border-amber-300/20 rounded-xl px-3 py-1.5">
                     💡 {t('card.literal')}: “{literalText}”
@@ -333,16 +499,56 @@ const ContentWindow = () => {
                   onClick={jumpToNextQuizWord}
                   className="w-full py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs inline-flex items-center justify-center gap-2 transition-colors"
                 >
-                  {t('card.nextWord')}
+                  <span>{t('card.nextWord')} (↵)</span>
                   <FaArrowRight />
                 </button>
               </div>
             )}
           </div>
         ) : (
-          /* EXPLORE MODE MEMORY TOOLS & 6-LANGUAGE PEEK */
+          /* EXPLORE MODE: WANDER NEXT DISCOVERY + MEMORY TOOLS + 6-LANGUAGE PEEK */
           <>
-            {/* Highlight Color Swatches */}
+            {/* "Word Wanderer" Semantic Discovery Chips */}
+            {relatedWords.length > 0 && (
+              <div className="pt-2 border-t border-white/10 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300/90 inline-flex items-center gap-1.5">
+                    <FaCompass className="text-[11px]" />
+                    {t('card.wanderNext')}
+                  </span>
+                  <span className="text-[10px] text-slate-400 font-mono">
+                    ←↑↓→ or click
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {relatedWords.slice(0, 5).map((rel) => {
+                    const onCurrentMap = currentWordList?.some((w) => w.id === rel.id);
+                    return (
+                      <button
+                        key={rel.id}
+                        type="button"
+                        onClick={() => handleWanderToWord(rel)}
+                        className={`px-2.5 py-1 rounded-xl text-xs transition-all inline-flex items-center gap-1.5 border ${
+                          onCurrentMap
+                            ? 'bg-amber-400/10 hover:bg-amber-400/20 border-amber-300/35 text-amber-100'
+                            : 'bg-white/5 hover:bg-white/15 border-white/15 text-slate-200'
+                        }`}
+                      >
+                        <span className="font-bold text-white">{rel.targetText}</span>
+                        <span className="text-[11px] text-slate-400">· {rel.sourceText}</span>
+                        {!onCurrentMap && (
+                          <span className="text-[9px] uppercase px-1 rounded bg-white/10 text-rose-200">
+                            {rel.partOfSpeech.slice(0, 3)}↗
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Highlight Color Swatches & Quick Stickers */}
             <div className="pt-2 border-t border-white/10 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
@@ -369,8 +575,7 @@ const ContentWindow = () => {
                 </div>
               </div>
 
-              {/* Quick Emoji Stickers */}
-              <div className="flex items-center justify-between gap-2 pt-1">
+              <div className="flex items-center justify-between gap-2 pt-0.5">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 shrink-0">
                   {t('card.sticker')}
                 </span>
@@ -385,7 +590,7 @@ const ContentWindow = () => {
                       className={`w-7 h-7 rounded-lg text-sm flex items-center justify-center transition-colors ${
                         selectedSticker === emoji
                           ? 'bg-indigo-500/40 border border-indigo-300'
-                          : 'bg-white/6 hover:bg-white/15'
+                          : 'bg-white/5 hover:bg-white/15'
                       }`}
                     >
                       {emoji}
@@ -395,7 +600,7 @@ const ContentWindow = () => {
                     type="button"
                     onClick={() => setShowEmojiPicker((v) => !v)}
                     title={t('card.moreEmojis')}
-                    className="h-7 px-2 rounded-lg bg-white/8 hover:bg-white/15 border border-white/12 text-xs text-slate-200 inline-flex items-center gap-1"
+                    className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-xs text-slate-200 inline-flex items-center gap-1"
                   >
                     <FaFaceSmile className="text-amber-300" />+
                   </button>
@@ -419,7 +624,7 @@ const ContentWindow = () => {
                       setShowEmojiPicker(false);
                     }}
                     width="100%"
-                    height={280}
+                    height={260}
                     theme="dark"
                     autoFocusSearch={false}
                     skinTonesDisabled
@@ -444,7 +649,7 @@ const ContentWindow = () => {
                 </button>
 
                 {showPolyglot && (
-                  <div className="mt-2.5 grid grid-cols-2 gap-1.5">
+                  <div className="mt-2 grid grid-cols-2 gap-1.5">
                     {LANG_META.map((lm) => {
                       const entry = selectedWord.allLanguages[lm.code];
                       if (!entry) return null;
@@ -455,7 +660,7 @@ const ContentWindow = () => {
                           onClick={() =>
                             playPronunciation(entry.translation, lm.code, 1.0)
                           }
-                          className="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/12 border border-white/8 text-left transition-colors flex items-center justify-between gap-1.5"
+                          className="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-left transition-colors flex items-center justify-between gap-1.5"
                         >
                           <span className="text-xs truncate">
                             <span className="mr-1">{lm.flag}</span>

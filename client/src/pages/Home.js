@@ -2,7 +2,7 @@ import React, { useContext, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppContext } from '../contexts/AppContext';
 import { useAuth } from '../contexts/AuthContext';
-import { getDatasetStats } from '../api/fetchWords';
+import { getDatasetStats, THEMES } from '../api/fetchWords';
 import { useTranslation } from 'react-i18next';
 import {
   FaFire,
@@ -31,11 +31,17 @@ const Home = () => {
     userLearningLanguage,
     set_cefrLevel,
     set_partOfSpeech,
+    setBrowseMode,
+    setSelectedTheme,
+    setThemeTier,
     setFocusWordId,
   } = useContext(AppContext);
   const { userWordAssociations, quizStats, clearAllProgress } = useAuth();
 
-  const { totalWords, allWords, bucketIds } = useMemo(() => getDatasetStats(), []);
+  const { totalWords, allWords, bucketIds, themeIds } = useMemo(
+    () => getDatasetStats(),
+    []
+  );
 
   const totalExplored = useMemo(() => {
     return allWords.filter((w) =>
@@ -63,12 +69,21 @@ const Home = () => {
   }, [allWords, userWordAssociations, userLearningLanguage]);
 
   const openConstellation = (lvl, pos) => {
+    setBrowseMode('grammar');
     set_cefrLevel(lvl);
     set_partOfSpeech(pos);
     navigate('/');
   };
 
+  const openThemeConstellation = (themeId) => {
+    setBrowseMode('theme');
+    setSelectedTheme(themeId);
+    setThemeTier('all');
+    navigate('/');
+  };
+
   const jumpToWord = (word) => {
+    setBrowseMode('grammar');
     set_cefrLevel(word.level);
     set_partOfSpeech(word.part_of_speech);
     navigate('/');
@@ -81,18 +96,18 @@ const Home = () => {
     <div className="celestial-backdrop min-h-dvh text-white pt-20 pb-16 px-4 sm:px-6 relative z-10">
       <div className="max-w-6xl mx-auto space-y-10">
         {/* Hero Summary Banner */}
-        <section className="bg-white/6 backdrop-blur-xl border border-white/12 rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+        <section className="bg-white/5 backdrop-blur-xl border border-white/15 rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-300">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-200">
               <FaCompass /> Multilingual Constellation Atlas
             </span>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-              610 Curated Words · 6 Languages · 24 Constellations
+              {totalWords.toLocaleString()} Words · 6 Languages · 10 Situational Themes
             </h1>
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-              Explore interactive spatial vocabulary clusters across English, German, French,
-              Spanish, Italian, and Portuguese—complete with literal compound breakdowns,
-              memory stickers, pronunciation, and Quiz Mode.
+              Wander through spatial constellations or serpentine semantic paths across
+              English, German, French, Spanish, Italian, and Portuguese—with contextual
+              example sentences, literal compound breakdowns, arrow-key hopping, and Quiz Mode.
             </p>
           </div>
 
@@ -121,11 +136,11 @@ const Home = () => {
           </div>
         </section>
 
-        {/* 24 Constellations Grid (A1–C2 × 4 Categories) */}
+        {/* 10 Situational Themes Grid */}
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-xl sm:text-2xl font-bold text-white">
-              Jump to a Constellation ({t(`languages.${userLearningLanguage}`)})
+              🏷️ Situational &amp; Themed Worlds ({t(`languages.${userLearningLanguage}`)})
             </h2>
             {(totalExplored > 0 || totalMastered > 0) && (
               <button
@@ -142,6 +157,47 @@ const Home = () => {
               </button>
             )}
           </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            {THEMES.map((th) => {
+              const ids = themeIds[th.id] || [];
+              const explored = ids.filter((id) =>
+                userWordAssociations[id]?.languageCodes?.includes(userLearningLanguage)
+              ).length;
+              const pct = ids.length ? Math.round((explored / ids.length) * 100) : 0;
+
+              return (
+                <button
+                  key={th.id}
+                  type="button"
+                  onClick={() => openThemeConstellation(th.id)}
+                  className="group p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#c58b99]/50 text-left transition-all space-y-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xl">{th.icon}</span>
+                    <FaArrowRight className="text-xs text-slate-400 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+                  </div>
+                  <p className="text-sm font-bold text-white">{t(`themes.${th.id}`)}</p>
+                  <p className="text-[11px] text-slate-400">
+                    {explored} / {ids.length} words
+                  </p>
+                  <div className="h-1 w-full rounded-full bg-white/10 overflow-hidden">
+                    <div
+                      className={`h-full bg-gradient-to-r ${th.accent}`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 24 Constellations Grid (A1–C2 × 4 Categories) */}
+        <section className="space-y-4">
+          <h2 className="text-xl sm:text-2xl font-bold text-white">
+            ✦ CEFR Level Constellations (A1–C2)
+          </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {LEVELS.map((lvl) => (
@@ -172,7 +228,7 @@ const Home = () => {
                         key={pos}
                         type="button"
                         onClick={() => openConstellation(lvl.code, pos)}
-                        className="group p-3 rounded-xl bg-white/5 hover:bg-white/12 border border-white/8 hover:border-indigo-400/50 text-left transition-all"
+                        className="group p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-indigo-400/50 text-left transition-all"
                       >
                         <div className="flex items-center justify-between text-xs font-bold text-white">
                           <span>{t(`partOfSpeech.${pos}`)}</span>
@@ -219,7 +275,7 @@ const Home = () => {
                     key={w.word_id}
                     type="button"
                     onClick={() => jumpToWord(w)}
-                    className="px-3.5 py-2 rounded-2xl border border-white/15 bg-white/8 hover:bg-white/15 transition-all inline-flex items-center gap-2 text-sm"
+                    className="px-3.5 py-2 rounded-2xl border border-white/15 bg-white/10 hover:bg-white/15 transition-all inline-flex items-center gap-2 text-sm"
                     style={
                       customBg
                         ? {

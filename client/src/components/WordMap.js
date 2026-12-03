@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useCallback, useContext } from 'react';
+import React, { useEffect, useState, useRef, useCallback, useContext, useMemo } from 'react';
 import Word from './Word';
 import { AppContext } from '../contexts/AppContext';
 import { WordMapContext } from '../contexts/WordMapContext';
@@ -14,25 +14,37 @@ import {
   calculateZoom,
   calculatePan,
 } from '../utils/wordMapCalculations';
-import { FaPlus, FaMinus, FaCrosshairs } from 'react-icons/fa6';
+import { useTranslation } from 'react-i18next';
+import { FaPlus, FaMinus, FaCrosshairs, FaRoute } from 'react-icons/fa6';
 
 const WordMap = () => {
+  const { t } = useTranslation();
   const { userWordAssociations, updateUserWordAssociation } = useAuth();
   const {
     isDragging,
     setIsDragging,
     partOfSpeech,
     cefrLevel,
+    browseMode,
+    selectedTheme,
+    themeTier,
+    layoutMode,
+    setLayoutMode,
     userLanguage,
     userLearningLanguage,
     zoomLevel,
     setZoomLevel,
     focusWordId,
     setFocusWordId,
+    selectedWord,
     setSelectedWord,
+    activeContent,
     setActiveContent,
     setSelectedSticker,
     setSelectedHighlight,
+    setPinPosition,
+    setShowEmojiPicker,
+    setShowHighlightPicker,
   } = useContext(AppContext);
 
   const { panOffset, setPanOffset, recenterMap, setCurrentWordList } =
@@ -40,7 +52,7 @@ const WordMap = () => {
 
   const wordRefs = useRef([]);
   const mapRef = useRef(null);
-  const zoomMin = 0.45;
+  const zoomMin = 0.42;
   const zoomMax = 1.25;
   const [dragStartTime, setDragStartTime] = useState(null);
   const dragThreshold = 90;
@@ -58,19 +70,36 @@ const WordMap = () => {
     userLanguage,
     userLearningLanguage,
     cefrLevel,
-    partOfSpeech
+    partOfSpeech,
+    browseMode,
+    selectedTheme,
+    themeTier,
+    layoutMode
   );
 
   useEffect(() => {
     setCurrentWordList(wordList || []);
   }, [wordList, setCurrentWordList]);
 
-  // Recenter smoothly when constellation changes (unless flying to a searched word)
+  const focusWordIdRef = useRef(focusWordId);
+  focusWordIdRef.current = focusWordId;
+
+  // Recenter smoothly when constellation/theme/layout changes (unless flying to a specific word)
   useEffect(() => {
-    if (!focusWordId) {
+    if (!focusWordIdRef.current) {
       setPanOffset({ x: 0, y: 0 });
     }
-  }, [cefrLevel, partOfSpeech, userLanguage, userLearningLanguage]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [
+    cefrLevel,
+    partOfSpeech,
+    browseMode,
+    selectedTheme,
+    themeTier,
+    layoutMode,
+    userLanguage,
+    userLearningLanguage,
+    setPanOffset,
+  ]);
 
   const queueUpdate = useAnimationFrame();
 
@@ -130,7 +159,7 @@ const WordMap = () => {
         positions: newPositions,
         wordDimensions: newWordDimensions,
         edges: newEdges,
-      } = calculateWordPositions(wordList, wordRefs, mapRef);
+      } = calculateWordPositions(wordList, wordRefs, mapRef, layoutMode);
 
       if (newPositions.length) {
         updatePositionsAndDimensions(newPositions, newWordDimensions, newEdges);
@@ -138,53 +167,235 @@ const WordMap = () => {
     });
 
     return () => cancelAnimationFrame(frame);
-  }, [wordList, updatePositionsAndDimensions]);
+  }, [wordList, layoutMode, updatePositionsAndDimensions]);
 
-  // Fly to searched or quiz-advanced word once positions are computed
+  const selectWordAtIndex = useCallback(
+    (idx, centerAlways = false) => {
+      if (!wordList?.[idx] || !positions?.[idx]) return;
+      const targetWord = wordList[idx];
+      const pos = positions[idx];
+      const dims = wordDimensions?.[idx] || { width: 150, height: 52 };
+
+      setShowEmojiPicker(false);
+      setShowHighlightPicker(false);
+
+      const targetX = Math.round(-pos.centerX * zoomLevel);
+      const targetY = Math.round(-pos.centerY * zoomLevel);
+
+      if (centerAlways || window.innerWidth <= 768) {
+        setPanOffset({
+          x: targetX,
+          y: window.innerWidth <= 768 ? targetY - 60 : targetY,
+        });
+      } else {
+        const maxDriftX = window.innerWidth * 0.24;
+        const maxDriftY = window.innerHeight * 0.22;
+        let nextX = panOffset.x;
+        let nextY = panOffset.y;
+        if (Math.abs(panOffset.x - targetX) > maxDriftX) nextX = targetX;
+        if (Math.abs(panOffset.y - targetY) > maxDriftY) nextY = targetY;
+        setPanOffset({ x: nextX, y: nextY });
+      }
+
+      setPinPosition({
+        x: `calc(50% + ${pos.centerX + (dims.width || 140) * 0.28}px)`,
+        y: `calc(50% + ${pos.centerY - (dims.height || 50) * 0.24}px)`,
+      });
+
+      const assoc = userWordAssociations[targetWord.id];
+      const sticker = assoc?.emoji || '';
+      const highlight = assoc?.highlightColor || '#ffffff';
+      if (!assoc?.languageCodes?.includes(userLearningLanguage)) {
+        updateUserWordAssociation(
+          targetWord.id,
+          sticker,
+          highlight,
+          userLearningLanguage
+        );
+      }
+
+      setSelectedSticker(sticker);
+      setSelectedHighlight(highlight);
+      setSelectedWord(targetWord);
+      setActiveContent(true);
+    },
+    [
+      wordList,
+      positions,
+      wordDimensions,
+      zoomLevel,
+      panOffset,
+      userWordAssociations,
+      userLearningLanguage,
+      setShowEmojiPicker,
+      setShowHighlightPicker,
+      setPanOffset,
+      setPinPosition,
+      updateUserWordAssociation,
+      setSelectedSticker,
+      setSelectedHighlight,
+      setSelectedWord,
+      setActiveContent,
+    ]
+  );
+
+  // Fly to searched, quiz-advanced, or "Wander Next" word once positions are computed
   useEffect(() => {
     if (!focusWordId || !wordList?.length || !positions?.length) return;
     const idx = wordList.findIndex((w) => w.id === focusWordId);
     if (idx === -1 || !positions[idx]) return;
 
-    const targetWord = wordList[idx];
-    const pos = positions[idx];
-    setPanOffset({
-      x: Math.round(-pos.centerX * zoomLevel),
-      y: Math.round(-pos.centerY * zoomLevel),
-    });
-
-    const assoc = userWordAssociations[targetWord.id];
-    const sticker = assoc?.emoji || '';
-    const highlight = assoc?.highlightColor || '#ffffff';
-    if (!assoc?.languageCodes?.includes(userLearningLanguage)) {
-      updateUserWordAssociation(
-        targetWord.id,
-        sticker,
-        highlight,
-        userLearningLanguage
-      );
-    }
-
-    setSelectedSticker(sticker);
-    setSelectedHighlight(highlight);
-    setSelectedWord(targetWord);
-    setActiveContent(true);
+    selectWordAtIndex(idx, true);
     setFocusWordId(null);
+  }, [focusWordId, wordList, positions, selectWordAtIndex, setFocusWordId]);
+
+  // Directional Arrow Key Navigation across the Word Map!
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      const dirMap = {
+        ArrowUp: [0, -1],
+        ArrowDown: [0, 1],
+        ArrowLeft: [-1, 0],
+        ArrowRight: [1, 0],
+      };
+
+      const dir = dirMap[e.key];
+      if (!dir) return;
+      if (!wordList?.length || !positions?.length) return;
+
+      e.preventDefault();
+
+      const currIdx =
+        activeContent && selectedWord
+          ? wordList.findIndex((w) => w.id === selectedWord.id)
+          : -1;
+
+      // If no word is selected yet, select the word nearest the current camera center
+      if (currIdx === -1 || !positions[currIdx]) {
+        const viewX = -panOffset.x / zoomLevel;
+        const viewY = -panOffset.y / zoomLevel;
+        let nearestIdx = 0;
+        let bestDist = Infinity;
+        positions.forEach((p, idx) => {
+          if (!p) return;
+          const d = Math.hypot(p.centerX - viewX, p.centerY - viewY);
+          if (d < bestDist) {
+            bestDist = d;
+            nearestIdx = idx;
+          }
+        });
+        selectWordAtIndex(nearestIdx, false);
+        return;
+      }
+
+      const [ux, uy] = dir;
+      const currPos = positions[currIdx];
+      let bestIdx = -1;
+      let bestScore = Infinity;
+
+      for (let j = 0; j < positions.length; j++) {
+        if (j === currIdx || !positions[j]) continue;
+        const dx = positions[j].centerX - currPos.centerX;
+        const dy = positions[j].centerY - currPos.centerY;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 1) continue;
+
+        const cosTheta = (dx * ux + dy * uy) / dist;
+        if (cosTheta <= 0.24) continue;
+
+        let score = dist / Math.pow(cosTheta, 1.65);
+        // In Trail mode, gently favor the immediate next/previous stepping stone along the path
+        if (layoutMode === 'trail' && Math.abs(j - currIdx) === 1) {
+          score *= 0.72;
+        }
+
+        if (score < bestScore) {
+          bestScore = score;
+          bestIdx = j;
+        }
+      }
+
+      // Fallback in Trail mode: ArrowDown/ArrowRight advances, ArrowUp/ArrowLeft steps back
+      if (bestIdx === -1 && layoutMode === 'trail') {
+        if ((e.key === 'ArrowDown' || e.key === 'ArrowRight') && currIdx + 1 < wordList.length) {
+          bestIdx = currIdx + 1;
+        } else if ((e.key === 'ArrowUp' || e.key === 'ArrowLeft') && currIdx - 1 >= 0) {
+          bestIdx = currIdx - 1;
+        }
+      }
+
+      if (bestIdx !== -1) {
+        selectWordAtIndex(bestIdx, false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
-    focusWordId,
     wordList,
     positions,
+    activeContent,
+    selectedWord,
+    panOffset,
     zoomLevel,
-    userWordAssociations,
-    userLearningLanguage,
-    setPanOffset,
-    setSelectedSticker,
-    setSelectedHighlight,
-    setSelectedWord,
-    setActiveContent,
-    setFocusWordId,
-    updateUserWordAssociation,
+    layoutMode,
+    selectWordAtIndex,
   ]);
+
+  // Compute semantic discovery edges currently visible & nearby on the active map
+  const { relatedIndexSet, activeSemanticPairs, selectedIdx } = useMemo(() => {
+    if (!activeContent || !selectedWord || !wordList?.length) {
+      return { relatedIndexSet: new Set(), activeSemanticPairs: [], selectedIdx: -1 };
+    }
+    const sIdx = wordList.findIndex((w) => w.id === selectedWord.id);
+    const sPos = sIdx !== -1 ? positions[sIdx] : null;
+    const relSet = new Set(selectedWord.relatedIds || []);
+    const candidates = [];
+
+    wordList.forEach((w, idx) => {
+      if (idx === sIdx) return;
+      const isDirect = relSet.has(w.id);
+      const isReverse = (w.relatedIds || []).includes(selectedWord.id);
+      if (!isDirect && !isReverse) return;
+
+      const p = positions[idx];
+      const dist =
+        sPos && p ? Math.hypot(p.centerX - sPos.centerX, p.centerY - sPos.centerY) : 300;
+      if (dist <= 640) {
+        candidates.push({ idx, dist, priority: isDirect ? 0 : 1 });
+      }
+    });
+
+    candidates.sort((a, b) => a.priority - b.priority || a.dist - b.dist);
+    const top = candidates.slice(0, 5);
+    const idxSet = new Set(top.map((c) => c.idx));
+    const pairs = sIdx !== -1 ? top.map((c) => [sIdx, c.idx]) : [];
+
+    // In Trail mode, also highlight the immediate next stone on the path!
+    if (layoutMode === 'trail' && sIdx !== -1 && sIdx + 1 < wordList.length) {
+      idxSet.add(sIdx + 1);
+      if (!pairs.some(([, b]) => b === sIdx + 1)) {
+        pairs.push([sIdx, sIdx + 1]);
+      }
+    }
+
+    return { relatedIndexSet: idxSet, activeSemanticPairs: pairs, selectedIdx: sIdx };
+  }, [activeContent, selectedWord, wordList, positions, layoutMode]);
+
+  // Compute SVG coordinate bounds directly from positions so trails never clip
+  const svgBounds = useMemo(() => {
+    let maxX = 1000;
+    let maxY = 800;
+    positions.forEach((p) => {
+      if (!p) return;
+      maxX = Math.max(maxX, Math.abs(p.centerX) + 260);
+      maxY = Math.max(maxY, Math.abs(p.centerY) + 220);
+    });
+    return { width: maxX * 2, height: maxY * 2 };
+  }, [positions]);
 
   if (error) {
     return (
@@ -201,9 +412,6 @@ const WordMap = () => {
   const masteredCount = (wordList || []).filter((w) =>
     userWordAssociations[w.id]?.masteredLanguages?.includes(userLearningLanguage)
   ).length;
-
-  const mapWidth = parseInt(mapRef.current?.style?.width || '2000', 10) || 2000;
-  const mapHeight = parseInt(mapRef.current?.style?.height || '1600', 10) || 1600;
 
   return (
     <>
@@ -224,20 +432,31 @@ const WordMap = () => {
               ref={mapRef}
               className="relative will-change-transform"
               style={{
+                width: `${svgBounds.width}px`,
+                height: `${svgBounds.height}px`,
                 transform: `translate3d(${panOffset.x}px, ${panOffset.y}px, 0) scale(${zoomLevel})`,
                 transition: isDragging ? 'none' : 'transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)',
               }}
             >
-              {/* Constellation Lines */}
+              {/* Constellation Mesh / Serpentine Trail + Semantic Discovery Arcs */}
               {positions.length > 1 && (
                 <svg
-                  className="absolute inset-0 w-full h-full pointer-events-none overflow-visible"
-                  viewBox={`${-mapWidth / 2} ${-mapHeight / 2} ${mapWidth} ${mapHeight}`}
+                  width={svgBounds.width}
+                  height={svgBounds.height}
+                  className="absolute top-0 left-0 pointer-events-none overflow-visible"
+                  viewBox={`${-svgBounds.width / 2} ${-svgBounds.height / 2} ${svgBounds.width} ${svgBounds.height}`}
                 >
+                  {/* Base Constellation / Trail Lines */}
                   {edges.map(([i, j]) => {
                     const p1 = positions[i];
                     const p2 = positions[j];
                     if (!p1 || !p2) return null;
+                    const isTrailStepFromSelected =
+                      layoutMode === 'trail' &&
+                      selectedIdx !== -1 &&
+                      ((i === selectedIdx && j === selectedIdx + 1) ||
+                        (i === selectedIdx - 1 && j === selectedIdx));
+
                     return (
                       <line
                         key={`${i}-${j}`}
@@ -245,9 +464,34 @@ const WordMap = () => {
                         y1={p1.centerY}
                         x2={p2.centerX}
                         y2={p2.centerY}
-                        stroke="rgba(165, 180, 252, 0.14)"
-                        strokeWidth="1.5"
-                        strokeDasharray="4 5"
+                        stroke={
+                          isTrailStepFromSelected
+                            ? 'rgba(251, 191, 36, 0.72)'
+                            : layoutMode === 'trail'
+                            ? 'rgba(244, 180, 198, 0.36)'
+                            : 'rgba(165, 180, 252, 0.14)'
+                        }
+                        strokeWidth={layoutMode === 'trail' ? '2.6' : '1.5'}
+                        strokeDasharray={layoutMode === 'trail' ? '7 6' : '4 5'}
+                      />
+                    );
+                  })}
+
+                  {/* Glowing Semantic Discovery Lines ("Word Wanderer" connections!) */}
+                  {activeSemanticPairs.map(([i, j]) => {
+                    const p1 = positions[i];
+                    const p2 = positions[j];
+                    if (!p1 || !p2) return null;
+                    const mx = (p1.centerX + p2.centerX) / 2;
+                    const my = (p1.centerY + p2.centerY) / 2 - 26;
+                    return (
+                      <path
+                        key={`sem-${i}-${j}`}
+                        d={`M ${p1.centerX} ${p1.centerY} Q ${mx} ${my} ${p2.centerX} ${p2.centerY}`}
+                        fill="none"
+                        stroke="rgba(251, 191, 36, 0.68)"
+                        strokeWidth="2.4"
+                        strokeDasharray="5 4"
                       />
                     );
                   })}
@@ -259,6 +503,8 @@ const WordMap = () => {
                   key={word.id}
                   index={index}
                   word={word}
+                  isTrailStart={layoutMode === 'trail' && index === 0}
+                  isRelatedToSelected={relatedIndexSet.has(index)}
                   position={positions[index] || { centerX: 0, centerY: 0 }}
                   dimensions={wordDimensions[index] || { width: 150, height: 52 }}
                   ref={(el) => (wordRefs.current[index] = el)}
@@ -271,7 +517,7 @@ const WordMap = () => {
         )}
       </div>
 
-      {/* Bottom-left Map HUD: Constellation Stats + Zoom/Recenter */}
+      {/* Bottom-left Map HUD: Zoom/Recenter + Island/Trail Layout Toggle + Stats + Arrow Key Hint */}
       <div className="fixed left-3 sm:left-5 bottom-4 z-20 flex flex-wrap items-center gap-2 pointer-events-auto">
         <div className="flex items-center gap-1 bg-[#261420]/85 backdrop-blur-xl border border-[#b07282]/30 rounded-2xl p-1 shadow-xl">
           <button
@@ -304,13 +550,46 @@ const WordMap = () => {
           </button>
         </div>
 
-        <div className="hidden sm:flex items-center gap-2.5 bg-[#0b1024]/85 backdrop-blur-xl border border-white/15 rounded-2xl px-3.5 py-2 text-xs text-slate-200 shadow-xl">
+        {/* Constellation Shape Toggle: Island vs Trail Path */}
+        <div className="flex items-center bg-[#261420]/85 backdrop-blur-xl border border-[#b07282]/30 rounded-2xl p-1 text-xs font-semibold shadow-xl">
+          <button
+            type="button"
+            onClick={() => setLayoutMode('island')}
+            title="Clustered Island constellation"
+            className={`px-2.5 py-1.5 rounded-xl transition-colors ${
+              layoutMode === 'island'
+                ? 'bg-[#8a5663] text-white shadow-sm'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            ✦ {t('menu.island')}
+          </button>
+          <button
+            type="button"
+            onClick={() => setLayoutMode('trail')}
+            title="Swaying semantic Constellation Path"
+            className={`px-2.5 py-1.5 rounded-xl transition-colors inline-flex items-center gap-1.5 ${
+              layoutMode === 'trail'
+                ? 'bg-amber-400 text-slate-950 font-bold shadow-sm'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            <FaRoute className="text-[11px]" />
+            {t('menu.trail')}
+          </button>
+        </div>
+
+        <div className="hidden md:flex items-center gap-2.5 bg-[#0b1024]/85 backdrop-blur-xl border border-white/15 rounded-2xl px-3.5 py-2 text-xs text-slate-200 shadow-xl">
           <span>
             <strong className="text-white">{discoveredCount}</strong>/{totalCount} explored
           </span>
           <span className="text-white/20">·</span>
           <span className="text-emerald-300 font-semibold">
             ✓ {masteredCount} mastered
+          </span>
+          <span className="text-white/20 hidden lg:inline">·</span>
+          <span className="text-slate-400 hidden lg:inline font-mono text-[11px]">
+            ←↑↓→ hop
           </span>
         </div>
       </div>

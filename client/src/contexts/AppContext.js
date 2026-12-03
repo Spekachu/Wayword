@@ -39,6 +39,11 @@ export const WordProvider = ({ children }) => {
   const [interactionMode, setInteractionMode] = useState('explore'); // 'explore' | 'quiz'
   const [focusWordId, setFocusWordId] = useState(null);
 
+  const [browseMode, setBrowseMode] = useState(savedPrefs.browseMode || 'grammar'); // 'grammar' | 'theme'
+  const [selectedTheme, setSelectedTheme] = useState(savedPrefs.selectedTheme || 'kitchen');
+  const [themeTier, setThemeTier] = useState(savedPrefs.themeTier || 'all'); // 'all' | 'starter' | 'mid' | 'advanced'
+  const [layoutMode, setLayoutMode] = useState(savedPrefs.layoutMode || 'island'); // 'island' | 'trail'
+
   const [partOfSpeech, set_partOfSpeech] = useState(savedPrefs.partOfSpeech || 'noun');
   const [cefrLevel, set_cefrLevel] = useState(savedPrefs.cefrLevel || 'a2');
   const [userLanguage, set_userLanguage] = useState(defaultUserLang);
@@ -60,6 +65,10 @@ export const WordProvider = ({ children }) => {
         JSON.stringify({
           partOfSpeech,
           cefrLevel,
+          browseMode,
+          selectedTheme,
+          themeTier,
+          layoutMode,
           userLanguage,
           userLearningLanguage,
           zoomLevel,
@@ -68,7 +77,17 @@ export const WordProvider = ({ children }) => {
     } catch {
       // ignore storage errors
     }
-  }, [partOfSpeech, cefrLevel, userLanguage, userLearningLanguage, zoomLevel]);
+  }, [
+    partOfSpeech,
+    cefrLevel,
+    browseMode,
+    selectedTheme,
+    themeTier,
+    layoutMode,
+    userLanguage,
+    userLearningLanguage,
+    zoomLevel,
+  ]);
 
   useEffect(() => {
     setActiveContent(false);
@@ -92,14 +111,14 @@ export const WordProvider = ({ children }) => {
     if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
   }, []);
 
-  const resetContentWindow = () => {
+  const resetContentWindow = React.useCallback(() => {
     setActiveContent(false);
     setShowEmojiPicker(false);
     setShowHighlightPicker(false);
     setSelectedWord(null);
     setPinPosition(null);
     setHoverPinPosition(null);
-  };
+  }, []);
 
   return (
     <AppContext.Provider
@@ -116,6 +135,14 @@ export const WordProvider = ({ children }) => {
         set_partOfSpeech,
         cefrLevel,
         set_cefrLevel,
+        browseMode,
+        setBrowseMode,
+        selectedTheme,
+        setSelectedTheme,
+        themeTier,
+        setThemeTier,
+        layoutMode,
+        setLayoutMode,
         userLanguage,
         set_userLanguage,
         userLearningLanguage,

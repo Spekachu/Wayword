@@ -5,7 +5,7 @@ import { WordMapContext } from '../contexts/WordMapContext';
 import { useAnimationFrame } from '../hooks/useAnimationFrame';
 import { FaCheck } from 'react-icons/fa6';
 
-const Word = forwardRef(({ word, position, dimensions }, ref) => {
+const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelected, isTrailStart }, ref) => {
   const { userWordAssociations, updateUserWordAssociation } = useAuth();
   const {
     selectedWord,
@@ -182,6 +182,18 @@ const Word = forwardRef(({ word, position, dimensions }, ref) => {
 
   return (
     <>
+      {isTrailStart && (
+        <div
+          className="absolute pointer-events-none z-10 -translate-x-1/2 -translate-y-1/2 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/45 text-[10px] font-extrabold uppercase tracking-wider text-amber-200 whitespace-nowrap"
+          style={{
+            top: `calc(50% + ${position.centerY - (dimensions.height || 52) / 2 - 18}px)`,
+            left: `calc(50% + ${position.centerX}px)`,
+          }}
+        >
+          ✦ Trailhead #{index + 1}
+        </div>
+      )}
+
       <div
         ref={ref}
         onMouseDown={handleMouseDown}
@@ -190,7 +202,11 @@ const Word = forwardRef(({ word, position, dimensions }, ref) => {
         onMouseLeave={handleWordHoverEnd}
         className={`word select-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full px-5 py-2 whitespace-nowrap font-bold tracking-tight transition-all duration-200 ${
           isSelected
-            ? 'bg-white text-slate-950 ring-4 ring-amber-300 shadow-[0_0_32px_rgba(251,191,36,0.5)] z-20 scale-105'
+            ? 'bg-white text-slate-950 ring-4 ring-amber-300 shadow-[0_0_32px_rgba(251,191,36,0.55)] z-20 scale-105'
+            : isRelatedToSelected
+            ? discoveredThisLanguage
+              ? 'bg-white text-slate-900 ring-2 ring-amber-300/90 shadow-[0_0_22px_rgba(251,191,36,0.38)] hover:scale-105 z-[15]'
+              : 'bg-[#2b1930]/90 backdrop-blur-md text-amber-100 border-2 border-amber-300/75 shadow-[0_0_22px_rgba(251,191,36,0.32)] hover:scale-105 z-[15]'
             : discoveredThisLanguage
             ? 'bg-white/95 text-slate-900 border-2 border-white shadow-lg shadow-black/30 hover:scale-105 z-10'
             : 'bg-[#1a1326]/75 backdrop-blur-md text-slate-100 border border-dashed border-rose-200/35 hover:border-white hover:bg-white/15 hover:scale-105'
@@ -210,7 +226,15 @@ const Word = forwardRef(({ word, position, dimensions }, ref) => {
       >
         <span className="inline-flex items-center gap-2">
           <span>{word.translations.target?.translation}</span>
-          {hasLiteral && !discoveredThisLanguage && (
+          {isRelatedToSelected && (
+            <span
+              title="Connected word — click to wander next!"
+              className="text-xs text-amber-400 font-extrabold"
+            >
+              ✦
+            </span>
+          )}
+          {hasLiteral && !discoveredThisLanguage && !isRelatedToSelected && (
             <span
               title="Includes literal compound breakdown"
               className="w-2 h-2 rounded-full bg-amber-300/80 inline-block"

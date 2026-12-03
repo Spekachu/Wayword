@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AppContext } from '../contexts/AppContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useTranslation } from 'react-i18next';
-import { searchAllWords } from '../api/fetchWords';
+import { searchAllWords, THEMES } from '../api/fetchWords';
 import {
   FaArrowRightArrowLeft,
   FaMagnifyingGlass,
@@ -24,6 +24,12 @@ const LANGUAGES = [
 
 const LEVELS = ['a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
 const POS_LIST = ['verb', 'noun', 'adjective', 'phrase'];
+const THEME_TIERS = [
+  { id: 'all', label: 'All' },
+  { id: 'starter', label: 'A1–A2' },
+  { id: 'mid', label: 'B1–B2' },
+  { id: 'advanced', label: 'C1–C2' },
+];
 
 export const MainMenu = () => {
   const { t } = useTranslation();
@@ -37,6 +43,12 @@ export const MainMenu = () => {
     set_partOfSpeech,
     cefrLevel,
     set_cefrLevel,
+    browseMode,
+    setBrowseMode,
+    selectedTheme,
+    setSelectedTheme,
+    themeTier,
+    setThemeTier,
     userLanguage,
     set_userLanguage,
     userLearningLanguage,
@@ -92,12 +104,24 @@ export const MainMenu = () => {
     setQuery('');
     setSearchOpen(false);
     setMobileFiltersOpen(false);
+    setBrowseMode('grammar');
     if (cefrLevel !== item.level) set_cefrLevel(item.level);
     if (partOfSpeech !== item.partOfSpeech) set_partOfSpeech(item.partOfSpeech);
     if (!isMapRoute) navigate('/');
     setTimeout(() => {
       setFocusWordId(item.id);
     }, 60);
+  };
+
+  const handleSearchKeyDown = (e) => {
+    if (e.key === 'Escape') {
+      setSearchOpen(false);
+      setQuery('');
+      e.currentTarget.blur();
+    } else if (e.key === 'Enter' && searchResults.length > 0) {
+      e.preventDefault();
+      handleSelectSearchResult(searchResults[0]);
+    }
   };
 
   return (
@@ -149,12 +173,13 @@ export const MainMenu = () => {
               type="text"
               value={query}
               onFocus={() => setSearchOpen(true)}
+              onKeyDown={handleSearchKeyDown}
               onChange={(e) => {
                 setQuery(e.target.value);
                 setSearchOpen(true);
               }}
               placeholder={t('menu.searchPlaceholder')}
-              className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-indigo-400/70 focus:bg-white/12 transition-colors"
+              className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-indigo-400/70 focus:bg-white/15 transition-colors"
             />
             {query && (
               <button
@@ -276,7 +301,7 @@ export const MainMenu = () => {
               className={`lg:hidden p-2 rounded-xl border text-xs transition-colors ${
                 mobileFiltersOpen
                   ? 'bg-white text-slate-950 border-white'
-                  : 'bg-white/10 text-white border-white/12'
+                  : 'bg-white/10 text-white border-white/15'
               }`}
             >
               <FaSliders />
@@ -285,7 +310,7 @@ export const MainMenu = () => {
         </div>
       </div>
 
-      {/* Sub-bar: CEFR Levels + Parts of Speech (Always visible on desktop Map, toggleable on mobile) */}
+      {/* Sub-bar: Mode Switch (CEFR Levels vs Situational Themes) + Corresponding Filter Pills */}
       {isMapRoute && (
         <div
           className={`${
@@ -300,6 +325,7 @@ export const MainMenu = () => {
                 <input
                   type="text"
                   value={query}
+                  onKeyDown={handleSearchKeyDown}
                   onChange={(e) => {
                     setQuery(e.target.value);
                     setSearchOpen(true);
@@ -344,56 +370,137 @@ export const MainMenu = () => {
               </div>
             )}
 
-            {/* CEFR Pills */}
-            <div className="flex items-center gap-1 flex-wrap">
-              <span className="text-[11px] uppercase tracking-wider text-rose-200/70 font-semibold mr-1">
-                CEFR
-              </span>
-              {LEVELS.map((lvl) => {
-                const active = cefrLevel === lvl;
-                return (
-                  <button
-                    key={lvl}
-                    type="button"
-                    onClick={() => {
-                      set_cefrLevel(lvl);
-                      resetContentWindow();
-                    }}
-                    className={`px-2.5 py-0.5 rounded-lg text-xs font-bold uppercase transition-all ${
-                      active
-                        ? 'bg-gradient-to-r from-[#a86475] to-[#8a5663] text-white shadow-sm border border-rose-200/40'
-                        : 'bg-white/5 text-slate-200 hover:bg-white/15 hover:text-white'
-                    }`}
-                  >
-                    {lvl}
-                  </button>
-                );
-              })}
+            {/* Left side: CEFR vs Situational Themes Switch + Primary Pills */}
+            <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex items-center bg-black/25 border border-white/15 rounded-lg p-0.5 text-[11px] font-bold">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBrowseMode('grammar');
+                    resetContentWindow();
+                  }}
+                  className={`px-2 py-0.5 rounded-md transition-colors ${
+                    browseMode === 'grammar'
+                      ? 'bg-[#8a5663] text-white'
+                      : 'text-rose-200/80 hover:text-white'
+                  }`}
+                >
+                  {t('menu.levelsMode')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBrowseMode('theme');
+                    resetContentWindow();
+                  }}
+                  className={`px-2 py-0.5 rounded-md transition-colors ${
+                    browseMode === 'theme'
+                      ? 'bg-amber-400 text-slate-950'
+                      : 'text-rose-200/80 hover:text-white'
+                  }`}
+                >
+                  🏷️ {t('menu.themesMode')}
+                </button>
+              </div>
+
+              {browseMode === 'grammar' ? (
+                <div className="flex items-center gap-1 flex-wrap">
+                  {LEVELS.map((lvl) => {
+                    const active = cefrLevel === lvl;
+                    return (
+                      <button
+                        key={lvl}
+                        type="button"
+                        onClick={() => {
+                          set_cefrLevel(lvl);
+                          resetContentWindow();
+                        }}
+                        className={`px-2.5 py-0.5 rounded-lg text-xs font-bold uppercase transition-all ${
+                          active
+                            ? 'bg-gradient-to-r from-[#a86475] to-[#8a5663] text-white shadow-sm border border-rose-200/40'
+                            : 'bg-white/5 text-slate-200 hover:bg-white/15 hover:text-white'
+                        }`}
+                      >
+                        {lvl}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="flex items-center gap-1 flex-wrap">
+                  {THEMES.map((th) => {
+                    const active = selectedTheme === th.id;
+                    return (
+                      <button
+                        key={th.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedTheme(th.id);
+                          resetContentWindow();
+                        }}
+                        className={`px-2.5 py-0.5 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1 ${
+                          active
+                            ? 'bg-white text-slate-950 shadow-sm font-bold'
+                            : 'bg-white/5 text-slate-200 hover:bg-white/15 hover:text-white'
+                        }`}
+                      >
+                        <span>{th.icon}</span>
+                        <span>{t(`themes.${th.id}`)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
-            {/* Part of Speech Pills */}
-            <div className="flex items-center gap-1 flex-wrap">
-              {POS_LIST.map((pos) => {
-                const active = partOfSpeech === pos;
-                return (
-                  <button
-                    key={pos}
-                    type="button"
-                    onClick={() => {
-                      set_partOfSpeech(pos);
-                      resetContentWindow();
-                    }}
-                    className={`px-3 py-0.5 rounded-lg text-xs font-semibold transition-all ${
-                      active
-                        ? 'bg-white text-slate-950 shadow-sm'
-                        : 'bg-white/5 text-slate-300 hover:bg-white/12 hover:text-white'
-                    }`}
-                  >
-                    {t(`partOfSpeech.${pos}`)}
-                  </button>
-                );
-              })}
-            </div>
+            {/* Right side: POS Pills (in CEFR mode) or Tier Filter Pills (in Theme mode) */}
+            {browseMode === 'grammar' ? (
+              <div className="flex items-center gap-1 flex-wrap">
+                {POS_LIST.map((pos) => {
+                  const active = partOfSpeech === pos;
+                  return (
+                    <button
+                      key={pos}
+                      type="button"
+                      onClick={() => {
+                        set_partOfSpeech(pos);
+                        resetContentWindow();
+                      }}
+                      className={`px-3 py-0.5 rounded-lg text-xs font-semibold transition-all ${
+                        active
+                          ? 'bg-white text-slate-950 shadow-sm'
+                          : 'bg-white/5 text-slate-300 hover:bg-white/15 hover:text-white'
+                      }`}
+                    >
+                      {t(`partOfSpeech.${pos}`)}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="flex items-center gap-1 flex-wrap">
+                {THEME_TIERS.map((tier) => {
+                  const active = themeTier === tier.id;
+                  return (
+                    <button
+                      key={tier.id}
+                      type="button"
+                      onClick={() => {
+                        setThemeTier(tier.id);
+                        resetContentWindow();
+                      }}
+                      className={`px-2.5 py-0.5 rounded-lg text-[11px] font-bold transition-all ${
+                        active
+                          ? 'bg-gradient-to-r from-[#a86475] to-[#8a5663] text-white border border-rose-200/40'
+                          : 'bg-white/5 text-slate-300 hover:bg-white/15 hover:text-white'
+                      }`}
+                    >
+                      {tier.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       )}

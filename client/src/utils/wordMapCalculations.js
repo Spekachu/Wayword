@@ -1,7 +1,9 @@
 /**
- * Collision-free elliptical golden-angle constellation layout
+ * Collision-free constellation layouts:
+ * - 'island': tight elliptical golden-angle cluster
+ * - 'trail': swaying serpentine path ordered by semantic relatedness
  */
-export function calculateWordPositions(wordList, wordRefs, mapRef) {
+export function calculateWordPositions(wordList, wordRefs, mapRef, layoutMode = 'island') {
   if (!wordList?.length || !mapRef?.current) {
     return { positions: [], wordDimensions: [], edges: [] };
   }
@@ -14,23 +16,48 @@ export function calculateWordPositions(wordList, wordRefs, mapRef) {
     };
   });
 
-  const goldenAngle = Math.PI * (3 - Math.sqrt(5)); // ~2.39996 rad
-  const nodes = wordList.map((_, index) => {
-    if (index === 0) {
-      return { x: 0, y: 0 };
-    }
-    const radiusStep = Math.sqrt(index);
-    const angle = index * goldenAngle;
-    return {
-      x: Math.cos(angle) * radiusStep * 104,
-      y: Math.sin(angle) * radiusStep * 66,
-    };
-  });
+  let nodes;
+
+  if (layoutMode === 'trail') {
+    // Serpentine swaying trail: starts right in the upper-center viewport and winds downward
+    // swaying smoothly left and right so semantically chained words flow along a path.
+    const stepY = 74;
+    const swayAmplitude = 240;
+    const startY = -Math.min(260, Math.max(90, (wordList.length - 1) * 24));
+
+    nodes = wordList.map((_, index) => {
+      if (index === 0) {
+        return { x: 0, y: startY };
+      }
+      const waveX = Math.sin(index * 0.62) * swayAmplitude;
+      const zigX = (index % 2 === 0 ? -1 : 1) * 44;
+      return {
+        x: waveX + zigX,
+        y: startY + index * stepY,
+      };
+    });
+  } else {
+    // Classic tight elliptical golden-angle island
+    const goldenAngle = Math.PI * (3 - Math.sqrt(5)); // ~2.39996 rad
+    nodes = wordList.map((_, index) => {
+      if (index === 0) {
+        return { x: 0, y: 0 };
+      }
+      const radiusStep = Math.sqrt(index);
+      const angle = index * goldenAngle;
+      return {
+        x: Math.cos(angle) * radiusStep * 104,
+        y: Math.sin(angle) * radiusStep * 66,
+      };
+    });
+  }
 
   // Fast AABB collision relaxation so pills pack snugly with zero overlap
-  const padX = 14;
-  const padY = 11;
-  for (let iter = 0; iter < 42; iter++) {
+  const padX = layoutMode === 'trail' ? 18 : 14;
+  const padY = layoutMode === 'trail' ? 14 : 11;
+  const maxIter = layoutMode === 'trail' ? 32 : 52;
+
+  for (let iter = 0; iter < maxIter; iter++) {
     let moved = false;
     for (let i = 0; i < nodes.length; i++) {
       for (let j = i + 1; j < nodes.length; j++) {
@@ -72,47 +99,41 @@ export function calculateWordPositions(wordList, wordRefs, mapRef) {
     if (!moved) break;
   }
 
-  let maxAbsX = 400;
-  let maxAbsY = 300;
-  const newPositions = nodes.map((n, idx) => {
-    const hw = newWordDimensions[idx].width / 2;
-    const hh = newWordDimensions[idx].height / 2;
-    maxAbsX = Math.max(maxAbsX, Math.abs(n.x) + hw + 120);
-    maxAbsY = Math.max(maxAbsY, Math.abs(n.y) + hh + 120);
-    return {
-      centerX: Math.round(n.x),
-      centerY: Math.round(n.y),
-    };
-  });
+  const newPositions = nodes.map((n) => ({
+    centerX: Math.round(n.x),
+    centerY: Math.round(n.y),
+  }));
 
-  if (mapRef.current) {
-    mapRef.current.style.width = `${Math.round(maxAbsX * 2)}px`;
-    mapRef.current.style.height = `${Math.round(maxAbsY * 2)}px`;
-  }
-
-  // Build subtle constellation edges (connect each node to its 2 closest neighbors)
-  const edgeSet = new Set();
   const edges = [];
-  for (let i = 0; i < newPositions.length; i++) {
-    const dists = [];
-    for (let j = 0; j < newPositions.length; j++) {
-      if (i === j) continue;
-      const d = Math.hypot(
-        newPositions[i].centerX - newPositions[j].centerX,
-        newPositions[i].centerY - newPositions[j].centerY
-      );
-      if (d < 420) dists.push({ j, d });
+  if (layoutMode === 'trail') {
+    // Sequential stepping-stone trail edges
+    for (let i = 0; i < newPositions.length - 1; i++) {
+      edges.push([i, i + 1]);
     }
-    dists
-      .sort((a, b) => a.d - b.d)
-      .slice(0, 2)
-      .forEach(({ j }) => {
-        const key = i < j ? `${i}-${j}` : `${j}-${i}`;
-        if (!edgeSet.has(key)) {
-          edgeSet.add(key);
-          edges.push([i, j]);
-        }
-      });
+  } else {
+    // Subtle constellation mesh (connect each node to its 2 closest neighbors)
+    const edgeSet = new Set();
+    for (let i = 0; i < newPositions.length; i++) {
+      const dists = [];
+      for (let j = 0; j < newPositions.length; j++) {
+        if (i === j) continue;
+        const d = Math.hypot(
+          newPositions[i].centerX - newPositions[j].centerX,
+          newPositions[i].centerY - newPositions[j].centerY
+        );
+        if (d < 440) dists.push({ j, d });
+      }
+      dists
+        .sort((a, b) => a.d - b.d)
+        .slice(0, 2)
+        .forEach(({ j }) => {
+          const key = i < j ? `${i}-${j}` : `${j}-${i}`;
+          if (!edgeSet.has(key)) {
+            edgeSet.add(key);
+            edges.push([i, j]);
+          }
+        });
+    }
   }
 
   return { positions: newPositions, wordDimensions: newWordDimensions, edges };
@@ -123,8 +144,8 @@ export function calculateZoom(zoomDelta, currentZoom, zoomMin, zoomMax) {
 }
 
 export function calculatePan(deltaX, deltaY, currentOffset, mapRect) {
-  const halfW = Math.max((mapRect?.width || 1200) * 0.55, 500);
-  const halfH = Math.max((mapRect?.height || 900) * 0.55, 400);
+  const halfW = Math.max((mapRect?.width || 1200) * 0.58, 520);
+  const halfH = Math.max((mapRect?.height || 900) * 0.58, 440);
 
   return {
     x: Math.max(-halfW, Math.min(halfW, currentOffset.x + deltaX)),

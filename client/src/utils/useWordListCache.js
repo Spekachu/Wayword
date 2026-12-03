@@ -2,15 +2,30 @@ import { useState, useEffect, useCallback } from 'react';
 
 const cache = new Map();
 
-const generateCacheKey = (language, learningLanguage, cefrLevel, partOfSpeech) =>
-  `${language}-${learningLanguage}-${cefrLevel}-${partOfSpeech}`;
+const generateCacheKey = (
+  language,
+  learningLanguage,
+  cefrLevel,
+  partOfSpeech,
+  browseMode,
+  selectedTheme,
+  themeTier,
+  layoutMode
+) =>
+  `${language}-${learningLanguage}-${browseMode}-${
+    browseMode === 'theme' ? `${selectedTheme}-${themeTier}` : `${cefrLevel}-${partOfSpeech}`
+  }-${layoutMode}`;
 
 const useWordListCache = (
   fetchFunction,
   language,
   learningLanguage,
   cefrLevel,
-  partOfSpeech
+  partOfSpeech,
+  browseMode = 'grammar',
+  selectedTheme = 'kitchen',
+  themeTier = 'all',
+  layoutMode = 'island'
 ) => {
   const [data, setData] = useState([]);
   const [positions, setPositions] = useState([]);
@@ -19,9 +34,19 @@ const useWordListCache = (
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  const cacheKey = generateCacheKey(
+    language,
+    learningLanguage,
+    cefrLevel,
+    partOfSpeech,
+    browseMode,
+    selectedTheme,
+    themeTier,
+    layoutMode
+  );
+
   useEffect(() => {
     let active = true;
-    const cacheKey = generateCacheKey(language, learningLanguage, cefrLevel, partOfSpeech);
     const existing = cache.get(cacheKey);
 
     if (existing) {
@@ -42,7 +67,11 @@ const useWordListCache = (
           language,
           learningLanguage,
           cefrLevel,
-          partOfSpeech
+          partOfSpeech,
+          browseMode,
+          selectedTheme,
+          themeTier,
+          layoutMode
         );
         if (!active) return;
 
@@ -68,11 +97,21 @@ const useWordListCache = (
     return () => {
       active = false;
     };
-  }, [language, learningLanguage, cefrLevel, partOfSpeech, fetchFunction]);
+  }, [
+    cacheKey,
+    language,
+    learningLanguage,
+    cefrLevel,
+    partOfSpeech,
+    browseMode,
+    selectedTheme,
+    themeTier,
+    layoutMode,
+    fetchFunction,
+  ]);
 
   const updatePositionsAndDimensions = useCallback(
     (newPositions, newWordDimensions, newEdges = []) => {
-      const cacheKey = generateCacheKey(language, learningLanguage, cefrLevel, partOfSpeech);
       const cachedData = cache.get(cacheKey);
 
       const positionsChanged =
@@ -92,7 +131,7 @@ const useWordListCache = (
         setEdges(newEdges);
       }
     },
-    [language, learningLanguage, cefrLevel, partOfSpeech, positions, wordDimensions]
+    [cacheKey, positions, wordDimensions]
   );
 
   return {

@@ -1,5 +1,51 @@
 import allWords from '../data/words.json';
 
+export const THEMES = [
+  { id: 'kitchen', icon: '🍳', accent: 'from-amber-400 to-orange-500' },
+  { id: 'travel', icon: '✈️', accent: 'from-sky-400 to-indigo-500' },
+  { id: 'home', icon: '🏠', accent: 'from-rose-400 to-pink-500' },
+  { id: 'office', icon: '💼', accent: 'from-indigo-400 to-violet-500' },
+  { id: 'tech', icon: '💻', accent: 'from-cyan-400 to-blue-500' },
+  { id: 'shopping', icon: '🛍️', accent: 'from-emerald-400 to-teal-500' },
+  { id: 'family', icon: '👨‍👩‍👦', accent: 'from-pink-400 to-rose-500' },
+  { id: 'nature', icon: '🌲', accent: 'from-lime-400 to-emerald-500' },
+  { id: 'feelings', icon: '💬', accent: 'from-fuchsia-400 to-purple-500' },
+  { id: 'ideas', icon: '🧠', accent: 'from-violet-400 to-amber-400' },
+];
+
+// Fast O(1) lookup index by word_id
+const rawWordById = new Map();
+for (const w of allWords) {
+  rawWordById.set(w.word_id, w);
+}
+
+function getEffectiveTarget(sourceLanguage, targetLanguage) {
+  if (sourceLanguage !== targetLanguage) return targetLanguage;
+  return sourceLanguage === 'en' ? 'de' : 'en';
+}
+
+function resolveRelatedSummary(relatedIds, sourceLanguage, targetLanguage) {
+  if (!relatedIds?.length) return [];
+  const resolved = [];
+  for (const rid of relatedIds) {
+    const rw = rawWordById.get(rid);
+    if (!rw) continue;
+    const src = rw.words_translations.find((t) => t.language_code === sourceLanguage);
+    const tgt = rw.words_translations.find((t) => t.language_code === targetLanguage);
+    if (!src?.translation || !tgt?.translation) continue;
+    resolved.push({
+      id: rw.word_id,
+      level: rw.level,
+      partOfSpeech: rw.part_of_speech,
+      themes: rw.themes || [],
+      cluster: rw.cluster || '',
+      sourceText: src.translation,
+      targetText: tgt.translation,
+    });
+  }
+  return resolved;
+}
+
 function formatWordGroup(group, sourceLanguage, targetLanguage) {
   const highestRankedWord = group.reduce((highest, current) => {
     const currentTarget = current.words_translations.find(
@@ -40,21 +86,29 @@ function formatWordGroup(group, sourceLanguage, targetLanguage) {
       allLanguageMap[t.language_code] = {
         translation: t.translation,
         literal_translation: t.literal_translation,
+        example: t.example || null,
       };
     }
   });
+
+  const relatedIds = highestRankedWord.related_ids || [];
 
   return {
     id: highestRankedWord.word_id,
     partOfSpeech: highestRankedWord.part_of_speech,
     level: highestRankedWord.level,
     frequencyScore: highestRankedWord.frequency_score || 50,
+    themes: highestRankedWord.themes || [],
+    cluster: highestRankedWord.cluster || '',
+    relatedIds,
+    relatedWords: resolveRelatedSummary(relatedIds, sourceLanguage, targetLanguage),
     allLanguages: allLanguageMap,
     translations: {
       source: {
         languageCode: sourceLanguage,
         translation: sourceTranslation?.translation || '',
         literal_translation: sourceTranslation?.literal_translation || null,
+        example: sourceTranslation?.example || null,
         translationRank: sourceTranslation?.translation_rank || 1,
         alternateTranslations,
       },
@@ -62,29 +116,89 @@ function formatWordGroup(group, sourceLanguage, targetLanguage) {
         languageCode: targetLanguage,
         translation: targetTranslation?.translation || '',
         literal_translation: targetTranslation?.literal_translation || null,
+        example: targetTranslation?.example || null,
         translationRank: targetTranslation?.translation_rank || 1,
       },
     },
   };
 }
 
+/**
+ * Greedy semantic nearest-neighbor chain so adjacent words along a Constellation Trail
+ * share semantic clusters, related_ids, and themes!
+ */
+export function orderBySemanticChain(words) {
+  if (!words || words.length <= 2) return words || [];
+  const remaining = [...words];
+  const ordered = [remaining.shift()];
+
+  while (remaining.length > 0) {
+    const curr = ordered[ordered.length - 1];
+    const currRel = new Set(curr.relatedIds || []);
+    const currThemes = new Set(curr.themes || []);
+
+    let bestIdx = 0;
+    let bestScore = -Infinity;
+
+    for (let i = 0; i < remaining.length; i++) {
+      const cand = remaining[i];
+      let score = 0;
+      if (currRel.has(cand.id) || (cand.relatedIds || []).includes(curr.id)) {
+        score += 110;
+      }
+      if (curr.cluster && curr.cluster === cand.cluster) {
+        score += 55;
+      }
+      if (cand.themes?.length) {
+        for (const th of cand.themes) {
+          if (currThemes.has(th)) score += 18;
+        }
+      }
+      if (cand.level === curr.level) score += 8;
+      score += (cand.frequencyScore || 50) * 0.08;
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestIdx = i;
+      }
+    }
+
+    ordered.push(remaining.splice(bestIdx, 1)[0]);
+  }
+
+  return ordered;
+}
+
+function matchesTier(level, themeTier) {
+  if (!themeTier || themeTier === 'all') return true;
+  if (themeTier === 'starter') return level === 'a1' || level === 'a2';
+  if (themeTier === 'mid') return level === 'b1' || level === 'b2';
+  if (themeTier === 'advanced') return level === 'c1' || level === 'c2';
+  return true;
+}
+
 export const fetchWords = async (
   sourceLanguage = 'en',
   targetLanguage = 'de',
   cefrLevel = 'a1',
-  partOfSpeech = 'verb'
+  partOfSpeech = 'verb',
+  browseMode = 'grammar',
+  selectedTheme = 'kitchen',
+  themeTier = 'all',
+  layoutMode = 'island'
 ) => {
-  const effectiveTarget =
-    sourceLanguage === targetLanguage
-      ? sourceLanguage === 'en'
-        ? 'de'
-        : 'en'
-      : targetLanguage;
+  const effectiveTarget = getEffectiveTarget(sourceLanguage, targetLanguage);
 
   const filtered = allWords.filter((word) => {
-    if (word.level !== cefrLevel || word.part_of_speech !== partOfSpeech) {
-      return false;
+    if (browseMode === 'theme') {
+      if (!word.themes?.includes(selectedTheme)) return false;
+      if (!matchesTier(word.level, themeTier)) return false;
+    } else {
+      if (word.level !== cefrLevel || word.part_of_speech !== partOfSpeech) {
+        return false;
+      }
     }
+
     const hasSource = word.words_translations.some(
       (t) => t.language_code === sourceLanguage && t.translation
     );
@@ -99,28 +213,41 @@ export const fetchWords = async (
       (t) => t.language_code === effectiveTarget
     );
     if (targetObj?.translation) {
-      const key = targetObj.translation.toLowerCase();
+      const key = `${word.part_of_speech}:${targetObj.translation.toLowerCase()}`;
       if (!acc[key]) acc[key] = [];
       acc[key].push(word);
     }
     return acc;
   }, {});
 
-  return Object.values(grouped)
+  let formatted = Object.values(grouped)
     .map((group) => formatWordGroup(group, sourceLanguage, effectiveTarget))
     .sort((a, b) => b.frequencyScore - a.frequencyScore);
+
+  // Keep 'all' view on huge abstract themes comfortable & responsive (~88 words max)
+  if (browseMode === 'theme' && themeTier === 'all' && formatted.length > 88) {
+    formatted = formatted.slice(0, 88);
+  }
+
+  if (layoutMode === 'trail') {
+    return orderBySemanticChain(formatted);
+  }
+
+  return formatted;
+};
+
+export const getWordById = (wordId, sourceLanguage = 'en', targetLanguage = 'de') => {
+  const raw = rawWordById.get(wordId);
+  if (!raw) return null;
+  const effectiveTarget = getEffectiveTarget(sourceLanguage, targetLanguage);
+  return formatWordGroup([raw], sourceLanguage, effectiveTarget);
 };
 
 export const searchAllWords = (query, sourceLanguage = 'en', targetLanguage = 'de', limit = 12) => {
   const trimmed = (query || '').trim().toLowerCase();
   if (!trimmed) return [];
 
-  const effectiveTarget =
-    sourceLanguage === targetLanguage
-      ? sourceLanguage === 'en'
-        ? 'de'
-        : 'en'
-      : targetLanguage;
+  const effectiveTarget = getEffectiveTarget(sourceLanguage, targetLanguage);
 
   const matches = [];
   for (const word of allWords) {
@@ -139,6 +266,7 @@ export const searchAllWords = (query, sourceLanguage = 'en', targetLanguage = 'd
         id: word.word_id,
         level: word.level,
         partOfSpeech: word.part_of_speech,
+        themes: word.themes || [],
         sourceText: src.translation,
         targetText: tgt.translation,
         literalText: tgt.literal_translation || src.literal_translation || null,
@@ -159,16 +287,28 @@ export const searchAllWords = (query, sourceLanguage = 'en', targetLanguage = 'd
 export const getDatasetStats = () => {
   const bucketCounts = {};
   const bucketIds = {};
+  const themeCounts = {};
+  const themeIds = {};
+
   for (const w of allWords) {
     const key = `${w.level}-${w.part_of_speech}`;
     bucketCounts[key] = (bucketCounts[key] || 0) + 1;
     if (!bucketIds[key]) bucketIds[key] = [];
     bucketIds[key].push(w.word_id);
+
+    for (const th of w.themes || []) {
+      themeCounts[th] = (themeCounts[th] || 0) + 1;
+      if (!themeIds[th]) themeIds[th] = [];
+      themeIds[th].push(w.word_id);
+    }
   }
+
   return {
     totalWords: allWords.length,
     allWords,
     bucketCounts,
     bucketIds,
+    themeCounts,
+    themeIds,
   };
 };
