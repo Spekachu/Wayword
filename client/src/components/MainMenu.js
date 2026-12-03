@@ -10,7 +10,6 @@ import {
   FaCompass,
   FaFire,
   FaXmark,
-  FaSliders,
 } from 'react-icons/fa6';
 
 const LANGUAGES = [
@@ -61,7 +60,7 @@ export const MainMenu = () => {
 
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const searchRef = useRef(null);
 
   const searchResults = query.trim()
@@ -103,7 +102,7 @@ export const MainMenu = () => {
   const handleSelectSearchResult = (item) => {
     setQuery('');
     setSearchOpen(false);
-    setMobileFiltersOpen(false);
+    setMobileSearchOpen(false);
     setBrowseMode('grammar');
     if (cefrLevel !== item.level) set_cefrLevel(item.level);
     if (partOfSpeech !== item.partOfSpeech) set_partOfSpeech(item.partOfSpeech);
@@ -125,10 +124,11 @@ export const MainMenu = () => {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-30 bg-gradient-to-r from-[#3a1d28]/85 via-[#6e3f4d]/75 to-[#2d1929]/85 backdrop-blur-xl border-b border-[#c58b99]/30 shadow-lg shadow-black/25 pt-[env(safe-area-inset-top)]">
-      <div className="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+    <header className="fixed top-0 left-0 right-0 z-30 bg-gradient-to-r from-[#3a1d28]/90 via-[#6e3f4d]/80 to-[#2d1929]/90 backdrop-blur-xl border-b border-[#c58b99]/30 shadow-lg shadow-black/25 pt-[env(safe-area-inset-top)]">
+      {/* Row 1: Brand, Map/Atlas, Desktop Search, Language Pair, Explore/Quiz */}
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-5 h-13 sm:h-14 py-2 flex items-center justify-between gap-1.5 sm:gap-2">
         {/* Brand + Route Switcher */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           <Link
             to="/"
             className="inline-flex items-center gap-2 font-extrabold tracking-tight text-white text-base sm:text-lg"
@@ -141,31 +141,33 @@ export const MainMenu = () => {
             </span>
           </Link>
 
-          <nav className="flex items-center bg-white/5 border border-white/10 rounded-xl p-0.5 text-xs font-semibold">
+          <nav className="flex items-center bg-white/5 border border-white/10 rounded-xl p-0.5 text-[11px] sm:text-xs font-semibold">
             <Link
               to="/"
-              className={`px-2.5 py-1 rounded-lg transition-colors ${
+              className={`px-2 sm:px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap ${
                 isMapRoute
                   ? 'bg-white text-slate-950 shadow-sm'
-                  : 'text-slate-300 hover:text-white'
+                  : 'text-slate-200 hover:text-white'
               }`}
             >
-              {t('menu.map')}
+              <span className="sm:hidden">Map</span>
+              <span className="hidden sm:inline">{t('menu.map')}</span>
             </Link>
             <Link
               to="/atlas"
-              className={`px-2.5 py-1 rounded-lg transition-colors ${
+              className={`px-2 sm:px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap ${
                 location.pathname === '/atlas'
                   ? 'bg-white text-slate-950 shadow-sm'
-                  : 'text-slate-300 hover:text-white'
+                  : 'text-slate-200 hover:text-white'
               }`}
             >
-              {t('menu.atlas')}
+              <span className="sm:hidden">Atlas</span>
+              <span className="hidden sm:inline">{t('menu.atlas')}</span>
             </Link>
           </nav>
         </div>
 
-        {/* Search Input */}
+        {/* Desktop Search Input */}
         <div ref={searchRef} className="relative flex-1 max-w-xs hidden md:block">
           <div className="relative flex items-center">
             <FaMagnifyingGlass className="absolute left-3 text-slate-400 text-xs pointer-events-none" />
@@ -221,14 +223,14 @@ export const MainMenu = () => {
           )}
         </div>
 
-        {/* Language Pair + Explore/Quiz Mode */}
-        <div className="flex items-center gap-2">
-          <div className="flex items-center bg-white/10 border border-white/15 rounded-xl px-1.5 py-1 text-xs">
+        {/* Language Pair + Explore/Quiz + Mobile Search */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center bg-white/10 border border-white/15 rounded-xl px-1 sm:px-1.5 py-1 text-[11px] sm:text-xs">
             <select
               aria-label="Native language"
               value={userLanguage}
               onChange={(e) => handleLanguageChange(e.target.value, true)}
-              className="bg-transparent text-white font-semibold focus:outline-none cursor-pointer pr-1"
+              className="bg-transparent text-white font-semibold focus:outline-none cursor-pointer pr-0.5 sm:pr-1"
             >
               {LANGUAGES.map((l) => (
                 <option key={l.code} value={l.code} className="bg-slate-900 text-white">
@@ -241,9 +243,9 @@ export const MainMenu = () => {
               type="button"
               onClick={swapLanguages}
               title="Swap languages"
-              className="mx-1 p-1 rounded-md text-indigo-300 hover:text-white hover:bg-white/10 transition-colors"
+              className="mx-0.5 sm:mx-1 p-1 rounded-md text-indigo-300 hover:text-white hover:bg-white/10 transition-colors"
             >
-              <FaArrowRightArrowLeft className="text-[11px]" />
+              <FaArrowRightArrowLeft className="text-[10px] sm:text-[11px]" />
             </button>
 
             <select
@@ -260,6 +262,7 @@ export const MainMenu = () => {
             </select>
           </div>
 
+          {/* Desktop Explore/Quiz toggle */}
           {isMapRoute && (
             <div className="hidden sm:flex items-center bg-white/10 border border-white/15 rounded-xl p-0.5 text-xs font-semibold">
               <button
@@ -293,93 +296,106 @@ export const MainMenu = () => {
             </div>
           )}
 
+          {/* Mobile Quick Quiz + Search Toggle */}
           {isMapRoute && (
-            <button
-              type="button"
-              onClick={() => setMobileFiltersOpen((v) => !v)}
-              aria-label="Toggle filters"
-              className={`lg:hidden p-2 rounded-xl border text-xs transition-colors ${
-                mobileFiltersOpen
-                  ? 'bg-white text-slate-950 border-white'
-                  : 'bg-white/10 text-white border-white/15'
-              }`}
-            >
-              <FaSliders />
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Sub-bar: Mode Switch (CEFR Levels vs Situational Themes) + Corresponding Filter Pills */}
-      {isMapRoute && (
-        <div
-          className={`${
-            mobileFiltersOpen ? 'block' : 'hidden lg:block'
-          } border-t border-white/10 bg-[#27141f]/75`}
-        >
-          <div className="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
-            {/* Mobile search + quiz switch */}
-            <div className="w-full flex sm:hidden items-center justify-between gap-2 pb-1">
-              <div className="relative flex-1">
-                <FaMagnifyingGlass className="absolute left-2.5 top-2.5 text-slate-400 text-xs" />
-                <input
-                  type="text"
-                  value={query}
-                  onKeyDown={handleSearchKeyDown}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    setSearchOpen(true);
-                  }}
-                  placeholder={t('menu.searchPlaceholder')}
-                  className="w-full pl-7 pr-3 py-1.5 rounded-lg bg-white/10 border border-white/15 text-xs text-white placeholder-slate-400"
-                />
-              </div>
+            <div className="flex md:hidden items-center gap-1">
               <button
                 type="button"
                 onClick={() =>
                   setInteractionMode(interactionMode === 'explore' ? 'quiz' : 'explore')
                 }
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 ${
+                aria-label="Toggle Quiz Mode"
+                title="Toggle Quiz Mode"
+                className={`sm:hidden px-2 py-1.5 rounded-xl border text-xs font-bold transition-colors ${
                   interactionMode === 'quiz'
-                    ? 'bg-amber-400 text-slate-950'
-                    : 'bg-white/10 text-white border border-white/15'
+                    ? 'bg-amber-400 text-slate-950 border-amber-300'
+                    : 'bg-white/10 text-white border-white/15'
                 }`}
               >
-                {interactionMode === 'quiz' ? `🎯 Quiz (${quizStats.streak}🔥)` : '🎯 Quiz'}
+                🎯
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileSearchOpen((v) => !v)}
+                aria-label="Search words"
+                className={`p-2 rounded-xl border text-xs transition-colors ${
+                  mobileSearchOpen
+                    ? 'bg-white text-slate-950 border-white'
+                    : 'bg-white/10 text-white border-white/15'
+                }`}
+              >
+                {mobileSearchOpen ? <FaXmark /> : <FaMagnifyingGlass />}
               </button>
             </div>
+          )}
+        </div>
+      </div>
 
-            {mobileFiltersOpen && searchResults.length > 0 && query && (
-              <div className="w-full md:hidden bg-[#1e111b] border border-white/15 rounded-xl overflow-hidden mb-1 max-h-56 overflow-y-auto">
-                {searchResults.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handleSelectSearchResult(item)}
-                    className="w-full px-3 py-2 text-left hover:bg-white/10 flex items-center justify-between text-xs border-b border-white/5 last:border-0"
-                  >
-                    <span className="truncate text-white font-semibold">
-                      {item.targetText}{' '}
-                      <span className="text-slate-400 font-normal">· {item.sourceText}</span>
-                    </span>
-                    <span className="text-[10px] uppercase text-rose-200 ml-2 shrink-0">
-                      {item.level} {item.partOfSpeech}
-                    </span>
-                  </button>
-                ))}
-              </div>
+      {/* Collapsible Mobile Search Input */}
+      {isMapRoute && mobileSearchOpen && (
+        <div className="md:hidden border-t border-white/10 bg-[#22111b]/95 px-3 py-2 space-y-2">
+          <div className="relative flex items-center">
+            <FaMagnifyingGlass className="absolute left-3 text-slate-400 text-xs pointer-events-none" />
+            <input
+              type="text"
+              autoFocus
+              value={query}
+              onKeyDown={handleSearchKeyDown}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setSearchOpen(true);
+              }}
+              placeholder={t('menu.searchPlaceholder')}
+              className="w-full pl-8 pr-8 py-2 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-300/70"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                className="absolute right-2.5 text-slate-300 hover:text-white"
+              >
+                <FaXmark className="text-xs" />
+              </button>
             )}
+          </div>
 
-            {/* Left side: CEFR vs Situational Themes Switch + Primary Pills */}
-            <div className="flex items-center gap-2 flex-wrap">
-              <div className="flex items-center bg-black/25 border border-white/15 rounded-lg p-0.5 text-[11px] font-bold">
+          {searchResults.length > 0 && query && (
+            <div className="bg-[#150d1e] border border-white/15 rounded-xl overflow-hidden max-h-56 overflow-y-auto touch-pan-y">
+              {searchResults.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleSelectSearchResult(item)}
+                  className="w-full px-3 py-2.5 text-left hover:bg-white/10 flex items-center justify-between text-xs border-b border-white/5 last:border-0"
+                >
+                  <span className="truncate text-white font-semibold">
+                    {item.targetText}{' '}
+                    <span className="text-slate-400 font-normal">· {item.sourceText}</span>
+                  </span>
+                  <span className="text-[10px] uppercase text-rose-200 ml-2 shrink-0">
+                    {item.level} · {item.partOfSpeech}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Always-visible Sub-bar (Mobile horizontal touch-scroll rails + Desktop flex row) */}
+      {isMapRoute && (
+        <div className="border-t border-white/10 bg-[#27141f]/80">
+          <div className="max-w-7xl mx-auto px-2.5 sm:px-5 py-1.5 sm:py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-1.5 sm:gap-2">
+            {/* Primary Rail: CEFR|Themes switch + Levels OR Theme pills */}
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar touch-pan-x pb-0.5 lg:pb-0">
+              <div className="flex items-center bg-black/30 border border-white/15 rounded-lg p-0.5 text-[11px] font-bold shrink-0">
                 <button
                   type="button"
                   onClick={() => {
                     setBrowseMode('grammar');
                     resetContentWindow();
                   }}
-                  className={`px-2 py-0.5 rounded-md transition-colors ${
+                  className={`px-2 py-0.5 rounded-md transition-colors whitespace-nowrap ${
                     browseMode === 'grammar'
                       ? 'bg-[#8a5663] text-white'
                       : 'text-rose-200/80 hover:text-white'
@@ -393,7 +409,7 @@ export const MainMenu = () => {
                     setBrowseMode('theme');
                     resetContentWindow();
                   }}
-                  className={`px-2 py-0.5 rounded-md transition-colors ${
+                  className={`px-2 py-0.5 rounded-md transition-colors whitespace-nowrap ${
                     browseMode === 'theme'
                       ? 'bg-amber-400 text-slate-950'
                       : 'text-rose-200/80 hover:text-white'
@@ -404,7 +420,7 @@ export const MainMenu = () => {
               </div>
 
               {browseMode === 'grammar' ? (
-                <div className="flex items-center gap-1 flex-wrap">
+                <div className="flex items-center gap-1 shrink-0">
                   {LEVELS.map((lvl) => {
                     const active = cefrLevel === lvl;
                     return (
@@ -415,7 +431,7 @@ export const MainMenu = () => {
                           set_cefrLevel(lvl);
                           resetContentWindow();
                         }}
-                        className={`px-2.5 py-0.5 rounded-lg text-xs font-bold uppercase transition-all ${
+                        className={`px-2.5 py-1 sm:py-0.5 rounded-lg text-xs font-bold uppercase transition-all shrink-0 ${
                           active
                             ? 'bg-gradient-to-r from-[#a86475] to-[#8a5663] text-white shadow-sm border border-rose-200/40'
                             : 'bg-white/5 text-slate-200 hover:bg-white/15 hover:text-white'
@@ -427,7 +443,7 @@ export const MainMenu = () => {
                   })}
                 </div>
               ) : (
-                <div className="flex items-center gap-1 flex-wrap">
+                <div className="flex items-center gap-1 shrink-0">
                   {THEMES.map((th) => {
                     const active = selectedTheme === th.id;
                     return (
@@ -438,7 +454,7 @@ export const MainMenu = () => {
                           setSelectedTheme(th.id);
                           resetContentWindow();
                         }}
-                        className={`px-2.5 py-0.5 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1 ${
+                        className={`px-2.5 py-1 sm:py-0.5 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1 shrink-0 whitespace-nowrap ${
                           active
                             ? 'bg-white text-slate-950 shadow-sm font-bold'
                             : 'bg-white/5 text-slate-200 hover:bg-white/15 hover:text-white'
@@ -453,9 +469,9 @@ export const MainMenu = () => {
               )}
             </div>
 
-            {/* Right side: POS Pills (in CEFR mode) or Tier Filter Pills (in Theme mode) */}
+            {/* Secondary Rail: POS Pills (CEFR mode) or Tier Pills (Theme mode) */}
             {browseMode === 'grammar' ? (
-              <div className="flex items-center gap-1 flex-wrap">
+              <div className="flex items-center gap-1 overflow-x-auto no-scrollbar touch-pan-x shrink-0">
                 {POS_LIST.map((pos) => {
                   const active = partOfSpeech === pos;
                   return (
@@ -466,10 +482,10 @@ export const MainMenu = () => {
                         set_partOfSpeech(pos);
                         resetContentWindow();
                       }}
-                      className={`px-3 py-0.5 rounded-lg text-xs font-semibold transition-all ${
+                      className={`px-3 py-1 sm:py-0.5 rounded-lg text-xs font-semibold transition-all shrink-0 whitespace-nowrap ${
                         active
                           ? 'bg-white text-slate-950 shadow-sm'
-                          : 'bg-white/5 text-slate-300 hover:bg-white/15 hover:text-white'
+                          : 'bg-white/5 text-slate-200 hover:bg-white/15 hover:text-white'
                       }`}
                     >
                       {t(`partOfSpeech.${pos}`)}
@@ -478,7 +494,7 @@ export const MainMenu = () => {
                 })}
               </div>
             ) : (
-              <div className="flex items-center gap-1 flex-wrap">
+              <div className="flex items-center gap-1 overflow-x-auto no-scrollbar touch-pan-x shrink-0">
                 {THEME_TIERS.map((tier) => {
                   const active = themeTier === tier.id;
                   return (
@@ -489,10 +505,10 @@ export const MainMenu = () => {
                         setThemeTier(tier.id);
                         resetContentWindow();
                       }}
-                      className={`px-2.5 py-0.5 rounded-lg text-[11px] font-bold transition-all ${
+                      className={`px-2.5 py-1 sm:py-0.5 rounded-lg text-[11px] font-bold transition-all shrink-0 whitespace-nowrap ${
                         active
                           ? 'bg-gradient-to-r from-[#a86475] to-[#8a5663] text-white border border-rose-200/40'
-                          : 'bg-white/5 text-slate-300 hover:bg-white/15 hover:text-white'
+                          : 'bg-white/5 text-slate-200 hover:bg-white/15 hover:text-white'
                       }`}
                     >
                       {tier.label}

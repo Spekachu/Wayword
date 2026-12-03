@@ -75,9 +75,6 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
     word.translations.source?.literal_translation
   );
 
-  const clickStartRef = useRef(0);
-  const clickThreshold = 240;
-
   const computePinAnchor = useCallback(() => {
     const w = dimensions.width || 140;
     const h = dimensions.height || 50;
@@ -183,27 +180,37 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
     updateUserWordAssociation,
   ]);
 
-  const handleMouseDown = () => {
-    clickStartRef.current = Date.now();
-  };
-  const handleMouseUp = () => {
-    if (
-      clickStartRef.current &&
-      Date.now() - clickStartRef.current < clickThreshold &&
-      !isDragging
-    ) {
-      handleWordClick();
-    }
-    clickStartRef.current = 0;
+  const pointerStartRef = useRef({ time: 0, x: 0, y: 0 });
+
+  const handlePointerDown = (e) => {
+    pointerStartRef.current = {
+      time: Date.now(),
+      x: e.clientX,
+      y: e.clientY,
+    };
   };
 
-  const handleWordHover = () => {
+  const handlePointerUp = (e) => {
+    const start = pointerStartRef.current;
+    if (start.time) {
+      const elapsed = Date.now() - start.time;
+      const moved = Math.hypot(e.clientX - start.x, e.clientY - start.y);
+      if (elapsed < 320 && moved < 12 && !isDragging) {
+        handleWordClick();
+      }
+    }
+    pointerStartRef.current = { time: 0, x: 0, y: 0 };
+  };
+
+  const handleWordHover = (e) => {
+    if (e.pointerType === 'touch') return;
     setIsHovering(true);
     holdHoverPinPosition();
     setHoverPinPosition(computePinAnchor());
   };
 
-  const handleWordHoverEnd = () => {
+  const handleWordHoverEnd = (e) => {
+    if (e.pointerType === 'touch') return;
     setIsHovering(false);
     resetHoverPinPosition();
   };
@@ -226,10 +233,10 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
 
       <div
         ref={ref}
-        onMouseDown={handleMouseDown}
-        onMouseUp={handleMouseUp}
-        onMouseEnter={handleWordHover}
-        onMouseLeave={handleWordHoverEnd}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onPointerEnter={handleWordHover}
+        onPointerLeave={handleWordHoverEnd}
         className={`word select-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full px-5 py-2 whitespace-nowrap font-bold tracking-tight transition-all ${
           fadeStage > 0 ? 'duration-1000' : 'duration-500'
         } ${

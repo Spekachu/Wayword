@@ -108,6 +108,9 @@ const WordMap = () => {
       onWheel: ({ delta: [, dy] }) => {
         handleZoom(-dy * 0.001);
       },
+      onPinch: ({ delta: [dScale] }) => {
+        handleZoom(dScale * 0.45);
+      },
       onDragStart: () => {
         setDragStartTime(performance.now());
       },
