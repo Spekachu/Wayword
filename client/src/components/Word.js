@@ -1,4 +1,4 @@
-import { forwardRef, useContext, useEffect, useState, useCallback } from 'react';
+import { forwardRef, useContext, useEffect, useRef, useCallback } from 'react';
 import { AppContext } from '../contexts/AppContext';
 import { useAuth } from '../contexts/AuthContext';
 import { WordMapContext } from '../contexts/WordMapContext';
@@ -40,8 +40,8 @@ const Word = forwardRef(({ word, position, dimensions }, ref) => {
     word.translations.source?.literal_translation
   );
 
-  const [clickStartTime, setClickStartTime] = useState(null);
-  const clickThreshold = 220;
+  const clickStartRef = useRef(0);
+  const clickThreshold = 240;
 
   const handleWordClick = useCallback(() => {
     setShowEmojiPicker(false);
@@ -126,12 +126,18 @@ const Word = forwardRef(({ word, position, dimensions }, ref) => {
     updateUserWordAssociation,
   ]);
 
-  const handleMouseDown = () => setClickStartTime(Date.now());
+  const handleMouseDown = () => {
+    clickStartRef.current = Date.now();
+  };
   const handleMouseUp = () => {
-    if (clickStartTime && Date.now() - clickStartTime < clickThreshold && !isDragging) {
+    if (
+      clickStartRef.current &&
+      Date.now() - clickStartRef.current < clickThreshold &&
+      !isDragging
+    ) {
       handleWordClick();
     }
-    setClickStartTime(null);
+    clickStartRef.current = 0;
   };
 
   const hasCustomHighlight = highlight && highlight !== '#ffffff';

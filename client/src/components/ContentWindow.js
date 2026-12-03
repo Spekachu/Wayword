@@ -215,7 +215,7 @@ const ContentWindow = () => {
             type="button"
             onClick={closeCard}
             aria-label="Close card"
-            className="p-1.5 rounded-full bg-white/8 text-slate-300 hover:text-white hover:bg-white/15 transition-colors"
+            className="p-1.5 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/15 transition-colors"
           >
             <FaXmark className="text-sm" />
           </button>
@@ -244,7 +244,7 @@ const ContentWindow = () => {
                 type="button"
                 onClick={() => playPronunciation(targetText, userLearningLanguage, 0.68)}
                 title={`${t('card.slow')} (0.7x)`}
-                className="px-2.5 py-1.5 rounded-xl bg-white/8 hover:bg-white/15 border border-white/12 text-xs font-semibold text-slate-200 transition-colors"
+                className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/12 text-xs font-semibold text-slate-200 transition-colors"
               >
                 🐢
               </button>

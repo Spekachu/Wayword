@@ -152,7 +152,7 @@ export const MainMenu = () => {
                 setSearchOpen(true);
               }}
               placeholder={t('menu.searchPlaceholder')}
-              className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-white/8 border border-white/12 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-indigo-400/70 focus:bg-white/12 transition-colors"
+              className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-indigo-400/70 focus:bg-white/12 transition-colors"
             />
             {query && (
               <button
@@ -196,7 +196,7 @@ export const MainMenu = () => {
 
         {/* Language Pair + Explore/Quiz Mode */}
         <div className="flex items-center gap-2">
-          <div className="flex items-center bg-white/8 border border-white/12 rounded-xl px-1.5 py-1 text-xs">
+          <div className="flex items-center bg-white/10 border border-white/15 rounded-xl px-1.5 py-1 text-xs">
             <select
               aria-label="Native language"
               value={userLanguage}
@@ -234,7 +234,7 @@ export const MainMenu = () => {
           </div>
 
           {isMapRoute && (
-            <div className="hidden sm:flex items-center bg-white/8 border border-white/12 rounded-xl p-0.5 text-xs font-semibold">
+            <div className="hidden sm:flex items-center bg-white/10 border border-white/15 rounded-xl p-0.5 text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => setInteractionMode('explore')}
@@ -274,7 +274,7 @@ export const MainMenu = () => {
               className={`lg:hidden p-2 rounded-xl border text-xs transition-colors ${
                 mobileFiltersOpen
                   ? 'bg-white text-slate-950 border-white'
-                  : 'bg-white/8 text-white border-white/12'
+                  : 'bg-white/10 text-white border-white/12'
               }`}
             >
               <FaSliders />
@@ -303,7 +303,7 @@ export const MainMenu = () => {
                     setSearchOpen(true);
                   }}
                   placeholder={t('menu.searchPlaceholder')}
-                  className="w-full pl-7 pr-3 py-1.5 rounded-lg bg-white/8 border border-white/15 text-xs text-white placeholder-slate-400"
+                  className="w-full pl-7 pr-3 py-1.5 rounded-lg bg-white/10 border border-white/15 text-xs text-white placeholder-slate-400"
                 />
               </div>
               <button
