@@ -224,9 +224,10 @@ export const fetchWords = async (
     .map((group) => formatWordGroup(group, sourceLanguage, effectiveTarget))
     .sort((a, b) => b.frequencyScore - a.frequencyScore);
 
-  // Keep 'all' view on huge abstract themes comfortable & responsive (~88 words max)
-  if (browseMode === 'theme' && themeTier === 'all' && formatted.length > 88) {
-    formatted = formatted.slice(0, 88);
+  // Keep any single constellation canvas crisp & 60 FPS (~120 pills max per view)
+  const maxOnCanvas = 120;
+  if (formatted.length > maxOnCanvas) {
+    formatted = formatted.slice(0, maxOnCanvas);
   }
 
   if (layoutMode === 'trail') {

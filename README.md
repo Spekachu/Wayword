@@ -10,7 +10,7 @@ Instead of drilling flat flashcards, learners wander visually from word to conne
 
 ## Key Features
 
-- **1,085+ Curated Words & Expressions (6,510+ Translations):** Spanning **CEFR A1–C2** across **Verbs, Nouns, Adjectives, and Everyday Phrases**, covering ~80–85% of core conversational vocabulary.
+- **2,530+ Curated Words & Expressions (15,180+ Translations):** Spanning **CEFR A1–C2** across **Verbs, Nouns, Adjectives, and Everyday Phrases**, covering ~90% of everyday conversational & written comprehension.
 - **10 Situational & Themed Worlds:** Browse either by grammatical level (`A1–C2 × POS`) or by real-life context (`🍳 Kitchen`, `✈️ Travel`, `🏠 Home`, `💼 Office`, `💻 Tech`, `🛍️ Shopping`, `👨‍👩‍👦 Family`, `🌲 Nature`, `💬 Feelings`, `🧠 Ideas`) with tier filters (`All`, `A1–A2`, `B1–B2`, `C1–C2`).
 - **Dual Constellation Layouts (`✦ Island` & `〰️ Path`):**
   - **Island Mode:** Tight, collision-free elliptical golden-angle clusters.

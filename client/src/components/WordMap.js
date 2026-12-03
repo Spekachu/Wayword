@@ -246,11 +246,37 @@ const WordMap = () => {
   useEffect(() => {
     if (!focusWordId || !wordList?.length || !positions?.length) return;
     const idx = wordList.findIndex((w) => w.id === focusWordId);
-    if (idx === -1 || !positions[idx]) return;
+    if (idx !== -1 && positions[idx]) {
+      selectWordAtIndex(idx, true);
+      setFocusWordId(null);
+      return;
+    }
 
-    selectWordAtIndex(idx, true);
+    // If the searched word is beyond the top-120 canvas slice, open its card directly
+    const { getWordById } = require('../api/fetchWords');
+    const directWord = getWordById(focusWordId, userLanguage, userLearningLanguage);
+    if (directWord) {
+      const assoc = userWordAssociations[directWord.id];
+      setSelectedSticker(assoc?.emoji || '');
+      setSelectedHighlight(assoc?.highlightColor || '#ffffff');
+      setSelectedWord(directWord);
+      setActiveContent(true);
+    }
     setFocusWordId(null);
-  }, [focusWordId, wordList, positions, selectWordAtIndex, setFocusWordId]);
+  }, [
+    focusWordId,
+    wordList,
+    positions,
+    selectWordAtIndex,
+    setFocusWordId,
+    userLanguage,
+    userLearningLanguage,
+    userWordAssociations,
+    setSelectedSticker,
+    setSelectedHighlight,
+    setSelectedWord,
+    setActiveContent,
+  ]);
 
   // Directional Arrow Key Navigation across the Word Map!
   useEffect(() => {
