@@ -1,214 +1,400 @@
-import React, { useState, useContext } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import React, { useState, useContext, useRef, useEffect } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AppContext } from '../contexts/AppContext';
-import { useTranslation } from 'react-i18next';
-import { FaArrowRightArrowLeft, FaBars } from "react-icons/fa6";
-import { ImFilter } from "react-icons/im";
 import { useAuth } from '../contexts/AuthContext';
-import { GrMapLocation } from "react-icons/gr";
-import { IoPersonCircle } from "react-icons/io5";
+import { useTranslation } from 'react-i18next';
+import { searchAllWords } from '../api/fetchWords';
+import {
+  FaArrowRightArrowLeft,
+  FaMagnifyingGlass,
+  FaCompass,
+  FaFire,
+  FaXmark,
+  FaSliders,
+} from 'react-icons/fa6';
+
+const LANGUAGES = [
+  { code: 'en', flag: '🇬🇧', short: 'EN' },
+  { code: 'de', flag: '🇦🇹', short: 'DE' },
+  { code: 'fr', flag: '🇫🇷', short: 'FR' },
+  { code: 'es', flag: '🇪🇸', short: 'ES' },
+  { code: 'it', flag: '🇮🇹', short: 'IT' },
+  { code: 'pt', flag: '🇵🇹', short: 'PT' },
+];
+
+const LEVELS = ['a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
+const POS_LIST = ['verb', 'noun', 'adjective', 'phrase'];
 
 export const MainMenu = () => {
-	const { isLoggedIn, isDemoMode, logout } = useAuth();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const location = useLocation();
-  const isWordMapRoute = location.pathname === '/map';
-	
-  const [showMobileMenu, setShowMobileMenu] = useState(false);
-  const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const navigate = useNavigate();
+  const { quizStats } = useAuth();
+  const isMapRoute = location.pathname === '/' || location.pathname === '/map';
 
   const {
-    partOfSpeech, set_partOfSpeech,
-    cefrLevel, set_cefrLevel,
-    userLanguage, set_userLanguage,
-    userLearningLanguage, set_userLearningLanguage,
-    setActiveContent,
-    setShowEmojiPicker,
-    setShowHighlightPicker
+    partOfSpeech,
+    set_partOfSpeech,
+    cefrLevel,
+    set_cefrLevel,
+    userLanguage,
+    set_userLanguage,
+    userLearningLanguage,
+    set_userLearningLanguage,
+    interactionMode,
+    setInteractionMode,
+    setFocusWordId,
+    resetContentWindow,
   } = useContext(AppContext);
 
-  const handleLanguageChange = (language, isUserLanguage) => {
-    if (isUserLanguage) {
-      set_userLanguage(language);
-      i18n.changeLanguage(language);
+  const [query, setQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const searchRef = useRef(null);
+
+  const searchResults = query.trim()
+    ? searchAllWords(query, userLanguage, userLearningLanguage, 10)
+    : [];
+
+  useEffect(() => {
+    const onClickOutside = (e) => {
+      if (searchRef.current && !searchRef.current.contains(e.target)) {
+        setSearchOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onClickOutside);
+    return () => document.removeEventListener('mousedown', onClickOutside);
+  }, []);
+
+  const handleLanguageChange = (lang, isNative) => {
+    if (isNative) {
+      if (lang === userLearningLanguage) {
+        set_userLearningLanguage(userLanguage);
+      }
+      set_userLanguage(lang);
     } else {
-      set_userLearningLanguage(language);
+      if (lang === userLanguage) {
+        set_userLanguage(userLearningLanguage);
+      }
+      set_userLearningLanguage(lang);
     }
     resetContentWindow();
-    closeMobileFilters();
   };
 
-  const switchLanguages = () => {
-    const temp = userLanguage;
+  const swapLanguages = () => {
+    const prevSource = userLanguage;
     set_userLanguage(userLearningLanguage);
-    i18n.changeLanguage(userLearningLanguage);
-    set_userLearningLanguage(temp);
+    set_userLearningLanguage(prevSource);
     resetContentWindow();
-    closeMobileFilters();
   };
 
-  const handleLevelChange = (level) => {
-    set_cefrLevel(level);
-    resetContentWindow();
-    closeMobileFilters();
+  const handleSelectSearchResult = (item) => {
+    setQuery('');
+    setSearchOpen(false);
+    setMobileFiltersOpen(false);
+    if (cefrLevel !== item.level) set_cefrLevel(item.level);
+    if (partOfSpeech !== item.partOfSpeech) set_partOfSpeech(item.partOfSpeech);
+    if (!isMapRoute) navigate('/');
+    setTimeout(() => {
+      setFocusWordId(item.id);
+    }, 60);
   };
-
-  const handlePartOfSpeechChange = (pos) => {
-    set_partOfSpeech(pos);
-    resetContentWindow();
-    closeMobileFilters();
-  };
-
-  const resetContentWindow = () => {
-    setActiveContent(false);
-    setShowEmojiPicker(false);
-    setShowHighlightPicker(false);
-  };
-
-  const closeMobileMenu = () => {
-    setShowMobileMenu(false);
-  };
-
-  const closeMobileFilters = () => {
-    setShowMobileFilters(false);
-  };
-
-	const menuLinks = () => (
-    <div className={`${showMobileMenu ? 'flex justify-center flex-wrap w-full pt-4 order-last' : 'hidden'} lg:flex items-center lg:order-1 lg:flex-row lg:w-auto lg:py-0`}>
-      <Link to="/" className="text-white hover:text-orange-300 mr-4 py-2" onClick={closeMobileMenu}>{t('menu.home')}</Link>
-      <Link to="/map" className="text-white hover:text-orange-300 mr-4 py-2" onClick={closeMobileMenu}>{t('menu.wordMap')}</Link>
-      {isDemoMode ? (
-        <span
-          className="text-xs font-semibold uppercase tracking-wider bg-white/15 text-orange-200 border border-white/30 rounded-full px-3 py-1 mr-4 my-1"
-          title="Single-session Demo Mode: progress is saved locally in your browser"
-        >
-          Demo Mode
-        </span>
-      ) : (
-        <>
-          {!isLoggedIn && (
-            <>
-              <Link to="/register" className="text-white hover:text-orange-300 mr-4 py-2" onClick={closeMobileMenu}>{t('menu.register')}</Link>
-              <Link to="/login" className="text-white hover:text-orange-300 mr-4 py-2" onClick={closeMobileMenu}>{t('menu.login')}</Link>
-            </>
-          )}
-          {isLoggedIn && (
-            <>
-              <Link to="/profile" className="text-white hover:text-orange-300 mr-4 py-2" onClick={closeMobileMenu}>{t('menu.profile')}</Link>
-              <button onClick={() => { logout(); closeMobileMenu(); }} className="text-white hover:text-orange-300 py-2">{t('menu.logout')}</button>
-            </>
-          )}
-        </>
-      )}
-    </div>
-  );
-
-	const filters = () => (
-		<div className={`${showMobileFilters ? 'flex justify-center flex-wrap w-full pt-4 pb-3 order-last' : 'hidden'} gap-2 md:flex items-center md:order-1 md:ml-auto md:mr-4 lg:mr-0 lg:ml-0 lg:order-3 md:flex-row md:w-auto md:py-0`}>
-				<div className='flex items-center'>
-					<select
-						value={userLanguage}
-						onChange={(e) => handleLanguageChange(e.target.value, true)}
-						className="bg-transparent text-white border border-white rounded p-1"
-					>
-						<option className='text-black' value="en">{t('languages.en')}</option>
-						<option className='text-black' value="de">{t('languages.de')}</option>
-						<option className='text-black' value="fr">{t('languages.fr')}</option>
-						<option className='text-black' value="es">{t('languages.es')}</option>
-					</select>
-
-					<FaArrowRightArrowLeft 
-						className="mx-2 cursor-pointer"
-						onClick={switchLanguages} 
-					/>
-
-					<select
-						value={userLearningLanguage}
-						onChange={(e) => handleLanguageChange(e.target.value, false)}
-						className="bg-transparent text-white border border-white rounded p-1"
-					>
-						<option className='text-black' value="en">{t('languages.en')}</option>
-						<option className='text-black' value="de">{t('languages.de')}</option>
-						<option className='text-black' value="fr">{t('languages.fr')}</option>
-						<option className='text-black' value="es">{t('languages.es')}</option>
-					</select>
-				</div>
-				{isWordMapRoute && (
-					<div className='flex items-center gap-2'>
-						<select
-							value={cefrLevel}
-						onChange={(e) => handleLevelChange(e.target.value)}
-						className="bg-transparent text-white border border-white rounded p-1"
-						>
-							<option className='text-black' value="a1">A1</option>
-							<option className='text-black' value="a2">A2</option>
-							<option className='text-black' value="b1">B1</option>
-							<option className='text-black' value="b2">B2</option>
-							<option className='text-black' value="c1">C1</option>
-							<option className='text-black' value="c2">C2</option>
-						</select>
-
-						<select
-							value={partOfSpeech}
-							onChange={(e) => handlePartOfSpeechChange(e.target.value)}
-							className="bg-transparent text-white border border-white rounded p-1"
-						>
-							<option className='text-black' value="adjective">{t('partOfSpeech.adjective_other')}</option>
-							<option className='text-black' value="noun">{t('partOfSpeech.noun_other')}</option>
-							<option className='text-black' value="verb">{t('partOfSpeech.verb_other')}</option>
-						</select>
-					</div>
-				)}
-			</div>
-	);
 
   return (
-    <div id="MainMenu" className="fixed text-white pb-2 pt-[calc(env(safe-area-inset-top)+0.5rem)] pr-[calc(env(safe-area-inset-right)+0.5rem)] pl-[calc(env(safe-area-inset-left)+0.5rem)] top-0 flex items-center justify-center w-full backdrop-blur-xl bg-[#8a5663] bg-opacity-50 border-b border-white z-10">
-			<div className='flex items-center justify-between w-full max-w-screen-xl flex-wrap lg:flex-nowrap'>
-				{/* this is the main menu links */}
-				{menuLinks()}
+    <header className="fixed top-0 left-0 right-0 z-30 bg-[#080c1d]/80 backdrop-blur-xl border-b border-white/10 pt-[env(safe-area-inset-top)]">
+      <div className="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+        {/* Brand + Route Switcher */}
+        <div className="flex items-center gap-3 shrink-0">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 font-extrabold tracking-tight text-white text-base sm:text-lg"
+          >
+            <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-md shadow-indigo-500/25">
+              <FaCompass className="text-white text-sm" />
+            </span>
+            <span className="hidden sm:inline">Word Wanderer</span>
+          </Link>
 
-				{/* this is the logo/branding for the menu nav */}
-				
-				<Link to="/" className="order-1 lg:order-2 lg:m-auto">
-					<h2 className="text-2xl lg:text-3xl font-pacifico text-nowrap inline-flex items-center">Word Wanderer <GrMapLocation className="ml-2" /></h2>
-				</Link>
+          <nav className="flex items-center bg-white/5 border border-white/10 rounded-xl p-0.5 text-xs font-semibold">
+            <Link
+              to="/"
+              className={`px-2.5 py-1 rounded-lg transition-colors ${
+                isMapRoute
+                  ? 'bg-white text-slate-950 shadow-sm'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              {t('menu.map')}
+            </Link>
+            <Link
+              to="/atlas"
+              className={`px-2.5 py-1 rounded-lg transition-colors ${
+                location.pathname === '/atlas'
+                  ? 'bg-white text-slate-950 shadow-sm'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              {t('menu.atlas')}
+            </Link>
+          </nav>
+        </div>
 
-				{/* this is the language selector and filters for the word map */}
-				{filters()}
-				<div className='flex items-center order-2'>
-					{isLoggedIn && (
-						<Link 
-							className={`text-3xl p-1 mr-2 rounded-md lg:hidden transition-colors text-white hover:text-rose-950 hover:bg-white`} 
-							to="/profile"
-						>
-							<IoPersonCircle />
-						</Link>
-						
-					)}
-					{!isLoggedIn && (
-						<Link 
-							className={`text-3xl p-1 mr-2 rounded-md lg:hidden transition-colors text-white hover:text-rose-950 hover:bg-white`} 
-							to="/login"
-						>
-							<IoPersonCircle />
-						</Link>
-						
-					)}
-					<button 
-						className={`text-2xl mr-2 p-2 rounded-md md:hidden transition-colors hover:text-rose-950 hover:bg-white ${showMobileFilters ? 'text-rose-950 bg-white' : ''}`} 
-						onClick={() => setShowMobileFilters(!showMobileFilters)}
-					>
-						<ImFilter />
-					</button>
-					<button 
-						className={`text-2xl p-2 rounded-md lg:hidden transition-colors hover:text-rose-950 hover:bg-white ${showMobileMenu ? 'text-rose-950 bg-white' : ''}`} 
-						onClick={() => setShowMobileMenu(!showMobileMenu)}
-					>
-						<FaBars />
-					</button>
-				</div>
-			</div>
-    </div>
+        {/* Search Input */}
+        <div ref={searchRef} className="relative flex-1 max-w-xs hidden md:block">
+          <div className="relative flex items-center">
+            <FaMagnifyingGlass className="absolute left-3 text-slate-400 text-xs pointer-events-none" />
+            <input
+              type="text"
+              value={query}
+              onFocus={() => setSearchOpen(true)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setSearchOpen(true);
+              }}
+              placeholder={t('menu.searchPlaceholder')}
+              className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-white/8 border border-white/12 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-indigo-400/70 focus:bg-white/12 transition-colors"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                className="absolute right-2.5 text-slate-400 hover:text-white"
+              >
+                <FaXmark className="text-xs" />
+              </button>
+            )}
+          </div>
+
+          {searchOpen && searchResults.length > 0 && (
+            <div className="absolute left-0 right-0 mt-1.5 bg-[#0f152d]/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-2xl overflow-hidden z-50 max-h-80 overflow-y-auto">
+              {searchResults.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleSelectSearchResult(item)}
+                  className="w-full px-3.5 py-2.5 text-left hover:bg-white/10 transition-colors flex items-center justify-between gap-2 border-b border-white/5 last:border-0"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-white truncate">
+                      {item.targetText}
+                      <span className="font-normal text-slate-300"> · {item.sourceText}</span>
+                    </p>
+                    {item.literalText && (
+                      <p className="text-[11px] text-amber-300/90 truncate">
+                        lit. “{item.literalText}”
+                      </p>
+                    )}
+                  </div>
+                  <span className="shrink-0 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-indigo-500/25 text-indigo-200 border border-indigo-400/30">
+                    {item.level} · {item.partOfSpeech}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Language Pair + Explore/Quiz Mode */}
+        <div className="flex items-center gap-2">
+          <div className="flex items-center bg-white/8 border border-white/12 rounded-xl px-1.5 py-1 text-xs">
+            <select
+              aria-label="Native language"
+              value={userLanguage}
+              onChange={(e) => handleLanguageChange(e.target.value, true)}
+              className="bg-transparent text-white font-semibold focus:outline-none cursor-pointer pr-1"
+            >
+              {LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code} className="bg-slate-900 text-white">
+                  {l.flag} {l.short}
+                </option>
+              ))}
+            </select>
+
+            <button
+              type="button"
+              onClick={swapLanguages}
+              title="Swap languages"
+              className="mx-1 p-1 rounded-md text-indigo-300 hover:text-white hover:bg-white/10 transition-colors"
+            >
+              <FaArrowRightArrowLeft className="text-[11px]" />
+            </button>
+
+            <select
+              aria-label="Target language"
+              value={userLearningLanguage}
+              onChange={(e) => handleLanguageChange(e.target.value, false)}
+              className="bg-transparent text-amber-300 font-bold focus:outline-none cursor-pointer pl-0.5"
+            >
+              {LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code} className="bg-slate-900 text-white">
+                  {l.flag} {l.short}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {isMapRoute && (
+            <div className="hidden sm:flex items-center bg-white/8 border border-white/12 rounded-xl p-0.5 text-xs font-semibold">
+              <button
+                type="button"
+                onClick={() => setInteractionMode('explore')}
+                className={`px-2.5 py-1 rounded-lg transition-colors ${
+                  interactionMode === 'explore'
+                    ? 'bg-indigo-500 text-white shadow-sm'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                {t('menu.explore')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setInteractionMode('quiz')}
+                className={`px-2.5 py-1 rounded-lg transition-colors inline-flex items-center gap-1 ${
+                  interactionMode === 'quiz'
+                    ? 'bg-amber-400 text-slate-950 shadow-sm font-bold'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                🎯 {t('menu.quiz')}
+                {quizStats.streak > 0 && (
+                  <span className="inline-flex items-center gap-0.5 text-[11px] font-extrabold text-orange-600 bg-white/90 px-1.5 rounded-full">
+                    <FaFire className="text-[10px]" />
+                    {quizStats.streak}
+                  </span>
+                )}
+              </button>
+            </div>
+          )}
+
+          {isMapRoute && (
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen((v) => !v)}
+              aria-label="Toggle filters"
+              className={`lg:hidden p-2 rounded-xl border text-xs transition-colors ${
+                mobileFiltersOpen
+                  ? 'bg-white text-slate-950 border-white'
+                  : 'bg-white/8 text-white border-white/12'
+              }`}
+            >
+              <FaSliders />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Sub-bar: CEFR Levels + Parts of Speech (Always visible on desktop Map, toggleable on mobile) */}
+      {isMapRoute && (
+        <div
+          className={`${
+            mobileFiltersOpen ? 'block' : 'hidden lg:block'
+          } border-t border-white/8 bg-[#0b1026]/75`}
+        >
+          <div className="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+            {/* Mobile search + quiz switch */}
+            <div className="w-full flex sm:hidden items-center justify-between gap-2 pb-1">
+              <div className="relative flex-1">
+                <FaMagnifyingGlass className="absolute left-2.5 top-2.5 text-slate-400 text-xs" />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setSearchOpen(true);
+                  }}
+                  placeholder={t('menu.searchPlaceholder')}
+                  className="w-full pl-7 pr-3 py-1.5 rounded-lg bg-white/8 border border-white/15 text-xs text-white placeholder-slate-400"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setInteractionMode(interactionMode === 'explore' ? 'quiz' : 'explore')
+                }
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 ${
+                  interactionMode === 'quiz'
+                    ? 'bg-amber-400 text-slate-950'
+                    : 'bg-white/10 text-white border border-white/15'
+                }`}
+              >
+                {interactionMode === 'quiz' ? `🎯 Quiz (${quizStats.streak}🔥)` : '🎯 Quiz'}
+              </button>
+            </div>
+
+            {mobileFiltersOpen && searchResults.length > 0 && query && (
+              <div className="w-full md:hidden bg-[#0f152d] border border-white/15 rounded-xl overflow-hidden mb-1 max-h-56 overflow-y-auto">
+                {searchResults.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleSelectSearchResult(item)}
+                    className="w-full px-3 py-2 text-left hover:bg-white/10 flex items-center justify-between text-xs border-b border-white/5 last:border-0"
+                  >
+                    <span className="truncate text-white font-semibold">
+                      {item.targetText}{' '}
+                      <span className="text-slate-400 font-normal">· {item.sourceText}</span>
+                    </span>
+                    <span className="text-[10px] uppercase text-indigo-300 ml-2 shrink-0">
+                      {item.level} {item.partOfSpeech}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* CEFR Pills */}
+            <div className="flex items-center gap-1 flex-wrap">
+              <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mr-1">
+                CEFR
+              </span>
+              {LEVELS.map((lvl) => {
+                const active = cefrLevel === lvl;
+                return (
+                  <button
+                    key={lvl}
+                    type="button"
+                    onClick={() => {
+                      set_cefrLevel(lvl);
+                      resetContentWindow();
+                    }}
+                    className={`px-2.5 py-0.5 rounded-lg text-xs font-bold uppercase transition-all ${
+                      active
+                        ? 'bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-sm shadow-indigo-500/30'
+                        : 'bg-white/5 text-slate-300 hover:bg-white/12 hover:text-white'
+                    }`}
+                  >
+                    {lvl}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Part of Speech Pills */}
+            <div className="flex items-center gap-1 flex-wrap">
+              {POS_LIST.map((pos) => {
+                const active = partOfSpeech === pos;
+                return (
+                  <button
+                    key={pos}
+                    type="button"
+                    onClick={() => {
+                      set_partOfSpeech(pos);
+                      resetContentWindow();
+                    }}
+                    className={`px-3 py-0.5 rounded-lg text-xs font-semibold transition-all ${
+                      active
+                        ? 'bg-white text-slate-950 shadow-sm'
+                        : 'bg-white/5 text-slate-300 hover:bg-white/12 hover:text-white'
+                    }`}
+                  >
+                    {t(`partOfSpeech.${pos}`)}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+    </header>
   );
 };

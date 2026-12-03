@@ -3,49 +3,33 @@
 @tailwind utilities;
 
 @layer base {
-  h1 {
-    @apply text-2xl;
+  html,
+  body,
+  #root {
+    min-height: 100dvh;
+    background-color: #090d1e;
+    color: #f8fafc;
+    font-family: 'Inter', 'Nunito', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
-  h2 {
-    @apply text-xl;
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
   }
-	::-webkit-scrollbar {
-		width: 0px;
-		background: transparent; /* make scrollbar transparent */
-		position: fixed;
-		right:0;
-		height:100dvh;
-		top:0;
-	}
-	
-	.animate-gradient::before,
-	.animate-gradient::after {
-		content: '';
-		position: fixed;
-		left: min(-50vw, -50dvh);
-		top: min(-50vw, -50dvh);
-		width: max(200vw, 200dvh);
-		height: auto;
-		aspect-ratio: 1 / 1;
-		background-size: cover;
-		background-position: center;
-		z-index: -1;
-		transform-origin: center;
-	}
-	
-	.animate-gradient::before {
-		background-image: linear-gradient(to bottom right, hsl(0, 23%, 42%), hsl(251, 33%, 42%));
-		animation: gradient 10s linear infinite;
-	}
-	
-	.animate-gradient::after {
-		background-image: linear-gradient(to top right, hsl(36, 23%, 51%), hsl(313, 38%, 54%));
-		animation: gradient 10s linear infinite reverse 5s;
-	}
-	
-	@keyframes gradient {
-		0% { opacity: 1; rotate: 0deg; }
-		50% { opacity: .25; rotate: 180deg; }
-		100% { opacity: 1; rotate: 360deg; }
-	}
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 9999px;
+  }
+}
+
+.celestial-backdrop {
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 15%, rgba(99, 102, 241, 0.24), transparent 60%),
+    radial-gradient(ellipse 70% 55% at 82% 78%, rgba(236, 72, 153, 0.20), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 50% 50%, rgba(20, 184, 166, 0.12), transparent 65%),
+    linear-gradient(160deg, #070b19 0%, #111633 52%, #19122e 100%);
 }

@@ -2,199 +2,316 @@ import React, { useEffect, useState, useRef, useCallback, useContext } from 'rea
 import Word from './Word';
 import { AppContext } from '../contexts/AppContext';
 import { WordMapContext } from '../contexts/WordMapContext';
-import useDebounce from '../utils/useDebounce';
-import { useNotification } from '../contexts/NotificationContext';
 import { useAuth } from '../contexts/AuthContext';
 import { fetchWords } from '../api/fetchWords';
-import { fetchUserWordAssociations } from '../api/fetchUserWordAssociations';
 import { useAnimationFrame } from '../hooks/useAnimationFrame';
 import { useGesture } from '@use-gesture/react';
-import Slider from '@mui/material/Slider';
-import MapPin from './MapPin';
-import HoverMapPin from './HoverMapPin';
 import useWordListCache from '../utils/useWordListCache';
-import { calculateWordPositions, calculateZoom, calculatePan } from '../utils/wordMapCalculations';
+import {
+  calculateWordPositions,
+  calculateZoom,
+  calculatePan,
+} from '../utils/wordMapCalculations';
+import { FaPlus, FaMinus, FaCrosshairs } from 'react-icons/fa6';
 
 const WordMap = () => {
-	const { addNotification } = useNotification();
-	const { getAuthHeaders, accessToken, setAccessToken, isLoggedIn, setUserWordAssociations, checkAuth } = useAuth();
-	const { 
-		isDragging, 
-		setIsDragging, 
-		partOfSpeech,
-		cefrLevel,
-		relatedContext,
-		userLanguage,
-		userLearningLanguage,
-		zoomLevel, setZoomLevel	
-	} = useContext(AppContext);
-	const { panOffset, setPanOffset } = useContext(WordMapContext);
-	const wordRefs = useRef([]); // To store references to word elements
-	const mapRef = useRef(null); // Reference to the word map container
-	const zoomMin = 0.5;
-	const zoomMax = 1;
-	const [dragStartTime, setDragStartTime] = useState(null);
-	const dragThreshold = 100; // milliseconds
+  const { userWordAssociations, updateUserWordAssociation } = useAuth();
+  const {
+    isDragging,
+    setIsDragging,
+    partOfSpeech,
+    cefrLevel,
+    userLanguage,
+    userLearningLanguage,
+    zoomLevel,
+    setZoomLevel,
+    focusWordId,
+    setFocusWordId,
+    setSelectedWord,
+    setActiveContent,
+    setSelectedSticker,
+    setSelectedHighlight,
+  } = useContext(AppContext);
 
-	const debouncedPartOfSpeech = useDebounce(partOfSpeech, 300);
-	const debouncedCefrLevel = useDebounce(cefrLevel, 300);
-	const debouncedUserLanguage = useDebounce(userLanguage, 300);
-	const debouncedUserLearningLanguage = useDebounce(userLearningLanguage, 300);
+  const { panOffset, setPanOffset, recenterMap, setCurrentWordList } =
+    useContext(WordMapContext);
 
-	const { 
-		data: wordList, 
-		positions,
-		wordDimensions,
-		updatePositionsAndDimensions,
-		isLoading, 
-		error 
-	} = useWordListCache(
-		fetchWords,
-		debouncedUserLanguage,
-		debouncedUserLearningLanguage,
-		debouncedCefrLevel,
-		debouncedPartOfSpeech,
-		addNotification
-	);
+  const wordRefs = useRef([]);
+  const mapRef = useRef(null);
+  const zoomMin = 0.45;
+  const zoomMax = 1.25;
+  const [dragStartTime, setDragStartTime] = useState(null);
+  const dragThreshold = 90;
 
-	const queueUpdate = useAnimationFrame();
+  const {
+    data: wordList,
+    positions,
+    wordDimensions,
+    edges,
+    updatePositionsAndDimensions,
+    isLoading,
+    error,
+  } = useWordListCache(
+    fetchWords,
+    userLanguage,
+    userLearningLanguage,
+    cefrLevel,
+    partOfSpeech
+  );
 
-	const bind = useGesture({
-		onWheel: ({ delta: [, dy] }) => {
-			handleZoom(-dy * 0.001);
-		},
-		onDragStart: () => {
-			setDragStartTime(performance.now());
-		},
-		onDrag: ({ delta: [dx, dy], movement: [mx, my], timeStamp }) => {
-			if (dragStartTime && timeStamp - dragStartTime > dragThreshold) {
-				setIsDragging(true);
-			}
-			handlePan(dx, dy);
-		},
-		onDragEnd: () => {
-			setIsDragging(false);
-			setDragStartTime(null);
-		},
-	}, {
-		eventOptions: { passive: false }
-	});
+  useEffect(() => {
+    setCurrentWordList(wordList || []);
+  }, [wordList, setCurrentWordList]);
 
-	const handleZoom = useCallback((zoomDelta) => {
-		queueUpdate(() => {
-			const newZoomLevel = calculateZoom(zoomDelta, zoomLevel, zoomMin, zoomMax);
-			setZoomLevel(newZoomLevel);
-		});
-	}, [zoomLevel, queueUpdate]);
+  // Recenter smoothly when constellation changes (unless flying to a searched word)
+  useEffect(() => {
+    if (!focusWordId) {
+      setPanOffset({ x: 0, y: 0 });
+    }
+  }, [cefrLevel, partOfSpeech, userLanguage, userLearningLanguage]); // eslint-disable-line react-hooks/exhaustive-deps
 
-	const handlePan = useCallback((deltaX, deltaY) => {
-		queueUpdate(() => {
-			if (!mapRef.current) return;
-			const mapRect = mapRef.current.getBoundingClientRect();
-			const newOffset = calculatePan(deltaX, deltaY, panOffset, mapRect);
-			setPanOffset(newOffset);
-		});
-	}, [panOffset, queueUpdate]);
+  const queueUpdate = useAnimationFrame();
 
-	useEffect(() => {
-		const getUserWordAssociations = async () => {
-			try {
-				const data = await fetchUserWordAssociations(
-					addNotification, getAuthHeaders, setAccessToken
-				);
-				setUserWordAssociations(data);
-			} catch (err) {
-				setUserWordAssociations({});
-				console.log("ERROR getting user word associations", err);
-			}
-		};
-		if (isLoggedIn) {
-			getUserWordAssociations();
-		}
-	}, [isLoggedIn, wordList]);
+  const bind = useGesture(
+    {
+      onWheel: ({ delta: [, dy] }) => {
+        handleZoom(-dy * 0.001);
+      },
+      onDragStart: () => {
+        setDragStartTime(performance.now());
+      },
+      onDrag: ({ delta: [dx, dy], timeStamp }) => {
+        if (dragStartTime && timeStamp - dragStartTime > dragThreshold) {
+          setIsDragging(true);
+        }
+        handlePan(dx, dy);
+      },
+      onDragEnd: () => {
+        setIsDragging(false);
+        setDragStartTime(null);
+      },
+    },
+    {
+      eventOptions: { passive: false },
+    }
+  );
 
-	useEffect(() => {
-		if (!wordList?.length || !mapRef.current) return;
+  const handleZoom = useCallback(
+    (zoomDelta) => {
+      queueUpdate(() => {
+        const nextZoom = calculateZoom(zoomDelta, zoomLevel, zoomMin, zoomMax);
+        setZoomLevel(nextZoom);
+      });
+    },
+    [zoomLevel, queueUpdate, setZoomLevel]
+  );
 
-		const { positions: newPositions, wordDimensions: newWordDimensions } = calculateWordPositions(wordList, wordRefs, mapRef);
+  const handlePan = useCallback(
+    (deltaX, deltaY) => {
+      queueUpdate(() => {
+        if (!mapRef.current) return;
+        const mapRect = mapRef.current.getBoundingClientRect();
+        const newOffset = calculatePan(deltaX, deltaY, panOffset, mapRect);
+        setPanOffset(newOffset);
+      });
+    },
+    [panOffset, queueUpdate, setPanOffset]
+  );
 
-		if (newPositions.length && newWordDimensions.length) {
-			updatePositionsAndDimensions(newPositions, newWordDimensions);
-		}
-		if (wordList.length && newPositions.length && mapRef.current) {
-			mapRef.current.classList.add("loaded");
-		}
-	}, [wordList, updatePositionsAndDimensions]);
-	
-	if (error) {
-		return <div>Error: {error}</div>;
-	}
+  useEffect(() => {
+    if (!wordList?.length || !mapRef.current) return;
+    wordRefs.current = wordRefs.current.slice(0, wordList.length);
 
-	const handleSliderChange = (event, newValue) => {
-		setZoomLevel(newValue);
-	};
+    const frame = requestAnimationFrame(() => {
+      if (!mapRef.current) return;
+      const {
+        positions: newPositions,
+        wordDimensions: newWordDimensions,
+        edges: newEdges,
+      } = calculateWordPositions(wordList, wordRefs, mapRef);
 
-	const renderContent = () => {
-		if (isLoading) {
-			return (
-				<div className="absolute inset-0 flex items-center justify-center">
-					<div className="relative w-24 h-24">
-						<div className="inset-4 absolute w-16 h-16 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
-						<div className="inset-0 absolute w-24 h-24 border-4 border-white border-l-transparent rounded-full animate-[spin_1.5s_linear_infinite]"></div>
-					</div>
-				</div>
-			);
-		}
+      if (newPositions.length) {
+        updatePositionsAndDimensions(newPositions, newWordDimensions, newEdges);
+      }
+    });
 
-		return (
-			<div className="absolute left-1/2 top-1/2 transform-gpu -translate-x-1/2 -translate-y-1/2">
-				<div ref={mapRef} className='will-change-transform' 
-				style={{
-					transform: `translate3d(${panOffset.x}px, ${panOffset.y}px, 0) scale(${zoomLevel})`,
-					transition: isDragging ? 'none' : 'transform 0.5s ease-out',
-				}}>
-					{wordList?.map((word, index) => (
-						<Word
-							key={word.id}
-							index={index}
-							word={word}
-							position={positions[index] || { centerX: 0, centerY: 0 }}
-							dimensions={wordDimensions[index] || { width: 0, height: 0 }}
-							ref={(el) => (wordRefs.current[index] = el)}
-						/>
-					))}
-					<HoverMapPin />
-					<MapPin />
-				</div>
-			</div>
-		);
-	};
+    return () => cancelAnimationFrame(frame);
+  }, [wordList, updatePositionsAndDimensions]);
 
-	return (
-		<>
-			<div 
-				className={`word-map text-white w-full h-dvh overflow-hidden fixed top-0 left-0 touch-none`}
-				style={{
-					cursor: isDragging ? 'grabbing' : 'grab',
-				}}
-				{...bind()}
-			>
-				{renderContent()}
-			</div>
-			<div className="fixed right-2 top-[calc(4rem+env(safe-area-inset-top))] w-36 backdrop-blur-sm bg-[#8a5663] bg-opacity-50 rounded-full h-4 flex items-center justify-center px-2">
-				<Slider
-					value={zoomLevel}
-					min={zoomMin}
-					max={zoomMax}
-					step={0.01}
-					onChange={handleSliderChange}
-					aria-labelledby="zoom-slider"
-					size="small"
-					color="white"
-				/>
-			</div>
-		</>
-	);
+  // Fly to searched or quiz-advanced word once positions are computed
+  useEffect(() => {
+    if (!focusWordId || !wordList?.length || !positions?.length) return;
+    const idx = wordList.findIndex((w) => w.id === focusWordId);
+    if (idx === -1 || !positions[idx]) return;
+
+    const targetWord = wordList[idx];
+    const pos = positions[idx];
+    setPanOffset({
+      x: Math.round(-pos.centerX * zoomLevel),
+      y: Math.round(-pos.centerY * zoomLevel),
+    });
+
+    const assoc = userWordAssociations[targetWord.id];
+    const sticker = assoc?.emoji || '';
+    const highlight = assoc?.highlightColor || '#ffffff';
+    if (!assoc?.languageCodes?.includes(userLearningLanguage)) {
+      updateUserWordAssociation(
+        targetWord.id,
+        sticker,
+        highlight,
+        userLearningLanguage
+      );
+    }
+
+    setSelectedSticker(sticker);
+    setSelectedHighlight(highlight);
+    setSelectedWord(targetWord);
+    setActiveContent(true);
+    setFocusWordId(null);
+  }, [
+    focusWordId,
+    wordList,
+    positions,
+    zoomLevel,
+    userWordAssociations,
+    userLearningLanguage,
+    setPanOffset,
+    setSelectedSticker,
+    setSelectedHighlight,
+    setSelectedWord,
+    setActiveContent,
+    setFocusWordId,
+    updateUserWordAssociation,
+  ]);
+
+  if (error) {
+    return (
+      <div className="fixed inset-0 flex items-center justify-center text-rose-300">
+        Error: {error}
+      </div>
+    );
+  }
+
+  const totalCount = wordList?.length || 0;
+  const discoveredCount = (wordList || []).filter((w) =>
+    userWordAssociations[w.id]?.languageCodes?.includes(userLearningLanguage)
+  ).length;
+  const masteredCount = (wordList || []).filter((w) =>
+    userWordAssociations[w.id]?.masteredLanguages?.includes(userLearningLanguage)
+  ).length;
+
+  const mapWidth = parseInt(mapRef.current?.style?.width || '2000', 10) || 2000;
+  const mapHeight = parseInt(mapRef.current?.style?.height || '1600', 10) || 1600;
+
+  return (
+    <>
+      <div
+        className="word-map celestial-backdrop text-white w-full h-dvh overflow-hidden fixed top-0 left-0 touch-none"
+        style={{
+          cursor: isDragging ? 'grabbing' : 'grab',
+        }}
+        {...bind()}
+      >
+        {isLoading ? (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="w-12 h-12 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" />
+          </div>
+        ) : (
+          <div className="absolute left-1/2 top-1/2 transform-gpu -translate-x-1/2 -translate-y-1/2">
+            <div
+              ref={mapRef}
+              className="relative will-change-transform"
+              style={{
+                transform: `translate3d(${panOffset.x}px, ${panOffset.y}px, 0) scale(${zoomLevel})`,
+                transition: isDragging ? 'none' : 'transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)',
+              }}
+            >
+              {/* Constellation Lines */}
+              {positions.length > 1 && (
+                <svg
+                  className="absolute inset-0 w-full h-full pointer-events-none overflow-visible"
+                  viewBox={`${-mapWidth / 2} ${-mapHeight / 2} ${mapWidth} ${mapHeight}`}
+                >
+                  {edges.map(([i, j]) => {
+                    const p1 = positions[i];
+                    const p2 = positions[j];
+                    if (!p1 || !p2) return null;
+                    return (
+                      <line
+                        key={`${i}-${j}`}
+                        x1={p1.centerX}
+                        y1={p1.centerY}
+                        x2={p2.centerX}
+                        y2={p2.centerY}
+                        stroke="rgba(165, 180, 252, 0.14)"
+                        strokeWidth="1.5"
+                        strokeDasharray="4 5"
+                      />
+                    );
+                  })}
+                </svg>
+              )}
+
+              {wordList?.map((word, index) => (
+                <Word
+                  key={word.id}
+                  index={index}
+                  word={word}
+                  position={positions[index] || { centerX: 0, centerY: 0 }}
+                  dimensions={wordDimensions[index] || { width: 150, height: 52 }}
+                  ref={(el) => (wordRefs.current[index] = el)}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Bottom-left Map HUD: Constellation Stats + Zoom/Recenter */}
+      <div className="fixed left-3 sm:left-5 bottom-4 z-20 flex flex-wrap items-center gap-2 pointer-events-auto">
+        <div className="flex items-center gap-1 bg-[#0b1024]/85 backdrop-blur-xl border border-white/15 rounded-2xl p-1 shadow-xl">
+          <button
+            type="button"
+            onClick={() => handleZoom(-0.12)}
+            aria-label="Zoom out"
+            className="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+          >
+            <FaMinus className="text-xs" />
+          </button>
+          <span className="font-mono text-[11px] text-slate-200 min-w-[3rem] text-center">
+            {Math.round(zoomLevel * 100)}%
+          </span>
+          <button
+            type="button"
+            onClick={() => handleZoom(0.12)}
+            aria-label="Zoom in"
+            className="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+          >
+            <FaPlus className="text-xs" />
+          </button>
+          <div className="w-px h-4 bg-white/15 mx-0.5" />
+          <button
+            type="button"
+            onClick={recenterMap}
+            title="Recenter constellation"
+            className="p-2 rounded-xl text-indigo-300 hover:text-white hover:bg-white/10 transition-colors"
+          >
+            <FaCrosshairs className="text-xs" />
+          </button>
+        </div>
+
+        <div className="hidden sm:flex items-center gap-2.5 bg-[#0b1024]/85 backdrop-blur-xl border border-white/15 rounded-2xl px-3.5 py-2 text-xs text-slate-200 shadow-xl">
+          <span>
+            <strong className="text-white">{discoveredCount}</strong>/{totalCount} explored
+          </span>
+          <span className="text-white/20">·</span>
+          <span className="text-emerald-300 font-semibold">
+            ✓ {masteredCount} mastered
+          </span>
+        </div>
+      </div>
+    </>
+  );
 };
 
 export default WordMap;

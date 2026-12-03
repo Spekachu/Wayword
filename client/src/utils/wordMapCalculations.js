@@ -1,175 +1,133 @@
 /**
- * Finds the spot closest to the center [0,0] from an array of spots
- * @param {Array} spots - Array of [x,y] coordinates
- * @param {boolean} remove - Whether to remove the closest spot from the array
- * @returns {Array|null} The closest spot or null if no spots
- */
-export function findClosestToCenter(spots, remove = false) {
-  if (spots.length === 0) return null;
-
-  let closestSpotIndex = 0;
-  let closestSpot = spots[0];
-  let minDistance = Math.sqrt(closestSpot[0] ** 2 + closestSpot[1] ** 2);
-
-  spots.forEach((spot, index) => {
-    const distance = Math.sqrt(spot[0] ** 2 + spot[1] ** 2);
-
-    if (distance < minDistance) {
-      minDistance = distance;
-      closestSpot = spot;
-      closestSpotIndex = index;
-    }
-  });
-
-  if (remove) {
-    spots.splice(closestSpotIndex, 1);
-  }
-
-  return closestSpot;
-}
-
-/**
- * Calculates word positions in a quadrant-based layout
- * @param {Array} wordList - List of words to position
- * @param {Array} wordRefs - References to word DOM elements
- * @param {Object} mapRef - Reference to the map container
- * @returns {Object} Calculated positions and dimensions
+ * Collision-free elliptical golden-angle constellation layout
  */
 export function calculateWordPositions(wordList, wordRefs, mapRef) {
-  if (!wordList?.length || !mapRef.current) return { positions: [], wordDimensions: [] };
+  if (!wordList?.length || !mapRef?.current) {
+    return { positions: [], wordDimensions: [], edges: [] };
+  }
 
-  const newPositions = [];
-  const newWordDimensions = [];
-  let currentDirection = -1;
-  let quadrantSpots = {
-    right: [],
-    down: [],
-    left: [],
-    up: []
-  };
-
-  wordList.forEach((word, index) => {
-    let centerX = 0, centerY = 0;
-    const wordHalfWidth = (wordRefs.current[index]?.offsetWidth + 4) / 2 || 0;
-    const wordHalfHeight = (wordRefs.current[index]?.offsetHeight + 4) / 2 || 0;
-    newWordDimensions.push({
-      width: wordRefs.current[index]?.offsetWidth,
-      height: wordRefs.current[index]?.offsetHeight
-    });
-
-    let addPos = false;
-    if (index > 0) {
-      if (currentDirection === 1) { // Down quadrant
-        if (quadrantSpots.down.length > 0) {
-          centerX = quadrantSpots.down[0][0];
-          centerY = quadrantSpots.down[0][1] + wordHalfHeight;
-
-          const temp = quadrantSpots.right.concat(quadrantSpots.left).concat(quadrantSpots.down);
-          const closest = findClosestToCenter(temp);
-          if (closest === quadrantSpots.down[0]) {
-            quadrantSpots.down.shift();
-            quadrantSpots.down.push([centerX, centerY + wordHalfHeight]);
-            quadrantSpots.right.push([centerX + wordHalfWidth, centerY]);
-            quadrantSpots.left.push([centerX - wordHalfWidth, centerY]);
-            addPos = true;
-          } else {
-            currentDirection++;
-          }
-        }
-      }
-      if (currentDirection === 3) { // Up quadrant
-        if (quadrantSpots.up.length > 0) {
-          centerX = quadrantSpots.up[0][0];
-          centerY = quadrantSpots.up[0][1] - wordHalfHeight;
-
-          const temp = quadrantSpots.right.concat(quadrantSpots.left).concat(quadrantSpots.up);
-          const closest = findClosestToCenter(temp);
-          if (closest === quadrantSpots.up[0]) {
-            quadrantSpots.up.shift();
-            quadrantSpots.up.push([centerX, centerY - wordHalfHeight]);
-            quadrantSpots.right.push([centerX + wordHalfWidth, centerY]);
-            quadrantSpots.left.push([centerX - wordHalfWidth, centerY]);
-            addPos = true;
-          } else {
-            currentDirection = 0;
-          }
-        }
-      }
-      if (currentDirection === 0) { // Right quadrant
-        if (quadrantSpots.right.length > 0) {
-          const closest = findClosestToCenter(quadrantSpots.right, true);
-          centerX = closest[0] + wordHalfWidth;
-          centerY = closest[1];
-          quadrantSpots.right.push([centerX + wordHalfWidth, centerY]);
-          addPos = true;
-        }
-      }
-      if (currentDirection === 2) { // Left quadrant
-        if (quadrantSpots.left.length > 0) {
-          const closest = findClosestToCenter(quadrantSpots.left, true);
-          centerX = closest[0] - wordHalfWidth;
-          centerY = closest[1];
-          quadrantSpots.left.push([centerX - wordHalfWidth, centerY]);
-          addPos = true;
-        }
-      }
-    } else { // First word at the center
-      quadrantSpots.right.push([wordHalfWidth, 0]);
-      quadrantSpots.down.push([0, wordHalfHeight]);
-      quadrantSpots.left.push([-wordHalfWidth, 0]);
-      quadrantSpots.up.push([0, -wordHalfHeight]);
-      addPos = true;
-    }
-
-    if (addPos) {
-      newPositions.push({ centerX, centerY });
-      if (mapRef.current) {
-        if (Math.abs((centerX + wordHalfWidth) * 2) > mapRef.current.offsetWidth) {
-          mapRef.current.style.width = `${Math.abs((centerX + wordHalfWidth)*2)}px`;
-        }
-        if (Math.abs((centerY + wordHalfHeight) * 2) > mapRef.current.offsetHeight) {
-          mapRef.current.style.height = `${Math.abs((centerY + wordHalfHeight)*2)}px`;
-        }
-      }
-    }
-
-    currentDirection++;
-    if (currentDirection > 3) {
-      currentDirection = 0;
-    }
+  const newWordDimensions = wordList.map((_, index) => {
+    const el = wordRefs.current[index];
+    return {
+      width: el?.offsetWidth || 160,
+      height: el?.offsetHeight || 56,
+    };
   });
 
-  return { positions: newPositions, wordDimensions: newWordDimensions };
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5)); // ~2.39996 rad
+  const nodes = wordList.map((_, index) => {
+    if (index === 0) {
+      return { x: 0, y: 0 };
+    }
+    const radiusStep = Math.sqrt(index);
+    const angle = index * goldenAngle;
+    return {
+      x: Math.cos(angle) * radiusStep * 155,
+      y: Math.sin(angle) * radiusStep * 102,
+    };
+  });
+
+  // Fast AABB collision relaxation so zero pills ever overlap
+  const padX = 28;
+  const padY = 22;
+  for (let iter = 0; iter < 36; iter++) {
+    let moved = false;
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const halfW = (newWordDimensions[i].width + newWordDimensions[j].width) / 2 + padX;
+        const halfH = (newWordDimensions[i].height + newWordDimensions[j].height) / 2 + padY;
+
+        let dx = nodes[j].x - nodes[i].x;
+        let dy = nodes[j].y - nodes[i].y;
+
+        if (Math.abs(dx) < halfW && Math.abs(dy) < halfH) {
+          moved = true;
+          if (dx === 0 && dy === 0) {
+            dx = (j % 2 === 0 ? 1 : -1) * 4;
+            dy = (j % 3 === 0 ? 1 : -1) * 4;
+          }
+          const overlapX = halfW - Math.abs(dx);
+          const overlapY = halfH - Math.abs(dy);
+
+          if (overlapX < overlapY) {
+            const push = (overlapX / 2) * (dx >= 0 ? 1 : -1);
+            if (i === 0) {
+              nodes[j].x += push * 2;
+            } else {
+              nodes[i].x -= push;
+              nodes[j].x += push;
+            }
+          } else {
+            const push = (overlapY / 2) * (dy >= 0 ? 1 : -1);
+            if (i === 0) {
+              nodes[j].y += push * 2;
+            } else {
+              nodes[i].y -= push;
+              nodes[j].y += push;
+            }
+          }
+        }
+      }
+    }
+    if (!moved) break;
+  }
+
+  let maxAbsX = 400;
+  let maxAbsY = 300;
+  const newPositions = nodes.map((n, idx) => {
+    const hw = newWordDimensions[idx].width / 2;
+    const hh = newWordDimensions[idx].height / 2;
+    maxAbsX = Math.max(maxAbsX, Math.abs(n.x) + hw + 120);
+    maxAbsY = Math.max(maxAbsY, Math.abs(n.y) + hh + 120);
+    return {
+      centerX: Math.round(n.x),
+      centerY: Math.round(n.y),
+    };
+  });
+
+  if (mapRef.current) {
+    mapRef.current.style.width = `${Math.round(maxAbsX * 2)}px`;
+    mapRef.current.style.height = `${Math.round(maxAbsY * 2)}px`;
+  }
+
+  // Build subtle constellation edges (connect each node to its 2 closest neighbors)
+  const edgeSet = new Set();
+  const edges = [];
+  for (let i = 0; i < newPositions.length; i++) {
+    const dists = [];
+    for (let j = 0; j < newPositions.length; j++) {
+      if (i === j) continue;
+      const d = Math.hypot(
+        newPositions[i].centerX - newPositions[j].centerX,
+        newPositions[i].centerY - newPositions[j].centerY
+      );
+      if (d < 420) dists.push({ j, d });
+    }
+    dists
+      .sort((a, b) => a.d - b.d)
+      .slice(0, 2)
+      .forEach(({ j }) => {
+        const key = i < j ? `${i}-${j}` : `${j}-${i}`;
+        if (!edgeSet.has(key)) {
+          edgeSet.add(key);
+          edges.push([i, j]);
+        }
+      });
+  }
+
+  return { positions: newPositions, wordDimensions: newWordDimensions, edges };
 }
 
-/**
- * Handles zooming calculations
- * @param {number} zoomDelta - Amount to change zoom by
- * @param {number} currentZoom - Current zoom level
- * @param {number} zoomMin - Minimum zoom level
- * @param {number} zoomMax - Maximum zoom level
- * @returns {number} New zoom level
- */
 export function calculateZoom(zoomDelta, currentZoom, zoomMin, zoomMax) {
-  return Number((Math.min(Math.max(currentZoom + zoomDelta, zoomMin), zoomMax)).toFixed(2));
+  return Number(Math.min(Math.max(currentZoom + zoomDelta, zoomMin), zoomMax).toFixed(2));
 }
 
-/**
- * Handles panning calculations
- * @param {number} deltaX - X movement amount
- * @param {number} deltaY - Y movement amount
- * @param {Object} currentOffset - Current pan offset {x, y}
- * @param {Object} mapRect - Map container dimensions
- * @returns {Object} New pan offset {x, y}
- */
 export function calculatePan(deltaX, deltaY, currentOffset, mapRect) {
-  const minX = -mapRect.width / 2;
-  const maxX = mapRect.width / 2;
-  const minY = -mapRect.height / 2;
-  const maxY = mapRect.height / 2;
+  const halfW = Math.max((mapRect?.width || 1200) * 0.55, 500);
+  const halfH = Math.max((mapRect?.height || 900) * 0.55, 400);
 
   return {
-    x: Math.max(minX, Math.min(maxX, currentOffset.x + deltaX)),
-    y: Math.max(minY, Math.min(maxY, currentOffset.y + deltaY))
+    x: Math.max(-halfW, Math.min(halfW, currentOffset.x + deltaX)),
+    y: Math.max(-halfH, Math.min(halfH, currentOffset.y + deltaY)),
   };
 }

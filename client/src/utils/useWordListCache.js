@@ -1,37 +1,40 @@
 import { useState, useEffect, useCallback } from 'react';
 
-const CACHE_EXPIRATION = 60 * 60 * 1000; // 1 hour in milliseconds
-
 const cache = new Map();
 
-const generateCacheKey = (language, learningLanguage, cefrLevel, partOfSpeech) => {
-  return `${language}-${learningLanguage}-${cefrLevel}-${partOfSpeech}`;
-};
+const generateCacheKey = (language, learningLanguage, cefrLevel, partOfSpeech) =>
+  `${language}-${learningLanguage}-${cefrLevel}-${partOfSpeech}`;
 
 const useWordListCache = (
   fetchFunction,
   language,
   learningLanguage,
   cefrLevel,
-  partOfSpeech,
-  addNotification
+  partOfSpeech
 ) => {
-  const [data, setData] = useState(null);
+  const [data, setData] = useState([]);
   const [positions, setPositions] = useState([]);
   const [wordDimensions, setWordDimensions] = useState([]);
+  const [edges, setEdges] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Clear cache when filters change
   useEffect(() => {
+    let active = true;
     const cacheKey = generateCacheKey(language, learningLanguage, cefrLevel, partOfSpeech);
-    cache.delete(cacheKey);
-  }, [language, learningLanguage, cefrLevel, partOfSpeech]);
+    const existing = cache.get(cacheKey);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      const cacheKey = generateCacheKey(language, learningLanguage, cefrLevel, partOfSpeech);
+    if (existing) {
+      setData(existing.data);
+      setPositions(existing.positions || []);
+      setWordDimensions(existing.wordDimensions || []);
+      setEdges(existing.edges || []);
+      return () => {
+        active = false;
+      };
+    }
 
+    const load = async () => {
       try {
         setIsLoading(true);
         setError(null);
@@ -39,63 +42,67 @@ const useWordListCache = (
           language,
           learningLanguage,
           cefrLevel,
-          partOfSpeech,
-          addNotification
+          partOfSpeech
         );
+        if (!active) return;
 
-        // Store in cache with timestamp
         cache.set(cacheKey, {
           data: newData,
           positions: [],
           wordDimensions: [],
-          timestamp: Date.now()
+          edges: [],
         });
 
         setData(newData);
         setPositions([]);
         setWordDimensions([]);
+        setEdges([]);
       } catch (err) {
-        setError(err.message);
+        if (active) setError(err.message);
       } finally {
-        setIsLoading(false);
+        if (active) setIsLoading(false);
       }
     };
 
-    fetchData();
-  }, [language, learningLanguage, cefrLevel, partOfSpeech, fetchFunction, addNotification]);
+    load();
+    return () => {
+      active = false;
+    };
+  }, [language, learningLanguage, cefrLevel, partOfSpeech, fetchFunction]);
 
-  const invalidateCache = useCallback(() => {
-    const cacheKey = generateCacheKey(language, learningLanguage, cefrLevel, partOfSpeech);
-    cache.delete(cacheKey);
-  }, [language, learningLanguage, cefrLevel, partOfSpeech]);
+  const updatePositionsAndDimensions = useCallback(
+    (newPositions, newWordDimensions, newEdges = []) => {
+      const cacheKey = generateCacheKey(language, learningLanguage, cefrLevel, partOfSpeech);
+      const cachedData = cache.get(cacheKey);
 
-  const updatePositionsAndDimensions = useCallback((newPositions, newWordDimensions) => {
-    const cacheKey = generateCacheKey(language, learningLanguage, cefrLevel, partOfSpeech);
-    const cachedData = cache.get(cacheKey);
-    
-    // Only update if values have changed
-    const positionsChanged = JSON.stringify(positions) !== JSON.stringify(newPositions);
-    const dimensionsChanged = JSON.stringify(wordDimensions) !== JSON.stringify(newWordDimensions);
-    
-    if (cachedData && (positionsChanged || dimensionsChanged)) {
-      cache.set(cacheKey, {
-        ...cachedData,
-        positions: newPositions,
-        wordDimensions: newWordDimensions,
-      });
-      if (positionsChanged) setPositions(newPositions);
-      if (dimensionsChanged) setWordDimensions(newWordDimensions);
-    }
-  }, [language, learningLanguage, cefrLevel, partOfSpeech, positions, wordDimensions]);
+      const positionsChanged =
+        JSON.stringify(positions) !== JSON.stringify(newPositions);
+      const dimensionsChanged =
+        JSON.stringify(wordDimensions) !== JSON.stringify(newWordDimensions);
 
-  return { 
-    data, 
-    positions, 
-    wordDimensions, 
-    isLoading, 
-    error, 
-    invalidateCache,
-    updatePositionsAndDimensions 
+      if (cachedData && (positionsChanged || dimensionsChanged)) {
+        cache.set(cacheKey, {
+          ...cachedData,
+          positions: newPositions,
+          wordDimensions: newWordDimensions,
+          edges: newEdges,
+        });
+        if (positionsChanged) setPositions(newPositions);
+        if (dimensionsChanged) setWordDimensions(newWordDimensions);
+        setEdges(newEdges);
+      }
+    },
+    [language, learningLanguage, cefrLevel, partOfSpeech, positions, wordDimensions]
+  );
+
+  return {
+    data,
+    positions,
+    wordDimensions,
+    edges,
+    isLoading,
+    error,
+    updatePositionsAndDimensions,
   };
 };
 

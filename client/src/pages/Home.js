@@ -1,113 +1,255 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useContext, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { AppContext } from '../contexts/AppContext';
-import { useContext } from 'react';
-import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
+import { getDatasetStats } from '../api/fetchWords';
+import { useTranslation } from 'react-i18next';
+import {
+  FaFire,
+  FaCheck,
+  FaCompass,
+  FaArrowRight,
+  FaRotateLeft,
+} from 'react-icons/fa6';
+
+const LEVELS = [
+  { code: 'a1', name: 'A1 · Foundations', accent: 'from-emerald-400 to-teal-500' },
+  { code: 'a2', name: 'A2 · Everyday Life', accent: 'from-teal-400 to-cyan-500' },
+  { code: 'b1', name: 'B1 · Conversational', accent: 'from-sky-400 to-indigo-500' },
+  { code: 'b2', name: 'B2 · Fluent Expression', accent: 'from-indigo-400 to-purple-500' },
+  { code: 'c1', name: 'C1 · Nuanced & Precise', accent: 'from-purple-400 to-pink-500' },
+  { code: 'c2', name: 'C2 · Mastery & Idioms', accent: 'from-pink-400 to-amber-400' },
+];
+
+const POS_LIST = ['verb', 'noun', 'adjective', 'phrase'];
 
 const Home = () => {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const {
+    userLanguage,
+    userLearningLanguage,
+    set_cefrLevel,
+    set_partOfSpeech,
+    setFocusWordId,
+  } = useContext(AppContext);
+  const { userWordAssociations, quizStats, clearAllProgress } = useAuth();
 
-	const { isLoggedIn, isDemoMode } = useAuth();
-	const { t } = useTranslation();
-	const { set_partOfSpeech, set_cefrLevel } = useContext(AppContext);
+  const { totalWords, allWords, bucketIds } = useMemo(() => getDatasetStats(), []);
 
-	const levels = ['a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
-	const partsOfSpeech = ['verb', 'noun', 'adjective'];
+  const totalExplored = useMemo(() => {
+    return allWords.filter((w) =>
+      userWordAssociations[w.word_id]?.languageCodes?.includes(userLearningLanguage)
+    ).length;
+  }, [allWords, userWordAssociations, userLearningLanguage]);
 
-	return (
-		<div className="max-w-screen-lg mx-auto min-h-screen text-white pl-[calc(1rem+env(safe-area-inset-left))] pr-[calc(1rem+env(safe-area-inset-right))] sm:pl-[calc(2rem+env(safe-area-inset-left)] sm:pr-[calc(2rem+env(safe-area-inset-right)] pt-20 pb-[calc(1rem+env(safe-area-inset-bottom))] flex flex-col justify-center">
-				<header className="text-center">
-					<h1 className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl mb-8">
-						<span className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl">{t('welcome')}, <br></br></span>
-						<span className="font-pacifico">Wanderer</span>
-					</h1>
-					<p className="mt-2 text-lg text-balance">Your interactive, personalized language-learning app</p>
-    
-				</header>
-				<div className="text-center mt-4">
-					<Link to="/map" className="bg-white/10 shadow-lg inline-block border border-white hover:bg-white text-white hover:text-rose-900 transition-colors font-bold py-2 px-4 rounded-lg text-lg">
-						{t('home.exploreTheWordMap')}
-					</Link>
-					{isDemoMode ? (
-						<p className="mt-4 max-w-xl mx-auto text-sm bg-white/10 border border-white/25 rounded-lg px-4 py-2 text-orange-100">
-							Running in <span className="font-semibold text-orange-300">Demo Mode</span> — no account needed. Your discovered words, emoji stickers, and highlights are saved locally in your browser.
-						</p>
-					) : (!isLoggedIn && (
-					<div className='mt-4 gap-2 flex justify-center'>
-						<Link to="/login" className="bg-white/10 shadow-lg inline-block border border-white hover:bg-white text-white hover:text-rose-900 transition-colors font-bold py-2 px-4 rounded-lg text-lg">
-							{t('menu.login')}
-						</Link>
-						<Link to="/register" className="bg-white/10 shadow-lg inline-block border border-white hover:bg-white text-white hover:text-rose-900 transition-colors font-bold py-2 px-4 rounded-lg text-lg">
-							{t('menu.register')}
-						</Link>
-					</div>
-					))}
-				</div>
-				<main className="py-12">
-					<section className="text-center max-w-3xl mx-auto mb-12">
-						<h2 className="text-3xl font-semibold text-orange-300">Start Your Language Journey</h2>
-						<p className="mt-4 text-lg text-balance">Create a profile to explore words across a beautifully interactive word map.</p>
-					</section>
+  const totalMastered = useMemo(() => {
+    return allWords.filter((w) =>
+      userWordAssociations[w.word_id]?.masteredLanguages?.includes(userLearningLanguage)
+    ).length;
+  }, [allWords, userWordAssociations, userLearningLanguage]);
 
-					<section className="grid md:grid-cols-2 gap-8">
-						<div className="bg-white/10 p-6 shadow-lg rounded-lg">
-							<h3 className="text-2xl font-semibold text-orange-300">Discover New Words</h3>
-							<p className="mt-2 text-pretty">Explore vocabulary at your own pace, finding new words that match your learning level and interests using the list filters (language, level, and part of speech).</p>
-							<img className='mt-2 rounded-lg' src="/media/filters.png" alt="Screenshot of the list filters" />
-						</div>
+  const personalizedWords = useMemo(() => {
+    return allWords
+      .filter((w) => {
+        const a = userWordAssociations[w.word_id];
+        if (!a) return false;
+        const hasSticker = !!a.emoji;
+        const hasColor = a.highlightColor && a.highlightColor !== '#ffffff';
+        const mastered = a.masteredLanguages?.includes(userLearningLanguage);
+        return hasSticker || hasColor || mastered;
+      })
+      .slice(0, 36);
+  }, [allWords, userWordAssociations, userLearningLanguage]);
 
-						<div className="bg-white/10 p-6 shadow-lg rounded-lg">
-							<h3 className="text-2xl font-semibold text-orange-300"><span className='bg-yellow-100 p-1 text-orange-500'>Personalize</span> Your Words</h3>
-							<p className="mt-2 text-pretty">Make each word your own by adding sticker emojis and highlights that stand out and make them easier to remember.</p>
-							<img className='mt-2 rounded-lg' src="/media/emoji-picker.png" alt="Screenshot of the emoji picker" />
-						</div>
-					</section>
+  const openConstellation = (lvl, pos) => {
+    set_cefrLevel(lvl);
+    set_partOfSpeech(pos);
+    navigate('/');
+  };
 
-					<section>
-						<p className='text-lg text-center my-8 text-pretty'>Fill out your word map and make it your own!</p>
-						<img className='w-full sm:hidden' src="/media/demo-usecase-mobile.png" alt="Screenshot of a filled out word map" />
-						<img className='w-full hidden sm:block' src="/media/demo-usecase.png" alt="Screenshot of a filled out word map" />
-					</section>
+  const jumpToWord = (word) => {
+    set_cefrLevel(word.level);
+    set_partOfSpeech(word.part_of_speech);
+    navigate('/');
+    setTimeout(() => {
+      setFocusWordId(word.word_id);
+    }, 60);
+  };
 
-					<section className="my-12 text-center">
-						<h2 className="text-3xl font-semibold text-orange-300">Why Choose Word Wanderer?</h2>
-						<p className="mt-4 text-lg text-balance">With Word Wanderer, learning vocabulary becomes a visual, memorable experience. Each interaction helps reinforce words, making them easier to recall in real-world settings.</p>
-					</section>
+  return (
+    <div className="celestial-backdrop min-h-dvh text-white pt-20 pb-16 px-4 sm:px-6 relative z-10">
+      <div className="max-w-6xl mx-auto space-y-10">
+        {/* Hero Summary Banner */}
+        <section className="bg-white/6 backdrop-blur-xl border border-white/12 rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-300">
+              <FaCompass /> Multilingual Constellation Atlas
+            </span>
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+              610 Curated Words · 6 Languages · 24 Constellations
+            </h1>
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+              Explore interactive spatial vocabulary clusters across English, German, French,
+              Spanish, Italian, and Portuguese—complete with literal compound breakdowns,
+              memory stickers, pronunciation, and Quiz Mode.
+            </p>
+          </div>
 
-					<p className='my-6 text-center text-lg text-pretty'>Take a shortcut with one of the links below:</p>
-					{levels.map((level, index) => (
-						<React.Fragment key={level}>
-							<div className="text-center flex flex-wrap justify-center items-center gap-1 sm:gap-2 md:gap-4 mb-4">
-								{partsOfSpeech.map(pos => (
-									<Link
-										key={`${level}-${pos}`}
-										to="/map"
-										className={`shadow-lg inline-block border border-white hover:border-rose-900 hover:bg-white transition-colors font-bold py-2 px-2 md:px-4 rounded-lg text-lg ${
-											index < 2 ? 'text-fuchsia-950 bg-fuchsia-300' :
-											index < 4 ? 'text-orange-950 bg-orange-300' :
-											'text-rose-950 bg-rose-300'
-										}`}
-										onClick={() => { set_partOfSpeech(pos); set_cefrLevel(level); }}
-									>
-										{level.toUpperCase()} {t(`partOfSpeech.${pos}_other`)}
-									</Link>
-								))}
-							</div>
-							{(index === 1 || index === 3) && (
-								<div className="flex justify-center items-center">
-									<hr className="mb-4 max-w-80 w-full border-white" />
-								</div>
-							)}
-						</React.Fragment>
-					))}
+          {/* Stats Strip */}
+          <div className="grid grid-cols-3 gap-3 w-full lg:w-auto shrink-0">
+            <div className="bg-slate-950/60 border border-white/10 rounded-2xl px-4 py-3 text-center">
+              <p className="text-2xl font-extrabold text-white">{totalExplored}</p>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                / {totalWords} Explored
+              </p>
+            </div>
+            <div className="bg-slate-950/60 border border-white/10 rounded-2xl px-4 py-3 text-center">
+              <p className="text-2xl font-extrabold text-emerald-300 flex items-center justify-center gap-1">
+                <FaCheck className="text-base" />
+                {totalMastered}
+              </p>
+              <p className="text-[11px] text-slate-400 mt-0.5">Mastered</p>
+            </div>
+            <div className="bg-slate-950/60 border border-white/10 rounded-2xl px-4 py-3 text-center">
+              <p className="text-2xl font-extrabold text-amber-300 flex items-center justify-center gap-1">
+                <FaFire className="text-base text-orange-400" />
+                {quizStats.bestStreak || 0}
+              </p>
+              <p className="text-[11px] text-slate-400 mt-0.5">Best Streak</p>
+            </div>
+          </div>
+        </section>
 
-				</main>
+        {/* 24 Constellations Grid (A1–C2 × 4 Categories) */}
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl sm:text-2xl font-bold text-white">
+              Jump to a Constellation ({t(`languages.${userLearningLanguage}`)})
+            </h2>
+            {(totalExplored > 0 || totalMastered > 0) && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.confirm('Reset all local stickers, highlights, and mastered words?')) {
+                    clearAllProgress();
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-rose-300 transition-colors"
+              >
+                <FaRotateLeft className="text-[10px]" />
+                Reset Progress
+              </button>
+            )}
+          </div>
 
-				<footer className="bg-white/10 shadow-lg rounded-lg py-6 text-center text-pretty">
-					<p>&copy; 2024 Word Wanderer. All rights reserved.</p>
-				</footer>
-			</div>
-		);
-	};
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {LEVELS.map((lvl) => (
+              <div
+                key={lvl.code}
+                className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 space-y-3.5"
+              >
+                <div className="flex items-center justify-between">
+                  <span
+                    className={`inline-block px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-gradient-to-r ${lvl.accent} text-slate-950`}
+                  >
+                    {lvl.name}
+                  </span>
+                </div>
 
-	export default Home;
+                <div className="grid grid-cols-2 gap-2">
+                  {POS_LIST.map((pos) => {
+                    const ids = bucketIds[`${lvl.code}-${pos}`] || [];
+                    const explored = ids.filter((id) =>
+                      userWordAssociations[id]?.languageCodes?.includes(
+                        userLearningLanguage
+                      )
+                    ).length;
+                    const pct = ids.length ? Math.round((explored / ids.length) * 100) : 0;
+
+                    return (
+                      <button
+                        key={pos}
+                        type="button"
+                        onClick={() => openConstellation(lvl.code, pos)}
+                        className="group p-3 rounded-xl bg-white/5 hover:bg-white/12 border border-white/8 hover:border-indigo-400/50 text-left transition-all"
+                      >
+                        <div className="flex items-center justify-between text-xs font-bold text-white">
+                          <span>{t(`partOfSpeech.${pos}`)}</span>
+                          <FaArrowRight className="text-[10px] text-slate-400 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+                        </div>
+                        <p className="text-[11px] text-slate-400 mt-1">
+                          {explored} / {ids.length} words
+                        </p>
+                        <div className="mt-2 h-1 w-full rounded-full bg-white/10 overflow-hidden">
+                          <div
+                            className={`h-full bg-gradient-to-r ${lvl.accent}`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Personal Saved Wordbook */}
+        {personalizedWords.length > 0 && (
+          <section className="space-y-4">
+            <h2 className="text-xl sm:text-2xl font-bold text-white">
+              Your Personalized &amp; Mastered Stars
+            </h2>
+            <div className="flex flex-wrap gap-2.5">
+              {personalizedWords.map((w) => {
+                const a = userWordAssociations[w.word_id] || {};
+                const tgt = w.words_translations.find(
+                  (tr) => tr.language_code === userLearningLanguage
+                );
+                const src = w.words_translations.find(
+                  (tr) => tr.language_code === userLanguage
+                );
+                if (!tgt) return null;
+                const customBg = a.highlightColor && a.highlightColor !== '#ffffff';
+
+                return (
+                  <button
+                    key={w.word_id}
+                    type="button"
+                    onClick={() => jumpToWord(w)}
+                    className="px-3.5 py-2 rounded-2xl border border-white/15 bg-white/8 hover:bg-white/15 transition-all inline-flex items-center gap-2 text-sm"
+                    style={
+                      customBg
+                        ? {
+                            backgroundColor: a.highlightColor,
+                            color: '#0f172a',
+                            borderColor: a.highlightColor,
+                          }
+                        : undefined
+                    }
+                  >
+                    {a.emoji && <span>{a.emoji}</span>}
+                    <span className="font-bold">{tgt.translation}</span>
+                    {src && (
+                      <span
+                        className={`text-xs ${
+                          customBg ? 'text-slate-700' : 'text-slate-400'
+                        }`}
+                      >
+                        · {src.translation}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default Home;

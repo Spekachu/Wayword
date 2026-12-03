@@ -1,294 +1,481 @@
-import { useContext, useRef, useEffect } from 'react';
+import React, { useContext, useState, useEffect, useMemo } from 'react';
 import { AppContext } from '../contexts/AppContext';
-import { FaArrowDown , FaVolumeUp } from "react-icons/fa";
-import { RiEmojiStickerLine } from "react-icons/ri";
-import EmojiPicker from 'emoji-picker-react'; 
-import { IoIosCloseCircle } from "react-icons/io";
-import { PiHighlighterDuotone } from "react-icons/pi";
-import { useTranslation } from 'react-i18next';
+import { WordMapContext } from '../contexts/WordMapContext';
 import { useAuth } from '../contexts/AuthContext';
+import EmojiPicker from 'emoji-picker-react';
+import { useTranslation } from 'react-i18next';
+import {
+  FaVolumeHigh,
+  FaXmark,
+  FaCheck,
+  FaLightbulb,
+  FaArrowRight,
+  FaFaceSmile,
+} from 'react-icons/fa6';
+
+const HIGHLIGHT_SWATCHES = [
+  { color: '#ffffff', label: 'Ivory' },
+  { color: '#fef08a', label: 'Solar' },
+  { color: '#bbf7d0', label: 'Mint' },
+  { color: '#bae6fd', label: 'Sky' },
+  { color: '#ddd6fe', label: 'Iris' },
+  { color: '#fbcfe8', label: 'Rose' },
+  { color: '#fed7aa', label: 'Amber' },
+  { color: '#99f6e4', label: 'Teal' },
+];
+
+const QUICK_STICKERS = ['⭐', '🔥', '💡', '❤️', '🧠', '🎯', '🗣️', '🌿'];
+
+const LANG_META = [
+  { code: 'en', flag: '🇬🇧', label: 'EN' },
+  { code: 'de', flag: '🇦🇹', label: 'DE' },
+  { code: 'fr', flag: '🇫🇷', label: 'FR' },
+  { code: 'es', flag: '🇪🇸', label: 'ES' },
+  { code: 'it', flag: '🇮🇹', label: 'IT' },
+  { code: 'pt', flag: '🇵🇹', label: 'PT' },
+];
+
+const SPEECH_LOCALE = {
+  en: 'en-US',
+  de: 'de-DE',
+  fr: 'fr-FR',
+  es: 'es-ES',
+  it: 'it-IT',
+  pt: 'pt-PT',
+};
+
 const ContentWindow = () => {
-	const { isLoggedIn } = useAuth();
-  const { selectedWord, setSelectedWord, setPinPosition, activeContent, setActiveContent, selectedSticker, setSelectedSticker, showEmojiPicker, setShowEmojiPicker,selectedHighlight, setSelectedHighlight, showHighlightPicker, setShowHighlightPicker, userLearningLanguage, resetHoverPinPosition } = useContext(AppContext);
-
-	const emojiPickerRef = useRef(null);
   const { t } = useTranslation();
+  const {
+    userWordAssociations,
+    toggleMasteredWord,
+    recordQuizResult,
+  } = useAuth();
+  const {
+    selectedWord,
+    setSelectedWord,
+    activeContent,
+    setActiveContent,
+    selectedSticker,
+    setSelectedSticker,
+    showEmojiPicker,
+    setShowEmojiPicker,
+    selectedHighlight,
+    setSelectedHighlight,
+    userLearningLanguage,
+    interactionMode,
+    setFocusWordId,
+  } = useContext(AppContext);
+  const { currentWordList } = useContext(WordMapContext);
 
-  function closeContentWindow() {
+  const [showPolyglot, setShowPolyglot] = useState(false);
+  const [wrongAttempts, setWrongAttempts] = useState({});
+  const [answeredCorrectly, setAnsweredCorrectly] = useState(false);
+
+  useEffect(() => {
+    setWrongAttempts({});
+    setAnsweredCorrectly(false);
+    setShowEmojiPicker(false);
+  }, [selectedWord?.id, interactionMode, setShowEmojiPicker]);
+
+  const playPronunciation = (text, langCode = userLearningLanguage, rate = 1.0) => {
+    if (!text || !('speechSynthesis' in window)) return;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = SPEECH_LOCALE[langCode] || langCode;
+    utterance.rate = rate;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+  };
+
+  // Build 4 multiple-choice options for Quiz Mode
+  const quizOptions = useMemo(() => {
+    if (!selectedWord || !currentWordList?.length) return [];
+    const correctOption = {
+      id: selectedWord.id,
+      sourceText: selectedWord.translations.source.translation,
+      targetText: selectedWord.translations.target.translation,
+      isCorrect: true,
+    };
+
+    const pool = currentWordList.filter(
+      (w) =>
+        w.id !== selectedWord.id &&
+        w.translations.source.translation !== correctOption.sourceText
+    );
+
+    // Deterministic pseudo-shuffle seeded by word ID so layout doesn't jump mid-render
+    const seeded = [...pool].sort((a, b) => {
+      const ha = ((a.id * 2654435761 + selectedWord.id * 40503) >>> 0) % 1000;
+      const hb = ((b.id * 2654435761 + selectedWord.id * 40503) >>> 0) % 1000;
+      return ha - hb;
+    });
+
+    const distractors = seeded.slice(0, 3).map((w) => ({
+      id: w.id,
+      sourceText: w.translations.source.translation,
+      targetText: w.translations.target.translation,
+      isCorrect: false,
+    }));
+
+    return [...distractors, correctOption].sort((a, b) => {
+      const ha = ((a.id * 73856093 + selectedWord.id * 19349663) >>> 0) % 997;
+      const hb = ((b.id * 73856093 + selectedWord.id * 19349663) >>> 0) % 997;
+      return ha - hb;
+    });
+  }, [selectedWord, currentWordList]);
+
+  if (!activeContent || !selectedWord) {
+    return null;
+  }
+
+  const assoc = userWordAssociations[selectedWord.id];
+  const isMastered =
+    assoc?.masteredLanguages?.includes(userLearningLanguage) || false;
+
+  const targetText = selectedWord.translations.target.translation;
+  const sourceText = selectedWord.translations.source.translation;
+  const literalText =
+    selectedWord.translations.target.literal_translation ||
+    selectedWord.translations.source.literal_translation ||
+    null;
+
+  const closeCard = () => {
     setActiveContent(false);
-		setShowEmojiPicker(false);
-		setShowHighlightPicker(false);
-    setSelectedSticker(null);
-		setPinPosition(null);
-		resetHoverPinPosition();
-  }
+    setShowEmojiPicker(false);
+    setSelectedWord(null);
+  };
 
-  function onEmojiClick(emojiData, event) {
-    setSelectedSticker(emojiData.emoji); // Save selected emoji in state
-    setShowEmojiPicker(false); // Close emoji picker after selection
-  }
+  const handleQuizChoice = (opt) => {
+    if (answeredCorrectly) return;
+    if (opt.isCorrect) {
+      setAnsweredCorrectly(true);
+      recordQuizResult(true, selectedWord.id, userLearningLanguage);
+      playPronunciation(targetText, userLearningLanguage, 1.0);
+    } else {
+      if (!wrongAttempts[opt.id]) {
+        recordQuizResult(false, selectedWord.id, userLearningLanguage);
+      }
+      setWrongAttempts((prev) => ({ ...prev, [opt.id]: true }));
+    }
+  };
 
-  function removeSticker() {
-    setSelectedSticker(null); // Save selected emoji in state
-    setShowEmojiPicker(false); // Close emoji picker after selection
-  }
-
-  function toggleHighlightPicker() {
-		setShowHighlightPicker(!showHighlightPicker);
-  }
-
-  function setHighlight(color) {
-		setSelectedHighlight(color);
-  }
-
-	function playPronunciation(text) {
-		// Check if the browser supports speech synthesis
-		if ('speechSynthesis' in window) {
-			const utterance = new SpeechSynthesisUtterance(text);
-			utterance.lang = userLearningLanguage;
-
-			// Cancel any ongoing speech synthesis
-			window.speechSynthesis.cancel();
-
-			// Speak the text
-			window.speechSynthesis.speak(utterance);
-		} else {
-			console.warn('Speech synthesis is not supported in this browser.');
-		}
-	}
-
-	useEffect(() => {
-		if (activeContent && showEmojiPicker) {
-			let attempts = 0;
-			const maxAttempts = 5;
-			const initialDelay = 100;
-
-			const scrollEmojiPickerIntoView = () => {
-				const emojiPickerElement = emojiPickerRef.current?.querySelector('.EmojiPickerReact');
-				if (emojiPickerElement) {
-					emojiPickerElement.scrollIntoView({ behavior: 'smooth' });
-					
-					// Force a final scroll after a short delay
-					setTimeout(() => {
-						emojiPickerElement.scrollIntoView({ behavior: 'auto' });
-					}, 300);
-
-					return true;
-				}
-				return false;
-			};
-
-			const attemptScroll = () => {
-				if (scrollEmojiPickerIntoView()) return;
-
-				attempts++;
-				if (attempts < maxAttempts) {
-					setTimeout(attemptScroll, initialDelay * Math.pow(2, attempts));
-				}
-			};
-
-			setTimeout(attemptScroll, initialDelay);
-
-			return () => {
-				attempts = maxAttempts; // Stop any pending attempts on cleanup
-			};
-		}
-	}, [showEmojiPicker, activeContent]);
-
-	useEffect(() => {
-		if (!isLoggedIn) {
-			closeContentWindow();
-		}
-	}, [isLoggedIn]);
+  const jumpToNextQuizWord = () => {
+    if (!currentWordList?.length) return;
+    const unmastered = currentWordList.filter(
+      (w) =>
+        w.id !== selectedWord.id &&
+        !userWordAssociations[w.id]?.masteredLanguages?.includes(userLearningLanguage)
+    );
+    const candidates = unmastered.length > 0 ? unmastered : currentWordList.filter((w) => w.id !== selectedWord.id);
+    if (!candidates.length) return;
+    const next = candidates[Math.floor(Math.random() * candidates.length)];
+    setFocusWordId(next.id);
+  };
 
   return (
-    <div id="ContentWindow"
-			loading='lazy'
-			tabIndex="-1"
-      className={`relative
-				transition-all
-				bg-white 
-				text-stone-900 
-				p-8 
-				pb-[calc(env(safe-area-inset-top)+2rem)]
-				border-8
-				border-[#8a5663]
-				rounded-t-3xl
-				rounded-b-[2rem]
-				z-10 
-				w-full
-				sm:w-[calc(100%-2rem)]
-				sm:max-w-lg 
-				ml-auto
-				transform-gpu
-				will-change-transform
-				${
-        activeContent ? showEmojiPicker ?  'min-h-[35rem] max-h-dvh translate-y-[calc(100dvh-12rem-env(safe-area-inset-bottom))]' : 'min-h-48 translate-y-[calc(100dvh-12rem-env(safe-area-inset-bottom))]' : 'min-h-48 translate-y-[calc(100dvh+1rem)] pointer-events-none opacity-0'
-      }`}
+    <aside
+      aria-label="Word details"
+      className="fixed bottom-3 right-3 left-3 sm:left-auto sm:bottom-5 sm:right-5 sm:w-[27rem] z-30 bg-[#0d1329]/95 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-[0_24px_60px_rgba(0,0,0,0.65)] text-white overflow-hidden animate-in fade-in"
     >
-			<div className={`absolute bottom-[calc(100%+4px)] left-0 sm:left-4 w-full sm:w-[calc(100%-2rem)] overflow-hidden origin-bottom transition-all ${showHighlightPicker ? "h-20" : "h-0"}`}>
-				<div className="flex h-full absolute w-full top-0 left-0 items-end">
-					{[
-						"#ffffff", 
-						"#fee2e2",
-						"#ffedd5",
-						"#fef9c3",
-						"#ecfccb",
-						"#dcfce7",
-						"#d1fae5",
-						"#cffafe",
-						"#e0f2fe",
-						"#e0e7ff",
-						"#f3e8ff",
-						"#fce7f3",
-						"#fecaca",
-						"#fed7aa",
-						"#fde68a",
-						"#fef08a",
-						"#d9f99d",
-						"#bbf7d0",
-						"#a7f3d0",
-						"#99f6e4",
-						"#a5f3fc",
-						"#bae6fd",
-						"#bfdbfe",
-						"#c7d2fe",
-						"#ddd6fe",
-						"#e9d5ff",
-						"#f5d0fe",
-						"#fbcfe8"
-					].map((color) => (
-						<div
-							key={color}
-							onClick={() => setHighlight(color)}
-							className={`w-auto grow h-16 rounded-t-full rounded-b-full transition origin-bottom cursor-pointer hover:scale-y-125 ${
-								selectedHighlight === color ? "scale-y-125" : ""
-							}`}
-							style={{
-								backgroundColor: color,
-							}}
-						/>
-					))}
-				</div>
-			</div>
+      {/* Top Accent Strip */}
+      <div
+        className="h-1.5 w-full"
+        style={{
+          background:
+            selectedHighlight && selectedHighlight !== '#ffffff'
+              ? selectedHighlight
+              : 'linear-gradient(90deg, #6366f1, #a855f7, #ec4899)',
+        }}
+      />
 
-      {/* Emoji sticker button */}
-      <button 
-        className={`
-          text-4xl p-1 absolute left-0 -top-4 transition-colors aspect-square
-        `}
-        onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-        aria-label={selectedSticker ? t('contentWindow.changeSticker') : t('contentWindow.addSticker')}
-        title={selectedSticker ? t('contentWindow.changeSticker') : t('contentWindow.addSticker')}
-      >
-        <div className={`
-          ${selectedSticker 
-            ? 'drop-shadow-[-.1rem_-.1rem_0_rgba(255,255,255,0.9)]' 
-            : ''
-          }
-        `}>
-          {selectedSticker || <RiEmojiStickerLine className='rounded-full text-[#8a5663] bg-white hover:text-[#df998b] transition-colors' />}
+      <div className="p-5 space-y-4 max-h-[80dvh] overflow-y-auto">
+        {/* Header Row: Badges + Close */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
+              {selectedWord.level.toUpperCase()} · {selectedWord.partOfSpeech}
+            </span>
+            {interactionMode === 'explore' && (
+              <button
+                type="button"
+                onClick={() => toggleMasteredWord(selectedWord.id, userLearningLanguage)}
+                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition-colors ${
+                  isMastered
+                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
+                    : 'bg-white/5 text-slate-300 border-white/15 hover:text-white'
+                }`}
+              >
+                <FaCheck className="text-[10px]" />
+                {isMastered ? t('card.mastered') : t('card.markMastered')}
+              </button>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={closeCard}
+            aria-label="Close card"
+            className="p-1.5 rounded-full bg-white/8 text-slate-300 hover:text-white hover:bg-white/15 transition-colors"
+          >
+            <FaXmark className="text-sm" />
+          </button>
         </div>
-      </button>
-      {/* Emoji sticker remove button */}
-			{selectedSticker && (
-				<button className='text-2xl absolute left-12 -top-3 text-red-400 bg-white/90 rounded-full hover:text-red-600 transition-colors' onClick={removeSticker}>
-        	<IoIosCloseCircle />
-      	</button>
-			)}
-			{/* Highlight picker */}
-			<button className={`text-2xl absolute right-12 -top-3 p-1  border-2 border-[#8a5663] hover:border-[#df998b] rounded-full hover:text-[#df998b] transition-colors ${
-				selectedHighlight === "#ffffff" ? "text-[#8a5663]" : ""
-			}`} 
-			style={{
-				backgroundColor: selectedHighlight,
-				...(selectedHighlight !== "#ffffff" && { color: selectedHighlight })
-			}}
-			onClick={toggleHighlightPicker}>
-				<PiHighlighterDuotone />
-			</button>
-			
-      {/* Close button */}
-      <button className='text-2xl p-1 border-2 border-[#8a5663] hover:border-[#df998b] absolute right-1 -top-3 text-[#8a5663] bg-white rounded-full hover:text-[#df998b] transition-colors' onClick={closeContentWindow}>
-        <FaArrowDown  />
-      </button>
 
-      {/* Emoji picker */}
-      <div 
-        ref={emojiPickerRef} 
-        className={`fixed right-0 bottom-0 z-20 w-full transition-all rounded-b-[2rem] 
-				overflow-hidden
-				transform-gpu
-				will-change-transform ${
-        showEmojiPicker ? "h-[calc(100%-2rem)]" : "translate-y-full opacity-0 pointer-events-none h-0 origin-bottom"
-      }`}
-      >
-        <EmojiPicker 
-          onEmojiClick={onEmojiClick} 
-          width="100%" 
-          height="100%" 
-          autoFocusSearch={false} 
-          skinTonesDisabled={true} 
-          previewConfig={{
-            defaultCaption: t('contentWindow.pickSticker')
-          }}
-        />
+        {/* Target Word + Audio Buttons */}
+        <div>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              {selectedSticker && <span className="text-2xl shrink-0">{selectedSticker}</span>}
+              <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white break-words">
+                {targetText}
+              </h3>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => playPronunciation(targetText, userLearningLanguage, 1.0)}
+                title={t('card.listen')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold transition-colors shadow-sm"
+              >
+                <FaVolumeHigh />
+              </button>
+              <button
+                type="button"
+                onClick={() => playPronunciation(targetText, userLearningLanguage, 0.68)}
+                title={`${t('card.slow')} (0.7x)`}
+                className="px-2.5 py-1.5 rounded-xl bg-white/8 hover:bg-white/15 border border-white/12 text-xs font-semibold text-slate-200 transition-colors"
+              >
+                🐢
+              </button>
+            </div>
+          </div>
+
+          {/* EXPLORE MODE CONTENT */}
+          {interactionMode === 'explore' && (
+            <div className="mt-2.5 space-y-2.5">
+              <p className="text-lg font-semibold text-indigo-100">
+                {sourceText}
+                {selectedWord.translations.source.alternateTranslations?.length > 0 && (
+                  <span className="text-sm font-normal text-slate-300">
+                    {' · '}
+                    {selectedWord.translations.source.alternateTranslations
+                      .map((a) => a.translation)
+                      .join(', ')}
+                  </span>
+                )}
+              </p>
+
+              {literalText && (
+                <div className="flex items-start gap-2 px-3 py-2 rounded-xl bg-amber-400/12 border border-amber-300/25 text-amber-200 text-xs">
+                  <FaLightbulb className="text-amber-300 mt-0.5 shrink-0" />
+                  <span>
+                    <strong className="font-semibold text-amber-100">
+                      {t('card.literal')}:
+                    </strong>{' '}
+                    “{literalText}”
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* QUIZ MODE CHALLENGE */}
+        {interactionMode === 'quiz' ? (
+          <div className="space-y-2.5 pt-1">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              {t('card.quizPrompt')}
+            </p>
+            <div className="grid grid-cols-1 gap-2">
+              {quizOptions.map((opt) => {
+                const isWrong = !!wrongAttempts[opt.id];
+                const showCorrect = answeredCorrectly && opt.isCorrect;
+
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => handleQuizChoice(opt)}
+                    className={`w-full px-3.5 py-2.5 rounded-xl border text-left text-sm font-semibold transition-all flex items-center justify-between gap-2 ${
+                      showCorrect
+                        ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100'
+                        : isWrong
+                        ? 'bg-rose-500/20 border-rose-400/60 text-rose-200'
+                        : 'bg-white/6 border-white/12 text-slate-100 hover:bg-white/12 hover:border-white/30'
+                    }`}
+                  >
+                    <span>{opt.sourceText}</span>
+                    {showCorrect && (
+                      <span className="text-xs font-bold text-emerald-300">
+                        ✓ {t('card.correct')}
+                      </span>
+                    )}
+                    {isWrong && (
+                      <span className="text-xs font-normal text-rose-200/90">
+                        {t('card.tryAgain')} “{opt.targetText}”
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {answeredCorrectly && (
+              <div className="pt-1 space-y-2">
+                {literalText && (
+                  <p className="text-xs text-amber-200 bg-amber-400/10 border border-amber-300/20 rounded-xl px-3 py-1.5">
+                    💡 {t('card.literal')}: “{literalText}”
+                  </p>
+                )}
+                <button
+                  type="button"
+                  onClick={jumpToNextQuizWord}
+                  className="w-full py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs inline-flex items-center justify-center gap-2 transition-colors"
+                >
+                  {t('card.nextWord')}
+                  <FaArrowRight />
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          /* EXPLORE MODE MEMORY TOOLS & 6-LANGUAGE PEEK */
+          <>
+            {/* Highlight Color Swatches */}
+            <div className="pt-2 border-t border-white/10 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  {t('card.highlight')}
+                </span>
+                <div className="flex items-center gap-1.5">
+                  {HIGHLIGHT_SWATCHES.map((swatch) => {
+                    const active = selectedHighlight === swatch.color;
+                    return (
+                      <button
+                        key={swatch.color}
+                        type="button"
+                        title={swatch.label}
+                        onClick={() => setSelectedHighlight(swatch.color)}
+                        className={`w-5 h-5 rounded-full transition-transform ${
+                          active
+                            ? 'scale-125 ring-2 ring-white ring-offset-2 ring-offset-[#0d1329]'
+                            : 'opacity-80 hover:opacity-100 hover:scale-110'
+                        }`}
+                        style={{ backgroundColor: swatch.color }}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Quick Emoji Stickers */}
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 shrink-0">
+                  {t('card.sticker')}
+                </span>
+                <div className="flex items-center gap-1 flex-wrap justify-end">
+                  {QUICK_STICKERS.map((emoji) => (
+                    <button
+                      key={emoji}
+                      type="button"
+                      onClick={() =>
+                        setSelectedSticker(selectedSticker === emoji ? '' : emoji)
+                      }
+                      className={`w-7 h-7 rounded-lg text-sm flex items-center justify-center transition-colors ${
+                        selectedSticker === emoji
+                          ? 'bg-indigo-500/40 border border-indigo-300'
+                          : 'bg-white/6 hover:bg-white/15'
+                      }`}
+                    >
+                      {emoji}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => setShowEmojiPicker((v) => !v)}
+                    title={t('card.moreEmojis')}
+                    className="h-7 px-2 rounded-lg bg-white/8 hover:bg-white/15 border border-white/12 text-xs text-slate-200 inline-flex items-center gap-1"
+                  >
+                    <FaFaceSmile className="text-amber-300" />+
+                  </button>
+                  {selectedSticker && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSticker('')}
+                      className="h-7 px-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-[11px] text-rose-200"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {showEmojiPicker && (
+                <div className="pt-2 rounded-2xl overflow-hidden">
+                  <EmojiPicker
+                    onEmojiClick={(emojiData) => {
+                      setSelectedSticker(emojiData.emoji);
+                      setShowEmojiPicker(false);
+                    }}
+                    width="100%"
+                    height={280}
+                    theme="dark"
+                    autoFocusSearch={false}
+                    skinTonesDisabled
+                    previewConfig={{ showPreview: false }}
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Collapsible 6-Language Polyglot Comparison */}
+            {selectedWord.allLanguages && (
+              <div className="pt-2 border-t border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setShowPolyglot((v) => !v)}
+                  className="w-full flex items-center justify-between text-xs font-semibold text-slate-300 hover:text-white transition-colors"
+                >
+                  <span>🌍 {t('card.otherLanguages')}</span>
+                  <span className="text-[11px] text-indigo-300">
+                    {showPolyglot ? 'Hide' : 'Show'}
+                  </span>
+                </button>
+
+                {showPolyglot && (
+                  <div className="mt-2.5 grid grid-cols-2 gap-1.5">
+                    {LANG_META.map((lm) => {
+                      const entry = selectedWord.allLanguages[lm.code];
+                      if (!entry) return null;
+                      return (
+                        <button
+                          key={lm.code}
+                          type="button"
+                          onClick={() =>
+                            playPronunciation(entry.translation, lm.code, 1.0)
+                          }
+                          className="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/12 border border-white/8 text-left transition-colors flex items-center justify-between gap-1.5"
+                        >
+                          <span className="text-xs truncate">
+                            <span className="mr-1">{lm.flag}</span>
+                            <span className="font-medium text-white">
+                              {entry.translation}
+                            </span>
+                          </span>
+                          <FaVolumeHigh className="text-[10px] text-slate-400 shrink-0" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+          </>
+        )}
       </div>
-
-      {/* Conditionally render the content */}
-      {selectedWord && activeContent && (
-        <>
-          <p className='text-4xl capitalize'>
-            <span className='relative inline-block'>{selectedHighlight !== "#ffffff" && (
-						<span className='absolute -z-10 w-[calc(100%+2rem)] min-w-40 h-full top-0 -left-4 -skew-y-1' 
-						style={{
-							backgroundColor: selectedHighlight
-						}}></span>
-					)}{selectedWord.translations.target.translation}
-					<button 
-						className="ml-2 text-2xl text-[#8a5663] hover:text-[#df998b] transition-colors"
-						onClick={() => playPronunciation(selectedWord.translations.target.translation)}
-					>
-						<FaVolumeUp />
-					</button></span>
-					</p>
-					<hr className='mt-2'  />
-          <p className='text-xl'>
-						{selectedWord.translations.source.translation}
-						{selectedWord.translations.source.alternateTranslations?.length > 0 && (
-							<span>
-								{selectedWord.translations.source.alternateTranslations?.map((alt, index) => (
-									<span key={index}>
-										, {alt.translation}{index < selectedWord.translations.source.alternateTranslations?.length - 1 && ', '}
-									</span>
-								))}
-							</span>
-						)}
-					</p>
-
-					{selectedWord.translations.source.literal_translation && (
-						<p className='text-lg'>
-							<i>{selectedWord.translations.source.literal_translation}</i>
-							{selectedWord.translations.source.alternateTranslations?.length > 0 && (
-								<span>
-									{selectedWord.translations.source.alternateTranslations?.map((alt, index) => (
-										<span key={index}>
-											{alt.literal_translation && (
-												<span>
-													, <i>{alt.literal_translation}</i>
-												</span>
-											)}
-										</span>
-									))}
-								</span>
-							)}
-						</p>
-					)}
-					<hr className='mt-2'  />
-        </>
-      )}
-    </div>
+    </aside>
   );
-}
+};
 
 export default ContentWindow;

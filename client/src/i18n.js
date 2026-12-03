@@ -1,23 +1,264 @@
 import i18n from 'i18next';
-import Backend from 'i18next-http-backend';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
 
-// Initialize i18next
+const resources = {
+  en: {
+    translation: {
+      menu: {
+        map: 'Word Map',
+        atlas: 'Atlas & Progress',
+        explore: 'Explore',
+        quiz: 'Quiz Mode',
+        searchPlaceholder: 'Search 610 words...',
+      },
+      languages: {
+        en: 'English',
+        de: 'German',
+        fr: 'French',
+        es: 'Spanish',
+        it: 'Italian',
+        pt: 'Portuguese',
+      },
+      partOfSpeech: {
+        verb: 'Verbs',
+        noun: 'Nouns',
+        adjective: 'Adjectives',
+        phrase: 'Phrases',
+      },
+      card: {
+        literal: 'Literal breakdown',
+        listen: 'Listen',
+        slow: 'Slow',
+        mastered: 'Mastered',
+        markMastered: 'Mark learned',
+        highlight: 'Highlight',
+        sticker: 'Memory sticker',
+        moreEmojis: 'More',
+        otherLanguages: 'Across all 6 languages',
+        quizPrompt: 'Choose the correct meaning:',
+        nextWord: 'Next random word',
+        correct: 'Correct!',
+        tryAgain: 'means',
+      },
+    },
+  },
+  de: {
+    translation: {
+      menu: {
+        map: 'Wortkarte',
+        atlas: 'Atlas & Fortschritt',
+        explore: 'Entdecken',
+        quiz: 'Quiz-Modus',
+        searchPlaceholder: '610 Wörter durchsuchen...',
+      },
+      languages: {
+        en: 'Englisch',
+        de: 'Deutsch',
+        fr: 'Französisch',
+        es: 'Spanisch',
+        it: 'Italienisch',
+        pt: 'Portugiesisch',
+      },
+      partOfSpeech: {
+        verb: 'Verben',
+        noun: 'Nomen',
+        adjective: 'Adjektive',
+        phrase: 'Ausdrücke',
+      },
+      card: {
+        literal: 'Wörtliche Bedeutung',
+        listen: 'Anhören',
+        slow: 'Langsam',
+        mastered: 'Gelernt',
+        markMastered: 'Als gelernt markieren',
+        highlight: 'Farbe',
+        sticker: 'Sticker',
+        moreEmojis: 'Mehr',
+        otherLanguages: 'In allen 6 Sprachen',
+        quizPrompt: 'Wähle die richtige Bedeutung:',
+        nextWord: 'Nächstes Wort',
+        correct: 'Richtig!',
+        tryAgain: 'bedeutet',
+      },
+    },
+  },
+  fr: {
+    translation: {
+      menu: {
+        map: 'Carte des mots',
+        atlas: 'Atlas & Progrès',
+        explore: 'Explorer',
+        quiz: 'Mode Quiz',
+        searchPlaceholder: 'Rechercher 610 mots...',
+      },
+      languages: {
+        en: 'Anglais',
+        de: 'Allemand',
+        fr: 'Français',
+        es: 'Espagnol',
+        it: 'Italien',
+        pt: 'Portugais',
+      },
+      partOfSpeech: {
+        verb: 'Verbes',
+        noun: 'Noms',
+        adjective: 'Adjectifs',
+        phrase: 'Expressions',
+      },
+      card: {
+        literal: 'Sens littéral',
+        listen: 'Écouter',
+        slow: 'Lent',
+        mastered: 'Maîtrisé',
+        markMastered: 'Marquer appris',
+        highlight: 'Surligner',
+        sticker: 'Autocollant',
+        moreEmojis: 'Plus',
+        otherLanguages: 'Dans les 6 langues',
+        quizPrompt: 'Choisissez la bonne traduction :',
+        nextWord: 'Mot suivant',
+        correct: 'Exact !',
+        tryAgain: 'signifie',
+      },
+    },
+  },
+  es: {
+    translation: {
+      menu: {
+        map: 'Mapa de palabras',
+        atlas: 'Atlas y Progreso',
+        explore: 'Explorar',
+        quiz: 'Modo Quiz',
+        searchPlaceholder: 'Buscar 610 palabras...',
+      },
+      languages: {
+        en: 'Inglés',
+        de: 'Alemán',
+        fr: 'Francés',
+        es: 'Español',
+        it: 'Italiano',
+        pt: 'Portugués',
+      },
+      partOfSpeech: {
+        verb: 'Verbos',
+        noun: 'Sustantivos',
+        adjective: 'Adjetivos',
+        phrase: 'Expresiones',
+      },
+      card: {
+        literal: 'Sentido literal',
+        listen: 'Escuchar',
+        slow: 'Lento',
+        mastered: 'Dominado',
+        markMastered: 'Marcar aprendido',
+        highlight: 'Resaltar',
+        sticker: 'Sticker',
+        moreEmojis: 'Más',
+        otherLanguages: 'En los 6 idiomas',
+        quizPrompt: 'Elige el significado correcto:',
+        nextWord: 'Siguiente palabra',
+        correct: '¡Correcto!',
+        tryAgain: 'significa',
+      },
+    },
+  },
+  it: {
+    translation: {
+      menu: {
+        map: 'Mappa parole',
+        atlas: 'Atlante e Progressi',
+        explore: 'Esplora',
+        quiz: 'Modalità Quiz',
+        searchPlaceholder: 'Cerca tra 610 parole...',
+      },
+      languages: {
+        en: 'Inglese',
+        de: 'Tedesco',
+        fr: 'Francese',
+        es: 'Spagnolo',
+        it: 'Italiano',
+        pt: 'Portoghese',
+      },
+      partOfSpeech: {
+        verb: 'Verbi',
+        noun: 'Sostantivi',
+        adjective: 'Aggettivi',
+        phrase: 'Espressioni',
+      },
+      card: {
+        literal: 'Significato letterale',
+        listen: 'Ascolta',
+        slow: 'Lento',
+        mastered: 'Imparato',
+        markMastered: 'Segna imparato',
+        highlight: 'Evidenzia',
+        sticker: 'Sticker',
+        moreEmojis: 'Altri',
+        otherLanguages: 'Nelle 6 lingue',
+        quizPrompt: 'Scegli il significato corretto:',
+        nextWord: 'Parola successiva',
+        correct: 'Corretto!',
+        tryAgain: 'significa',
+      },
+    },
+  },
+  pt: {
+    translation: {
+      menu: {
+        map: 'Mapa de palavras',
+        atlas: 'Atlas e Progresso',
+        explore: 'Explorar',
+        quiz: 'Modo Quiz',
+        searchPlaceholder: 'Pesquisar 610 palavras...',
+      },
+      languages: {
+        en: 'Inglês',
+        de: 'Alemão',
+        fr: 'Francês',
+        es: 'Espanhol',
+        it: 'Italiano',
+        pt: 'Português',
+      },
+      partOfSpeech: {
+        verb: 'Verbos',
+        noun: 'Substantivos',
+        adjective: 'Adjetivos',
+        phrase: 'Expressões',
+      },
+      card: {
+        literal: 'Sentido literal',
+        listen: 'Ouvir',
+        slow: 'Lento',
+        mastered: 'Dominado',
+        markMastered: 'Marcar aprendido',
+        highlight: 'Destacar',
+        sticker: 'Sticker',
+        moreEmojis: 'Mais',
+        otherLanguages: 'Nos 6 idiomas',
+        quizPrompt: 'Escolha o significado correto:',
+        nextWord: 'Próxima palavra',
+        correct: 'Correto!',
+        tryAgain: 'significa',
+      },
+    },
+  },
+};
+
 i18n
-  .use(Backend) // Load translations using http (default public/locales)
-  .use(LanguageDetector) // Detect user language
-  .use(initReactI18next) // Passes i18n down to react-i18next
+  .use(LanguageDetector)
+  .use(initReactI18next)
   .init({
-    fallbackLng: 'en', // Fallback language if user language not available
-    supportedLngs: ['en', 'de', 'fr', 'es'], // List of supported languages
-    debug: true,
+    resources,
+    fallbackLng: 'en',
+    supportedLngs: ['en', 'de', 'fr', 'es', 'it', 'pt'],
+    debug: false,
     interpolation: {
-      escapeValue: false, // React already does escaping
+      escapeValue: false,
     },
     detection: {
-      order: ['navigator', 'htmlTag', 'path', 'subdomain'],
-      convertDetectedLanguage: (lng) => lng.split('-')[0], // Convert 'en-US' to 'en'
+      order: ['localStorage', 'navigator', 'htmlTag'],
+      convertDetectedLanguage: (lng) => lng.split('-')[0],
     },
   });
 
