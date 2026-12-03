@@ -101,7 +101,7 @@ export const MainMenu = () => {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-30 bg-[#080c1d]/80 backdrop-blur-xl border-b border-white/10 pt-[env(safe-area-inset-top)]">
+    <header className="fixed top-0 left-0 right-0 z-30 bg-gradient-to-r from-[#3a1d28]/85 via-[#6e3f4d]/75 to-[#2d1929]/85 backdrop-blur-xl border-b border-[#c58b99]/30 shadow-lg shadow-black/25 pt-[env(safe-area-inset-top)]">
       <div className="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
         {/* Brand + Route Switcher */}
         <div className="flex items-center gap-3 shrink-0">
@@ -109,10 +109,12 @@ export const MainMenu = () => {
             to="/"
             className="inline-flex items-center gap-2 font-extrabold tracking-tight text-white text-base sm:text-lg"
           >
-            <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-md shadow-indigo-500/25">
+            <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#b86b7d] via-[#8a5663] to-amber-500 flex items-center justify-center shadow-md shadow-[#8a5663]/40 border border-white/20">
               <FaCompass className="text-white text-sm" />
             </span>
-            <span className="hidden sm:inline">Word Wanderer</span>
+            <span className="hidden sm:inline font-pacifico font-normal text-xl tracking-normal">
+              Word Wanderer
+            </span>
           </Link>
 
           <nav className="flex items-center bg-white/5 border border-white/10 rounded-xl p-0.5 text-xs font-semibold">
@@ -240,8 +242,8 @@ export const MainMenu = () => {
                 onClick={() => setInteractionMode('explore')}
                 className={`px-2.5 py-1 rounded-lg transition-colors ${
                   interactionMode === 'explore'
-                    ? 'bg-indigo-500 text-white shadow-sm'
-                    : 'text-slate-300 hover:text-white'
+                    ? 'bg-[#8a5663] text-white shadow-sm'
+                    : 'text-slate-200 hover:text-white'
                 }`}
               >
                 {t('menu.explore')}
@@ -252,7 +254,7 @@ export const MainMenu = () => {
                 className={`px-2.5 py-1 rounded-lg transition-colors inline-flex items-center gap-1 ${
                   interactionMode === 'quiz'
                     ? 'bg-amber-400 text-slate-950 shadow-sm font-bold'
-                    : 'text-slate-300 hover:text-white'
+                    : 'text-slate-200 hover:text-white'
                 }`}
               >
                 🎯 {t('menu.quiz')}
@@ -288,7 +290,7 @@ export const MainMenu = () => {
         <div
           className={`${
             mobileFiltersOpen ? 'block' : 'hidden lg:block'
-          } border-t border-white/8 bg-[#0b1026]/75`}
+          } border-t border-white/10 bg-[#27141f]/75`}
         >
           <div className="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
             {/* Mobile search + quiz switch */}
@@ -322,7 +324,7 @@ export const MainMenu = () => {
             </div>
 
             {mobileFiltersOpen && searchResults.length > 0 && query && (
-              <div className="w-full md:hidden bg-[#0f152d] border border-white/15 rounded-xl overflow-hidden mb-1 max-h-56 overflow-y-auto">
+              <div className="w-full md:hidden bg-[#1e111b] border border-white/15 rounded-xl overflow-hidden mb-1 max-h-56 overflow-y-auto">
                 {searchResults.map((item) => (
                   <button
                     key={item.id}
@@ -334,7 +336,7 @@ export const MainMenu = () => {
                       {item.targetText}{' '}
                       <span className="text-slate-400 font-normal">· {item.sourceText}</span>
                     </span>
-                    <span className="text-[10px] uppercase text-indigo-300 ml-2 shrink-0">
+                    <span className="text-[10px] uppercase text-rose-200 ml-2 shrink-0">
                       {item.level} {item.partOfSpeech}
                     </span>
                   </button>
@@ -344,7 +346,7 @@ export const MainMenu = () => {
 
             {/* CEFR Pills */}
             <div className="flex items-center gap-1 flex-wrap">
-              <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mr-1">
+              <span className="text-[11px] uppercase tracking-wider text-rose-200/70 font-semibold mr-1">
                 CEFR
               </span>
               {LEVELS.map((lvl) => {
@@ -359,8 +361,8 @@ export const MainMenu = () => {
                     }}
                     className={`px-2.5 py-0.5 rounded-lg text-xs font-bold uppercase transition-all ${
                       active
-                        ? 'bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-sm shadow-indigo-500/30'
-                        : 'bg-white/5 text-slate-300 hover:bg-white/12 hover:text-white'
+                        ? 'bg-gradient-to-r from-[#a86475] to-[#8a5663] text-white shadow-sm border border-rose-200/40'
+                        : 'bg-white/5 text-slate-200 hover:bg-white/15 hover:text-white'
                     }`}
                   >
                     {lvl}

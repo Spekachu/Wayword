@@ -79,12 +79,26 @@ export const WordProvider = ({ children }) => {
     setHoverPinPosition(null);
   }, [location.pathname]);
 
+  const hoverTimerRef = React.useRef(null);
+
+  const resetHoverPinPosition = React.useCallback(() => {
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    hoverTimerRef.current = setTimeout(() => {
+      setHoverPinPosition(null);
+    }, 650);
+  }, []);
+
+  const holdHoverPinPosition = React.useCallback(() => {
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+  }, []);
+
   const resetContentWindow = () => {
     setActiveContent(false);
     setShowEmojiPicker(false);
     setShowHighlightPicker(false);
     setSelectedWord(null);
     setPinPosition(null);
+    setHoverPinPosition(null);
   };
 
   return (
@@ -125,6 +139,8 @@ export const WordProvider = ({ children }) => {
         focusWordId,
         setFocusWordId,
         resetContentWindow,
+        resetHoverPinPosition,
+        holdHoverPinPosition,
       }}
     >
       {children}

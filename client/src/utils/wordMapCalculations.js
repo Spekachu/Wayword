@@ -22,15 +22,15 @@ export function calculateWordPositions(wordList, wordRefs, mapRef) {
     const radiusStep = Math.sqrt(index);
     const angle = index * goldenAngle;
     return {
-      x: Math.cos(angle) * radiusStep * 155,
-      y: Math.sin(angle) * radiusStep * 102,
+      x: Math.cos(angle) * radiusStep * 104,
+      y: Math.sin(angle) * radiusStep * 66,
     };
   });
 
-  // Fast AABB collision relaxation so zero pills ever overlap
-  const padX = 28;
-  const padY = 22;
-  for (let iter = 0; iter < 36; iter++) {
+  // Fast AABB collision relaxation so pills pack snugly with zero overlap
+  const padX = 14;
+  const padY = 11;
+  for (let iter = 0; iter < 42; iter++) {
     let moved = false;
     for (let i = 0; i < nodes.length; i++) {
       for (let j = i + 1; j < nodes.length; j++) {

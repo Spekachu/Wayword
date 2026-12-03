@@ -7,6 +7,8 @@ import { fetchWords } from '../api/fetchWords';
 import { useAnimationFrame } from '../hooks/useAnimationFrame';
 import { useGesture } from '@use-gesture/react';
 import useWordListCache from '../utils/useWordListCache';
+import MapPin from './MapPin';
+import HoverMapPin from './HoverMapPin';
 import {
   calculateWordPositions,
   calculateZoom,
@@ -262,6 +264,8 @@ const WordMap = () => {
                   ref={(el) => (wordRefs.current[index] = el)}
                 />
               ))}
+              <HoverMapPin />
+              <MapPin />
             </div>
           </div>
         )}
@@ -269,7 +273,7 @@ const WordMap = () => {
 
       {/* Bottom-left Map HUD: Constellation Stats + Zoom/Recenter */}
       <div className="fixed left-3 sm:left-5 bottom-4 z-20 flex flex-wrap items-center gap-2 pointer-events-auto">
-        <div className="flex items-center gap-1 bg-[#0b1024]/85 backdrop-blur-xl border border-white/15 rounded-2xl p-1 shadow-xl">
+        <div className="flex items-center gap-1 bg-[#261420]/85 backdrop-blur-xl border border-[#b07282]/30 rounded-2xl p-1 shadow-xl">
           <button
             type="button"
             onClick={() => handleZoom(-0.12)}

@@ -7,7 +7,7 @@
   body,
   #root {
     min-height: 100dvh;
-    background-color: #090d1e;
+    background-color: #120d1c;
     color: #f8fafc;
     font-family: 'Inter', 'Nunito', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -28,8 +28,8 @@
 
 .celestial-backdrop {
   background:
-    radial-gradient(ellipse 80% 60% at 20% 15%, rgba(99, 102, 241, 0.24), transparent 60%),
-    radial-gradient(ellipse 70% 55% at 82% 78%, rgba(236, 72, 153, 0.20), transparent 60%),
-    radial-gradient(ellipse 60% 50% at 50% 50%, rgba(20, 184, 166, 0.12), transparent 65%),
-    linear-gradient(160deg, #070b19 0%, #111633 52%, #19122e 100%);
+    radial-gradient(ellipse 85% 48% at 50% 0%, rgba(138, 86, 99, 0.38), transparent 62%),
+    radial-gradient(ellipse 70% 55% at 82% 80%, rgba(138, 86, 99, 0.24), transparent 60%),
+    radial-gradient(ellipse 70% 55% at 18% 72%, rgba(99, 102, 241, 0.18), transparent 62%),
+    linear-gradient(165deg, #160f1d 0%, #17142b 52%, #1f1324 100%);
 }

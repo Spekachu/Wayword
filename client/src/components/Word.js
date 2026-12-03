@@ -21,6 +21,11 @@ const Word = forwardRef(({ word, position, dimensions }, ref) => {
     setShowHighlightPicker,
     userLearningLanguage,
     zoomLevel,
+    setPinPosition,
+    setHoverPinPosition,
+    setIsHovering,
+    resetHoverPinPosition,
+    holdHoverPinPosition,
   } = useContext(AppContext);
   const { panOffset, setPanOffset } = useContext(WordMapContext);
 
@@ -43,6 +48,15 @@ const Word = forwardRef(({ word, position, dimensions }, ref) => {
   const clickStartRef = useRef(0);
   const clickThreshold = 240;
 
+  const computePinAnchor = useCallback(() => {
+    const w = dimensions.width || 140;
+    const h = dimensions.height || 50;
+    return {
+      x: `calc(50% + ${position.centerX + w * 0.28}px)`,
+      y: `calc(50% + ${position.centerY - h * 0.24}px)`,
+    };
+  }, [position, dimensions]);
+
   const handleWordClick = useCallback(() => {
     setShowEmojiPicker(false);
     setShowHighlightPicker(false);
@@ -50,6 +64,8 @@ const Word = forwardRef(({ word, position, dimensions }, ref) => {
     if (selectedWord?.id === word.id && activeContent) {
       setActiveContent(false);
       setSelectedWord(null);
+      setPinPosition(null);
+      resetHoverPinPosition();
       return;
     }
 
@@ -71,6 +87,7 @@ const Word = forwardRef(({ word, position, dimensions }, ref) => {
         }
         setPanOffset({ x: nextX, y: nextY });
       }
+      setPinPosition(computePinAnchor());
     });
 
     setSelectedSticker(sticker);
@@ -92,7 +109,10 @@ const Word = forwardRef(({ word, position, dimensions }, ref) => {
     position,
     panOffset,
     queueUpdate,
+    computePinAnchor,
     setPanOffset,
+    setPinPosition,
+    resetHoverPinPosition,
     setSelectedSticker,
     setSelectedHighlight,
     setSelectedWord,
@@ -101,6 +121,13 @@ const Word = forwardRef(({ word, position, dimensions }, ref) => {
     setShowHighlightPicker,
     updateUserWordAssociation,
   ]);
+
+  // Keep pin anchored if word dimensions/positions update while selected
+  useEffect(() => {
+    if (selectedWord?.id === word.id && activeContent) {
+      setPinPosition(computePinAnchor());
+    }
+  }, [selectedWord?.id, word.id, activeContent, computePinAnchor, setPinPosition]);
 
   // Sync sticker / highlight edits from ContentWindow back to localStorage
   useEffect(() => {
@@ -140,6 +167,17 @@ const Word = forwardRef(({ word, position, dimensions }, ref) => {
     clickStartRef.current = 0;
   };
 
+  const handleWordHover = () => {
+    setIsHovering(true);
+    holdHoverPinPosition();
+    setHoverPinPosition(computePinAnchor());
+  };
+
+  const handleWordHoverEnd = () => {
+    setIsHovering(false);
+    resetHoverPinPosition();
+  };
+
   const hasCustomHighlight = highlight && highlight !== '#ffffff';
 
   return (
@@ -148,12 +186,14 @@ const Word = forwardRef(({ word, position, dimensions }, ref) => {
         ref={ref}
         onMouseDown={handleMouseDown}
         onMouseUp={handleMouseUp}
+        onMouseEnter={handleWordHover}
+        onMouseLeave={handleWordHoverEnd}
         className={`word select-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full px-5 py-2 whitespace-nowrap font-bold tracking-tight transition-all duration-200 ${
           isSelected
             ? 'bg-white text-slate-950 ring-4 ring-amber-300 shadow-[0_0_32px_rgba(251,191,36,0.5)] z-20 scale-105'
             : discoveredThisLanguage
             ? 'bg-white/95 text-slate-900 border-2 border-white shadow-lg shadow-black/30 hover:scale-105 z-10'
-            : 'bg-[#111834]/80 backdrop-blur-md text-slate-100 border border-dashed border-indigo-200/40 hover:border-white hover:bg-white/15 hover:scale-105'
+            : 'bg-[#1a1326]/75 backdrop-blur-md text-slate-100 border border-dashed border-rose-200/35 hover:border-white hover:bg-white/15 hover:scale-105'
         }`}
         style={{
           top: `calc(50% + ${position.centerY}px)`,
