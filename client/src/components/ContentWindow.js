@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useContext, useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { AppContext } from '../contexts/AppContext';
 import { WordMapContext } from '../contexts/WordMapContext';
 import { useAuth } from '../contexts/AuthContext';
@@ -13,6 +13,8 @@ import {
   FaArrowRight,
   FaFaceSmile,
   FaCompass,
+  FaChevronUp,
+  FaChevronDown,
 } from 'react-icons/fa6';
 
 const HIGHLIGHT_SWATCHES = [
@@ -85,11 +87,14 @@ const ContentWindow = () => {
   const [showPolyglot, setShowPolyglot] = useState(false);
   const [wrongAttempts, setWrongAttempts] = useState({});
   const [answeredCorrectly, setAnsweredCorrectly] = useState(false);
+  const [mobileExpanded, setMobileExpanded] = useState(false);
+  const sheetTouchStartY = useRef(null);
 
   useEffect(() => {
     setWrongAttempts({});
     setAnsweredCorrectly(false);
     setShowEmojiPicker(false);
+    setMobileExpanded(false);
   }, [selectedWord?.id, interactionMode, setShowEmojiPicker]);
 
   const playPronunciation = useCallback(
@@ -287,10 +292,33 @@ const ContentWindow = () => {
     }, 55);
   };
 
+  const isSheetExpanded = mobileExpanded || interactionMode === 'quiz';
+
+  const handleSheetTouchStart = (e) => {
+    sheetTouchStartY.current = e.touches?.[0]?.clientY ?? null;
+  };
+
+  const handleSheetTouchEnd = (e) => {
+    if (sheetTouchStartY.current === null) return;
+    const endY = e.changedTouches?.[0]?.clientY ?? sheetTouchStartY.current;
+    const deltaY = endY - sheetTouchStartY.current;
+    sheetTouchStartY.current = null;
+
+    if (deltaY < -28) {
+      setMobileExpanded(true);
+    } else if (deltaY > 36) {
+      if (mobileExpanded) {
+        setMobileExpanded(false);
+      } else {
+        closeCard();
+      }
+    }
+  };
+
   return (
     <aside
       aria-label="Word details"
-      className="fixed bottom-3 right-3 left-3 sm:left-auto sm:bottom-5 sm:right-5 sm:w-[27.5rem] z-30 bg-[#0d1329]/95 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-[0_24px_60px_rgba(0,0,0,0.65)] text-white overflow-hidden animate-in fade-in"
+      className="fixed bottom-0 left-0 right-0 sm:left-auto sm:bottom-5 sm:right-5 sm:w-[27.5rem] z-30 bg-[#0d1329]/95 backdrop-blur-2xl border-t sm:border border-white/15 rounded-t-3xl sm:rounded-3xl shadow-[0_-12px_40px_rgba(0,0,0,0.65)] sm:shadow-[0_24px_60px_rgba(0,0,0,0.65)] text-white overflow-hidden animate-in fade-in pb-[env(safe-area-inset-bottom)] sm:pb-0 transition-all duration-300"
     >
       {/* Top Accent Strip */}
       <div
@@ -303,9 +331,27 @@ const ContentWindow = () => {
         }}
       />
 
-      <div className="p-4 sm:p-5 space-y-3.5 max-h-[68dvh] sm:max-h-[82dvh] overflow-y-auto touch-pan-y">
+      {/* Mobile Pull Handle (swipe up to expand, swipe down to peek/dismiss, or tap) */}
+      <div
+        onTouchStart={handleSheetTouchStart}
+        onTouchEnd={handleSheetTouchEnd}
+        onClick={() => setMobileExpanded((v) => !v)}
+        className="sm:hidden flex items-center justify-center pt-2 pb-1 cursor-pointer select-none touch-none"
+      >
+        <span className="w-11 h-1.5 rounded-full bg-white/30" />
+      </div>
+
+      <div
+        className={`px-4 pb-3.5 pt-1 sm:p-5 space-y-3 sm:space-y-3.5 overflow-y-auto touch-pan-y transition-all duration-300 ${
+          isSheetExpanded ? 'max-h-[70dvh]' : 'max-h-[34dvh]'
+        } sm:max-h-[82dvh]`}
+      >
         {/* Header Row: Level/POS + Theme Tags + Mastered + Close */}
-        <div className="flex items-center justify-between gap-2">
+        <div
+          onTouchStart={handleSheetTouchStart}
+          onTouchEnd={handleSheetTouchEnd}
+          className="flex items-center justify-between gap-2"
+        >
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
               {selectedWord.level.toUpperCase()} · {selectedWord.partOfSpeech}
@@ -317,7 +363,9 @@ const ContentWindow = () => {
                 type="button"
                 onClick={() => handleOpenTheme(thId)}
                 title={`Browse ${t(`themes.${thId}`)} theme`}
-                className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#8a5663]/30 hover:bg-[#8a5663]/50 text-rose-100 border border-[#c58b99]/30 transition-colors inline-flex items-center gap-1"
+                className={`${
+                  isSheetExpanded ? 'inline-flex' : 'hidden sm:inline-flex'
+                } px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#8a5663]/30 hover:bg-[#8a5663]/50 text-rose-100 border border-[#c58b99]/30 transition-colors items-center gap-1`}
               >
                 <span>{THEME_ICON_MAP[thId] || '🏷️'}</span>
                 <span>{t(`themes.${thId}`)}</span>
@@ -340,23 +388,44 @@ const ContentWindow = () => {
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={closeCard}
-            aria-label="Close card"
-            title="Close (Esc)"
-            className="p-1.5 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/15 transition-colors shrink-0"
-          >
-            <FaXmark className="text-sm" />
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {interactionMode === 'explore' && (
+              <button
+                type="button"
+                onClick={() => setMobileExpanded((v) => !v)}
+                className="sm:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-amber-200 border border-white/15 transition-colors"
+              >
+                {mobileExpanded ? (
+                  <>
+                    <span>Less</span>
+                    <FaChevronDown className="text-[9px]" />
+                  </>
+                ) : (
+                  <>
+                    <span>More</span>
+                    <FaChevronUp className="text-[9px]" />
+                  </>
+                )}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={closeCard}
+              aria-label="Close card"
+              title="Close (Esc)"
+              className="p-1.5 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/15 transition-colors shrink-0"
+            >
+              <FaXmark className="text-sm" />
+            </button>
+          </div>
         </div>
 
         {/* Target Word + Audio Buttons */}
-        <div>
+        <div onTouchStart={handleSheetTouchStart} onTouchEnd={handleSheetTouchEnd}>
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
               {selectedSticker && <span className="text-2xl shrink-0">{selectedSticker}</span>}
-              <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white break-words">
+              <h3 className="text-xl sm:text-3xl font-extrabold tracking-tight text-white break-words">
                 {targetText}
               </h3>
             </div>
@@ -383,8 +452,8 @@ const ContentWindow = () => {
 
           {/* EXPLORE MODE CONTENT */}
           {interactionMode === 'explore' && (
-            <div className="mt-2 space-y-2.5">
-              <p className="text-lg font-semibold text-indigo-100">
+            <div className="mt-1.5 sm:mt-2 space-y-2.5">
+              <p className="text-base sm:text-lg font-semibold text-indigo-100">
                 {sourceText}
                 {selectedWord.translations.source.alternateTranslations?.length > 0 && (
                   <span className="text-sm font-normal text-slate-300">
@@ -397,7 +466,7 @@ const ContentWindow = () => {
               </p>
 
               {literalText && (
-                <div className="flex items-start gap-2 px-3 py-2 rounded-xl bg-amber-400/10 border border-amber-300/25 text-amber-200 text-xs">
+                <div className="flex items-start gap-2 px-3 py-1.5 sm:py-2 rounded-xl bg-amber-400/10 border border-amber-300/25 text-amber-200 text-xs">
                   <FaLightbulb className="text-amber-300 mt-0.5 shrink-0" />
                   <span>
                     <strong className="font-semibold text-amber-100">
@@ -408,9 +477,13 @@ const ContentWindow = () => {
                 </div>
               )}
 
-              {/* Contextual Example Sentence */}
+              {/* Contextual Example Sentence (visible on desktop or when mobile sheet is expanded) */}
               {targetExample && (
-                <div className="px-3.5 py-2.5 rounded-2xl bg-white/5 border border-white/10 space-y-1">
+                <div
+                  className={`${
+                    isSheetExpanded ? 'block' : 'hidden sm:block'
+                  } px-3.5 py-2.5 rounded-2xl bg-white/5 border border-white/10 space-y-1`}
+                >
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-xs sm:text-[13px] font-medium text-slate-100 leading-snug">
                       “{targetExample}”
@@ -507,7 +580,7 @@ const ContentWindow = () => {
           </div>
         ) : (
           /* EXPLORE MODE: WANDER NEXT DISCOVERY + MEMORY TOOLS + 6-LANGUAGE PEEK */
-          <>
+          <div className={`${isSheetExpanded ? 'block' : 'hidden sm:block'} space-y-3.5`}>
             {/* "Word Wanderer" Semantic Discovery Chips */}
             {relatedWords.length > 0 && (
               <div className="pt-2 border-t border-white/10 space-y-1.5">
@@ -676,7 +749,7 @@ const ContentWindow = () => {
                 )}
               </div>
             )}
-          </>
+          </div>
         )}
       </div>
     </aside>

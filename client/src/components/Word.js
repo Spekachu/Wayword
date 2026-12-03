@@ -100,7 +100,7 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
       const targetX = Number(-position.centerX * zoomLevel);
       const targetY = Number(-position.centerY * zoomLevel);
       if (window.innerWidth <= 768) {
-        setPanOffset({ x: targetX, y: targetY - 60 });
+        setPanOffset({ x: targetX, y: targetY - 78 });
       } else {
         const maxDriftX = window.innerWidth * 0.24;
         const maxDriftY = window.innerHeight * 0.2;

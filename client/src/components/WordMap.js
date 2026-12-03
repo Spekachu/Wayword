@@ -188,7 +188,7 @@ const WordMap = () => {
       if (centerAlways || window.innerWidth <= 768) {
         setPanOffset({
           x: targetX,
-          y: window.innerWidth <= 768 ? targetY - 60 : targetY,
+          y: window.innerWidth <= 768 ? targetY - 78 : targetY,
         });
       } else {
         const maxDriftX = window.innerWidth * 0.24;
