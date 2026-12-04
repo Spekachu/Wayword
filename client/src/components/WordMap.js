@@ -128,11 +128,15 @@ const WordMap = () => {
 
   const focusWordIdRef = useRef(focusWordId);
   focusWordIdRef.current = focusWordId;
+  const needsInitialFrameRef = useRef(true);
 
-  // Recenter smoothly when constellation/theme/layout changes (unless flying to a specific word)
+  // Flag a fresh camera frame whenever constellation/theme/layout changes
   useEffect(() => {
     if (!focusWordIdRef.current) {
-      setPanOffset({ x: 0, y: 0 });
+      needsInitialFrameRef.current = true;
+      if (window.innerWidth >= 640) {
+        setPanOffset({ x: 0, y: 0 });
+      }
     }
   }, [
     cefrLevel,
@@ -463,17 +467,40 @@ const WordMap = () => {
     return { relatedIndexSet: idxSet, activeSemanticPairs: pairs, selectedIdx: sIdx };
   }, [activeContent, selectedWord, wordList, positions, layoutMode]);
 
-  // Compute SVG coordinate bounds directly from positions so trails never clip
-  const svgBounds = useMemo(() => {
+  // Compute SVG coordinate bounds + top-most star Y directly from positions so trails & watermark never clip
+  const { svgBounds, topMostY } = useMemo(() => {
     let maxX = 1000;
     let maxY = 800;
+    let minY = Infinity;
     positions.forEach((p) => {
       if (!p) return;
       maxX = Math.max(maxX, Math.abs(p.centerX) + 260);
-      maxY = Math.max(maxY, Math.abs(p.centerY) + 220);
+      maxY = Math.max(maxY, Math.abs(p.centerY) + 260);
+      if (p.centerY < minY) minY = p.centerY;
     });
-    return { width: maxX * 2, height: maxY * 2 };
+    return {
+      svgBounds: { width: maxX * 2, height: maxY * 2 },
+      topMostY: Number.isFinite(minY) ? minY : 0,
+    };
   }, [positions]);
+
+  // On mobile, start at the top of the Island/Path so the celestial Word Wanderer watermark is visible
+  useEffect(() => {
+    if (!needsInitialFrameRef.current || !positions.length || focusWordIdRef.current) {
+      return;
+    }
+    needsInitialFrameRef.current = false;
+    if (window.innerWidth < 640) {
+      const topEdgeY = topMostY - 125;
+      const panY = Math.max(
+        0,
+        Math.round(118 - window.innerHeight / 2 - topEdgeY * zoomLevel)
+      );
+      setPanOffset({ x: 0, y: panY });
+    } else {
+      setPanOffset({ x: 0, y: 0 });
+    }
+  }, [positions, topMostY, zoomLevel, setPanOffset]);
 
   if (error) {
     return (
@@ -516,6 +543,19 @@ const WordMap = () => {
                 transition: isDragging ? 'none' : 'transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)',
               }}
             >
+              {/* Mobile-only celestial star-chart watermark engraved above the top of the constellation */}
+              {positions.length > 0 && (
+                <div
+                  aria-hidden="true"
+                  className="sm:hidden absolute left-1/2 -translate-x-1/2 -translate-y-1/2 font-pacifico text-5xl text-rose-100/20 tracking-normal whitespace-nowrap pointer-events-none select-none"
+                  style={{
+                    top: `calc(50% + ${topMostY - 96}px)`,
+                  }}
+                >
+                  Word Wanderer
+                </div>
+              )}
+
               {/* Constellation Mesh / Serpentine Trail + Semantic Discovery Arcs */}
               {positions.length > 1 && (
                 <svg
@@ -641,23 +681,23 @@ const WordMap = () => {
 
       {/* Bottom-left Map HUD: Zoom/Recenter + Island/Trail Layout Toggle + Stats + Arrow Key Hint */}
       <div className="fixed left-3 sm:left-5 bottom-4 z-20 flex flex-wrap items-center gap-2 pointer-events-auto">
-        <div className="flex items-center gap-1 bg-[#261420]/85 backdrop-blur-xl border border-[#b07282]/30 rounded-2xl p-1 shadow-xl">
+        <div className="flex items-center gap-0.5 bg-[#261420]/85 backdrop-blur-xl border border-[#b07282]/30 rounded-2xl p-1 shadow-xl">
           <button
             type="button"
             onClick={() => handleZoom(-0.12)}
             aria-label="Zoom out"
-            className="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
           >
             <FaMinus className="text-xs" />
           </button>
-          <span className="font-mono text-[11px] text-slate-200 min-w-[3rem] text-center">
+          <span className="font-mono text-[11px] text-slate-200 min-w-[2.25rem] px-0.5 text-center">
             {Math.round(zoomLevel * 100)}%
           </span>
           <button
             type="button"
             onClick={() => handleZoom(0.12)}
             aria-label="Zoom in"
-            className="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
           >
             <FaPlus className="text-xs" />
           </button>
@@ -666,7 +706,7 @@ const WordMap = () => {
             type="button"
             onClick={recenterMap}
             title="Recenter constellation"
-            className="p-2 rounded-xl text-indigo-300 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-1.5 rounded-xl text-indigo-300 hover:text-white hover:bg-white/10 transition-colors"
           >
             <FaCrosshairs className="text-xs" />
           </button>
