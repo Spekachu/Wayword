@@ -544,7 +544,9 @@ const ContentWindow = () => {
             <div
               onTouchStart={handleSheetTouchStart}
               onTouchEnd={handleSheetTouchEnd}
-              className="flex items-center justify-between gap-2"
+              className={`flex items-center justify-between gap-2 ${
+                isBottomSheet ? '-mt-0.5 -mx-1' : '-mt-3 -mx-2'
+              }`}
             >
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
@@ -625,10 +627,10 @@ const ContentWindow = () => {
 
             {/* Target Word (with dashed-smiley Sticker button + skewed Highlighter mark) + Audio & Highlighter Tools */}
             <div onTouchStart={handleSheetTouchStart} onTouchEnd={handleSheetTouchEnd}>
-              <div className="flex items-center justify-between gap-2.5">
-                <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex flex-wrap items-start gap-x-2.5 gap-y-2">
+                <div className="flex items-start gap-2 min-w-0 max-w-full">
                   {/* Compact Memory Sticker Button right beside the word */}
-                  <div className="relative shrink-0">
+                  <div className="relative shrink-0 -ml-2 mt-0.5">
                     <button
                       type="button"
                       onClick={() => {
@@ -664,9 +666,9 @@ const ContentWindow = () => {
                   </div>
 
                   {/* Target Word with skewed Highlighter swipe when highlighted */}
-                  <h3 className="text-xl sm:text-3xl font-extrabold tracking-tight break-words leading-snug">
+                  <h3 className="flex flex-wrap items-start text-xl sm:text-3xl font-extrabold tracking-tight break-words leading-snug min-w-0">
                     <span
-                      className={`relative inline-block ${
+                      className={`relative inline-block max-w-full ${
                         hasHighlight ? 'px-2 py-0.5 text-slate-950' : 'text-white'
                       }`}
                     >
@@ -682,7 +684,7 @@ const ContentWindow = () => {
                   </h3>
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex items-center gap-1.5 shrink-0 ml-auto pt-0.5">
                   <button
                     type="button"
                     onClick={() => {
