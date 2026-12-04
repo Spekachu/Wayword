@@ -27,3 +27,88 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+/* Pure CSS offset-path sparkle orbits on Word pills */
+@keyframes ww-sparkle-orbit {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+
+@keyframes ww-sparkle-glide-in {
+  from {
+    opacity: 0;
+    scale: 0.25;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.word-related-sparkle {
+  position: absolute;
+  right: 0.4rem;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.word-hover-glint {
+  display: none;
+}
+
+@supports (offset-path: inset(0 round 9999px)) {
+  .word-related-sparkle {
+    top: 0;
+    left: 0;
+    right: auto;
+    transform: none;
+    offset-path: inset(0 round 9999px);
+    offset-rotate: 0deg;
+    will-change: offset-distance, opacity, scale;
+    animation:
+      ww-sparkle-glide-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+      ww-sparkle-orbit 6s linear infinite;
+  }
+
+  @media (hover: hover) {
+    .word-hover-glint {
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0.6rem;
+      height: 0.6rem;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      scale: 0.4;
+      background: radial-gradient(circle, #ffffff 0%, #fde68a 45%, rgba(251, 191, 36, 0) 75%);
+      filter: drop-shadow(0 0 5px rgba(253, 224, 71, 0.9));
+      offset-path: inset(0 round 9999px);
+      offset-rotate: 0deg;
+      transition: opacity 0.22s ease-out, scale 0.22s ease-out;
+      animation: ww-sparkle-orbit 3.2s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .word:hover .word-hover-glint {
+      opacity: 0.95;
+      scale: 1;
+      animation-play-state: running;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word-related-sparkle,
+  .word-hover-glint {
+    animation: none !important;
+  }
+}

@@ -1,17 +1,17 @@
 import React, { useContext, useEffect, useState, useRef, useLayoutEffect } from 'react';
+import gsap from 'gsap';
 import { IoLocationSharp } from 'react-icons/io5';
 import { AppContext } from '../contexts/AppContext';
 
 const MapPin = () => {
   const { selectedWord, pinPosition, setPinPosition } = useContext(AppContext);
 
-  const [displayPos, setDisplayPos] = useState(null);
-  const [visible, setVisible] = useState(false);
-  const [offsetY, setOffsetY] = useState(0);
-  const [instantMove, setInstantMove] = useState(false);
-
+  const [mounted, setMounted] = useState(false);
+  const pinRef = useRef(null);
+  const iconRef = useRef(null);
   const wasShowingRef = useRef(false);
-  const rafRef = useRef(null);
+  const lastPosRef = useRef(null);
+  const tlRef = useRef(null);
 
   useEffect(() => {
     if (!selectedWord) {
@@ -19,68 +19,112 @@ const MapPin = () => {
     }
   }, [selectedWord, setPinPosition]);
 
+  useEffect(() => {
+    if (pinPosition && !mounted) {
+      setMounted(true);
+    }
+  }, [pinPosition, mounted]);
+
   useLayoutEffect(() => {
-    if (rafRef.current) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
+    if (!mounted || !pinRef.current || !iconRef.current) return;
+
+    const pinEl = pinRef.current;
+    const iconEl = iconRef.current;
+
+    if (tlRef.current) {
+      tlRef.current.kill();
+      tlRef.current = null;
     }
 
     if (pinPosition) {
+      const sameSpot =
+        lastPosRef.current &&
+        lastPosRef.current.x === pinPosition.x &&
+        lastPosRef.current.y === pinPosition.y;
+
       if (!wasShowingRef.current) {
         // First selection: snap silently into place on the word, then fade in cleanly!
-        setInstantMove(true);
-        setDisplayPos(pinPosition);
-        setOffsetY(0);
-        setVisible(false);
-
-        rafRef.current = requestAnimationFrame(() => {
-          rafRef.current = requestAnimationFrame(() => {
-            setInstantMove(false);
-            setVisible(true);
-          });
+        gsap.set(pinEl, {
+          left: pinPosition.x,
+          top: pinPosition.y,
+          marginTop: 0,
+          opacity: 0,
         });
-      } else {
-        // Already visible: classic bouncy hop from word to word!
-        setInstantMove(false);
-        setDisplayPos(pinPosition);
-        setOffsetY(0);
-        setVisible(true);
+        gsap.set(iconEl, { scaleX: 0.9, scaleY: 0.9 });
+
+        const tl = gsap.timeline();
+        tl.to(pinEl, { opacity: 1, duration: 0.18, ease: 'power2.out' }, 0);
+        tl.to(
+          iconEl,
+          { scaleX: 1, scaleY: 1, duration: 0.24, ease: 'back.out(1.7)' },
+          0
+        );
+        tlRef.current = tl;
+      } else if (!sameSpot) {
+        // Already visible: playful parabolic arc hop + elastic squash-and-stretch landing!
+        const tl = gsap.timeline();
+        tl.to(
+          pinEl,
+          {
+            left: pinPosition.x,
+            top: pinPosition.y,
+            opacity: 1,
+            duration: 0.34,
+            ease: 'power2.inOut',
+          },
+          0
+        );
+        // Parabolic lift & touchdown via marginTop (keeps animate-wobble transform untouched)
+        tl.to(pinEl, { marginTop: -34, duration: 0.16, ease: 'power2.out' }, 0);
+        tl.to(pinEl, { marginTop: 0, duration: 0.18, ease: 'power2.in' }, 0.16);
+
+        // Subtle Pixar-style stretch in air, squash on landing, elastic settle
+        tl.to(iconEl, { scaleX: 0.88, scaleY: 1.15, duration: 0.15, ease: 'power2.out' }, 0);
+        tl.to(iconEl, { scaleX: 1.16, scaleY: 0.84, duration: 0.08, ease: 'power2.in' }, 0.3);
+        tl.to(
+          iconEl,
+          { scaleX: 1, scaleY: 1, duration: 0.42, ease: 'elastic.out(1, 0.45)' },
+          0.38
+        );
+        tlRef.current = tl;
       }
+
+      lastPosRef.current = pinPosition;
       wasShowingRef.current = true;
     } else if (wasShowingRef.current) {
       // Deselected: hold last coordinates, lift upward and fade away!
-      setInstantMove(false);
-      setOffsetY(-26);
-      setVisible(false);
+      const tl = gsap.timeline();
+      tl.to(
+        pinEl,
+        {
+          marginTop: -26,
+          opacity: 0,
+          duration: 0.2,
+          ease: 'power2.out',
+        },
+        0
+      );
+      tl.to(iconEl, { scaleX: 0.92, scaleY: 1.06, duration: 0.2, ease: 'power2.out' }, 0);
+      tlRef.current = tl;
       wasShowingRef.current = false;
     }
 
     return () => {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      if (tlRef.current) tlRef.current.kill();
     };
-  }, [pinPosition]);
+  }, [pinPosition, mounted]);
 
-  if (!displayPos) return null;
+  if (!mounted) return null;
 
   return (
     <div
+      ref={pinRef}
       className="absolute z-30 text-5xl text-orange-500 origin-bottom drop-shadow-[1px_-1px_0_#fff] pointer-events-none animate-wobble will-change-transform"
-      style={{
-        top: displayPos.y,
-        left: displayPos.x,
-        marginTop: `${offsetY}px`,
-        transition: instantMove
-          ? 'none'
-          : `
-            top 0.28s cubic-bezier(.5,2,.8,1),
-            left 0.28s cubic-bezier(.4,0,.2,1),
-            margin-top 0.22s ease-out,
-            opacity 0.18s ease-out
-          `,
-        opacity: visible ? '1' : '0',
-      }}
+      style={{ opacity: 0 }}
     >
-      <IoLocationSharp />
+      <span ref={iconRef} className="inline-block origin-bottom">
+        <IoLocationSharp />
+      </span>
     </div>
   );
 };

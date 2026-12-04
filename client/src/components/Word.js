@@ -215,12 +215,13 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
 
       <div
         ref={ref}
+        data-flip-id={`word-${word.id}`}
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         onPointerEnter={handleWordHover}
         onPointerLeave={handleWordHoverEnd}
-        className={`word select-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full px-5 py-2 whitespace-nowrap font-bold tracking-tight transition-all ${
-          fadeStage > 0 ? 'duration-1000' : 'duration-500'
+        className={`word select-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full px-5 py-2 whitespace-nowrap font-bold tracking-tight transition-[background-color,border-color,color,box-shadow,transform] ${
+          fadeStage > 0 ? 'duration-1000' : 'duration-300'
         } ${
           isSelected
             ? 'bg-white text-slate-950 ring-4 ring-amber-300 shadow-[0_0_32px_rgba(251,191,36,0.55)] z-20 scale-105'
@@ -249,12 +250,18 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
           cursor: isDragging ? 'grabbing' : 'pointer',
         }}
       >
-        <span>{word.translations.target?.translation}</span>
+        <span className="relative z-10">{word.translations.target?.translation}</span>
 
+        {/* Hover starlight glint orbiting the pill rim (z-0, behind text & badges) */}
+        {!isSelected && !isRelatedToSelected && (
+          <span aria-hidden="true" className="word-hover-glint" />
+        )}
+
+        {/* Connected word diamond: glides in & orbits infinitely along the pill rim (behind badges) */}
         {isRelatedToSelected && (
           <span
             title="Connected word — click to wander next!"
-            className="absolute -right-2.5 top-1/2 -translate-y-1/2 text-xs text-amber-300 font-extrabold drop-shadow-[0_0_6px_rgba(251,191,36,0.85)] pointer-events-none"
+            className="word-related-sparkle text-xs text-amber-300 font-extrabold drop-shadow-[0_0_6px_rgba(251,191,36,0.9)]"
           >
             ✦
           </span>
@@ -270,7 +277,7 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
         {isDueForReview ? (
           <span
             title="Due for review"
-            className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center shadow-md border border-white text-[10px] leading-none"
+            className="absolute -top-1.5 -right-1.5 z-20 w-5 h-5 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center shadow-md border border-white text-[10px] leading-none"
           >
             ⏰
           </span>
@@ -278,7 +285,7 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
           isMastered && (
             <span
               title="Mastered"
-              className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-md border border-white"
+              className="absolute -top-1.5 -right-1.5 z-20 w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-md border border-white"
             >
               <FaCheck className="text-[10px]" />
             </span>

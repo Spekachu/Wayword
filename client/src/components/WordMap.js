@@ -1,4 +1,14 @@
-import React, { useEffect, useState, useRef, useCallback, useContext, useMemo } from 'react';
+import React, {
+  useEffect,
+  useLayoutEffect,
+  useState,
+  useRef,
+  useCallback,
+  useContext,
+  useMemo,
+} from 'react';
+import gsap from 'gsap';
+import { Flip } from 'gsap/Flip';
 import Word from './Word';
 import { AppContext } from '../contexts/AppContext';
 import { WordMapContext } from '../contexts/WordMapContext';
@@ -23,6 +33,8 @@ import {
   isWordDueForReview,
   getSrs,
 } from '../utils/srs';
+
+gsap.registerPlugin(Flip);
 
 const WordMap = () => {
   const { t } = useTranslation();
@@ -214,6 +226,50 @@ const WordMap = () => {
     },
     [panOffset, queueUpdate, setPanOffset]
   );
+
+  const flipStateRef = useRef(null);
+
+  const switchLayoutMode = useCallback(
+    (nextMode) => {
+      if (nextMode === layoutMode) return;
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (!prefersReduced && mapRef.current) {
+        const els = mapRef.current.querySelectorAll('.word');
+        if (els.length > 0) {
+          flipStateRef.current = Flip.getState(els);
+        }
+      }
+      setLayoutMode(nextMode);
+    },
+    [layoutMode, setLayoutMode]
+  );
+
+  // Smoothly fly stars from Island ↔ Path coordinates using GSAP Flip
+  useLayoutEffect(() => {
+    if (
+      !flipStateRef.current ||
+      !mapRef.current ||
+      !wordList?.length ||
+      positions.length !== wordList.length
+    ) {
+      return;
+    }
+    const state = flipStateRef.current;
+    flipStateRef.current = null;
+    const targets = mapRef.current.querySelectorAll('.word');
+    if (!targets.length) return;
+
+    Flip.from(state, {
+      targets,
+      duration: 0.72,
+      ease: 'power3.inOut',
+      stagger: { amount: 0.16, from: 'center' },
+      simple: true,
+      clearProps: 'transform',
+    });
+  }, [positions, layoutMode, wordList]);
 
   useEffect(() => {
     if (!wordList?.length || !mapRef.current) return;
@@ -676,7 +732,7 @@ const WordMap = () => {
         <div className="flex items-center bg-[#261420]/85 backdrop-blur-xl border border-[#b07282]/30 rounded-2xl p-1 text-xs font-semibold shadow-xl">
           <button
             type="button"
-            onClick={() => setLayoutMode('island')}
+            onClick={() => switchLayoutMode('island')}
             title="Clustered Island constellation"
             className={`px-2.5 py-1.5 rounded-xl transition-colors ${
               layoutMode === 'island'
@@ -688,7 +744,7 @@ const WordMap = () => {
           </button>
           <button
             type="button"
-            onClick={() => setLayoutMode('trail')}
+            onClick={() => switchLayoutMode('trail')}
             title="Swaying semantic Constellation Path"
             className={`px-2.5 py-1.5 rounded-xl transition-colors inline-flex items-center gap-1.5 ${
               layoutMode === 'trail'
