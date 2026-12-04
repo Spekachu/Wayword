@@ -643,7 +643,7 @@ const ContentWindow = () => {
                       }}
                       title={selectedSticker ? `${t('card.sticker')} (change)` : `Add ${t('card.sticker').toLowerCase()}`}
                       aria-label={t('card.sticker')}
-                      className={`w-11 h-10 rounded-tr-xl flex items-center justify-center transition-all ${
+                      className={`w-10 h-9 rounded-tr-xl flex items-center justify-center transition-all ${
                         selectedSticker
                           ? 'bg-white/10 hover:bg-white/20 text-[1.45em] leading-none'
                           : showEmojiPicker
@@ -677,7 +677,7 @@ const ContentWindow = () => {
                     }}
                     title={t('card.highlight')}
                     aria-label={t('card.highlight')}
-                    className={`w-11 h-10 rounded-br-xl border-t border-white/15 flex items-center justify-center transition-all ${
+                    className={`w-10 h-8 rounded-br-xl border-t border-white/15 flex items-center justify-center transition-all ${
                       showHighlightPicker
                         ? 'ring-2 ring-inset ring-white'
                         : ''
@@ -741,7 +741,7 @@ const ContentWindow = () => {
                     onClick={() => playPronunciation(targetText, userLearningLanguage, 1.0)}
                     title={`${t('card.listen')} (Space)`}
                     aria-label={t('card.listen')}
-                    className="w-11 h-10 bg-indigo-500 hover:bg-indigo-400 text-white font-semibold flex items-center justify-center transition-colors"
+                    className="w-10 h-9 bg-indigo-500 hover:bg-indigo-400 text-white font-semibold flex items-center justify-center transition-colors"
                   >
                     <FaVolumeHigh className="w-[1.5em] h-[1.5em]" />
                   </button>
@@ -750,7 +750,7 @@ const ContentWindow = () => {
                     onClick={() => playPronunciation(targetText, userLearningLanguage, 0.68)}
                     title={`${t('card.slow')} (0.7x)`}
                     aria-label={t('card.slow')}
-                    className="w-11 h-10 bg-white/10 hover:bg-white/20 border-t border-white/15 text-[1.4em] leading-none flex items-center justify-center transition-colors"
+                    className="w-10 h-8 bg-white/10 hover:bg-white/20 border-t border-white/15 text-[1.4em] leading-none flex items-center justify-center transition-colors"
                   >
                     🐢
                   </button>
