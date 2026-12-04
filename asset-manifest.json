@@ -1,15 +1,15 @@
 {
   "files": {
-    "main.css": "/Word-Wanderer/static/css/main.efe2852d.css",
-    "main.js": "/Word-Wanderer/static/js/main.3658eb4e.js",
+    "main.css": "/Word-Wanderer/static/css/main.93a508e8.css",
+    "main.js": "/Word-Wanderer/static/js/main.2549500a.js",
     "static/js/453.9d117c53.chunk.js": "/Word-Wanderer/static/js/453.9d117c53.chunk.js",
     "index.html": "/Word-Wanderer/index.html",
-    "main.efe2852d.css.map": "/Word-Wanderer/static/css/main.efe2852d.css.map",
-    "main.3658eb4e.js.map": "/Word-Wanderer/static/js/main.3658eb4e.js.map",
+    "main.93a508e8.css.map": "/Word-Wanderer/static/css/main.93a508e8.css.map",
+    "main.2549500a.js.map": "/Word-Wanderer/static/js/main.2549500a.js.map",
     "453.9d117c53.chunk.js.map": "/Word-Wanderer/static/js/453.9d117c53.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.efe2852d.css",
-    "static/js/main.3658eb4e.js"
+    "static/css/main.93a508e8.css",
+    "static/js/main.2549500a.js"
   ]
 }
