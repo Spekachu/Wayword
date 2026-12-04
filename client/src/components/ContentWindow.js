@@ -628,8 +628,12 @@ const ContentWindow = () => {
             {/* Target Word + Memory Tools (left) + Docked Audio Stack (right edge) */}
             <div onTouchStart={handleSheetTouchStart} onTouchEnd={handleSheetTouchEnd}>
               <div className="flex items-start gap-2.5">
-                {/* Memory Tools: Sticker + Highlighter grouped together */}
-                <div className="flex items-center gap-1.5 shrink-0 -ml-2 mt-0.5">
+                {/* Vertically Stacked Memory Tools Dock attached cleanly to the left edge */}
+                <div
+                  className={`flex flex-col shrink-0 rounded-r-xl border border-l-0 border-white/15 shadow-md ${
+                    isBottomSheet ? '-ml-4' : '-ml-5'
+                  }`}
+                >
                   <div className="relative">
                     <button
                       type="button"
@@ -639,15 +643,19 @@ const ContentWindow = () => {
                       }}
                       title={selectedSticker ? `${t('card.sticker')} (change)` : `Add ${t('card.sticker').toLowerCase()}`}
                       aria-label={t('card.sticker')}
-                      className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
+                      className={`w-10 h-9 rounded-tr-xl flex items-center justify-center transition-all ${
                         selectedSticker
-                          ? 'bg-white/10 hover:bg-white/20 text-xl leading-none ring-1 ring-white/20'
+                          ? 'bg-white/10 hover:bg-white/20 text-xl leading-none'
                           : showEmojiPicker
-                          ? 'border-2 border-dashed border-amber-300 text-amber-200 bg-amber-400/10'
-                          : 'border-2 border-dashed border-white/25 hover:border-amber-300/80 text-slate-300 hover:text-amber-200 bg-white/5'
+                          ? 'bg-amber-400/20 text-amber-200'
+                          : 'bg-white/5 hover:bg-white/15 text-slate-300 hover:text-amber-200'
                       }`}
                     >
-                      {selectedSticker || <RiEmojiStickerLine className="text-base" />}
+                      {selectedSticker || (
+                        <span className="w-6 h-6 rounded-full border border-dashed border-current flex items-center justify-center">
+                          <RiEmojiStickerLine className="text-sm" />
+                        </span>
+                      )}
                     </button>
                     {selectedSticker && (
                       <button
@@ -658,7 +666,7 @@ const ContentWindow = () => {
                         }}
                         title="Remove sticker"
                         aria-label="Remove sticker"
-                        className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-slate-900 border border-white/30 text-slate-300 hover:text-white hover:bg-rose-500 flex items-center justify-center transition-colors"
+                        className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-slate-900 border border-white/30 text-slate-300 hover:text-white hover:bg-rose-500 flex items-center justify-center transition-colors z-10"
                       >
                         <FaXmark className="text-[9px]" />
                       </button>
@@ -673,18 +681,18 @@ const ContentWindow = () => {
                     }}
                     title={t('card.highlight')}
                     aria-label={t('card.highlight')}
-                    className={`w-8 h-8 rounded-full border text-sm flex items-center justify-center transition-all ${
+                    className={`w-10 h-8 rounded-br-xl border-t border-white/15 text-sm flex items-center justify-center transition-all ${
                       showHighlightPicker
-                        ? 'ring-2 ring-white border-white shadow-sm'
-                        : 'border-white/15 hover:border-white/40'
+                        ? 'ring-2 ring-inset ring-white'
+                        : ''
                     } ${
                       hasHighlight
                         ? 'text-slate-950'
-                        : 'bg-white/10 hover:bg-white/15 text-amber-200'
+                        : 'bg-white/10 hover:bg-white/20 text-amber-200'
                     }`}
                     style={
                       hasHighlight
-                        ? { backgroundColor: selectedHighlight, borderColor: selectedHighlight }
+                        ? { backgroundColor: selectedHighlight }
                         : undefined
                     }
                   >
