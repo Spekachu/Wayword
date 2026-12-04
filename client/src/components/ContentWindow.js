@@ -701,13 +701,13 @@ const ContentWindow = () => {
                   <h3 className="text-xl sm:text-3xl font-extrabold tracking-tight break-words leading-snug">
                     <span
                       className={`relative inline-block max-w-full ${
-                        hasHighlight ? 'px-2 py-0.5 text-slate-950' : 'text-white'
+                        hasHighlight ? 'text-slate-950' : 'text-white'
                       }`}
                     >
                       {hasHighlight && (
                         <span
                           aria-hidden="true"
-                          className="absolute inset-x-0 inset-y-0.5 -skew-x-6 -rotate-1 rounded-md shadow-sm pointer-events-none"
+                          className="absolute -inset-x-2 inset-y-0 -skew-x-6 -rotate-1 rounded-md shadow-sm pointer-events-none"
                           style={{ backgroundColor: selectedHighlight }}
                         />
                       )}
