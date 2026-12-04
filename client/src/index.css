@@ -23,10 +23,13 @@ body {
   scrollbar-width: none;
 }
 
-/* Give standalone iOS/Android PWAs extra top breathing room below the status-bar frost */
+/* Give standalone iOS/Android PWAs enough top breathing room to clear the status-bar blur */
 @media (display-mode: standalone) {
   .pwa-header {
-    padding-top: calc(env(safe-area-inset-top) + 0.75rem);
+    padding-top: calc(env(safe-area-inset-top) + 2.5rem);
+  }
+  .pwa-page {
+    padding-top: calc(env(safe-area-inset-top) + 7.5rem);
   }
 }
 
