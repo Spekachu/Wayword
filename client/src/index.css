@@ -103,8 +103,8 @@ code {
 .word-related-sparkle-glyph {
   display: inline-block;
   animation:
-    ww-sparkle-glide-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards,
-    ww-sparkle-breathe 3.6s ease-in-out 0.55s infinite;
+    ww-sparkle-glide-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    ww-sparkle-breathe 6.5s ease-in-out 1.2s infinite;
 }
 
 @supports (offset-path: inset(0 round 2rem)) {
