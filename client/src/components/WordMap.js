@@ -783,47 +783,47 @@ const WordMap = () => {
 
       {/* Bottom-left Map HUD: Zoom/Recenter + Island/Trail Layout Toggle + Pager + Stats + Arrow Key Hint */}
       <div className="fixed left-3 sm:left-5 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:bottom-4 z-20 flex flex-wrap items-center gap-2 pointer-events-auto">
-        <div className="flex items-center gap-0.5 bg-[#261420]/85 backdrop-blur-xl border border-[#b07282]/30 rounded-2xl p-1 shadow-xl">
+        <div className="flex items-center gap-0.5 bg-gradient-to-r from-[#4b2534]/95 via-[#6e3f4d]/90 to-[#3d1f2d]/95 backdrop-blur-xl border border-[#d49aa8]/45 rounded-2xl p-1 shadow-xl shadow-black/45">
           <button
             type="button"
             onClick={() => handleZoom(-0.12)}
             aria-label="Zoom out"
-            className="p-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-1.5 rounded-xl text-rose-100/85 hover:text-white hover:bg-white/15 transition-colors"
           >
             <FaMinus className="text-xs" />
           </button>
-          <span className="font-mono text-[11px] text-slate-200 min-w-[2.25rem] px-0.5 text-center">
+          <span className="font-mono text-[11px] font-semibold text-white min-w-[2.25rem] px-0.5 text-center">
             {Math.round(zoomLevel * 100)}%
           </span>
           <button
             type="button"
             onClick={() => handleZoom(0.12)}
             aria-label="Zoom in"
-            className="p-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-1.5 rounded-xl text-rose-100/85 hover:text-white hover:bg-white/15 transition-colors"
           >
             <FaPlus className="text-xs" />
           </button>
-          <div className="w-px h-4 bg-white/15 mx-0.5" />
+          <div className="w-px h-4 bg-white/20 mx-0.5" />
           <button
             type="button"
             onClick={frameConstellationStart}
             title="Recenter constellation"
-            className="p-1.5 rounded-xl text-indigo-300 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-1.5 rounded-xl text-amber-200 hover:text-white hover:bg-white/15 transition-colors"
           >
             <FaCrosshairs className="text-xs" />
           </button>
         </div>
 
         {/* Constellation Shape Toggle: Island vs Trail Path */}
-        <div className="flex items-center bg-[#261420]/85 backdrop-blur-xl border border-[#b07282]/30 rounded-2xl p-1 text-xs font-semibold shadow-xl">
+        <div className="flex items-center bg-gradient-to-r from-[#4b2534]/95 via-[#6e3f4d]/90 to-[#3d1f2d]/95 backdrop-blur-xl border border-[#d49aa8]/45 rounded-2xl p-1 text-xs font-semibold shadow-xl shadow-black/45">
           <button
             type="button"
             onClick={() => setLayoutMode('island')}
             title="Clustered Island constellation"
             className={`px-2.5 py-1.5 rounded-xl transition-colors ${
               layoutMode === 'island'
-                ? 'bg-[#8a5663] text-white shadow-sm'
-                : 'text-slate-300 hover:text-white'
+                ? 'bg-white text-slate-950 font-bold shadow-sm'
+                : 'text-rose-100/85 hover:text-white'
             }`}
           >
             ✦ {t('menu.island')}
@@ -835,7 +835,7 @@ const WordMap = () => {
             className={`px-2.5 py-1.5 rounded-xl transition-colors inline-flex items-center gap-1.5 ${
               layoutMode === 'trail'
                 ? 'bg-amber-400 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-300 hover:text-white'
+                : 'text-rose-100/85 hover:text-white'
             }`}
           >
             <FaRoute className="text-[11px]" />
@@ -847,7 +847,7 @@ const WordMap = () => {
         {totalPages > 1 && (
           <div
             title={`Page ${page} of ${totalPages} (${totalInBucket} words total)`}
-            className="flex items-center gap-0.5 bg-[#261420]/85 backdrop-blur-xl border border-[#b07282]/30 rounded-2xl p-1 shadow-xl"
+            className="flex items-center gap-0.5 bg-gradient-to-r from-[#4b2534]/95 via-[#6e3f4d]/90 to-[#3d1f2d]/95 backdrop-blur-xl border border-[#d49aa8]/45 rounded-2xl p-1 shadow-xl shadow-black/45"
           >
             <button
               type="button"
@@ -861,13 +861,13 @@ const WordMap = () => {
               aria-label="Previous page"
               className={`p-1.5 rounded-xl transition-colors ${
                 page <= 1
-                  ? 'text-slate-600 cursor-not-allowed'
-                  : 'text-slate-200 hover:text-white hover:bg-white/10'
+                  ? 'text-rose-200/35 cursor-not-allowed'
+                  : 'text-rose-100 hover:text-white hover:bg-white/15'
               }`}
             >
               <FaChevronLeft className="text-[11px]" />
             </button>
-            <span className="font-mono text-[11px] font-bold text-slate-100 px-1.5 whitespace-nowrap">
+            <span className="font-mono text-[11px] font-bold text-white px-1.5 whitespace-nowrap">
               {page}/{totalPages}
             </span>
             <button
@@ -882,8 +882,8 @@ const WordMap = () => {
               aria-label="Next page"
               className={`p-1.5 rounded-xl transition-colors ${
                 page >= totalPages
-                  ? 'text-slate-600 cursor-not-allowed'
-                  : 'text-slate-200 hover:text-white hover:bg-white/10'
+                  ? 'text-rose-200/35 cursor-not-allowed'
+                  : 'text-rose-100 hover:text-white hover:bg-white/15'
               }`}
             >
               <FaChevronRight className="text-[11px]" />
@@ -904,7 +904,7 @@ const WordMap = () => {
           </button>
         )}
 
-        <div className="hidden md:flex items-center gap-2.5 bg-[#0b1024]/85 backdrop-blur-xl border border-white/15 rounded-2xl px-3.5 py-2 text-xs text-slate-200 shadow-xl">
+        <div className="hidden md:flex items-center gap-2.5 bg-gradient-to-r from-[#4b2534]/95 via-[#6e3f4d]/90 to-[#3d1f2d]/95 backdrop-blur-xl border border-[#d49aa8]/45 rounded-2xl px-3.5 py-2 text-xs text-rose-100 shadow-xl shadow-black/45">
           <span>
             <strong className="text-white">{discoveredCount}</strong>/{totalCount} explored
           </span>
