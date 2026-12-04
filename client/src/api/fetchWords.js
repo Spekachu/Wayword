@@ -177,7 +177,9 @@ function matchesTier(level, themeTier) {
   return true;
 }
 
-export const fetchWords = async (
+export const PAGE_SIZE = 120;
+
+function getFormattedConstellationWords(
   sourceLanguage = 'en',
   targetLanguage = 'de',
   cefrLevel = 'a1',
@@ -185,9 +187,8 @@ export const fetchWords = async (
   browseMode = 'grammar',
   selectedTheme = 'kitchen',
   themeTier = 'all',
-  layoutMode = 'island',
   markedIds = null
-) => {
+) {
   const effectiveTarget = getEffectiveTarget(sourceLanguage, targetLanguage);
   const markedSet = browseMode === 'marked' ? new Set(markedIds || []) : null;
 
@@ -224,21 +225,77 @@ export const fetchWords = async (
     return acc;
   }, {});
 
-  let formatted = Object.values(grouped)
+  return Object.values(grouped)
     .map((group) => formatWordGroup(group, sourceLanguage, effectiveTarget))
     .sort((a, b) => b.frequencyScore - a.frequencyScore);
+}
 
-  // Keep any single constellation canvas crisp & 60 FPS (~120 pills max per view)
-  const maxOnCanvas = 120;
-  if (formatted.length > maxOnCanvas) {
-    formatted = formatted.slice(0, maxOnCanvas);
+export const getConstellationPageInfo = (
+  sourceLanguage = 'en',
+  targetLanguage = 'de',
+  cefrLevel = 'a1',
+  partOfSpeech = 'verb',
+  browseMode = 'grammar',
+  selectedTheme = 'kitchen',
+  themeTier = 'all',
+  markedIds = null,
+  focusWordId = null
+) => {
+  const full = getFormattedConstellationWords(
+    sourceLanguage,
+    targetLanguage,
+    cefrLevel,
+    partOfSpeech,
+    browseMode,
+    selectedTheme,
+    themeTier,
+    markedIds
+  );
+  const totalInBucket = full.length;
+  const totalPages = Math.max(1, Math.ceil(totalInBucket / PAGE_SIZE));
+  let pageOfFocusWord = null;
+  if (focusWordId != null) {
+    const idx = full.findIndex((w) => w.id === focusWordId);
+    if (idx !== -1) {
+      pageOfFocusWord = Math.floor(idx / PAGE_SIZE) + 1;
+    }
   }
+  return { totalInBucket, totalPages, pageOfFocusWord };
+};
+
+export const fetchWords = async (
+  sourceLanguage = 'en',
+  targetLanguage = 'de',
+  cefrLevel = 'a1',
+  partOfSpeech = 'verb',
+  browseMode = 'grammar',
+  selectedTheme = 'kitchen',
+  themeTier = 'all',
+  layoutMode = 'island',
+  markedIds = null,
+  page = 1
+) => {
+  const full = getFormattedConstellationWords(
+    sourceLanguage,
+    targetLanguage,
+    cefrLevel,
+    partOfSpeech,
+    browseMode,
+    selectedTheme,
+    themeTier,
+    markedIds
+  );
+
+  // Keep any single constellation canvas crisp & 60 FPS (~120 pills max per page)
+  const safePage = Math.max(1, page || 1);
+  const start = (safePage - 1) * PAGE_SIZE;
+  const sliced = full.slice(start, start + PAGE_SIZE);
 
   if (layoutMode === 'trail') {
-    return orderBySemanticChain(formatted);
+    return orderBySemanticChain(sliced);
   }
 
-  return formatted;
+  return sliced;
 };
 
 export const getWordById = (wordId, sourceLanguage = 'en', targetLanguage = 'de') => {

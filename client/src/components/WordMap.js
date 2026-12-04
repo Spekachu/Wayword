@@ -3,7 +3,7 @@ import Word from './Word';
 import { AppContext } from '../contexts/AppContext';
 import { WordMapContext } from '../contexts/WordMapContext';
 import { useAuth } from '../contexts/AuthContext';
-import { fetchWords } from '../api/fetchWords';
+import { fetchWords, getConstellationPageInfo } from '../api/fetchWords';
 import { useAnimationFrame } from '../hooks/useAnimationFrame';
 import { useGesture } from '@use-gesture/react';
 import useWordListCache from '../utils/useWordListCache';
@@ -16,7 +16,14 @@ import {
   computePanForSelectedWord,
 } from '../utils/wordMapCalculations';
 import { useTranslation } from 'react-i18next';
-import { FaPlus, FaMinus, FaCrosshairs, FaRoute } from 'react-icons/fa6';
+import {
+  FaPlus,
+  FaMinus,
+  FaCrosshairs,
+  FaRoute,
+  FaChevronLeft,
+  FaChevronRight,
+} from 'react-icons/fa6';
 import {
   isWordMarked,
   isWordMastered,
@@ -101,6 +108,68 @@ const WordMap = () => {
       .sort((a, b) => a - b);
   }, [browseMode, markedFilter, dueWordIds, userWordAssociations, userLearningLanguage]);
 
+  const focusWordIdRef = useRef(focusWordId);
+  focusWordIdRef.current = focusWordId;
+
+  const [page, setPage] = useState(1);
+
+  const pageInfo = useMemo(
+    () =>
+      getConstellationPageInfo(
+        userLanguage,
+        userLearningLanguage,
+        cefrLevel,
+        partOfSpeech,
+        browseMode,
+        selectedTheme,
+        themeTier,
+        markedIds,
+        focusWordId
+      ),
+    [
+      userLanguage,
+      userLearningLanguage,
+      cefrLevel,
+      partOfSpeech,
+      browseMode,
+      selectedTheme,
+      themeTier,
+      markedIds,
+      focusWordId,
+    ]
+  );
+  const { totalPages, totalInBucket, pageOfFocusWord } = pageInfo;
+
+  // Reset to page 1 when switching constellations (unless flying straight to a word on another page)
+  useEffect(() => {
+    if (!focusWordIdRef.current) {
+      setPage(1);
+    }
+  }, [
+    cefrLevel,
+    partOfSpeech,
+    browseMode,
+    selectedTheme,
+    themeTier,
+    markedFilter,
+    userLanguage,
+    userLearningLanguage,
+  ]);
+
+  // Keep page within bounds if totalPages shrinks (e.g. unmarking saved words)
+  useEffect(() => {
+    if (page > totalPages) {
+      setPage(totalPages);
+    }
+  }, [page, totalPages]);
+
+  // If Search or Wander Next targets a word on another page of this constellation, flip straight to its page!
+  useEffect(() => {
+    if (focusWordId && pageOfFocusWord && pageOfFocusWord !== page) {
+      setPage(pageOfFocusWord);
+    }
+  }, [focusWordId, pageOfFocusWord, page]);
+
   const {
     data: wordList,
     positions,
@@ -120,18 +189,17 @@ const WordMap = () => {
     selectedTheme,
     themeTier,
     layoutMode,
-    markedIds
+    markedIds,
+    page
   );
 
   useEffect(() => {
     setCurrentWordList(wordList || []);
   }, [wordList, setCurrentWordList]);
 
-  const focusWordIdRef = useRef(focusWordId);
-  focusWordIdRef.current = focusWordId;
   const needsInitialFrameRef = useRef(true);
 
-  // Flag a fresh camera frame whenever constellation/theme/layout changes
+  // Flag a fresh camera frame whenever constellation/theme/layout/page changes
   useEffect(() => {
     if (!focusWordIdRef.current) {
       needsInitialFrameRef.current = true;
@@ -147,6 +215,7 @@ const WordMap = () => {
     themeTier,
     markedFilter,
     layoutMode,
+    page,
     userLanguage,
     userLearningLanguage,
     setPanOffset,
@@ -313,6 +382,10 @@ const WordMap = () => {
       return;
     }
 
+    if (pageOfFocusWord && page !== pageOfFocusWord) {
+      return;
+    }
+
     const idx = wordList.findIndex((w) => w.id === focusWordId);
     if (idx !== -1 && positions[idx]) {
       selectWordAtIndex(idx, true);
@@ -337,6 +410,8 @@ const WordMap = () => {
     selectedTheme,
     wordList,
     positions,
+    page,
+    pageOfFocusWord,
     selectWordAtIndex,
     injectWord,
     setFocusWordId,
@@ -755,6 +830,54 @@ const WordMap = () => {
             {t('menu.trail')}
           </button>
         </div>
+
+        {/* Constellation Page Switcher (only shown for large buckets/themes > 120 words) */}
+        {totalPages > 1 && (
+          <div
+            title={`Page ${page} of ${totalPages} (${totalInBucket} words total)`}
+            className="flex items-center gap-0.5 bg-[#261420]/85 backdrop-blur-xl border border-[#b07282]/30 rounded-2xl p-1 shadow-xl"
+          >
+            <button
+              type="button"
+              disabled={page <= 1}
+              onClick={() => {
+                setActiveContent(false);
+                setSelectedWord(null);
+                setPinPosition(null);
+                setPage((p) => Math.max(1, p - 1));
+              }}
+              aria-label="Previous page"
+              className={`p-1.5 rounded-xl transition-colors ${
+                page <= 1
+                  ? 'text-slate-600 cursor-not-allowed'
+                  : 'text-slate-200 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              <FaChevronLeft className="text-[11px]" />
+            </button>
+            <span className="font-mono text-[11px] font-bold text-slate-100 px-1.5 whitespace-nowrap">
+              {page}/{totalPages}
+            </span>
+            <button
+              type="button"
+              disabled={page >= totalPages}
+              onClick={() => {
+                setActiveContent(false);
+                setSelectedWord(null);
+                setPinPosition(null);
+                setPage((p) => Math.min(totalPages, p + 1));
+              }}
+              aria-label="Next page"
+              className={`p-1.5 rounded-xl transition-colors ${
+                page >= totalPages
+                  ? 'text-slate-600 cursor-not-allowed'
+                  : 'text-slate-200 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              <FaChevronRight className="text-[11px]" />
+            </button>
+          </div>
+        )}
 
         {/* Spaced Repetition quick-launch */}
         {dueCount > 0 && !(browseMode === 'marked' && markedFilter === 'due') && (

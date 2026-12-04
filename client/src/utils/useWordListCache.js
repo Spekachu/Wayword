@@ -11,7 +11,8 @@ const generateCacheKey = (
   selectedTheme,
   themeTier,
   layoutMode,
-  markedSignature
+  markedSignature,
+  page
 ) =>
   `${language}-${learningLanguage}-${browseMode}-${
     browseMode === 'marked'
@@ -19,7 +20,7 @@ const generateCacheKey = (
       : browseMode === 'theme'
       ? `${selectedTheme}-${themeTier}`
       : `${cefrLevel}-${partOfSpeech}`
-  }-${layoutMode}`;
+  }-${layoutMode}-p${page}`;
 
 const useWordListCache = (
   fetchFunction,
@@ -31,7 +32,8 @@ const useWordListCache = (
   selectedTheme = 'kitchen',
   themeTier = 'all',
   layoutMode = 'island',
-  markedIds = null
+  markedIds = null,
+  page = 1
 ) => {
   const [data, setData] = useState([]);
   const [positions, setPositions] = useState([]);
@@ -52,7 +54,8 @@ const useWordListCache = (
     selectedTheme,
     themeTier,
     layoutMode,
-    markedSignature
+    markedSignature,
+    page
   );
 
   useEffect(() => {
@@ -82,7 +85,8 @@ const useWordListCache = (
           selectedTheme,
           themeTier,
           layoutMode,
-          markedSignature ? markedSignature.split(',').map(Number) : []
+          markedSignature ? markedSignature.split(',').map(Number) : [],
+          page
         );
         if (!active) return;
 
@@ -119,6 +123,7 @@ const useWordListCache = (
     themeTier,
     layoutMode,
     markedSignature,
+    page,
     fetchFunction,
   ]);
 
