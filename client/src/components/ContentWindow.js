@@ -651,11 +651,7 @@ const ContentWindow = () => {
                           : 'bg-white/5 hover:bg-white/15 text-slate-300 hover:text-amber-200'
                       }`}
                     >
-                      {selectedSticker || (
-                        <span className="w-6 h-6 rounded-full border border-dashed border-current flex items-center justify-center">
-                          <RiEmojiStickerLine className="text-sm" />
-                        </span>
-                      )}
+                      {selectedSticker || <RiEmojiStickerLine className="text-base" />}
                     </button>
                     {selectedSticker && (
                       <button
