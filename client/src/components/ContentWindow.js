@@ -625,12 +625,12 @@ const ContentWindow = () => {
               </div>
             </div>
 
-            {/* Target Word (with dashed-smiley Sticker button + skewed Highlighter mark) + Audio & Highlighter Tools */}
+            {/* Target Word + Memory Tools (left) + Docked Audio Stack (right edge) */}
             <div onTouchStart={handleSheetTouchStart} onTouchEnd={handleSheetTouchEnd}>
-              <div className="flex flex-wrap items-start gap-x-2.5 gap-y-2">
-                <div className="flex items-start gap-2 min-w-0 max-w-full">
-                  {/* Compact Memory Sticker Button right beside the word */}
-                  <div className="relative shrink-0 -ml-2 mt-0.5">
+              <div className="flex items-start gap-2.5">
+                {/* Memory Tools: Sticker + Highlighter grouped together */}
+                <div className="flex items-center gap-1.5 shrink-0 -ml-2 mt-0.5">
+                  <div className="relative">
                     <button
                       type="button"
                       onClick={() => {
@@ -639,15 +639,15 @@ const ContentWindow = () => {
                       }}
                       title={selectedSticker ? `${t('card.sticker')} (change)` : `Add ${t('card.sticker').toLowerCase()}`}
                       aria-label={t('card.sticker')}
-                      className={`w-9 h-9 rounded-full flex items-center justify-center transition-all ${
+                      className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
                         selectedSticker
-                          ? 'bg-white/10 hover:bg-white/20 text-2xl leading-none ring-1 ring-white/20'
+                          ? 'bg-white/10 hover:bg-white/20 text-xl leading-none ring-1 ring-white/20'
                           : showEmojiPicker
                           ? 'border-2 border-dashed border-amber-300 text-amber-200 bg-amber-400/10'
                           : 'border-2 border-dashed border-white/25 hover:border-amber-300/80 text-slate-300 hover:text-amber-200 bg-white/5'
                       }`}
                     >
-                      {selectedSticker || <RiEmojiStickerLine className="text-lg" />}
+                      {selectedSticker || <RiEmojiStickerLine className="text-base" />}
                     </button>
                     {selectedSticker && (
                       <button
@@ -665,26 +665,6 @@ const ContentWindow = () => {
                     )}
                   </div>
 
-                  {/* Target Word with skewed Highlighter swipe when highlighted */}
-                  <h3 className="flex flex-wrap items-start text-xl sm:text-3xl font-extrabold tracking-tight break-words leading-snug min-w-0">
-                    <span
-                      className={`relative inline-block max-w-full ${
-                        hasHighlight ? 'px-2 py-0.5 text-slate-950' : 'text-white'
-                      }`}
-                    >
-                      {hasHighlight && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-x-0 inset-y-0.5 -skew-x-6 -rotate-1 rounded-md shadow-sm pointer-events-none"
-                          style={{ backgroundColor: selectedHighlight }}
-                        />
-                      )}
-                      <span className="relative z-10">{targetText}</span>
-                    </span>
-                  </h3>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-end gap-1.5 ml-auto pt-0.5">
                   <button
                     type="button"
                     onClick={() => {
@@ -693,7 +673,7 @@ const ContentWindow = () => {
                     }}
                     title={t('card.highlight')}
                     aria-label={t('card.highlight')}
-                    className={`p-2 rounded-xl border text-sm transition-all ${
+                    className={`w-8 h-8 rounded-full border text-sm flex items-center justify-center transition-all ${
                       showHighlightPicker
                         ? 'ring-2 ring-white border-white shadow-sm'
                         : 'border-white/15 hover:border-white/40'
@@ -710,11 +690,54 @@ const ContentWindow = () => {
                   >
                     <PiHighlighterDuotone />
                   </button>
+                </div>
+
+                {/* Target Word + Translation (cleanly wraps for long German words & phrases) */}
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-xl sm:text-3xl font-extrabold tracking-tight break-words leading-snug">
+                    <span
+                      className={`relative inline-block max-w-full ${
+                        hasHighlight ? 'px-2 py-0.5 text-slate-950' : 'text-white'
+                      }`}
+                    >
+                      {hasHighlight && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-0 inset-y-0.5 -skew-x-6 -rotate-1 rounded-md shadow-sm pointer-events-none"
+                          style={{ backgroundColor: selectedHighlight }}
+                        />
+                      )}
+                      <span className="relative z-10">{targetText}</span>
+                    </span>
+                  </h3>
+
+                  {interactionMode === 'explore' && (
+                    <p className="mt-1 text-base sm:text-lg font-semibold text-indigo-100 leading-snug break-words">
+                      {sourceText}
+                      {selectedWord.translations.source.alternateTranslations?.length > 0 && (
+                        <span className="text-sm font-normal text-slate-300">
+                          {' · '}
+                          {selectedWord.translations.source.alternateTranslations
+                            .map((a) => a.translation)
+                            .join(', ')}
+                        </span>
+                      )}
+                    </p>
+                  )}
+                </div>
+
+                {/* Vertically Stacked Audio Dock attached cleanly to the right edge */}
+                <div
+                  className={`flex flex-col shrink-0 rounded-l-xl overflow-hidden border border-r-0 border-white/15 shadow-md ${
+                    isBottomSheet ? '-mr-4' : '-mr-5'
+                  }`}
+                >
                   <button
                     type="button"
                     onClick={() => playPronunciation(targetText, userLearningLanguage, 1.0)}
                     title={`${t('card.listen')} (Space)`}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold transition-colors shadow-sm"
+                    aria-label={t('card.listen')}
+                    className="w-10 h-9 bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold flex items-center justify-center transition-colors"
                   >
                     <FaVolumeHigh />
                   </button>
@@ -722,27 +745,17 @@ const ContentWindow = () => {
                     type="button"
                     onClick={() => playPronunciation(targetText, userLearningLanguage, 0.68)}
                     title={`${t('card.slow')} (0.7x)`}
-                    className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-slate-200 transition-colors"
+                    aria-label={t('card.slow')}
+                    className="w-10 h-8 bg-white/10 hover:bg-white/20 border-t border-white/15 text-xs flex items-center justify-center transition-colors"
                   >
                     🐢
                   </button>
                 </div>
               </div>
 
-          {/* EXPLORE MODE CONTENT */}
-          {interactionMode === 'explore' && (
-            <div className="mt-1.5 sm:mt-2 space-y-2.5">
-              <p className="text-base sm:text-lg font-semibold text-indigo-100">
-                {sourceText}
-                {selectedWord.translations.source.alternateTranslations?.length > 0 && (
-                  <span className="text-sm font-normal text-slate-300">
-                    {' · '}
-                    {selectedWord.translations.source.alternateTranslations
-                      .map((a) => a.translation)
-                      .join(', ')}
-                  </span>
-                )}
-              </p>
+          {/* EXPLORE MODE DETAILS (Literal + Example) */}
+          {interactionMode === 'explore' && (literalText || targetExample) && (
+            <div className="mt-2.5 space-y-2.5">
 
               {literalText && (
                 <div className="flex items-start gap-2 px-3 py-1.5 sm:py-2 rounded-xl bg-amber-400/10 border border-amber-300/25 text-amber-200 text-xs">
