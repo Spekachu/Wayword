@@ -73,11 +73,6 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
 
   useEffect(() => clearFadeTimers, [clearFadeTimers]);
 
-  const hasLiteral = !!(
-    word.translations.target?.literal_translation ||
-    word.translations.source?.literal_translation
-  );
-
   const computePinAnchor = useCallback(() => {
     const w = dimensions.width || 140;
     const h = dimensions.height || 50;
@@ -204,8 +199,6 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
     resetHoverPinPosition();
   };
 
-  const isVisuallyLit = isSelected || isPermanentlyMarked || fadeStage === 2;
-
   return (
     <>
       {isTrailStart && (
@@ -256,23 +249,16 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
           cursor: isDragging ? 'grabbing' : 'pointer',
         }}
       >
-        <span className="inline-flex items-center gap-2">
-          <span>{word.translations.target?.translation}</span>
-          {isRelatedToSelected && (
-            <span
-              title="Connected word — click to wander next!"
-              className="text-xs text-amber-400 font-extrabold"
-            >
-              ✦
-            </span>
-          )}
-          {hasLiteral && !isVisuallyLit && !isRelatedToSelected && (
-            <span
-              title="Includes literal compound breakdown"
-              className="w-2 h-2 rounded-full bg-amber-300/80 inline-block"
-            />
-          )}
-        </span>
+        <span>{word.translations.target?.translation}</span>
+
+        {isRelatedToSelected && (
+          <span
+            title="Connected word — click to wander next!"
+            className="absolute -right-2.5 top-1/2 -translate-y-1/2 text-xs text-amber-300 font-extrabold drop-shadow-[0_0_6px_rgba(251,191,36,0.85)] pointer-events-none"
+          >
+            ✦
+          </span>
+        )}
 
         {isDueForReview && !isSelected && (
           <span
