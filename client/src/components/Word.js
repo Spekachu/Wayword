@@ -252,17 +252,6 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
       >
         <span className="relative z-10">{word.translations.target?.translation}</span>
 
-        {/* Kevin Powell-style hover fan: 5 stars start together at the top, fan out in both directions & fade away */}
-        {!isSelected && !isRelatedToSelected && (
-          <>
-            <span aria-hidden="true" className="word-hover-star word-hover-star-1">✦</span>
-            <span aria-hidden="true" className="word-hover-star word-hover-star-2">✧</span>
-            <span aria-hidden="true" className="word-hover-star word-hover-star-3">✦</span>
-            <span aria-hidden="true" className="word-hover-star word-hover-star-4">✧</span>
-            <span aria-hidden="true" className="word-hover-star word-hover-star-5">✦</span>
-          </>
-        )}
-
         {/* Connected word diamond: glides in, gently pulses opacity/scale & orbits infinitely behind badges */}
         {isRelatedToSelected && (
           <span

@@ -1,13 +1,4 @@
-import React, {
-  useEffect,
-  useLayoutEffect,
-  useState,
-  useRef,
-  useCallback,
-  useContext,
-  useMemo,
-} from 'react';
-import gsap from 'gsap';
+import React, { useEffect, useState, useRef, useCallback, useContext, useMemo } from 'react';
 import Word from './Word';
 import { AppContext } from '../contexts/AppContext';
 import { WordMapContext } from '../contexts/WordMapContext';
@@ -223,84 +214,6 @@ const WordMap = () => {
     },
     [panOffset, queueUpdate, setPanOffset]
   );
-
-  const prevCoordsRef = useRef(null);
-
-  const switchLayoutMode = useCallback(
-    (nextMode) => {
-      if (nextMode === layoutMode) return;
-      const prefersReduced =
-        typeof window !== 'undefined' &&
-        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      if (!prefersReduced && wordList?.length && positions.length === wordList.length) {
-        const coords = new Map();
-        wordList.forEach((w, i) => {
-          if (positions[i]) coords.set(w.id, { x: positions[i].centerX, y: positions[i].centerY });
-        });
-        prevCoordsRef.current = { targetMode: nextMode, coords };
-      } else {
-        prevCoordsRef.current = null;
-      }
-      setLayoutMode(nextMode);
-    },
-    [layoutMode, setLayoutMode, wordList, positions]
-  );
-
-  // Smoothly fly stars from Island ↔ Path using exact local map-space deltas (immune to svgBounds resize)
-  useLayoutEffect(() => {
-    const pending = prevCoordsRef.current;
-    if (
-      !pending ||
-      pending.targetMode !== layoutMode ||
-      !wordList?.length ||
-      positions.length !== wordList.length
-    ) {
-      return;
-    }
-
-    // Ensure positions have actually updated for the new layout before consuming the saved coordinates
-    let anyMoved = false;
-    for (let i = 0; i < wordList.length; i++) {
-      const oldPos = pending.coords.get(wordList[i].id);
-      const newPos = positions[i];
-      if (
-        oldPos &&
-        newPos &&
-        (Math.abs(oldPos.x - newPos.centerX) > 1 || Math.abs(oldPos.y - newPos.centerY) > 1)
-      ) {
-        anyMoved = true;
-        break;
-      }
-    }
-    if (!anyMoved) return;
-
-    prevCoordsRef.current = null;
-
-    wordList.forEach((w, i) => {
-      const el = wordRefs.current[i];
-      const oldPos = pending.coords.get(w.id);
-      const newPos = positions[i];
-      if (!el || !oldPos || !newPos) return;
-
-      const dx = oldPos.x - newPos.centerX;
-      const dy = oldPos.y - newPos.centerY;
-      gsap.killTweensOf(el);
-      gsap.fromTo(
-        el,
-        { x: dx, y: dy, xPercent: -50, yPercent: -50 },
-        {
-          x: 0,
-          y: 0,
-          xPercent: -50,
-          yPercent: -50,
-          duration: 0.72,
-          delay: Math.min(i * 0.003, 0.14),
-          ease: 'power3.inOut',
-          clearProps: 'transform',
-        }
-      );
-    });
-  }, [positions, layoutMode, wordList]);
 
   useEffect(() => {
     if (!wordList?.length || !mapRef.current) return;
@@ -763,7 +676,7 @@ const WordMap = () => {
         <div className="flex items-center bg-[#261420]/85 backdrop-blur-xl border border-[#b07282]/30 rounded-2xl p-1 text-xs font-semibold shadow-xl">
           <button
             type="button"
-            onClick={() => switchLayoutMode('island')}
+            onClick={() => setLayoutMode('island')}
             title="Clustered Island constellation"
             className={`px-2.5 py-1.5 rounded-xl transition-colors ${
               layoutMode === 'island'
@@ -775,7 +688,7 @@ const WordMap = () => {
           </button>
           <button
             type="button"
-            onClick={() => switchLayoutMode('trail')}
+            onClick={() => setLayoutMode('trail')}
             title="Swaying semantic Constellation Path"
             className={`px-2.5 py-1.5 rounded-xl transition-colors inline-flex items-center gap-1.5 ${
               layoutMode === 'trail'

@@ -61,31 +61,6 @@ code {
   }
 }
 
-@keyframes ww-hover-fan {
-  0% {
-    offset-distance: 20%;
-    opacity: 0;
-    scale: 0.2;
-    translate: 0 2px;
-  }
-  25% {
-    opacity: 1;
-    scale: 1.1;
-    translate: 0 -4px;
-  }
-  70% {
-    opacity: 0.85;
-    scale: 0.95;
-    translate: 0 -7px;
-  }
-  100% {
-    offset-distance: var(--end, 34%);
-    opacity: 0;
-    scale: 0.25;
-    translate: 0 -10px;
-  }
-}
-
 .word-related-sparkle {
   position: absolute;
   right: 0.4rem;
@@ -95,17 +70,19 @@ code {
   z-index: 0;
 }
 
-.word-hover-star {
-  display: none;
-}
-
-@supports (offset-path: inset(0 round 9999px)) {
+@supports (offset-path: inset(0 round 2rem)) {
   .word-related-sparkle {
     top: 0;
     left: 0;
     right: auto;
+    width: 1rem;
+    height: 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     transform: none;
-    offset-path: inset(0 round 9999px);
+    offset-path: inset(0 round 2rem);
+    offset-anchor: center;
     offset-rotate: 0deg;
     will-change: offset-distance, opacity, scale;
     animation:
@@ -113,66 +90,10 @@ code {
       ww-sparkle-breathe 3.6s ease-in-out 0.55s infinite,
       ww-sparkle-orbit 12s linear infinite;
   }
-
-  @media (hover: hover) {
-    .word-hover-star {
-      display: inline-block;
-      position: absolute;
-      top: 0;
-      left: 0;
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0;
-      font-size: 0.8rem;
-      line-height: 1;
-      color: #fde68a;
-      text-shadow: 0 0 7px rgba(251, 191, 36, 0.9);
-      offset-path: inset(0 round 9999px);
-      offset-distance: 20%;
-      offset-rotate: 0deg;
-    }
-
-    .word-hover-star-1 {
-      --end: 4%;
-      --delay: 0.04s;
-      font-size: 0.72rem;
-    }
-
-    .word-hover-star-2 {
-      --end: 12%;
-      --delay: 0s;
-      color: #ffffff;
-      font-size: 0.68rem;
-    }
-
-    .word-hover-star-3 {
-      --end: 20%;
-      --delay: 0.02s;
-      font-size: 0.88rem;
-    }
-
-    .word-hover-star-4 {
-      --end: 28%;
-      --delay: 0s;
-      color: #ffffff;
-      font-size: 0.68rem;
-    }
-
-    .word-hover-star-5 {
-      --end: 36%;
-      --delay: 0.04s;
-      font-size: 0.72rem;
-    }
-
-    .word:hover .word-hover-star {
-      animation: ww-hover-fan 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s) forwards;
-    }
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .word-related-sparkle,
-  .word-hover-star {
+  .word-related-sparkle {
     animation: none !important;
   }
 }
