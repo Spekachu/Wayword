@@ -781,8 +781,8 @@ const WordMap = () => {
         </div>
       )}
 
-      {/* Bottom-left Map HUD: Zoom/Recenter + Island/Trail Layout Toggle + Stats + Arrow Key Hint */}
-      <div className="fixed left-3 sm:left-5 bottom-4 z-20 flex flex-wrap items-center gap-2 pointer-events-auto">
+      {/* Bottom-left Map HUD: Zoom/Recenter + Island/Trail Layout Toggle + Pager + Stats + Arrow Key Hint */}
+      <div className="fixed left-3 sm:left-5 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:bottom-4 z-20 flex flex-wrap items-center gap-2 pointer-events-auto">
         <div className="flex items-center gap-0.5 bg-[#261420]/85 backdrop-blur-xl border border-[#b07282]/30 rounded-2xl p-1 shadow-xl">
           <button
             type="button"
