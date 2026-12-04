@@ -684,7 +684,7 @@ const ContentWindow = () => {
                   </h3>
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0 ml-auto pt-0.5">
+                <div className="flex flex-wrap items-center justify-end gap-1.5 ml-auto pt-0.5">
                   <button
                     type="button"
                     onClick={() => {
