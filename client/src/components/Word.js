@@ -94,11 +94,11 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
       return;
     }
 
+    setPinPosition(computePinAnchor());
     queueUpdate(() => {
       setPanOffset(
         computePanForSelectedWord(position, zoomLevel, panOffset, false)
       );
-      setPinPosition(computePinAnchor());
     });
 
     setSelectedSticker(sticker);
@@ -252,20 +252,22 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
       >
         <span className="relative z-10">{word.translations.target?.translation}</span>
 
-        {/* Subtle 3-star fan-out sparkle burst on hover (fades in, fans out, fades away) */}
+        {/* Kevin Powell-style hover fan: 5 stars start together at the top, fan out in both directions & fade away */}
         {!isSelected && !isRelatedToSelected && (
           <>
             <span aria-hidden="true" className="word-hover-star word-hover-star-1">✦</span>
             <span aria-hidden="true" className="word-hover-star word-hover-star-2">✧</span>
             <span aria-hidden="true" className="word-hover-star word-hover-star-3">✦</span>
+            <span aria-hidden="true" className="word-hover-star word-hover-star-4">✧</span>
+            <span aria-hidden="true" className="word-hover-star word-hover-star-5">✦</span>
           </>
         )}
 
-        {/* Connected word diamond: glides in & orbits infinitely along the pill rim (behind badges) */}
+        {/* Connected word diamond: glides in, gently pulses opacity/scale & orbits infinitely behind badges */}
         {isRelatedToSelected && (
           <span
             title="Connected word — click to wander next!"
-            className="word-related-sparkle text-xs text-amber-300 font-extrabold drop-shadow-[0_0_6px_rgba(251,191,36,0.9)]"
+            className="word-related-sparkle text-base text-amber-300 font-extrabold drop-shadow-[0_0_8px_rgba(251,191,36,0.95)]"
           >
             ✦
           </span>
