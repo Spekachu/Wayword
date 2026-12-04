@@ -146,6 +146,31 @@ const useWordListCache = (
     [cacheKey, positions, wordDimensions]
   );
 
+  const injectWord = useCallback(
+    (wordObj) => {
+      if (!wordObj) return;
+      setData((prev) => {
+        if (prev.some((w) => w.id === wordObj.id)) return prev;
+        const next = [...prev, wordObj];
+        const cachedData = cache.get(cacheKey);
+        if (cachedData) {
+          cache.set(cacheKey, {
+            ...cachedData,
+            data: next,
+            positions: [],
+            wordDimensions: [],
+            edges: [],
+          });
+        }
+        return next;
+      });
+      setPositions([]);
+      setWordDimensions([]);
+      setEdges([]);
+    },
+    [cacheKey]
+  );
+
   return {
     data,
     positions,
@@ -154,6 +179,7 @@ const useWordListCache = (
     isLoading,
     error,
     updatePositionsAndDimensions,
+    injectWord,
   };
 };
 

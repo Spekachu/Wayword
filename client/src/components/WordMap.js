@@ -107,6 +107,7 @@ const WordMap = () => {
     wordDimensions,
     edges,
     updatePositionsAndDimensions,
+    injectWord,
     isLoading,
     error,
   } = useWordListCache(
@@ -319,15 +320,12 @@ const WordMap = () => {
       return;
     }
 
-    // If the searched word is beyond the top-120 canvas slice, open its card directly
+    // If the searched / Wander Next word fell beyond the top-120 slice, inject it onto the canvas so we pan & pin it!
     const { getWordById } = require('../api/fetchWords');
     const directWord = getWordById(focusWordId, userLanguage, userLearningLanguage);
     if (directWord) {
-      const assoc = userWordAssociations[directWord.id];
-      setSelectedSticker(assoc?.emoji || '');
-      setSelectedHighlight(assoc?.highlightColor || '#ffffff');
-      setSelectedWord(directWord);
-      setActiveContent(true);
+      injectWord(directWord);
+      return;
     }
     setFocusWordId(null);
   }, [
@@ -340,14 +338,10 @@ const WordMap = () => {
     wordList,
     positions,
     selectWordAtIndex,
+    injectWord,
     setFocusWordId,
     userLanguage,
     userLearningLanguage,
-    userWordAssociations,
-    setSelectedSticker,
-    setSelectedHighlight,
-    setSelectedWord,
-    setActiveContent,
   ]);
 
   // Directional Arrow Key Navigation across the Word Map!
