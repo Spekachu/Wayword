@@ -8,6 +8,7 @@ const resources = {
       menu: {
         map: 'Word Map',
         atlas: 'Atlas & Progress',
+        about: "About",
         explore: 'Explore',
         quiz: 'Quiz Mode',
         searchPlaceholder: 'Search 2,531 words...',
@@ -101,6 +102,7 @@ const resources = {
       menu: {
         map: 'Wortkarte',
         atlas: 'Atlas & Fortschritt',
+        about: "Über",
         explore: 'Entdecken',
         quiz: 'Quiz-Modus',
         searchPlaceholder: '2.531 Wörter durchsuchen...',
@@ -194,6 +196,7 @@ const resources = {
       menu: {
         map: 'Carte des mots',
         atlas: 'Atlas & Progrès',
+        about: "À propos",
         explore: 'Explorer',
         quiz: 'Mode Quiz',
         searchPlaceholder: 'Rechercher 2 531 mots...',
@@ -287,6 +290,7 @@ const resources = {
       menu: {
         map: 'Mapa de palabras',
         atlas: 'Atlas y Progreso',
+        about: "Acerca",
         explore: 'Explorar',
         quiz: 'Modo Quiz',
         searchPlaceholder: 'Buscar 2.531 palabras...',
@@ -380,6 +384,7 @@ const resources = {
       menu: {
         map: 'Mappa parole',
         atlas: 'Atlante e Progressi',
+        about: "Info",
         explore: 'Esplora',
         quiz: 'Modalità Quiz',
         searchPlaceholder: 'Cerca tra 2.531 parole...',
@@ -473,6 +478,7 @@ const resources = {
       menu: {
         map: 'Mapa de palavras',
         atlas: 'Atlas e Progresso',
+        about: "Sobre",
         explore: 'Explorar',
         quiz: 'Modo Quiz',
         searchPlaceholder: 'Pesquisar 2.531 palavras...',

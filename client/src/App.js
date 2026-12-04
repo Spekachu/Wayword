@@ -7,6 +7,7 @@ import { NotificationProvider } from './contexts/NotificationContext';
 import { AppWindow } from './pages/AppWindow';
 import { MainMenu } from './components/MainMenu';
 import Home from './pages/Home';
+import About from './pages/About';
 import NotificationDisplay from './components/NotificationDisplay';
 import Starfield from 'react-starfield';
 
@@ -23,6 +24,7 @@ function App() {
                   <Route path="/" element={<AppWindow />} />
                   <Route path="/map" element={<AppWindow />} />
                   <Route path="/atlas" element={<Home />} />
+                  <Route path="/about" element={<About />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </div>

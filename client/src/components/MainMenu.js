@@ -213,6 +213,16 @@ export const MainMenu = () => {
               <span className="sm:hidden">Atlas</span>
               <span className="hidden sm:inline">{t('menu.atlas')}</span>
             </Link>
+            <Link
+              to="/about"
+              className={`px-2 sm:px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap ${
+                location.pathname === '/about'
+                  ? 'bg-white text-slate-950 shadow-sm'
+                  : 'text-slate-200 hover:text-white'
+              }`}
+            >
+              {t('menu.about')}
+            </Link>
           </nav>
         </div>
 

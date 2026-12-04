@@ -1,0 +1,190 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import {
+  FaCompass,
+  FaArrowRight,
+  FaRoute,
+  FaStar,
+  FaClock,
+  FaVolumeHigh,
+  FaDownload,
+  FaKeyboard,
+  FaGithub,
+  FaGlobe,
+} from 'react-icons/fa6';
+
+const HIGHLIGHTS = [
+  {
+    icon: <FaRoute className="text-amber-300" />,
+    title: 'Spatial Constellations (Island & Path)',
+    body: 'Instead of scrolling flat flashcard tables, wander across clustered Island maps or swaying semantic Paths where related words sit near one another.',
+  },
+  {
+    icon: <FaGlobe className="text-sky-300" />,
+    title: '2,531 Words · 6 Languages',
+    body: 'Switch freely between English, German, French, Spanish, Italian, and Portuguese across CEFR levels A1–C2 and 10 everyday situational themes.',
+  },
+  {
+    icon: <FaStar className="text-rose-200" />,
+    title: 'Visual Memory Personalization',
+    body: 'Mark words with pastel highlighter swipes and emoji memory stickers, then filter to your own ⭐ Saved constellation anytime.',
+  },
+  {
+    icon: <FaClock className="text-emerald-300" />,
+    title: 'Quiz Mode & Spaced Repetition',
+    body: 'Test recall with 4-choice quizzes and built-in “Review Due Stars” scheduling (1d → 3d → 7d → 14d → 30d → 60d) that gently pulses due words.',
+  },
+  {
+    icon: <FaVolumeHigh className="text-indigo-300" />,
+    title: 'Context, Breakdowns & Audio',
+    body: 'Every word includes contextual example sentences, literal compound breakdowns, a 6-language polyglot peek, and normal + 0.7× slow speech audio.',
+  },
+  {
+    icon: <FaDownload className="text-amber-200" />,
+    title: 'Private, Free & Portable',
+    body: 'No account required—your progress lives in your browser. Export a JSON backup to move devices, or download a Flashcards CSV for Anki, Quizlet, Excel, or Google Sheets.',
+  },
+];
+
+const SHORTCUTS = [
+  { keys: '← ↑ ↓ →', desc: 'Hop between neighboring words on the map' },
+  { keys: 'Space', desc: 'Listen to the selected word' },
+  { keys: 'Shift + Space', desc: 'Listen to the contextual example sentence' },
+  { keys: '1 – 4 / Enter', desc: 'Answer in Quiz Mode and jump to the next word' },
+  { keys: 'Esc', desc: 'Close an open picker or dismiss the word card' },
+  { keys: 'Drag / Pinch', desc: 'Pan and zoom smoothly across constellations' },
+];
+
+const About = () => {
+  return (
+    <div className="celestial-backdrop min-h-dvh text-white pt-20 pb-16 px-4 sm:px-6 relative z-10">
+      <div className="max-w-5xl mx-auto space-y-8">
+        {/* Hero */}
+        <section className="bg-white/5 backdrop-blur-xl border border-white/15 rounded-3xl p-6 sm:p-10 space-y-5">
+          <div className="flex items-center gap-3">
+            <span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#b86b7d] via-[#8a5663] to-amber-500 flex items-center justify-center shadow-lg shadow-[#8a5663]/40 border border-white/20">
+              <FaCompass className="text-white text-xl" />
+            </span>
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-rose-200">
+                About the App
+              </p>
+              <h1 className="font-pacifico text-3xl sm:text-4xl text-white">
+                Word Wanderer
+              </h1>
+            </div>
+          </div>
+
+          <p className="text-sm sm:text-base text-slate-200 leading-relaxed max-w-3xl">
+            Word Wanderer is an interactive spatial vocabulary atlas designed to make language
+            learning feel more like exploring a night sky than grinding through a spreadsheet.
+            Tap a word to hear it aloud, see how it connects to neighboring concepts, mark the
+            ones you want to keep with highlights and memory stickers, and revisit them right
+            when they’re due for review.
+          </p>
+
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#a86475] to-[#8a5663] hover:brightness-110 text-white text-xs sm:text-sm font-bold shadow-md transition-all"
+            >
+              <span>Start Wandering</span>
+              <FaArrowRight className="text-xs" />
+            </Link>
+            <Link
+              to="/atlas"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs sm:text-sm font-semibold transition-colors"
+            >
+              <span>Atlas &amp; Progress</span>
+            </Link>
+          </div>
+        </section>
+
+        {/* Feature Grid */}
+        <section className="space-y-4">
+          <h2 className="text-xl sm:text-2xl font-bold text-white">
+            ✦ How Word Wanderer Works
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {HIGHLIGHTS.map((item) => (
+              <div
+                key={item.title}
+                className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 space-y-2"
+              >
+                <div className="w-9 h-9 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center text-base">
+                  {item.icon}
+                </div>
+                <h3 className="text-sm sm:text-base font-bold text-white">
+                  {item.title}
+                </h3>
+                <p className="text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+                  {item.body}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Shortcuts & Tips */}
+        <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <FaKeyboard className="text-amber-300 text-lg" />
+            <h2 className="text-lg sm:text-xl font-bold text-white">
+              Keyboard &amp; Navigation Shortcuts
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {SHORTCUTS.map((sc) => (
+              <div
+                key={sc.keys}
+                className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-950/50 border border-white/10"
+              >
+                <span className="text-xs text-slate-300">{sc.desc}</span>
+                <kbd className="shrink-0 px-2 py-1 rounded-lg bg-white/10 border border-white/15 font-mono text-[11px] font-bold text-amber-200">
+                  {sc.keys}
+                </kbd>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Creator & Links */}
+        <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <p className="text-xs font-bold uppercase tracking-wider text-rose-200">
+              Built with care
+            </p>
+            <p className="text-sm sm:text-base font-semibold text-white">
+              Created by Spencer Johnson
+            </p>
+            <p className="text-xs text-slate-400">
+              100% static React app hosted on GitHub Pages · No trackers, no ads, no lock-in.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <a
+              href="https://spekachu.github.io/"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-colors"
+            >
+              <FaGlobe className="text-xs text-amber-300" />
+              <span>Portfolio</span>
+            </a>
+            <a
+              href="https://github.com/Spekachu/Word-Wanderer"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-colors"
+            >
+              <FaGithub className="text-sm" />
+              <span>Source on GitHub</span>
+            </a>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+};
+
+export default About;
