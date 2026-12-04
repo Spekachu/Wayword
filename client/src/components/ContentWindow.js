@@ -677,20 +677,12 @@ const ContentWindow = () => {
                     }}
                     title={t('card.highlight')}
                     aria-label={t('card.highlight')}
-                    className={`w-10 h-8 rounded-br-xl border-t border-white/15 flex items-center justify-center transition-all ${
+                    className={`w-10 h-8 rounded-br-xl border-t border-white/15 bg-white/10 hover:bg-white/20 flex items-center justify-center transition-all ${
                       showHighlightPicker
                         ? 'ring-2 ring-inset ring-white'
                         : ''
-                    } ${
-                      hasHighlight
-                        ? 'text-slate-950'
-                        : 'bg-white/10 hover:bg-white/20 text-amber-200'
-                    }`}
-                    style={
-                      hasHighlight
-                        ? { backgroundColor: selectedHighlight }
-                        : undefined
-                    }
+                    } ${hasHighlight ? '' : 'text-slate-300 hover:text-amber-200'}`}
+                    style={hasHighlight ? { color: selectedHighlight } : undefined}
                   >
                     <PiHighlighterDuotone className="w-[1.5em] h-[1.5em]" />
                   </button>
@@ -707,7 +699,7 @@ const ContentWindow = () => {
                       {hasHighlight && (
                         <span
                           aria-hidden="true"
-                          className="absolute -inset-x-2 inset-y-0 -skew-x-6 -rotate-1 rounded-md shadow-sm pointer-events-none"
+                          className="absolute -inset-x-1 inset-y-0 -skew-x-12 -rotate-1 shadow-sm pointer-events-none"
                           style={{ backgroundColor: selectedHighlight }}
                         />
                       )}
