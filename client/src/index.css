@@ -23,16 +23,6 @@ body {
   scrollbar-width: none;
 }
 
-/* Give standalone iOS/Android PWAs enough top breathing room to clear the status-bar blur */
-@media (display-mode: standalone) {
-  .pwa-header {
-    padding-top: calc(env(safe-area-inset-top) + 0.75rem) !important;
-  }
-  .pwa-page {
-    padding-top: calc(env(safe-area-inset-top) + 5.75rem) !important;
-  }
-}
-
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
