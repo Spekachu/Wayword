@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import './App.css';
 import { WordProvider } from './contexts/AppContext';
 import { AuthProvider } from './contexts/AuthContext';
-import { NotificationProvider } from './contexts/NotificationContext';
+import { NotificationProvider, useNotification } from './contexts/NotificationContext';
 import { AppWindow } from './pages/AppWindow';
 import { MainMenu } from './components/MainMenu';
 import Home from './pages/Home';
@@ -11,10 +11,27 @@ import About from './pages/About';
 import NotificationDisplay from './components/NotificationDisplay';
 import Starfield from 'react-starfield';
 
+const OfflineStatusWatcher = () => {
+  const { addNotification } = useNotification();
+  useEffect(() => {
+    const onOffline = () =>
+      addNotification('Offline mode — all 2,531 words are still available', 'info', 4000);
+    const onOnline = () => addNotification('Back online', 'success', 2500);
+    window.addEventListener('offline', onOffline);
+    window.addEventListener('online', onOnline);
+    return () => {
+      window.removeEventListener('offline', onOffline);
+      window.removeEventListener('online', onOnline);
+    };
+  }, [addNotification]);
+  return null;
+};
+
 function App() {
   return (
     <Router>
       <NotificationProvider>
+        <OfflineStatusWatcher />
         <AuthProvider>
           <WordProvider>
             <div className="App relative w-full min-h-dvh flex flex-col text-white">

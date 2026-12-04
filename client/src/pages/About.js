@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   FaCompass,
@@ -11,6 +11,8 @@ import {
   FaKeyboard,
   FaGithub,
   FaGlobe,
+  FaMobileScreenButton,
+  FaCheck,
 } from 'react-icons/fa6';
 
 const HIGHLIGHTS = [
@@ -41,8 +43,8 @@ const HIGHLIGHTS = [
   },
   {
     icon: <FaDownload className="text-amber-200" />,
-    title: 'Private, Free & Portable',
-    body: 'No account required—your progress lives in your browser. Export a JSON backup to move devices, or download a Flashcards CSV for Anki, Quizlet, Excel, or Google Sheets.',
+    title: 'Offline-Ready, Private & Portable',
+    body: 'Installable as a Progressive Web App that works offline. Your progress stays in your browser with JSON backup/restore and Flashcards CSV export for Anki, Quizlet, Excel, or Google Sheets.',
   },
 ];
 
@@ -56,6 +58,46 @@ const SHORTCUTS = [
 ];
 
 const About = () => {
+  const [installEvent, setInstallEvent] = useState(null);
+  const [isStandalone, setIsStandalone] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return (
+      window.matchMedia?.('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true
+    );
+  });
+
+  const isIos =
+    typeof navigator !== 'undefined' &&
+    /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+  useEffect(() => {
+    const onPrompt = (e) => {
+      e.preventDefault();
+      setInstallEvent(e);
+    };
+    const onInstalled = () => {
+      setIsStandalone(true);
+      setInstallEvent(null);
+    };
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onPrompt);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
+
+  const handleInstall = async () => {
+    if (!installEvent) return;
+    installEvent.prompt();
+    const { outcome } = await installEvent.userChoice;
+    if (outcome === 'accepted') {
+      setIsStandalone(true);
+    }
+    setInstallEvent(null);
+  };
+
   return (
     <div className="celestial-backdrop min-h-dvh text-white pt-20 pb-16 px-4 sm:px-6 relative z-10">
       <div className="max-w-5xl mx-auto space-y-8">
@@ -97,7 +139,29 @@ const About = () => {
             >
               <span>Atlas &amp; Progress</span>
             </Link>
+            {isStandalone ? (
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 text-xs font-semibold">
+                <FaCheck className="text-[11px]" />
+                Installed · Offline Ready
+              </span>
+            ) : installEvent ? (
+              <button
+                type="button"
+                onClick={handleInstall}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold shadow-md transition-colors"
+              >
+                <FaMobileScreenButton />
+                <span>Install App (Offline)</span>
+              </button>
+            ) : null}
           </div>
+
+          {!isStandalone && isIos && (
+            <p className="text-xs text-slate-300 bg-white/5 border border-white/10 rounded-xl px-3.5 py-2 inline-block">
+              📱 On iPhone or iPad: tap <strong className="text-white">Share</strong> →{' '}
+              <strong className="text-white">Add to Home Screen</strong> to install Word Wanderer for full-screen offline use.
+            </p>
+          )}
         </section>
 
         {/* Feature Grid */}

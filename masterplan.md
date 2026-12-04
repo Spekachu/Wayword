@@ -83,7 +83,7 @@
 - [ ] **Natural / Neural Audio Upgrade**: optional higher-quality pre-generated or neural TTS audio packs beyond browser Web Speech
 
 #### Engagement & Offline Experience
-- [ ] **Progressive Web App (PWA) & Full Offline Mode**: manifest + service worker so Word Wanderer installs like a native app on iOS/Android and works on flights/subways
+- [x] **Progressive Web App (PWA) & Full Offline Mode**: manifest + service worker so Word Wanderer installs like a native app on iOS/Android/Desktop and works on flights/subways
 - [ ] **Daily Wander Goal & Calendar Streak**: lightweight daily target (e.g., 10 words explored or reviewed) with a gentle streak calendar on the Atlas page
 - [ ] **Guided Micro-Journeys**: curated 10–15 word mini-trails for specific real-life scenarios (e.g., "Ordering at a Café", "At the Train Station")
 
