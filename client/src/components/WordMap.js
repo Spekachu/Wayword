@@ -8,7 +8,6 @@ import React, {
   useMemo,
 } from 'react';
 import gsap from 'gsap';
-import { Flip } from 'gsap/Flip';
 import Word from './Word';
 import { AppContext } from '../contexts/AppContext';
 import { WordMapContext } from '../contexts/WordMapContext';
@@ -33,8 +32,6 @@ import {
   isWordDueForReview,
   getSrs,
 } from '../utils/srs';
-
-gsap.registerPlugin(Flip);
 
 const WordMap = () => {
   const { t } = useTranslation();
@@ -227,7 +224,7 @@ const WordMap = () => {
     [panOffset, queueUpdate, setPanOffset]
   );
 
-  const flipStateRef = useRef(null);
+  const prevCoordsRef = useRef(null);
 
   const switchLayoutMode = useCallback(
     (nextMode) => {
@@ -235,39 +232,73 @@ const WordMap = () => {
       const prefersReduced =
         typeof window !== 'undefined' &&
         window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      if (!prefersReduced && mapRef.current) {
-        const els = mapRef.current.querySelectorAll('.word');
-        if (els.length > 0) {
-          flipStateRef.current = Flip.getState(els);
-        }
+      if (!prefersReduced && wordList?.length && positions.length === wordList.length) {
+        const coords = new Map();
+        wordList.forEach((w, i) => {
+          if (positions[i]) coords.set(w.id, { x: positions[i].centerX, y: positions[i].centerY });
+        });
+        prevCoordsRef.current = { targetMode: nextMode, coords };
+      } else {
+        prevCoordsRef.current = null;
       }
       setLayoutMode(nextMode);
     },
-    [layoutMode, setLayoutMode]
+    [layoutMode, setLayoutMode, wordList, positions]
   );
 
-  // Smoothly fly stars from Island ↔ Path coordinates using GSAP Flip
+  // Smoothly fly stars from Island ↔ Path using exact local map-space deltas (immune to svgBounds resize)
   useLayoutEffect(() => {
+    const pending = prevCoordsRef.current;
     if (
-      !flipStateRef.current ||
-      !mapRef.current ||
+      !pending ||
+      pending.targetMode !== layoutMode ||
       !wordList?.length ||
       positions.length !== wordList.length
     ) {
       return;
     }
-    const state = flipStateRef.current;
-    flipStateRef.current = null;
-    const targets = mapRef.current.querySelectorAll('.word');
-    if (!targets.length) return;
 
-    Flip.from(state, {
-      targets,
-      duration: 0.72,
-      ease: 'power3.inOut',
-      stagger: { amount: 0.16, from: 'center' },
-      simple: true,
-      clearProps: 'transform',
+    // Ensure positions have actually updated for the new layout before consuming the saved coordinates
+    let anyMoved = false;
+    for (let i = 0; i < wordList.length; i++) {
+      const oldPos = pending.coords.get(wordList[i].id);
+      const newPos = positions[i];
+      if (
+        oldPos &&
+        newPos &&
+        (Math.abs(oldPos.x - newPos.centerX) > 1 || Math.abs(oldPos.y - newPos.centerY) > 1)
+      ) {
+        anyMoved = true;
+        break;
+      }
+    }
+    if (!anyMoved) return;
+
+    prevCoordsRef.current = null;
+
+    wordList.forEach((w, i) => {
+      const el = wordRefs.current[i];
+      const oldPos = pending.coords.get(w.id);
+      const newPos = positions[i];
+      if (!el || !oldPos || !newPos) return;
+
+      const dx = oldPos.x - newPos.centerX;
+      const dy = oldPos.y - newPos.centerY;
+      gsap.killTweensOf(el);
+      gsap.fromTo(
+        el,
+        { x: dx, y: dy, xPercent: -50, yPercent: -50 },
+        {
+          x: 0,
+          y: 0,
+          xPercent: -50,
+          yPercent: -50,
+          duration: 0.72,
+          delay: Math.min(i * 0.003, 0.14),
+          ease: 'power3.inOut',
+          clearProps: 'transform',
+        }
+      );
     });
   }, [positions, layoutMode, wordList]);
 

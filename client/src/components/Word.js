@@ -252,9 +252,13 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
       >
         <span className="relative z-10">{word.translations.target?.translation}</span>
 
-        {/* Hover starlight glint orbiting the pill rim (z-0, behind text & badges) */}
+        {/* Subtle 3-star fan-out sparkle burst on hover (fades in, fans out, fades away) */}
         {!isSelected && !isRelatedToSelected && (
-          <span aria-hidden="true" className="word-hover-glint" />
+          <>
+            <span aria-hidden="true" className="word-hover-star word-hover-star-1">✦</span>
+            <span aria-hidden="true" className="word-hover-star word-hover-star-2">✧</span>
+            <span aria-hidden="true" className="word-hover-star word-hover-star-3">✦</span>
+          </>
         )}
 
         {/* Connected word diamond: glides in & orbits infinitely along the pill rim (behind badges) */}
