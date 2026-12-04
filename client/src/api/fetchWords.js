@@ -185,12 +185,16 @@ export const fetchWords = async (
   browseMode = 'grammar',
   selectedTheme = 'kitchen',
   themeTier = 'all',
-  layoutMode = 'island'
+  layoutMode = 'island',
+  markedIds = null
 ) => {
   const effectiveTarget = getEffectiveTarget(sourceLanguage, targetLanguage);
+  const markedSet = browseMode === 'marked' ? new Set(markedIds || []) : null;
 
   const filtered = allWords.filter((word) => {
-    if (browseMode === 'theme') {
+    if (markedSet) {
+      if (!markedSet.has(word.word_id)) return false;
+    } else if (browseMode === 'theme') {
       if (!word.themes?.includes(selectedTheme)) return false;
       if (!matchesTier(word.level, themeTier)) return false;
     } else {
@@ -312,4 +316,51 @@ export const getDatasetStats = () => {
     themeCounts,
     themeIds,
   };
+};
+const csvCell = (value) => {
+  const str = value == null ? '' : String(value);
+  return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+};
+
+/**
+ * Build an Anki-ready UTF-8 CSV (Anki 2.1.55+ header directives) for the given word ids
+ * in the active source → target language pair.
+ */
+export const buildAnkiCsv = (wordIds, sourceLanguage = 'en', targetLanguage = 'de') => {
+  const effectiveTarget = getEffectiveTarget(sourceLanguage, targetLanguage);
+  const lines = [
+    '#separator:comma',
+    '#html:false',
+    '#columns:Front,Back,Literal,Example,Example Translation,Tags',
+    '#tags column:6',
+  ];
+  let count = 0;
+  for (const id of wordIds) {
+    const raw = rawWordById.get(Number(id)) || rawWordById.get(id);
+    if (!raw) continue;
+    const src = raw.words_translations.find((t) => t.language_code === sourceLanguage);
+    const tgt = raw.words_translations.find((t) => t.language_code === effectiveTarget);
+    if (!src?.translation || !tgt?.translation) continue;
+    const tags = [
+      'word-wanderer',
+      `${sourceLanguage}-${effectiveTarget}`,
+      raw.level,
+      raw.part_of_speech,
+      ...(raw.themes || []),
+    ].join(' ');
+    lines.push(
+      [
+        tgt.translation,
+        src.translation,
+        tgt.literal_translation || src.literal_translation || '',
+        tgt.example || '',
+        src.example || '',
+        tags,
+      ]
+        .map(csvCell)
+        .join(',')
+    );
+    count += 1;
+  }
+  return { csv: '\uFEFF' + lines.join('\n') + '\n', count };
 };

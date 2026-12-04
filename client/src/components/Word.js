@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { WordMapContext } from '../contexts/WordMapContext';
 import { useAnimationFrame } from '../hooks/useAnimationFrame';
 import { FaCheck } from 'react-icons/fa6';
+import { isWordDueForReview } from '../utils/srs';
 
 const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelected, isTrailStart }, ref) => {
   const { userWordAssociations, updateUserWordAssociation } = useAuth();
@@ -41,6 +42,7 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
   const isSelected = selectedWord?.id === word.id && activeContent;
   const hasCustomHighlight = Boolean(highlight && highlight !== '#ffffff');
   const isPermanentlyMarked = Boolean(sticker || hasCustomHighlight || isMastered);
+  const isDueForReview = isWordDueForReview(assoc, userLearningLanguage);
 
   // Ephemeral footprint: casually clicked words fade back to undiscovered (~9s)
   // unless the user adds a highlight color, sticker, or marks them learned.
@@ -285,13 +287,29 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
           )}
         </span>
 
-        {isMastered && (
+        {isDueForReview && !isSelected && (
           <span
-            title="Mastered"
-            className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-md border border-white"
+            aria-hidden="true"
+            className="absolute -inset-1.5 rounded-full ring-2 ring-amber-300/80 shadow-[0_0_20px_rgba(251,191,36,0.55)] animate-pulse pointer-events-none"
+          />
+        )}
+
+        {isDueForReview ? (
+          <span
+            title="Due for review"
+            className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center shadow-md border border-white text-[10px] leading-none"
           >
-            <FaCheck className="text-[10px]" />
+            ⏰
           </span>
+        ) : (
+          isMastered && (
+            <span
+              title="Mastered"
+              className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-md border border-white"
+            >
+              <FaCheck className="text-[10px]" />
+            </span>
+          )
         )}
       </div>
 

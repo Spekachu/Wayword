@@ -1,10 +1,12 @@
 import React, { createContext, useState, useContext, useCallback } from 'react';
+import { computeNextSrs } from '../utils/srs';
 
 const AuthContext = createContext();
 
 const ASSOCIATIONS_KEY = 'wordWanderer_associations_v2';
 const LEGACY_KEY = 'wordWanderer_associations';
 const QUIZ_STATS_KEY = 'wordWanderer_quizStats_v1';
+const PREFS_KEY = 'wordWanderer_preferences';
 
 export const AuthProvider = ({ children }) => {
   const [userWordAssociations, setUserWordAssociations] = useState(() => {
@@ -74,10 +76,16 @@ export const AuthProvider = ({ children }) => {
           ? forceMastered
           : !currentMastered.has(languageCode);
 
+      const nextSrsMap = { ...(existing.srs || {}) };
       if (shouldAdd) {
         currentMastered.add(languageCode);
+        // First time learned → schedule its first review tomorrow
+        if (!nextSrsMap[languageCode]) {
+          nextSrsMap[languageCode] = computeNextSrs(null, 'good');
+        }
       } else {
         currentMastered.delete(languageCode);
+        delete nextSrsMap[languageCode];
       }
 
       const next = {
@@ -88,6 +96,43 @@ export const AuthProvider = ({ children }) => {
             ...new Set([...(existing.languageCodes || []), languageCode]),
           ],
           masteredLanguages: [...currentMastered],
+          srs: nextSrsMap,
+        },
+      };
+      persistAssociations(next);
+      return next;
+    });
+  }, []);
+
+  /**
+   * Spaced repetition rating for a word: 'again' | 'good' | 'easy'.
+   * Good/Easy also mark the word learned; Again resets its interval.
+   */
+  const recordReviewResult = useCallback((wordId, languageCode, rating) => {
+    if (!wordId || !languageCode) return;
+    setUserWordAssociations((prev) => {
+      const existing = prev[wordId] || {
+        emoji: '',
+        highlightColor: '#ffffff',
+        languageCodes: [languageCode],
+        masteredLanguages: [],
+      };
+      const mastered = new Set(existing.masteredLanguages || []);
+      if (rating !== 'again') mastered.add(languageCode);
+      const prevSrs = existing.srs?.[languageCode] || null;
+
+      const next = {
+        ...prev,
+        [wordId]: {
+          ...existing,
+          languageCodes: [
+            ...new Set([...(existing.languageCodes || []), languageCode]),
+          ],
+          masteredLanguages: [...mastered],
+          srs: {
+            ...(existing.srs || {}),
+            [languageCode]: computeNextSrs(prevSrs, rating),
+          },
         },
       };
       persistAssociations(next);
@@ -112,12 +157,108 @@ export const AuthProvider = ({ children }) => {
         return next;
       });
 
-      if (isCorrect && wordId && languageCode) {
-        toggleMasteredWord(wordId, languageCode, true);
+      if (!wordId || !languageCode) return;
+      if (isCorrect) {
+        recordReviewResult(wordId, languageCode, 'good');
+      } else {
+        // A miss only resets the schedule for words already in review
+        setUserWordAssociations((prev) => {
+          const existing = prev[wordId];
+          if (!existing?.srs?.[languageCode]) return prev;
+          const next = {
+            ...prev,
+            [wordId]: {
+              ...existing,
+              srs: {
+                ...existing.srs,
+                [languageCode]: computeNextSrs(existing.srs[languageCode], 'again'),
+              },
+            },
+          };
+          persistAssociations(next);
+          return next;
+        });
       }
     },
-    [toggleMasteredWord]
+    [recordReviewResult]
   );
+
+  /** Build a portable JSON snapshot of all local progress. */
+  const exportProgressJson = useCallback(() => {
+    let preferences = {};
+    try {
+      preferences = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+    } catch {
+      preferences = {};
+    }
+    return {
+      app: 'word-wanderer',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      userWordAssociations,
+      quizStats,
+      preferences,
+    };
+  }, [userWordAssociations, quizStats]);
+
+  /**
+   * Merge an exported JSON snapshot into local progress (never deletes local data).
+   * Returns the number of words imported.
+   */
+  const importProgressJson = useCallback((payload) => {
+    if (!payload || typeof payload !== 'object' || typeof payload.userWordAssociations !== 'object') {
+      throw new Error('This file is not a Word Wanderer progress backup.');
+    }
+    const incoming = payload.userWordAssociations || {};
+    const count = Object.keys(incoming).length;
+
+    setUserWordAssociations((prev) => {
+      const next = { ...prev };
+      for (const [wordId, inc] of Object.entries(incoming)) {
+        if (!inc || typeof inc !== 'object') continue;
+        const cur = prev[wordId] || {};
+        const mergedSrs = { ...(cur.srs || {}) };
+        for (const [lang, s] of Object.entries(inc.srs || {})) {
+          const mine = mergedSrs[lang];
+          if (!mine || (s?.lastReviewedAt || 0) > (mine.lastReviewedAt || 0)) {
+            mergedSrs[lang] = s;
+          }
+        }
+        const incColor = inc.highlightColor && inc.highlightColor !== '#ffffff';
+        next[wordId] = {
+          ...cur,
+          emoji: inc.emoji || cur.emoji || '',
+          highlightColor: incColor ? inc.highlightColor : cur.highlightColor || '#ffffff',
+          languageCodes: [
+            ...new Set([...(cur.languageCodes || []), ...(inc.languageCodes || [])]),
+          ],
+          masteredLanguages: [
+            ...new Set([...(cur.masteredLanguages || []), ...(inc.masteredLanguages || [])]),
+          ],
+          srs: mergedSrs,
+        };
+      }
+      persistAssociations(next);
+      return next;
+    });
+
+    if (payload.quizStats && typeof payload.quizStats === 'object') {
+      setQuizStats((prev) => {
+        const next = {
+          streak: prev.streak || 0,
+          bestStreak: Math.max(prev.bestStreak || 0, payload.quizStats.bestStreak || 0),
+          totalCorrect: Math.max(prev.totalCorrect || 0, payload.quizStats.totalCorrect || 0),
+        };
+        try {
+          localStorage.setItem(QUIZ_STATS_KEY, JSON.stringify(next));
+        } catch {
+          // ignore storage error
+        }
+        return next;
+      });
+    }
+    return count;
+  }, []);
 
   const clearAllProgress = useCallback(() => {
     setUserWordAssociations({});
@@ -140,6 +281,9 @@ export const AuthProvider = ({ children }) => {
         toggleMasteredWord,
         quizStats,
         recordQuizResult,
+        recordReviewResult,
+        exportProgressJson,
+        importProgressJson,
         clearAllProgress,
       }}
     >

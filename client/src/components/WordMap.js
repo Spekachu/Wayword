@@ -16,6 +16,12 @@ import {
 } from '../utils/wordMapCalculations';
 import { useTranslation } from 'react-i18next';
 import { FaPlus, FaMinus, FaCrosshairs, FaRoute } from 'react-icons/fa6';
+import {
+  isWordMarked,
+  isWordMastered,
+  isWordDueForReview,
+  getSrs,
+} from '../utils/srs';
 
 const WordMap = () => {
   const { t } = useTranslation();
@@ -26,8 +32,11 @@ const WordMap = () => {
     partOfSpeech,
     cefrLevel,
     browseMode,
+    setBrowseMode,
     selectedTheme,
     themeTier,
+    markedFilter,
+    setMarkedFilter,
     layoutMode,
     setLayoutMode,
     userLanguage,
@@ -57,6 +66,40 @@ const WordMap = () => {
   const [dragStartTime, setDragStartTime] = useState(null);
   const dragThreshold = 90;
 
+  // Re-evaluate "due for review" once a minute so stars light up on time
+  const [nowTick, setNowTick] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNowTick(Date.now()), 60000);
+    return () => clearInterval(id);
+  }, []);
+
+  // Words due for spaced-repetition review in the active learning language (oldest first)
+  const dueWordIds = useMemo(() => {
+    return Object.entries(userWordAssociations || {})
+      .filter(([, a]) => isWordDueForReview(a, userLearningLanguage, nowTick))
+      .sort(
+        ([, a], [, b]) =>
+          (getSrs(a, userLearningLanguage)?.nextReviewAt || 0) -
+          (getSrs(b, userLearningLanguage)?.nextReviewAt || 0)
+      )
+      .map(([id]) => Number(id));
+  }, [userWordAssociations, userLearningLanguage, nowTick]);
+  const dueCount = dueWordIds.length;
+
+  // "My Words" constellation: only intentionally marked words (optionally due / mastered)
+  const markedIds = useMemo(() => {
+    if (browseMode !== 'marked') return null;
+    if (markedFilter === 'due') return [...dueWordIds].sort((a, b) => a - b);
+    return Object.entries(userWordAssociations || {})
+      .filter(([, a]) =>
+        markedFilter === 'mastered'
+          ? isWordMastered(a, userLearningLanguage)
+          : isWordMarked(a, userLearningLanguage)
+      )
+      .map(([id]) => Number(id))
+      .sort((a, b) => a - b);
+  }, [browseMode, markedFilter, dueWordIds, userWordAssociations, userLearningLanguage]);
+
   const {
     data: wordList,
     positions,
@@ -74,7 +117,8 @@ const WordMap = () => {
     browseMode,
     selectedTheme,
     themeTier,
-    layoutMode
+    layoutMode,
+    markedIds
   );
 
   useEffect(() => {
@@ -95,10 +139,28 @@ const WordMap = () => {
     browseMode,
     selectedTheme,
     themeTier,
+    markedFilter,
     layoutMode,
     userLanguage,
     userLearningLanguage,
     setPanOffset,
+  ]);
+
+  const startReview = useCallback(() => {
+    if (!dueWordIds.length) return;
+    setShowEmojiPicker(false);
+    setShowHighlightPicker(false);
+    setBrowseMode('marked');
+    setMarkedFilter('due');
+    const firstId = dueWordIds[0];
+    setTimeout(() => setFocusWordId(firstId), 60);
+  }, [
+    dueWordIds,
+    setShowEmojiPicker,
+    setShowHighlightPicker,
+    setBrowseMode,
+    setMarkedFilter,
+    setFocusWordId,
   ]);
 
   const queueUpdate = useAnimationFrame();
@@ -546,6 +608,50 @@ const WordMap = () => {
         )}
       </div>
 
+      {/* Friendly empty state for the "My Words" constellation */}
+      {browseMode === 'marked' && !isLoading && totalCount === 0 && (
+        <div className="fixed inset-0 z-20 flex items-center justify-center px-6 pointer-events-none">
+          <div className="pointer-events-auto max-w-sm w-full text-center bg-[#261420]/90 backdrop-blur-2xl border border-[#b07282]/35 rounded-3xl px-6 py-7 shadow-2xl space-y-3">
+            <div className="text-4xl">{markedFilter === 'due' ? '🌙' : '⭐'}</div>
+            <h2 className="text-lg font-extrabold text-white">
+              {markedFilter === 'due'
+                ? t('saved.caughtUpTitle')
+                : markedFilter === 'mastered'
+                ? t('saved.emptyMasteredTitle')
+                : t('saved.emptyTitle')}
+            </h2>
+            <p className="text-sm text-slate-300 leading-relaxed">
+              {markedFilter === 'due' ? t('saved.caughtUpBody') : t('saved.emptyBody')}
+            </p>
+            <div className="flex items-center justify-center gap-2 pt-1 flex-wrap">
+              {markedFilter !== 'all' && (
+                <button
+                  type="button"
+                  onClick={() => setMarkedFilter('all')}
+                  className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-colors"
+                >
+                  ⭐ {t('saved.allMarked')}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setBrowseMode('grammar')}
+                className="px-3.5 py-2 rounded-xl bg-[#8a5663] hover:bg-[#a0677a] text-xs font-bold text-white transition-colors"
+              >
+                {t('menu.levelsMode')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setBrowseMode('theme')}
+                className="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-xs font-bold text-slate-950 transition-colors"
+              >
+                🏷️ {t('menu.themesMode')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Bottom-left Map HUD: Zoom/Recenter + Island/Trail Layout Toggle + Stats + Arrow Key Hint */}
       <div className="fixed left-3 sm:left-5 bottom-4 z-20 flex flex-wrap items-center gap-2 pointer-events-auto">
         <div className="flex items-center gap-1 bg-[#261420]/85 backdrop-blur-xl border border-[#b07282]/30 rounded-2xl p-1 shadow-xl">
@@ -607,6 +713,19 @@ const WordMap = () => {
             {t('menu.trail')}
           </button>
         </div>
+
+        {/* Spaced Repetition quick-launch */}
+        {dueCount > 0 && !(browseMode === 'marked' && markedFilter === 'due') && (
+          <button
+            type="button"
+            onClick={startReview}
+            title={t('saved.reviewHint')}
+            className="relative inline-flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-2xl px-3 py-2 text-xs font-extrabold shadow-xl shadow-amber-500/25 transition-colors"
+          >
+            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-200 animate-ping" />
+            ⏰ {t('saved.reviewDue')} ({dueCount})
+          </button>
+        )}
 
         <div className="hidden md:flex items-center gap-2.5 bg-[#0b1024]/85 backdrop-blur-xl border border-white/15 rounded-2xl px-3.5 py-2 text-xs text-slate-200 shadow-xl">
           <span>

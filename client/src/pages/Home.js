@@ -1,8 +1,16 @@
-import React, { useContext, useMemo } from 'react';
+import React, { useContext, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppContext } from '../contexts/AppContext';
 import { useAuth } from '../contexts/AuthContext';
-import { getDatasetStats, THEMES } from '../api/fetchWords';
+import { getDatasetStats, THEMES, buildAnkiCsv } from '../api/fetchWords';
+import { useNotification } from '../contexts/NotificationContext';
+import {
+  isWordMarked,
+  isWordDueForReview,
+  getSrs,
+  downloadTextFile,
+  todayStamp,
+} from '../utils/srs';
 import { useTranslation } from 'react-i18next';
 import {
   FaFire,
@@ -10,6 +18,10 @@ import {
   FaCompass,
   FaArrowRight,
   FaRotateLeft,
+  FaDownload,
+  FaUpload,
+  FaStar,
+  FaClock,
 } from 'react-icons/fa6';
 
 const LEVELS = [
@@ -35,8 +47,17 @@ const Home = () => {
     setSelectedTheme,
     setThemeTier,
     setFocusWordId,
+    setMarkedFilter,
   } = useContext(AppContext);
-  const { userWordAssociations, quizStats, clearAllProgress } = useAuth();
+  const {
+    userWordAssociations,
+    quizStats,
+    clearAllProgress,
+    exportProgressJson,
+    importProgressJson,
+  } = useAuth();
+  const { addNotification } = useNotification();
+  const importInputRef = useRef(null);
 
   const { totalWords, allWords, bucketIds, themeIds } = useMemo(
     () => getDatasetStats(),
@@ -67,6 +88,78 @@ const Home = () => {
       })
       .slice(0, 36);
   }, [allWords, userWordAssociations, userLearningLanguage]);
+
+  const markedIds = useMemo(
+    () =>
+      Object.entries(userWordAssociations)
+        .filter(([, a]) => isWordMarked(a, userLearningLanguage))
+        .map(([id]) => Number(id)),
+    [userWordAssociations, userLearningLanguage]
+  );
+
+  const dueIds = useMemo(
+    () =>
+      Object.entries(userWordAssociations)
+        .filter(([, a]) => isWordDueForReview(a, userLearningLanguage))
+        .sort(
+          ([, a], [, b]) =>
+            (getSrs(a, userLearningLanguage)?.nextReviewAt || 0) -
+            (getSrs(b, userLearningLanguage)?.nextReviewAt || 0)
+        )
+        .map(([id]) => Number(id)),
+    [userWordAssociations, userLearningLanguage]
+  );
+
+  const openMarkedMap = (filter = 'all') => {
+    setBrowseMode('marked');
+    setMarkedFilter(filter);
+    navigate('/');
+    if (filter === 'due' && dueIds.length) {
+      setTimeout(() => setFocusWordId(dueIds[0]), 80);
+    }
+  };
+
+  const handleExportJson = () => {
+    const payload = exportProgressJson();
+    downloadTextFile(
+      `word-wanderer-progress-${todayStamp()}.json`,
+      JSON.stringify(payload, null, 2),
+      'application/json;charset=utf-8'
+    );
+    addNotification(t('saved.exported'), 'success', 3500);
+  };
+
+  const handleExportAnki = () => {
+    const { csv, count } = buildAnkiCsv(markedIds, userLanguage, userLearningLanguage);
+    if (!count) {
+      addNotification(t('saved.ankiEmpty'), 'info', 4000);
+      return;
+    }
+    downloadTextFile(
+      `word-wanderer-anki-${userLanguage}-${userLearningLanguage}-${todayStamp()}.csv`,
+      csv,
+      'text/csv;charset=utf-8'
+    );
+    addNotification(t('saved.ankiExported', { count }), 'success', 3500);
+  };
+
+  const handleImportFile = (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ''));
+        const count = importProgressJson(parsed);
+        addNotification(t('saved.imported', { count }), 'success', 4000);
+      } catch (err) {
+        addNotification(err?.message || t('saved.importFailed'), 'error', 5000);
+      }
+    };
+    reader.onerror = () => addNotification(t('saved.importFailed'), 'error', 5000);
+    reader.readAsText(file);
+  };
 
   const openConstellation = (lvl, pos) => {
     setBrowseMode('grammar');
@@ -133,6 +226,79 @@ const Home = () => {
               </p>
               <p className="text-[11px] text-slate-400 mt-0.5">Best Streak</p>
             </div>
+          </div>
+        </section>
+
+        {/* Review, My Words & Backup Toolkit */}
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <button
+            type="button"
+            onClick={() => openMarkedMap('due')}
+            disabled={!dueIds.length}
+            className={`group p-5 rounded-2xl border text-left transition-all space-y-1.5 ${
+              dueIds.length
+                ? 'bg-amber-400/15 hover:bg-amber-400/25 border-amber-300/45'
+                : 'bg-white/5 border-white/10 opacity-80 cursor-default'
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-2 text-sm font-bold text-amber-200">
+                <FaClock /> {t('saved.reviewDueStars')}
+              </span>
+              <span className="text-2xl font-extrabold text-white">{dueIds.length}</span>
+            </div>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              {dueIds.length ? t('saved.reviewCardBody') : t('saved.caughtUpBody')}
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => openMarkedMap('all')}
+            className="group p-5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#c58b99]/50 text-left transition-all space-y-1.5"
+          >
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-2 text-sm font-bold text-rose-100">
+                <FaStar className="text-amber-300" /> {t('saved.openMyWords')}
+              </span>
+              <span className="text-2xl font-extrabold text-white">{markedIds.length}</span>
+            </div>
+            <p className="text-xs text-slate-300 leading-relaxed">{t('saved.myWordsBody')}</p>
+          </button>
+
+          <div className="p-5 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
+            <p className="text-sm font-bold text-white">💾 {t('saved.backupTitle')}</p>
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={handleExportJson}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-colors"
+              >
+                <FaDownload className="text-[10px]" /> {t('saved.exportJson')}
+              </button>
+              <button
+                type="button"
+                onClick={() => importInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-colors"
+              >
+                <FaUpload className="text-[10px]" /> {t('saved.importJson')}
+              </button>
+              <button
+                type="button"
+                onClick={handleExportAnki}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#8a5663] hover:bg-[#a0677a] text-xs font-bold text-white transition-colors"
+              >
+                <FaDownload className="text-[10px]" /> {t('saved.exportAnki')}
+              </button>
+              <input
+                ref={importInputRef}
+                type="file"
+                accept="application/json,.json"
+                onChange={handleImportFile}
+                className="hidden"
+              />
+            </div>
+            <p className="text-[11px] text-slate-400 leading-snug">{t('saved.backupBody')}</p>
           </div>
         </section>
 

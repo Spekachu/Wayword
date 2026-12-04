@@ -39,9 +39,10 @@ export const WordProvider = ({ children }) => {
   const [interactionMode, setInteractionMode] = useState('explore'); // 'explore' | 'quiz'
   const [focusWordId, setFocusWordId] = useState(null);
 
-  const [browseMode, setBrowseMode] = useState(savedPrefs.browseMode || 'grammar'); // 'grammar' | 'theme'
+  const [browseMode, setBrowseMode] = useState(savedPrefs.browseMode || 'grammar'); // 'grammar' | 'theme' | 'marked'
   const [selectedTheme, setSelectedTheme] = useState(savedPrefs.selectedTheme || 'kitchen');
   const [themeTier, setThemeTier] = useState(savedPrefs.themeTier || 'all'); // 'all' | 'starter' | 'mid' | 'advanced'
+  const [markedFilter, setMarkedFilter] = useState(savedPrefs.markedFilter || 'all'); // 'all' | 'due' | 'mastered'
   const [layoutMode, setLayoutMode] = useState(savedPrefs.layoutMode || 'island'); // 'island' | 'trail'
 
   const [partOfSpeech, set_partOfSpeech] = useState(savedPrefs.partOfSpeech || 'noun');
@@ -68,6 +69,7 @@ export const WordProvider = ({ children }) => {
           browseMode,
           selectedTheme,
           themeTier,
+          markedFilter,
           layoutMode,
           userLanguage,
           userLearningLanguage,
@@ -83,6 +85,7 @@ export const WordProvider = ({ children }) => {
     browseMode,
     selectedTheme,
     themeTier,
+    markedFilter,
     layoutMode,
     userLanguage,
     userLearningLanguage,
@@ -141,6 +144,8 @@ export const WordProvider = ({ children }) => {
         setSelectedTheme,
         themeTier,
         setThemeTier,
+        markedFilter,
+        setMarkedFilter,
         layoutMode,
         setLayoutMode,
         userLanguage,

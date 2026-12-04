@@ -1,9 +1,10 @@
-import React, { useState, useContext, useRef, useEffect } from 'react';
+import React, { useState, useContext, useRef, useEffect, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AppContext } from '../contexts/AppContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { searchAllWords, THEMES } from '../api/fetchWords';
+import { isWordMarked, isWordMastered, isWordDueForReview } from '../utils/srs';
 import {
   FaArrowRightArrowLeft,
   FaMagnifyingGlass,
@@ -37,7 +38,7 @@ export const MainMenu = () => {
   const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
-  const { quizStats } = useAuth();
+  const { quizStats, userWordAssociations } = useAuth();
   const isMapRoute = location.pathname === '/' || location.pathname === '/map';
 
   const {
@@ -51,6 +52,8 @@ export const MainMenu = () => {
     setSelectedTheme,
     themeTier,
     setThemeTier,
+    markedFilter,
+    setMarkedFilter,
     userLanguage,
     set_userLanguage,
     userLearningLanguage,
@@ -66,6 +69,26 @@ export const MainMenu = () => {
   const [mobilePanel, setMobilePanel] = useState(null); // null | 'filters' | 'search'
   const searchRef = useRef(null);
   const headerRef = useRef(null);
+
+  // Counts for the "My Words" constellation filters
+  const markedCounts = useMemo(() => {
+    const now = Date.now();
+    let all = 0;
+    let due = 0;
+    let mastered = 0;
+    for (const a of Object.values(userWordAssociations || {})) {
+      if (isWordMarked(a, userLearningLanguage)) all += 1;
+      if (isWordDueForReview(a, userLearningLanguage, now)) due += 1;
+      if (isWordMastered(a, userLearningLanguage)) mastered += 1;
+    }
+    return { all, due, mastered };
+  }, [userWordAssociations, userLearningLanguage]);
+
+  const MARKED_FILTERS = [
+    { id: 'all', label: `⭐ ${t('saved.allMarked')}`, count: markedCounts.all },
+    { id: 'due', label: `⏰ ${t('saved.due')}`, count: markedCounts.due },
+    { id: 'mastered', label: `✓ ${t('card.mastered')}`, count: markedCounts.mastered },
+  ];
 
   const searchResults = query.trim()
     ? searchAllWords(query, userLanguage, userLearningLanguage, 10)
@@ -136,7 +159,11 @@ export const MainMenu = () => {
   };
 
   const activeSummaryLabel =
-    browseMode === 'theme'
+    browseMode === 'marked'
+      ? markedFilter === 'due'
+        ? `⏰ ${t('saved.due')} (${markedCounts.due})`
+        : `⭐ ${t('menu.savedMode')}`
+      : browseMode === 'theme'
       ? `${THEME_ICON_MAP[selectedTheme] || '🏷️'} ${t(`themes.${selectedTheme}`)}`
       : `${cefrLevel.toUpperCase()} · ${t(`partOfSpeech.${partOfSpeech}`)}`;
 
@@ -526,6 +553,23 @@ export const MainMenu = () => {
               >
                 🏷️ {t('menu.themesMode')}
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setBrowseMode('marked');
+                  resetContentWindow();
+                }}
+                className={`relative px-3 py-1 rounded-md transition-colors ${
+                  browseMode === 'marked'
+                    ? 'bg-white text-slate-950'
+                    : 'text-rose-200/80'
+                }`}
+              >
+                ⭐ {t('menu.savedMode')}
+                {markedCounts.due > 0 && browseMode !== 'marked' && (
+                  <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-amber-400" />
+                )}
+              </button>
             </div>
 
             <button
@@ -537,7 +581,30 @@ export const MainMenu = () => {
             </button>
           </div>
 
-          {browseMode === 'grammar' ? (
+          {browseMode === 'marked' ? (
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {MARKED_FILTERS.map((f) => {
+                const active = markedFilter === f.id;
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => {
+                      setMarkedFilter(f.id);
+                      resetContentWindow();
+                    }}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                      active
+                        ? 'bg-white text-slate-950 shadow-sm font-bold'
+                        : 'bg-white/5 text-slate-200 hover:bg-white/15'
+                    }`}
+                  >
+                    {f.label} <span className="opacity-60">({f.count})</span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : browseMode === 'grammar' ? (
             <div className="space-y-2.5">
               <div className="flex items-center gap-1.5 flex-wrap">
                 {LEVELS.map((lvl) => {
@@ -673,9 +740,50 @@ export const MainMenu = () => {
                 >
                   🏷️ {t('menu.themesMode')}
                 </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBrowseMode('marked');
+                    resetContentWindow();
+                  }}
+                  title={t('saved.modeHint')}
+                  className={`relative px-2 py-0.5 rounded-md transition-colors whitespace-nowrap ${
+                    browseMode === 'marked'
+                      ? 'bg-white text-slate-950'
+                      : 'text-rose-200/80 hover:text-white'
+                  }`}
+                >
+                  ⭐ {t('menu.savedMode')}
+                  {markedCounts.due > 0 && browseMode !== 'marked' && (
+                    <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400" />
+                  )}
+                </button>
               </div>
 
-              {browseMode === 'grammar' ? (
+              {browseMode === 'marked' ? (
+                <div className="flex items-center gap-1 overflow-x-auto no-scrollbar whitespace-nowrap">
+                  {MARKED_FILTERS.map((f) => {
+                    const active = markedFilter === f.id;
+                    return (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => {
+                          setMarkedFilter(f.id);
+                          resetContentWindow();
+                        }}
+                        className={`px-2.5 py-0.5 rounded-lg text-xs font-semibold transition-all shrink-0 whitespace-nowrap ${
+                          active
+                            ? 'bg-white text-slate-950 shadow-sm font-bold'
+                            : 'bg-white/5 text-slate-200 hover:bg-white/15 hover:text-white'
+                        }`}
+                      >
+                        {f.label} <span className="opacity-60">({f.count})</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : browseMode === 'grammar' ? (
                 <div className="flex items-center gap-1 overflow-x-auto no-scrollbar whitespace-nowrap">
                   {LEVELS.map((lvl) => {
                     const active = cefrLevel === lvl;
@@ -726,7 +834,16 @@ export const MainMenu = () => {
             </div>
 
             {/* Right Secondary Rail (never wraps) */}
-            {browseMode === 'grammar' ? (
+            {browseMode === 'marked' ? (
+              <div className="flex items-center gap-1 shrink-0 whitespace-nowrap">
+                <Link
+                  to="/atlas"
+                  className="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-white/5 text-slate-200 hover:bg-white/15 hover:text-white transition-all"
+                >
+                  💾 {t('saved.backupLink')}
+                </Link>
+              </div>
+            ) : browseMode === 'grammar' ? (
               <div className="flex items-center gap-1 shrink-0 whitespace-nowrap">
                 {POS_LIST.map((pos) => {
                   const active = partOfSpeech === pos;

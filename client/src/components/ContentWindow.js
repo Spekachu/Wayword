@@ -3,6 +3,12 @@ import { AppContext } from '../contexts/AppContext';
 import { WordMapContext } from '../contexts/WordMapContext';
 import { useAuth } from '../contexts/AuthContext';
 import { THEMES } from '../api/fetchWords';
+import {
+  getSrs,
+  isWordDueForReview,
+  formatNextReview,
+  SRS_LADDER_DAYS,
+} from '../utils/srs';
 import EmojiPicker from 'emoji-picker-react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -56,6 +62,7 @@ const ContentWindow = () => {
     userWordAssociations,
     toggleMasteredWord,
     recordQuizResult,
+    recordReviewResult,
   } = useAuth();
   const {
     selectedWord,
@@ -81,6 +88,7 @@ const ContentWindow = () => {
     set_cefrLevel,
     partOfSpeech,
     set_partOfSpeech,
+    markedFilter,
   } = useContext(AppContext);
   const { currentWordList } = useContext(WordMapContext);
 
@@ -188,6 +196,42 @@ const ContentWindow = () => {
     setFocusWordId(next.id);
   }, [selectedWord, currentWordList, userWordAssociations, userLearningLanguage, setFocusWordId]);
 
+  // Spaced repetition rating; in the "Due" constellation, hop straight to the next due star
+  const handleReviewRating = useCallback(
+    (rating) => {
+      if (!selectedWord) return;
+      recordReviewResult(selectedWord.id, userLearningLanguage, rating);
+      if (rating !== 'again') {
+        playPronunciation(selectedWord.translations.target.translation, userLearningLanguage, 1.0);
+      }
+      if (browseMode === 'marked' && markedFilter === 'due') {
+        const now = Date.now();
+        const nextDue = (currentWordList || []).find(
+          (w) =>
+            w.id !== selectedWord.id &&
+            isWordDueForReview(userWordAssociations[w.id], userLearningLanguage, now)
+        );
+        if (nextDue) {
+          setFocusWordId(nextDue.id);
+        } else {
+          closeCard();
+        }
+      }
+    },
+    [
+      selectedWord,
+      recordReviewResult,
+      userLearningLanguage,
+      playPronunciation,
+      browseMode,
+      markedFilter,
+      currentWordList,
+      userWordAssociations,
+      setFocusWordId,
+      closeCard,
+    ]
+  );
+
   // Keyboard shortcuts for active Detail Card & Quiz Mode
   useEffect(() => {
     if (!activeContent || !selectedWord) return;
@@ -250,6 +294,9 @@ const ContentWindow = () => {
   const assoc = userWordAssociations[selectedWord.id];
   const isMastered =
     assoc?.masteredLanguages?.includes(userLearningLanguage) || false;
+  const srs = getSrs(assoc, userLearningLanguage);
+  const isDue = isWordDueForReview(assoc, userLearningLanguage);
+  const nextReviewLabel = formatNextReview(srs);
 
   const targetText = selectedWord.translations.target.translation;
   const sourceText = selectedWord.translations.source.translation;
@@ -386,6 +433,15 @@ const ContentWindow = () => {
                 {isMastered ? t('card.mastered') : t('card.markMastered')}
               </button>
             )}
+
+            {srs && !isDue && nextReviewLabel && (
+              <span
+                title={t('saved.nextReviewTitle')}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/5 text-slate-300 border border-white/10"
+              >
+                ⏰ {t('saved.nextReviewIn', { when: nextReviewLabel })}
+              </span>
+            )}
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
@@ -509,6 +565,45 @@ const ContentWindow = () => {
             </div>
           )}
         </div>
+
+        {/* SPACED REPETITION: rate recall for due stars (explore mode) */}
+        {interactionMode === 'explore' && isDue && (
+          <div className="rounded-2xl bg-amber-400/10 border border-amber-300/35 px-3 py-2.5 space-y-2">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-amber-200">
+              ⏰ {t('saved.dueNow')} · {t('saved.howWell')}
+            </p>
+            <div className="grid grid-cols-3 gap-1.5">
+              <button
+                type="button"
+                onClick={() => handleReviewRating('again')}
+                className="py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-100 text-xs font-bold transition-colors"
+              >
+                {t('saved.again')}
+                <span className="block text-[10px] font-normal text-rose-200/80">10m</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleReviewRating('good')}
+                className="py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-100 text-xs font-bold transition-colors"
+              >
+                {t('saved.good')}
+                <span className="block text-[10px] font-normal text-emerald-200/80">
+                  {SRS_LADDER_DAYS[Math.min(srs?.repetitions || 0, 5)]}d
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleReviewRating('easy')}
+                className="py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-100 text-xs font-bold transition-colors"
+              >
+                {t('saved.easy')}
+                <span className="block text-[10px] font-normal text-sky-200/80">
+                  {SRS_LADDER_DAYS[Math.min((srs?.repetitions || 0) + 1, 5)]}d
+                </span>
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* QUIZ MODE CHALLENGE */}
         {interactionMode === 'quiz' ? (
