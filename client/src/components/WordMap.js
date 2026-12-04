@@ -295,9 +295,23 @@ const WordMap = () => {
     ]
   );
 
-  // Fly to searched, quiz-advanced, or "Wander Next" word once positions are computed
+  // Fly to searched, quiz-advanced, or "Wander Next" word once the target constellation's positions are ready
   useEffect(() => {
-    if (!focusWordId || !wordList?.length || !positions?.length) return;
+    if (!focusWordId || isLoading || !wordList?.length || positions.length !== wordList.length) {
+      return;
+    }
+
+    // If we just switched constellations, wait until wordList actually reflects the new filter
+    if (
+      browseMode === 'grammar' &&
+      (wordList[0]?.level !== cefrLevel || wordList[0]?.partOfSpeech !== partOfSpeech)
+    ) {
+      return;
+    }
+    if (browseMode === 'theme' && !wordList[0]?.themes?.includes(selectedTheme)) {
+      return;
+    }
+
     const idx = wordList.findIndex((w) => w.id === focusWordId);
     if (idx !== -1 && positions[idx]) {
       selectWordAtIndex(idx, true);
@@ -318,6 +332,11 @@ const WordMap = () => {
     setFocusWordId(null);
   }, [
     focusWordId,
+    isLoading,
+    browseMode,
+    cefrLevel,
+    partOfSpeech,
+    selectedTheme,
     wordList,
     positions,
     selectWordAtIndex,

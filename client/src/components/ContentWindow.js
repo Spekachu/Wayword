@@ -340,7 +340,8 @@ const ContentWindow = () => {
       return;
     }
 
-    // Switch cleanly to the related word's constellation and fly straight to it
+    // Set focusWordId synchronously BEFORE/ALONGSIDE switching constellations so mobile never races
+    setFocusWordId(rel.id);
     if (browseMode === 'theme' && rel.themes?.includes(selectedTheme)) {
       setThemeTier('all');
     } else {
@@ -348,19 +349,13 @@ const ContentWindow = () => {
       if (cefrLevel !== rel.level) set_cefrLevel(rel.level);
       if (partOfSpeech !== rel.partOfSpeech) set_partOfSpeech(rel.partOfSpeech);
     }
-
-    setTimeout(() => {
-      setFocusWordId(rel.id);
-    }, 55);
   };
 
   const handleOpenTheme = (themeId) => {
+    setFocusWordId(selectedWord.id);
     setBrowseMode('theme');
     setSelectedTheme(themeId);
     setThemeTier('all');
-    setTimeout(() => {
-      setFocusWordId(selectedWord.id);
-    }, 55);
   };
 
   const handleSheetTouchStart = (e) => {
