@@ -17,24 +17,27 @@ import {
   FaCheck,
   FaLightbulb,
   FaArrowRight,
-  FaFaceSmile,
   FaCompass,
   FaChevronUp,
   FaChevronDown,
 } from 'react-icons/fa6';
+import { RiEmojiStickerLine } from 'react-icons/ri';
+import { PiHighlighterDuotone } from 'react-icons/pi';
+import { isBottomSheetViewport } from '../utils/wordMapCalculations';
 
 const HIGHLIGHT_SWATCHES = [
-  { color: '#ffffff', label: 'Ivory' },
+  { color: '#ffffff', label: 'Clear highlight' },
   { color: '#fef08a', label: 'Solar' },
+  { color: '#d9f99d', label: 'Lime' },
   { color: '#bbf7d0', label: 'Mint' },
+  { color: '#99f6e4', label: 'Teal' },
   { color: '#bae6fd', label: 'Sky' },
+  { color: '#c7d2fe', label: 'Periwinkle' },
   { color: '#ddd6fe', label: 'Iris' },
   { color: '#fbcfe8', label: 'Rose' },
+  { color: '#fecaca', label: 'Coral' },
   { color: '#fed7aa', label: 'Amber' },
-  { color: '#99f6e4', label: 'Teal' },
 ];
-
-const QUICK_STICKERS = ['⭐', '🔥', '💡', '❤️', '🧠', '🎯', '🗣️', '🌿'];
 
 const LANG_META = [
   { code: 'en', flag: '🇬🇧', label: 'EN' },
@@ -75,6 +78,8 @@ const ContentWindow = () => {
     setShowEmojiPicker,
     selectedHighlight,
     setSelectedHighlight,
+    showHighlightPicker,
+    setShowHighlightPicker,
     userLearningLanguage,
     interactionMode,
     setFocusWordId,
@@ -96,14 +101,22 @@ const ContentWindow = () => {
   const [wrongAttempts, setWrongAttempts] = useState({});
   const [answeredCorrectly, setAnsweredCorrectly] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState(false);
+  const [isBottomSheet, setIsBottomSheet] = useState(() => isBottomSheetViewport());
   const sheetTouchStartY = useRef(null);
+
+  useEffect(() => {
+    const onResize = () => setIsBottomSheet(isBottomSheetViewport());
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   useEffect(() => {
     setWrongAttempts({});
     setAnsweredCorrectly(false);
     setShowEmojiPicker(false);
+    setShowHighlightPicker(false);
     setMobileExpanded(false);
-  }, [selectedWord?.id, interactionMode, setShowEmojiPicker]);
+  }, [selectedWord?.id, interactionMode, setShowEmojiPicker, setShowHighlightPicker]);
 
   const playPronunciation = useCallback(
     (text, langCode = userLearningLanguage, rate = 1.0) => {
@@ -120,9 +133,10 @@ const ContentWindow = () => {
   const closeCard = useCallback(() => {
     setActiveContent(false);
     setShowEmojiPicker(false);
+    setShowHighlightPicker(false);
     setSelectedWord(null);
     setPinPosition(null);
-  }, [setActiveContent, setShowEmojiPicker, setSelectedWord, setPinPosition]);
+  }, [setActiveContent, setShowEmojiPicker, setShowHighlightPicker, setSelectedWord, setPinPosition]);
 
   // Build 4 multiple-choice options for Quiz Mode
   const quizOptions = useMemo(() => {
@@ -242,7 +256,13 @@ const ContentWindow = () => {
 
       if (e.key === 'Escape') {
         e.preventDefault();
-        closeCard();
+        if (showEmojiPicker) {
+          setShowEmojiPicker(false);
+        } else if (showHighlightPicker) {
+          setShowHighlightPicker(false);
+        } else {
+          closeCard();
+        }
         return;
       }
 
@@ -281,6 +301,10 @@ const ContentWindow = () => {
     quizOptions,
     answeredCorrectly,
     userLearningLanguage,
+    showEmojiPicker,
+    showHighlightPicker,
+    setShowEmojiPicker,
+    setShowHighlightPicker,
     closeCard,
     playPronunciation,
     handleQuizChoice,
@@ -339,8 +363,6 @@ const ContentWindow = () => {
     }, 55);
   };
 
-  const isSheetExpanded = mobileExpanded || interactionMode === 'quiz';
-
   const handleSheetTouchStart = (e) => {
     sheetTouchStartY.current = e.touches?.[0]?.clientY ?? null;
   };
@@ -362,149 +384,348 @@ const ContentWindow = () => {
     }
   };
 
-  return (
-    <aside
-      aria-label="Word details"
-      className="fixed bottom-0 left-0 right-0 sm:left-auto sm:bottom-5 sm:right-5 sm:w-[27.5rem] z-30 bg-[#0d1329]/95 backdrop-blur-2xl border-t sm:border border-white/15 rounded-t-3xl sm:rounded-3xl shadow-[0_-12px_40px_rgba(0,0,0,0.65)] sm:shadow-[0_24px_60px_rgba(0,0,0,0.65)] text-white overflow-hidden animate-in fade-in pb-[env(safe-area-inset-bottom)] sm:pb-0 transition-all duration-300"
-    >
-      {/* Top Accent Strip */}
-      <div
-        className="h-1.5 w-full"
-        style={{
-          background:
-            selectedHighlight && selectedHighlight !== '#ffffff'
-              ? selectedHighlight
-              : 'linear-gradient(90deg, #8a5663, #a855f7, #f59e0b)',
-        }}
-      />
+  const hasHighlight = Boolean(selectedHighlight && selectedHighlight !== '#ffffff');
+  const isSheetExpanded = !isBottomSheet || mobileExpanded || interactionMode === 'quiz';
 
-      {/* Mobile Pull Handle (swipe up to expand, swipe down to peek/dismiss, or tap) */}
-      <div
-        onTouchStart={handleSheetTouchStart}
-        onTouchEnd={handleSheetTouchEnd}
-        onClick={() => setMobileExpanded((v) => !v)}
-        className="sm:hidden flex items-center justify-center pt-2 pb-1 cursor-pointer select-none touch-none"
-      >
-        <span className="w-11 h-1.5 rounded-full bg-white/30" />
-      </div>
-
-      <div
-        className={`px-4 pb-3.5 pt-1 sm:p-5 space-y-3 sm:space-y-3.5 overflow-y-auto touch-pan-y transition-all duration-300 ${
-          isSheetExpanded ? 'max-h-[70dvh]' : 'max-h-[34dvh]'
-        } sm:max-h-[82dvh]`}
-      >
-        {/* Header Row: Level/POS + Theme Tags + Mastered + Close */}
-        <div
-          onTouchStart={handleSheetTouchStart}
-          onTouchEnd={handleSheetTouchEnd}
-          className="flex items-center justify-between gap-2"
-        >
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
-              {selectedWord.level.toUpperCase()} · {selectedWord.partOfSpeech}
-            </span>
-
-            {wordThemes.slice(0, 2).map((thId) => (
-              <button
-                key={thId}
-                type="button"
-                onClick={() => handleOpenTheme(thId)}
-                title={`Browse ${t(`themes.${thId}`)} theme`}
-                className={`${
-                  isSheetExpanded ? 'inline-flex' : 'hidden sm:inline-flex'
-                } px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#8a5663]/30 hover:bg-[#8a5663]/50 text-rose-100 border border-[#c58b99]/30 transition-colors items-center gap-1`}
-              >
-                <span>{THEME_ICON_MAP[thId] || '🏷️'}</span>
-                <span>{t(`themes.${thId}`)}</span>
-              </button>
-            ))}
-
-            {interactionMode === 'explore' && (
-              <button
-                type="button"
-                onClick={() => toggleMasteredWord(selectedWord.id, userLearningLanguage)}
-                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition-colors ${
-                  isMastered
-                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
-                    : 'bg-white/5 text-slate-300 border-white/15 hover:text-white'
-                }`}
-              >
-                <FaCheck className="text-[10px]" />
-                {isMastered ? t('card.mastered') : t('card.markMastered')}
-              </button>
-            )}
-
-            {srs && !isDue && nextReviewLabel && (
-              <span
-                title={t('saved.nextReviewTitle')}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/5 text-slate-300 border border-white/10"
-              >
-                ⏰ {t('saved.nextReviewIn', { when: nextReviewLabel })}
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            {interactionMode === 'explore' && (
-              <button
-                type="button"
-                onClick={() => setMobileExpanded((v) => !v)}
-                className="sm:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-amber-200 border border-white/15 transition-colors"
-              >
-                {mobileExpanded ? (
-                  <>
-                    <span>Less</span>
-                    <FaChevronDown className="text-[9px]" />
-                  </>
-                ) : (
-                  <>
-                    <span>More</span>
-                    <FaChevronUp className="text-[9px]" />
-                  </>
-                )}
-              </button>
-            )}
+  const emojiPopoverContent = (
+    <div className="bg-[#0d1329]/95 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.75)] overflow-hidden">
+      <div className="flex items-center justify-between px-3.5 py-2 border-b border-white/10">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
+          {t('card.sticker')}
+        </span>
+        <div className="flex items-center gap-1.5">
+          {selectedSticker && (
             <button
               type="button"
-              onClick={closeCard}
-              aria-label="Close card"
-              title="Close (Esc)"
-              className="p-1.5 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/15 transition-colors shrink-0"
+              onClick={() => {
+                setSelectedSticker('');
+                setShowEmojiPicker(false);
+              }}
+              className="px-2 py-0.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-[11px] font-semibold text-rose-200 transition-colors"
             >
-              <FaXmark className="text-sm" />
+              Clear
             </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setShowEmojiPicker(false)}
+            aria-label="Close emoji picker"
+            className="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-colors"
+          >
+            <FaXmark className="text-xs" />
+          </button>
+        </div>
+      </div>
+      <EmojiPicker
+        onEmojiClick={(emojiData) => {
+          setSelectedSticker(emojiData.emoji);
+          setShowEmojiPicker(false);
+        }}
+        width="100%"
+        height={isBottomSheet ? 320 : 360}
+        theme="dark"
+        lazyLoadEmojis
+        autoFocusSearch={false}
+        skinTonesDisabled
+        previewConfig={{ showPreview: false }}
+      />
+    </div>
+  );
+
+  return (
+    <>
+      {/* Bottom-sheet mode (phones & portrait tablets): floating Emoji Picker modal sheet */}
+      {isBottomSheet && showEmojiPicker && (
+        <div
+          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-end justify-center p-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]"
+          onClick={() => setShowEmojiPicker(false)}
+        >
+          <div
+            className="w-full max-w-md"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {emojiPopoverContent}
+          </div>
+        </div>
+      )}
+
+      <aside
+        aria-label="Word details"
+        className={`fixed z-30 text-white animate-in fade-in transition-all duration-300 ${
+          isBottomSheet
+            ? 'bottom-0 left-0 right-0'
+            : 'bottom-5 right-5 w-[27rem]'
+        }`}
+      >
+        {/* Rising Highlighter Marker Palette floating cleanly ABOVE the popup */}
+        <div
+          className={`absolute bottom-[calc(100%+6px)] left-3 right-3 overflow-hidden transition-all duration-200 ${
+            showHighlightPicker
+              ? 'h-14 opacity-100 pointer-events-auto'
+              : 'h-0 opacity-0 pointer-events-none'
+          }`}
+        >
+          <div className="flex h-full items-end gap-1.5 px-2.5 pt-2 pb-0.5 rounded-t-2xl bg-[#0d1329]/90 backdrop-blur-xl border border-b-0 border-white/15 shadow-2xl">
+            {HIGHLIGHT_SWATCHES.map((swatch) => {
+              const active = selectedHighlight === swatch.color;
+              const isClear = swatch.color === '#ffffff';
+              return (
+                <button
+                  key={swatch.color}
+                  type="button"
+                  title={swatch.label}
+                  aria-label={swatch.label}
+                  onClick={() => setSelectedHighlight(swatch.color)}
+                  className={`flex-1 rounded-t-full transition-all duration-150 cursor-pointer flex items-center justify-center ${
+                    active
+                      ? 'h-11 ring-2 ring-white shadow-md'
+                      : 'h-8 hover:h-10 opacity-90 hover:opacity-100'
+                  }`}
+                  style={{ backgroundColor: swatch.color }}
+                >
+                  {isClear && (
+                    <FaXmark className="text-[10px] text-slate-500" />
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Target Word + Audio Buttons */}
-        <div onTouchStart={handleSheetTouchStart} onTouchEnd={handleSheetTouchEnd}>
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              {selectedSticker && <span className="text-2xl shrink-0">{selectedSticker}</span>}
-              <h3 className="text-xl sm:text-3xl font-extrabold tracking-tight text-white break-words">
-                {targetText}
-              </h3>
+        {/* Side-card mode (desktop & landscape tablets): floating Emoji Picker popover to the LEFT of the card */}
+        {!isBottomSheet && showEmojiPicker && (
+          <div className="absolute right-[calc(100%+12px)] bottom-0 w-[21rem] z-40">
+            {emojiPopoverContent}
+          </div>
+        )}
+
+        {/* Inner Glass Card */}
+        <div
+          className={`bg-[#0d1329]/95 backdrop-blur-2xl border-white/15 overflow-hidden ${
+            isBottomSheet
+              ? 'border-t rounded-t-3xl shadow-[0_-12px_40px_rgba(0,0,0,0.65)] pb-[env(safe-area-inset-bottom)]'
+              : 'border rounded-3xl shadow-[0_24px_60px_rgba(0,0,0,0.65)]'
+          }`}
+        >
+          {/* Top Accent Strip */}
+          <div
+            className="h-1.5 w-full"
+            style={{
+              background: hasHighlight
+                ? selectedHighlight
+                : 'linear-gradient(90deg, #8a5663, #a855f7, #f59e0b)',
+            }}
+          />
+
+          {/* Pull Handle for Bottom-Sheet Mode (phones & portrait tablets) */}
+          {isBottomSheet && (
+            <div
+              onTouchStart={handleSheetTouchStart}
+              onTouchEnd={handleSheetTouchEnd}
+              onClick={() => setMobileExpanded((v) => !v)}
+              className="flex items-center justify-center pt-2 pb-1 cursor-pointer select-none touch-none"
+            >
+              <span className="w-11 h-1.5 rounded-full bg-white/30" />
+            </div>
+          )}
+
+          <div
+            className={`${
+              isBottomSheet ? 'px-4 pb-3.5 pt-1 space-y-3' : 'p-5 space-y-3.5'
+            } overflow-y-auto touch-pan-y transition-all duration-300 ${
+              isBottomSheet
+                ? isSheetExpanded
+                  ? 'max-h-[70dvh]'
+                  : 'max-h-[34dvh]'
+                : 'max-h-[82dvh]'
+            }`}
+          >
+            {/* Header Row: Level/POS + Theme Tags + Mastered + Close */}
+            <div
+              onTouchStart={handleSheetTouchStart}
+              onTouchEnd={handleSheetTouchEnd}
+              className="flex items-center justify-between gap-2"
+            >
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
+                  {selectedWord.level.toUpperCase()} · {selectedWord.partOfSpeech}
+                </span>
+
+                {wordThemes.slice(0, 2).map((thId) => (
+                  <button
+                    key={thId}
+                    type="button"
+                    onClick={() => handleOpenTheme(thId)}
+                    title={`Browse ${t(`themes.${thId}`)} theme`}
+                    className={`${
+                      isSheetExpanded ? 'inline-flex' : 'hidden'
+                    } px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#8a5663]/30 hover:bg-[#8a5663]/50 text-rose-100 border border-[#c58b99]/30 transition-colors items-center gap-1`}
+                  >
+                    <span>{THEME_ICON_MAP[thId] || '🏷️'}</span>
+                    <span>{t(`themes.${thId}`)}</span>
+                  </button>
+                ))}
+
+                {interactionMode === 'explore' && (
+                  <button
+                    type="button"
+                    onClick={() => toggleMasteredWord(selectedWord.id, userLearningLanguage)}
+                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition-colors ${
+                      isMastered
+                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
+                        : 'bg-white/5 text-slate-300 border-white/15 hover:text-white'
+                    }`}
+                  >
+                    <FaCheck className="text-[10px]" />
+                    {isMastered ? t('card.mastered') : t('card.markMastered')}
+                  </button>
+                )}
+
+                {srs && !isDue && nextReviewLabel && (
+                  <span
+                    title={t('saved.nextReviewTitle')}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/5 text-slate-300 border border-white/10"
+                  >
+                    ⏰ {t('saved.nextReviewIn', { when: nextReviewLabel })}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                {isBottomSheet && interactionMode === 'explore' && (
+                  <button
+                    type="button"
+                    onClick={() => setMobileExpanded((v) => !v)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-amber-200 border border-white/15 transition-colors"
+                  >
+                    {mobileExpanded ? (
+                      <>
+                        <span>Less</span>
+                        <FaChevronDown className="text-[9px]" />
+                      </>
+                    ) : (
+                      <>
+                        <span>More</span>
+                        <FaChevronUp className="text-[9px]" />
+                      </>
+                    )}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={closeCard}
+                  aria-label="Close card"
+                  title="Close (Esc)"
+                  className="p-1.5 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/15 transition-colors shrink-0"
+                >
+                  <FaXmark className="text-sm" />
+                </button>
+              </div>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => playPronunciation(targetText, userLearningLanguage, 1.0)}
-                title={`${t('card.listen')} (Space)`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold transition-colors shadow-sm"
-              >
-                <FaVolumeHigh />
-              </button>
-              <button
-                type="button"
-                onClick={() => playPronunciation(targetText, userLearningLanguage, 0.68)}
-                title={`${t('card.slow')} (0.7x)`}
-                className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-slate-200 transition-colors"
-              >
-                🐢
-              </button>
-            </div>
-          </div>
+            {/* Target Word (with dashed-smiley Sticker button + skewed Highlighter mark) + Audio & Highlighter Tools */}
+            <div onTouchStart={handleSheetTouchStart} onTouchEnd={handleSheetTouchEnd}>
+              <div className="flex items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  {/* Compact Memory Sticker Button right beside the word */}
+                  <div className="relative shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowHighlightPicker(false);
+                        setShowEmojiPicker((v) => !v);
+                      }}
+                      title={selectedSticker ? `${t('card.sticker')} (change)` : `Add ${t('card.sticker').toLowerCase()}`}
+                      aria-label={t('card.sticker')}
+                      className={`w-9 h-9 rounded-full flex items-center justify-center transition-all ${
+                        selectedSticker
+                          ? 'bg-white/10 hover:bg-white/20 text-2xl leading-none ring-1 ring-white/20'
+                          : showEmojiPicker
+                          ? 'border-2 border-dashed border-amber-300 text-amber-200 bg-amber-400/10'
+                          : 'border-2 border-dashed border-white/25 hover:border-amber-300/80 text-slate-300 hover:text-amber-200 bg-white/5'
+                      }`}
+                    >
+                      {selectedSticker || <RiEmojiStickerLine className="text-lg" />}
+                    </button>
+                    {selectedSticker && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedSticker('');
+                        }}
+                        title="Remove sticker"
+                        aria-label="Remove sticker"
+                        className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-slate-900 border border-white/30 text-slate-300 hover:text-white hover:bg-rose-500 flex items-center justify-center transition-colors"
+                      >
+                        <FaXmark className="text-[9px]" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Target Word with skewed Highlighter swipe when highlighted */}
+                  <h3 className="text-xl sm:text-3xl font-extrabold tracking-tight break-words leading-snug">
+                    <span
+                      className={`relative inline-block ${
+                        hasHighlight ? 'px-2 py-0.5 text-slate-950' : 'text-white'
+                      }`}
+                    >
+                      {hasHighlight && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-0 inset-y-0.5 -skew-x-6 -rotate-1 rounded-md shadow-sm pointer-events-none"
+                          style={{ backgroundColor: selectedHighlight }}
+                        />
+                      )}
+                      <span className="relative z-10">{targetText}</span>
+                    </span>
+                  </h3>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowEmojiPicker(false);
+                      setShowHighlightPicker((v) => !v);
+                    }}
+                    title={t('card.highlight')}
+                    aria-label={t('card.highlight')}
+                    className={`p-2 rounded-xl border text-sm transition-all ${
+                      showHighlightPicker
+                        ? 'ring-2 ring-white border-white shadow-sm'
+                        : 'border-white/15 hover:border-white/40'
+                    } ${
+                      hasHighlight
+                        ? 'text-slate-950'
+                        : 'bg-white/10 hover:bg-white/15 text-amber-200'
+                    }`}
+                    style={
+                      hasHighlight
+                        ? { backgroundColor: selectedHighlight, borderColor: selectedHighlight }
+                        : undefined
+                    }
+                  >
+                    <PiHighlighterDuotone />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => playPronunciation(targetText, userLearningLanguage, 1.0)}
+                    title={`${t('card.listen')} (Space)`}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold transition-colors shadow-sm"
+                  >
+                    <FaVolumeHigh />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => playPronunciation(targetText, userLearningLanguage, 0.68)}
+                    title={`${t('card.slow')} (0.7x)`}
+                    className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-slate-200 transition-colors"
+                  >
+                    🐢
+                  </button>
+                </div>
+              </div>
 
           {/* EXPLORE MODE CONTENT */}
           {interactionMode === 'explore' && (
@@ -533,11 +754,11 @@ const ContentWindow = () => {
                 </div>
               )}
 
-              {/* Contextual Example Sentence (visible on desktop or when mobile sheet is expanded) */}
+              {/* Contextual Example Sentence (visible on side-card or when bottom sheet is expanded) */}
               {targetExample && (
                 <div
                   className={`${
-                    isSheetExpanded ? 'block' : 'hidden sm:block'
+                    isSheetExpanded ? 'block' : 'hidden'
                   } px-3.5 py-2.5 rounded-2xl bg-white/5 border border-white/10 space-y-1`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -674,8 +895,8 @@ const ContentWindow = () => {
             )}
           </div>
         ) : (
-          /* EXPLORE MODE: WANDER NEXT DISCOVERY + MEMORY TOOLS + 6-LANGUAGE PEEK */
-          <div className={`${isSheetExpanded ? 'block' : 'hidden sm:block'} space-y-3.5`}>
+          /* EXPLORE MODE: WANDER NEXT DISCOVERY + 6-LANGUAGE PEEK */
+          <div className={`${isSheetExpanded ? 'block' : 'hidden'} space-y-3.5`}>
             {/* "Word Wanderer" Semantic Discovery Chips */}
             {relatedWords.length > 0 && (
               <div className="pt-2 border-t border-white/10 space-y-1.5">
@@ -715,92 +936,6 @@ const ContentWindow = () => {
                 </div>
               </div>
             )}
-
-            {/* Highlight Color Swatches & Quick Stickers */}
-            <div className="pt-2 border-t border-white/10 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  {t('card.highlight')}
-                </span>
-                <div className="flex items-center gap-1.5">
-                  {HIGHLIGHT_SWATCHES.map((swatch) => {
-                    const active = selectedHighlight === swatch.color;
-                    return (
-                      <button
-                        key={swatch.color}
-                        type="button"
-                        title={swatch.label}
-                        onClick={() => setSelectedHighlight(swatch.color)}
-                        className={`w-5 h-5 rounded-full transition-transform ${
-                          active
-                            ? 'scale-125 ring-2 ring-white ring-offset-2 ring-offset-[#0d1329]'
-                            : 'opacity-80 hover:opacity-100 hover:scale-110'
-                        }`}
-                        style={{ backgroundColor: swatch.color }}
-                      />
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between gap-2 pt-0.5">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 shrink-0">
-                  {t('card.sticker')}
-                </span>
-                <div className="flex items-center gap-1 flex-wrap justify-end">
-                  {QUICK_STICKERS.map((emoji) => (
-                    <button
-                      key={emoji}
-                      type="button"
-                      onClick={() =>
-                        setSelectedSticker(selectedSticker === emoji ? '' : emoji)
-                      }
-                      className={`w-7 h-7 rounded-lg text-sm flex items-center justify-center transition-colors ${
-                        selectedSticker === emoji
-                          ? 'bg-indigo-500/40 border border-indigo-300'
-                          : 'bg-white/5 hover:bg-white/15'
-                      }`}
-                    >
-                      {emoji}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    onClick={() => setShowEmojiPicker((v) => !v)}
-                    title={t('card.moreEmojis')}
-                    className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-xs text-slate-200 inline-flex items-center gap-1"
-                  >
-                    <FaFaceSmile className="text-amber-300" />+
-                  </button>
-                  {selectedSticker && (
-                    <button
-                      type="button"
-                      onClick={() => setSelectedSticker('')}
-                      className="h-7 px-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-[11px] text-rose-200"
-                    >
-                      Clear
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {showEmojiPicker && (
-                <div className="pt-2 rounded-2xl overflow-hidden">
-                  <EmojiPicker
-                    onEmojiClick={(emojiData) => {
-                      setSelectedSticker(emojiData.emoji);
-                      setShowEmojiPicker(false);
-                    }}
-                    width="100%"
-                    height={260}
-                    theme="dark"
-                    autoFocusSearch={false}
-                    skinTonesDisabled
-                    previewConfig={{ showPreview: false }}
-                  />
-                </div>
-              )}
-            </div>
 
             {/* Collapsible 6-Language Polyglot Comparison */}
             {selectedWord.allLanguages && (
@@ -846,8 +981,10 @@ const ContentWindow = () => {
             )}
           </div>
         )}
-      </div>
-    </aside>
+          </div>
+        </div>
+      </aside>
+    </>
   );
 };
 

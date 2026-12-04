@@ -152,3 +152,71 @@ export function calculatePan(deltaX, deltaY, currentOffset, mapRect) {
     y: Math.max(-halfH, Math.min(halfH, currentOffset.y + deltaY)),
   };
 }
+
+/**
+ * Treat phones (<768px) and portrait tablets (<1024px & taller than wide, e.g. iPad Mini portrait)
+ * as bottom-sheet viewports so the Peek & Pull-Up drawer never crowds the map horizontally.
+ */
+export function isBottomSheetViewport(
+  w = typeof window !== 'undefined' ? window.innerWidth : 1280,
+  h = typeof window !== 'undefined' ? window.innerHeight : 800
+) {
+  return w < 768 || (w < 1024 && h > w);
+}
+
+/**
+ * Compute a pan offset that guarantees the selected word is never covered by the popup:
+ * - Bottom-sheet mode (phones & portrait tablets): centers the word in the open area above the Peek sheet.
+ * - Side-card mode (landscape tablets & desktop): if the word would be covered by the right-hand popup
+ *   (or outside the comfortable viewport), smoothly slides it to the center of the remaining space to the left.
+ */
+export function computePanForSelectedWord(
+  pos,
+  zoomLevel,
+  panOffset,
+  centerAlways = false
+) {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const bottomSheet = isBottomSheetViewport(vw, vh);
+
+  if (bottomSheet) {
+    const headerH = 64;
+    const peekTop = vh * 0.66;
+    const availCenterY = (headerH + peekTop) / 2;
+    return {
+      x: Math.round(-pos.centerX * zoomLevel),
+      y: Math.round(-pos.centerY * zoomLevel + (availCenterY - vh / 2)),
+    };
+  }
+
+  // Side-card mode: popup occupies ~432px + 20px right margin on the right edge
+  const cardFootprint = 452;
+  const safeLeft = 80;
+  const safeRight = Math.max(200, vw - cardFootprint - 32);
+  const safeTop = vw >= 1024 ? 128 : 88;
+  const safeBottom = vh - 96;
+
+  const screenX = vw / 2 + panOffset.x + pos.centerX * zoomLevel;
+  const screenY = vh / 2 + panOffset.y + pos.centerY * zoomLevel;
+
+  const needsPan =
+    centerAlways ||
+    screenX < safeLeft ||
+    screenX > safeRight ||
+    screenY < safeTop ||
+    screenY > safeBottom;
+
+  if (!needsPan) {
+    return panOffset;
+  }
+
+  const availCenterX = Math.max(130, (vw - cardFootprint) / 2);
+  const availCenterY = (safeTop + vh - 64) / 2;
+
+  return {
+    x: Math.round(-pos.centerX * zoomLevel + (availCenterX - vw / 2)),
+    y: Math.round(-pos.centerY * zoomLevel + (availCenterY - vh / 2)),
+  };
+}
+

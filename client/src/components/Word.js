@@ -5,6 +5,7 @@ import { WordMapContext } from '../contexts/WordMapContext';
 import { useAnimationFrame } from '../hooks/useAnimationFrame';
 import { FaCheck } from 'react-icons/fa6';
 import { isWordDueForReview } from '../utils/srs';
+import { computePanForSelectedWord } from '../utils/wordMapCalculations';
 
 const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelected, isTrailStart }, ref) => {
   const { userWordAssociations, updateUserWordAssociation } = useAuth();
@@ -99,23 +100,9 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
     }
 
     queueUpdate(() => {
-      const targetX = Number(-position.centerX * zoomLevel);
-      const targetY = Number(-position.centerY * zoomLevel);
-      if (window.innerWidth <= 768) {
-        setPanOffset({ x: targetX, y: targetY - 78 });
-      } else {
-        const maxDriftX = window.innerWidth * 0.24;
-        const maxDriftY = window.innerHeight * 0.2;
-        let nextX = panOffset.x;
-        let nextY = panOffset.y;
-        if (Math.abs(panOffset.x - targetX) > maxDriftX) {
-          nextX = targetX;
-        }
-        if (Math.abs(panOffset.y - targetY) > maxDriftY) {
-          nextY = targetY;
-        }
-        setPanOffset({ x: nextX, y: nextY });
-      }
+      setPanOffset(
+        computePanForSelectedWord(position, zoomLevel, panOffset, false)
+      );
       setPinPosition(computePinAnchor());
     });
 

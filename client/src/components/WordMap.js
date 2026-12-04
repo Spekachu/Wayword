@@ -13,6 +13,7 @@ import {
   calculateWordPositions,
   calculateZoom,
   calculatePan,
+  computePanForSelectedWord,
 } from '../utils/wordMapCalculations';
 import { useTranslation } from 'react-i18next';
 import { FaPlus, FaMinus, FaCrosshairs, FaRoute } from 'react-icons/fa6';
@@ -244,23 +245,9 @@ const WordMap = () => {
       setShowEmojiPicker(false);
       setShowHighlightPicker(false);
 
-      const targetX = Math.round(-pos.centerX * zoomLevel);
-      const targetY = Math.round(-pos.centerY * zoomLevel);
-
-      if (centerAlways || window.innerWidth <= 768) {
-        setPanOffset({
-          x: targetX,
-          y: window.innerWidth <= 768 ? targetY - 78 : targetY,
-        });
-      } else {
-        const maxDriftX = window.innerWidth * 0.24;
-        const maxDriftY = window.innerHeight * 0.22;
-        let nextX = panOffset.x;
-        let nextY = panOffset.y;
-        if (Math.abs(panOffset.x - targetX) > maxDriftX) nextX = targetX;
-        if (Math.abs(panOffset.y - targetY) > maxDriftY) nextY = targetY;
-        setPanOffset({ x: nextX, y: nextY });
-      }
+      setPanOffset(
+        computePanForSelectedWord(pos, zoomLevel, panOffset, centerAlways)
+      );
 
       setPinPosition({
         x: `calc(50% + ${pos.centerX + (dims.width || 140) * 0.28}px)`,
