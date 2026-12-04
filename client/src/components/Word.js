@@ -45,33 +45,32 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
   const isPermanentlyMarked = Boolean(sticker || hasCustomHighlight || isMastered);
   const isDueForReview = isWordDueForReview(assoc, userLearningLanguage);
 
-  // Ephemeral footprint: casually clicked words fade back to undiscovered (~9s)
+  // Ephemeral footprint: casually clicked words smoothly dissolve back to undiscovered (8s)
   // unless the user adds a highlight color, sticker, or marks them learned.
-  const [fadeStage, setFadeStage] = useState(0); // 2 = bright footprint, 1 = soft echo, 0 = undiscovered
+  const [isFadingFootstep, setIsFadingFootstep] = useState(false);
   const wasSelectedRef = useRef(false);
-  const fadeTimersRef = useRef([]);
+  const fadeTimerRef = useRef(null);
 
-  const clearFadeTimers = useCallback(() => {
-    fadeTimersRef.current.forEach((id) => clearTimeout(id));
-    fadeTimersRef.current = [];
+  const clearFadeTimer = useCallback(() => {
+    if (fadeTimerRef.current) {
+      clearTimeout(fadeTimerRef.current);
+      fadeTimerRef.current = null;
+    }
   }, []);
 
   useEffect(() => {
     if (isSelected || isPermanentlyMarked) {
-      clearFadeTimers();
-      setFadeStage(0);
+      clearFadeTimer();
+      setIsFadingFootstep(false);
     } else if (wasSelectedRef.current) {
-      clearFadeTimers();
-      setFadeStage(2);
-      const t1 = setTimeout(() => setFadeStage(1), 4500);
-      const t2 = setTimeout(() => setFadeStage(0), 9000);
-      fadeTimersRef.current = [t1, t2];
+      clearFadeTimer();
+      setIsFadingFootstep(true);
+      fadeTimerRef.current = setTimeout(() => setIsFadingFootstep(false), 8000);
     }
     wasSelectedRef.current = isSelected;
-    return () => {};
-  }, [isSelected, isPermanentlyMarked, clearFadeTimers]);
+  }, [isSelected, isPermanentlyMarked, clearFadeTimer]);
 
-  useEffect(() => clearFadeTimers, [clearFadeTimers]);
+  useEffect(() => clearFadeTimer, [clearFadeTimer]);
 
   const computePinAnchor = useCallback(() => {
     const w = dimensions.width || 140;
@@ -220,21 +219,17 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
         onPointerUp={handlePointerUp}
         onPointerEnter={handleWordHover}
         onPointerLeave={handleWordHoverEnd}
-        className={`word select-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full px-5 py-2 whitespace-nowrap font-bold tracking-tight transition-[background-color,border-color,color,box-shadow,transform] ${
-          fadeStage > 0 ? 'duration-1000' : 'duration-300'
-        } ${
+        className={`word select-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full px-5 py-2 whitespace-nowrap font-bold tracking-tight transition-[background-color,border-color,color,box-shadow,transform] duration-300 ${
           isSelected
             ? 'bg-white text-slate-950 ring-4 ring-amber-300 shadow-[0_0_32px_rgba(251,191,36,0.55)] z-20 scale-105'
             : isRelatedToSelected
-            ? isPermanentlyMarked || fadeStage === 2
+            ? isPermanentlyMarked
               ? 'bg-white text-slate-900 ring-2 ring-amber-300/90 shadow-[0_0_22px_rgba(251,191,36,0.38)] hover:scale-105 z-[15]'
               : 'bg-[#2b1930]/90 backdrop-blur-md text-amber-100 border-2 border-amber-300/75 shadow-[0_0_22px_rgba(251,191,36,0.32)] hover:scale-105 z-[15]'
             : isPermanentlyMarked
             ? 'bg-white/95 text-slate-900 border-2 border-white shadow-lg shadow-black/30 hover:scale-105 z-10'
-            : fadeStage === 2
-            ? 'bg-white/85 text-slate-900 border-2 border-white/80 shadow-md shadow-black/25 hover:scale-105 z-10'
-            : fadeStage === 1
-            ? 'bg-white/25 backdrop-blur-md text-white border border-white/45 hover:border-white hover:scale-105 z-10'
+            : isFadingFootstep
+            ? 'word-footstep-fade backdrop-blur-md border border-dashed hover:border-white hover:scale-105 z-10'
             : 'bg-[#1a1326]/75 backdrop-blur-md text-slate-100 border border-dashed border-rose-200/35 hover:border-white hover:bg-white/15 hover:scale-105'
         }`}
         style={{
@@ -252,13 +247,13 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
       >
         <span className="relative z-10">{word.translations.target?.translation}</span>
 
-        {/* Connected word diamond: glides in, gently pulses opacity/scale & orbits infinitely behind badges */}
+        {/* Connected word diamond: outer wrapper orbits path only; inner glyph breathes fade/scale */}
         {isRelatedToSelected && (
           <span
             title="Connected word — click to wander next!"
             className="word-related-sparkle text-base text-amber-300 font-extrabold drop-shadow-[0_0_8px_rgba(251,191,36,0.95)]"
           >
-            ✦
+            <span className="word-related-sparkle-glyph">✦</span>
           </span>
         )}
 
