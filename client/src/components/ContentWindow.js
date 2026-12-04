@@ -457,15 +457,17 @@ const ContentWindow = () => {
             : 'bottom-5 right-5 w-[27rem]'
         }`}
       >
-        {/* Rising Highlighter Marker Palette floating cleanly ABOVE the popup */}
+        {/* Rising Highlighter Marker Palette tucked behind the top edge of the popup (drawer slide) */}
         <div
-          className={`absolute bottom-[calc(100%+6px)] left-3 right-3 overflow-hidden transition-all duration-200 ${
-            showHighlightPicker
-              ? 'h-14 opacity-100 pointer-events-auto'
-              : 'h-0 opacity-0 pointer-events-none'
+          className={`absolute bottom-[calc(100%-6px)] left-5 right-5 h-14 overflow-hidden z-0 ${
+            showHighlightPicker ? 'pointer-events-auto' : 'pointer-events-none'
           }`}
         >
-          <div className="flex h-full items-end gap-1.5 px-2.5 pt-2 pb-0.5 rounded-t-2xl bg-[#0d1329]/90 backdrop-blur-xl border border-b-0 border-white/15 shadow-2xl">
+          <div
+            className={`flex h-full items-end gap-1.5 transition-transform duration-200 ease-out will-change-transform ${
+              showHighlightPicker ? 'translate-y-0' : 'translate-y-full'
+            }`}
+          >
             {HIGHLIGHT_SWATCHES.map((swatch) => {
               const active = selectedHighlight === swatch.color;
               const isClear = swatch.color === '#ffffff';
@@ -476,10 +478,8 @@ const ContentWindow = () => {
                   title={swatch.label}
                   aria-label={swatch.label}
                   onClick={() => setSelectedHighlight(swatch.color)}
-                  className={`flex-1 rounded-t-full transition-all duration-150 cursor-pointer flex items-center justify-center ${
-                    active
-                      ? 'h-11 ring-2 ring-white shadow-md'
-                      : 'h-8 hover:h-10 opacity-90 hover:opacity-100'
+                  className={`flex-1 rounded-t-full transition-[height] duration-150 cursor-pointer flex items-center justify-center ${
+                    active ? 'h-14' : 'h-9 hover:h-11'
                   }`}
                   style={{ backgroundColor: swatch.color }}
                 >
@@ -501,7 +501,7 @@ const ContentWindow = () => {
 
         {/* Inner Glass Card */}
         <div
-          className={`bg-[#0d1329]/95 backdrop-blur-2xl border-white/15 overflow-hidden ${
+          className={`relative z-10 bg-[#0d1329]/95 backdrop-blur-2xl border-white/15 overflow-hidden ${
             isBottomSheet
               ? 'border-t rounded-t-3xl shadow-[0_-12px_40px_rgba(0,0,0,0.65)] pb-[env(safe-area-inset-bottom)]'
               : 'border rounded-3xl shadow-[0_24px_60px_rgba(0,0,0,0.65)]'
