@@ -136,7 +136,7 @@ const Home = () => {
       return;
     }
     downloadTextFile(
-      `word-wanderer-anki-${userLanguage}-${userLearningLanguage}-${todayStamp()}.csv`,
+      `word-wanderer-flashcards-${userLanguage}-${userLearningLanguage}-${todayStamp()}.csv`,
       csv,
       'text/csv;charset=utf-8'
     );
@@ -286,6 +286,7 @@ const Home = () => {
               <button
                 type="button"
                 onClick={handleExportAnki}
+                title="Compatible with Anki, Quizlet, Excel & Google Sheets"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#8a5663] hover:bg-[#a0677a] text-xs font-bold text-white transition-colors"
               >
                 <FaDownload className="text-[10px]" /> {t('saved.exportAnki')}
