@@ -186,7 +186,7 @@ const Home = () => {
   };
 
   return (
-    <div className="celestial-backdrop min-h-dvh text-white pt-[calc(env(safe-area-inset-top)+5.25rem)] pb-16 px-4 sm:px-6 relative z-10">
+    <div className="celestial-backdrop min-h-dvh text-white pt-[calc(env(safe-area-inset-top)+5.75rem)] pb-16 px-4 sm:px-6 relative z-10">
       <div className="max-w-6xl mx-auto space-y-10">
         {/* Hero Summary Banner */}
         <section className="bg-white/5 backdrop-blur-xl border border-white/15 rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">

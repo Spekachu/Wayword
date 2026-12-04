@@ -99,7 +99,7 @@ const About = () => {
   };
 
   return (
-    <div className="celestial-backdrop min-h-dvh text-white pt-[calc(env(safe-area-inset-top)+5.25rem)] pb-16 px-4 sm:px-6 relative z-10">
+    <div className="celestial-backdrop min-h-dvh text-white pt-[calc(env(safe-area-inset-top)+5.75rem)] pb-16 px-4 sm:px-6 relative z-10">
       <div className="max-w-5xl mx-auto space-y-8">
         {/* Hero */}
         <section className="bg-white/5 backdrop-blur-xl border border-white/15 rounded-3xl p-6 sm:p-10 space-y-5">

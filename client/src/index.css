@@ -23,6 +23,13 @@ body {
   scrollbar-width: none;
 }
 
+/* Give standalone iOS/Android PWAs extra top breathing room below the status-bar frost */
+@media (display-mode: standalone) {
+  .pwa-header {
+    padding-top: calc(env(safe-area-inset-top) + 0.75rem);
+  }
+}
+
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;

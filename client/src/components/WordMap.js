@@ -475,7 +475,7 @@ const WordMap = () => {
     positions.forEach((p) => {
       if (!p) return;
       maxX = Math.max(maxX, Math.abs(p.centerX) + 260);
-      maxY = Math.max(maxY, Math.abs(p.centerY) + 260);
+      maxY = Math.max(maxY, Math.abs(p.centerY) + 320);
       if (p.centerY < minY) minY = p.centerY;
     });
     return {
@@ -484,6 +484,8 @@ const WordMap = () => {
     };
   }, [positions]);
 
+  const watermarkY = topMostY - (layoutMode === 'trail' ? 168 : 145);
+
   // On mobile, start at the top of the Island/Path so the celestial Word Wanderer watermark is visible
   useEffect(() => {
     if (!needsInitialFrameRef.current || !positions.length || focusWordIdRef.current) {
@@ -491,16 +493,16 @@ const WordMap = () => {
     }
     needsInitialFrameRef.current = false;
     if (window.innerWidth < 640) {
-      const topEdgeY = topMostY - 125;
+      const topEdgeY = watermarkY - 36;
       const panY = Math.max(
         0,
-        Math.round(118 - window.innerHeight / 2 - topEdgeY * zoomLevel)
+        Math.round(124 - window.innerHeight / 2 - topEdgeY * zoomLevel)
       );
       setPanOffset({ x: 0, y: panY });
     } else {
       setPanOffset({ x: 0, y: 0 });
     }
-  }, [positions, topMostY, zoomLevel, setPanOffset]);
+  }, [positions, watermarkY, zoomLevel, setPanOffset]);
 
   if (error) {
     return (
@@ -549,7 +551,7 @@ const WordMap = () => {
                   aria-hidden="true"
                   className="sm:hidden absolute left-1/2 -translate-x-1/2 -translate-y-1/2 font-pacifico text-5xl text-rose-100/20 tracking-normal whitespace-nowrap pointer-events-none select-none"
                   style={{
-                    top: `calc(50% + ${topMostY - 96}px)`,
+                    top: `calc(50% + ${watermarkY}px)`,
                   }}
                 >
                   Word Wanderer

@@ -172,7 +172,7 @@ export const MainMenu = () => {
   return (
     <header
       ref={headerRef}
-      className="fixed top-0 left-0 right-0 z-30 bg-gradient-to-r from-[#3a1d28]/90 via-[#6e3f4d]/80 to-[#2d1929]/90 backdrop-blur-xl border-b border-[#c58b99]/30 shadow-lg shadow-black/25 pt-[env(safe-area-inset-top)]"
+      className="pwa-header fixed top-0 left-0 right-0 z-30 bg-gradient-to-r from-[#3a1d28]/90 via-[#6e3f4d]/80 to-[#2d1929]/90 backdrop-blur-xl border-b border-[#c58b99]/30 shadow-lg shadow-black/25 pt-[env(safe-area-inset-top)]"
     >
       {/* Top Bar: Single sleek row on mobile, full controls on desktop */}
       <div className="max-w-7xl mx-auto px-2.5 sm:px-5 h-13 sm:h-14 py-2 flex items-center justify-between gap-2">
