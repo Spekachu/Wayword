@@ -198,15 +198,18 @@ const WordMap = () => {
   }, [wordList, setCurrentWordList]);
 
   const needsInitialFrameRef = useRef(true);
+  const prevPositionsRef = useRef(positions);
 
   // Flag a fresh camera frame whenever constellation/theme/layout/page changes
   useEffect(() => {
     if (!focusWordIdRef.current) {
       needsInitialFrameRef.current = true;
+      prevPositionsRef.current = positions;
       if (window.innerWidth >= 640) {
         setPanOffset({ x: 0, y: 0 });
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     cefrLevel,
     partOfSpeech,
@@ -574,12 +577,7 @@ const WordMap = () => {
 
   const watermarkY = topMostY - (layoutMode === 'trail' ? 168 : 145);
 
-  // On mobile, start at the top of the Island/Path so the celestial Word Wanderer watermark is visible
-  useEffect(() => {
-    if (!needsInitialFrameRef.current || !positions.length || focusWordIdRef.current) {
-      return;
-    }
-    needsInitialFrameRef.current = false;
+  const frameConstellationStart = useCallback(() => {
     if (window.innerWidth < 640) {
       const topEdgeY = watermarkY - 36;
       const panY = Math.max(
@@ -588,9 +586,23 @@ const WordMap = () => {
       );
       setPanOffset({ x: 0, y: panY });
     } else {
-      setPanOffset({ x: 0, y: 0 });
+      recenterMap();
     }
-  }, [positions, watermarkY, zoomLevel, setPanOffset]);
+  }, [watermarkY, zoomLevel, setPanOffset, recenterMap]);
+
+  // On mobile, start at the top of the Island/Path once the NEW positions arrive so the watermark is visible
+  useEffect(() => {
+    if (!needsInitialFrameRef.current || !positions.length || focusWordIdRef.current) {
+      return;
+    }
+    // Wait until positions actually swapped to the newly selected layout/page
+    if (positions === prevPositionsRef.current) {
+      return;
+    }
+    prevPositionsRef.current = positions;
+    needsInitialFrameRef.current = false;
+    frameConstellationStart();
+  }, [positions, frameConstellationStart]);
 
   if (error) {
     return (
@@ -794,7 +806,7 @@ const WordMap = () => {
           <div className="w-px h-4 bg-white/15 mx-0.5" />
           <button
             type="button"
-            onClick={recenterMap}
+            onClick={frameConstellationStart}
             title="Recenter constellation"
             className="p-1.5 rounded-xl text-indigo-300 hover:text-white hover:bg-white/10 transition-colors"
           >
