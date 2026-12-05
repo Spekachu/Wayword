@@ -1,11 +1,13 @@
 import React, { useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { FaCheck, FaFire, FaQrcode, FaStar, FaTriangleExclamation } from 'react-icons/fa6';
 import { useAuth } from '../contexts/AuthContext';
 import { useNotification } from '../contexts/NotificationContext';
 import { decodeSyncCode, summarizeSyncPayload } from '../utils/syncLink';
 
 const SyncImport = () => {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { importProgressJson } = useAuth();
@@ -15,7 +17,7 @@ const SyncImport = () => {
 
   const result = useMemo(() => {
     if (!rawCode) {
-      return { payload: null, summary: null, error: 'No sync data was found in this link.' };
+      return { payload: null, summary: null, error: t('sync.noDataInLink') };
     }
     try {
       const payload = decodeSyncCode(rawCode);
@@ -24,19 +26,19 @@ const SyncImport = () => {
       return {
         payload: null,
         summary: null,
-        error: err?.message || 'This sync link could not be decoded.',
+        error: err?.message || t('sync.decodeFailed'),
       };
     }
-  }, [rawCode]);
+  }, [rawCode, t]);
 
   const handleConfirmMerge = () => {
     if (!result.payload) return;
     try {
       const count = importProgressJson(result.payload);
-      addNotification(`Synced ${count} words into this device!`, 'success', 4500);
+      addNotification(t('sync.syncedToast', { count }), 'success', 4500);
       navigate('/atlas', { replace: true });
     } catch (err) {
-      addNotification(err?.message || 'Failed to sync progress.', 'error', 5000);
+      addNotification(err?.message || t('sync.mergeFailed'), 'error', 5000);
     }
   };
 
@@ -50,8 +52,8 @@ const SyncImport = () => {
                 <FaTriangleExclamation />
               </span>
               <div>
-                <h1 className="text-lg font-bold text-white">Sync Link Invalid</h1>
-                <p className="text-xs text-slate-300">We couldn&apos;t read this link.</p>
+                <h1 className="text-lg font-bold text-white">{t('sync.invalidTitle')}</h1>
+                <p className="text-xs text-slate-300">{t('sync.invalidSubtitle')}</p>
               </div>
             </div>
             <p className="text-sm text-slate-300 leading-relaxed">{result.error}</p>
@@ -60,7 +62,7 @@ const SyncImport = () => {
               onClick={() => navigate('/atlas', { replace: true })}
               className="w-full py-2.5 px-4 rounded-xl bg-[#8a5663] hover:bg-[#a0677a] text-sm font-bold text-white transition-colors"
             >
-              Go to Atlas
+              {t('sync.goToAtlas')}
             </button>
           </>
         ) : (
@@ -70,10 +72,8 @@ const SyncImport = () => {
                 <FaQrcode />
               </span>
               <div>
-                <h1 className="text-lg font-bold text-white">Sync Word Wanderer Progress</h1>
-                <p className="text-xs text-rose-200/80">
-                  Ready to merge into this device
-                </p>
+                <h1 className="text-lg font-bold text-white">{t('sync.importTitle')}</h1>
+                <p className="text-xs text-rose-200/80">{t('sync.importSubtitle')}</p>
               </div>
             </div>
 
@@ -83,28 +83,26 @@ const SyncImport = () => {
                   <FaStar className="text-amber-300 text-sm" />
                   {result.summary.wordCount}
                 </p>
-                <p className="text-[11px] text-slate-400 mt-0.5">Words</p>
+                <p className="text-[11px] text-slate-400 mt-0.5">{t('sync.wordsLabel')}</p>
               </div>
               <div className="rounded-2xl bg-slate-950/60 border border-white/10 p-3 text-center">
                 <p className="text-xl font-extrabold text-emerald-300 flex items-center justify-center gap-1">
                   <FaCheck className="text-sm" />
                   {result.summary.masteredCount}
                 </p>
-                <p className="text-[11px] text-slate-400 mt-0.5">Mastered</p>
+                <p className="text-[11px] text-slate-400 mt-0.5">{t('card.mastered')}</p>
               </div>
               <div className="rounded-2xl bg-slate-950/60 border border-white/10 p-3 text-center">
                 <p className="text-xl font-extrabold text-amber-300 flex items-center justify-center gap-1">
                   <FaFire className="text-orange-400 text-sm" />
                   {result.summary.bestStreak}
                 </p>
-                <p className="text-[11px] text-slate-400 mt-0.5">Best Streak</p>
+                <p className="text-[11px] text-slate-400 mt-0.5">{t('atlas.bestStreak')}</p>
               </div>
             </div>
 
             <p className="text-xs text-slate-300 leading-relaxed">
-              This is a <strong className="text-white">safe merge</strong>: your existing
-              highlights, stickers, mastered words, and review schedules on this device will
-              be kept and combined with the incoming progress.
+              {t('sync.safeMergeNote')}
             </p>
 
             <div className="flex gap-2.5 pt-1">
@@ -113,14 +111,14 @@ const SyncImport = () => {
                 onClick={() => navigate('/', { replace: true })}
                 className="flex-1 py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sm font-semibold text-white transition-colors"
               >
-                Cancel
+                {t('sync.cancel')}
               </button>
               <button
                 type="button"
                 onClick={handleConfirmMerge}
                 className="flex-1 py-2.5 px-4 rounded-xl bg-[#8a5663] hover:bg-[#a0677a] text-sm font-bold text-white transition-colors shadow-lg"
               >
-                Merge Progress
+                {t('sync.confirmMerge')}
               </button>
             </div>
           </>

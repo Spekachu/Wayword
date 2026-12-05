@@ -87,6 +87,7 @@ function formatWordGroup(group, sourceLanguage, targetLanguage) {
         translation: t.translation,
         literal_translation: t.literal_translation,
         example: t.example || null,
+        gender: t.gender || null,
       };
     }
   });
@@ -109,6 +110,7 @@ function formatWordGroup(group, sourceLanguage, targetLanguage) {
         translation: sourceTranslation?.translation || '',
         literal_translation: sourceTranslation?.literal_translation || null,
         example: sourceTranslation?.example || null,
+        gender: sourceTranslation?.gender || null,
         translationRank: sourceTranslation?.translation_rank || 1,
         alternateTranslations,
       },
@@ -117,6 +119,7 @@ function formatWordGroup(group, sourceLanguage, targetLanguage) {
         translation: targetTranslation?.translation || '',
         literal_translation: targetTranslation?.literal_translation || null,
         example: targetTranslation?.example || null,
+        gender: targetTranslation?.gender || null,
         translationRank: targetTranslation?.translation_rank || 1,
       },
     },
@@ -296,6 +299,77 @@ export const fetchWords = async (
   }
 
   return sliced;
+};
+
+const POS_CYCLE = ['verb', 'noun', 'adjective', 'phrase'];
+const LEVEL_CYCLE = ['a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
+
+/**
+ * Quiz Mode: when the learner finishes the list they're viewing, find where to continue.
+ * Returns the first word of the next page, or of the next constellation
+ * (next part of speech / level, or next theme), along with the filters to apply.
+ */
+export const getNextConstellationStart = (
+  sourceLanguage,
+  targetLanguage,
+  cefrLevel,
+  partOfSpeech,
+  browseMode,
+  selectedTheme,
+  themeTier,
+  markedIds,
+  currentWordId
+) => {
+  const full = getFormattedConstellationWords(
+    sourceLanguage,
+    targetLanguage,
+    cefrLevel,
+    partOfSpeech,
+    browseMode,
+    selectedTheme,
+    themeTier,
+    markedIds
+  );
+  const idx = full.findIndex((w) => w.id === currentWordId);
+  if (idx !== -1) {
+    const nextPageStart = (Math.floor(idx / PAGE_SIZE) + 1) * PAGE_SIZE;
+    if (nextPageStart < full.length) {
+      return { id: full[nextPageStart].id };
+    }
+  }
+
+  if (browseMode === 'marked') {
+    return full[0] ? { id: full[0].id } : null;
+  }
+
+  if (browseMode === 'theme') {
+    const tIdx = THEMES.findIndex((th) => th.id === selectedTheme);
+    for (let step = 1; step <= THEMES.length; step++) {
+      const nextTheme = THEMES[(tIdx + step) % THEMES.length].id;
+      const list = getFormattedConstellationWords(
+        sourceLanguage, targetLanguage, cefrLevel, partOfSpeech, 'theme', nextTheme, themeTier, null
+      );
+      if (list.length) return { id: list[0].id, theme: nextTheme };
+    }
+    return null;
+  }
+
+  let pIdx = POS_CYCLE.indexOf(partOfSpeech);
+  let lIdx = LEVEL_CYCLE.indexOf(cefrLevel);
+  for (let step = 0; step < POS_CYCLE.length * LEVEL_CYCLE.length; step++) {
+    pIdx += 1;
+    if (pIdx >= POS_CYCLE.length) {
+      pIdx = 0;
+      lIdx = (lIdx + 1) % LEVEL_CYCLE.length;
+    }
+    const list = getFormattedConstellationWords(
+      sourceLanguage, targetLanguage, LEVEL_CYCLE[lIdx], POS_CYCLE[pIdx], 'grammar', selectedTheme, themeTier, null
+    );
+    if (list.length) {
+      return { id: list[0].id, level: LEVEL_CYCLE[lIdx], partOfSpeech: POS_CYCLE[pIdx] };
+    }
+  }
+  return null;
 };
 
 export const getWordById = (wordId, sourceLanguage = 'en', targetLanguage = 'de') => {

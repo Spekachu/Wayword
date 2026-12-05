@@ -19,11 +19,11 @@ export function calculateWordPositions(wordList, wordRefs, mapRef, layoutMode = 
   let nodes;
 
   if (layoutMode === 'trail') {
-    // Serpentine swaying trail: starts right in the upper-center viewport and winds downward
-    // swaying smoothly left and right so semantically chained words flow along a path.
-    const stepY = 74;
+    // Serpentine swaying trail: starts in the lower-center viewport and climbs UPWARD
+    // so semantically chained words ascend along the path with room for milestone markers.
+    const stepY = 82;
     const swayAmplitude = 240;
-    const startY = -Math.min(260, Math.max(90, (wordList.length - 1) * 24));
+    const startY = Math.min(260, Math.max(90, (wordList.length - 1) * 24));
 
     nodes = wordList.map((_, index) => {
       if (index === 0) {
@@ -33,7 +33,7 @@ export function calculateWordPositions(wordList, wordRefs, mapRef, layoutMode = 
       const zigX = (index % 2 === 0 ? -1 : 1) * 44;
       return {
         x: waveX + zigX,
-        y: startY + index * stepY,
+        y: startY - index * stepY,
       };
     });
   } else {

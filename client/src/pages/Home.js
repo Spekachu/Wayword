@@ -13,6 +13,7 @@ import {
   todayStamp,
 } from '../utils/srs';
 import { useTranslation } from 'react-i18next';
+import { getNounGenderTextColor } from '../utils/nounGender';
 import {
   FaFire,
   FaCheck,
@@ -212,7 +213,7 @@ const Home = () => {
             <div className="bg-slate-950/60 border border-white/10 rounded-2xl px-4 py-3 text-center">
               <p className="text-2xl font-extrabold text-white">{totalExplored}</p>
               <p className="text-[11px] text-slate-400 mt-0.5">
-                / {totalWords} Explored
+                / {totalWords} {t('atlas.explored')}
               </p>
             </div>
             <div className="bg-slate-950/60 border border-white/10 rounded-2xl px-4 py-3 text-center">
@@ -220,14 +221,14 @@ const Home = () => {
                 <FaCheck className="text-base" />
                 {totalMastered}
               </p>
-              <p className="text-[11px] text-slate-400 mt-0.5">Mastered</p>
+              <p className="text-[11px] text-slate-400 mt-0.5">{t('card.mastered')}</p>
             </div>
             <div className="bg-slate-950/60 border border-white/10 rounded-2xl px-4 py-3 text-center">
               <p className="text-2xl font-extrabold text-amber-300 flex items-center justify-center gap-1">
                 <FaFire className="text-base text-orange-400" />
                 {quizStats.bestStreak || 0}
               </p>
-              <p className="text-[11px] text-slate-400 mt-0.5">Best Streak</p>
+              <p className="text-[11px] text-slate-400 mt-0.5">{t('atlas.bestStreak')}</p>
             </div>
           </div>
         </section>
@@ -277,7 +278,7 @@ const Home = () => {
                 onClick={() => setIsSyncOpen(true)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#8a5663] hover:bg-[#a0677a] text-xs font-bold text-white transition-colors"
               >
-                <FaQrcode className="text-[11px]" /> Sync devices
+                <FaQrcode className="text-[11px]" /> {t('sync.button')}
               </button>
               <button
                 type="button"
@@ -317,20 +318,20 @@ const Home = () => {
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-xl sm:text-2xl font-bold text-white">
-              🏷️ Situational &amp; Themed Worlds ({t(`languages.${userLearningLanguage}`)})
+              🏷️ {t('atlas.themesHeading')} ({t(`languages.${userLearningLanguage}`)})
             </h2>
             {(totalExplored > 0 || totalMastered > 0) && (
               <button
                 type="button"
                 onClick={() => {
-                  if (window.confirm('Reset all local stickers, highlights, and mastered words?')) {
+                  if (window.confirm(t('atlas.resetConfirm'))) {
                     clearAllProgress();
                   }
                 }}
                 className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-rose-300 transition-colors"
               >
                 <FaRotateLeft className="text-[10px]" />
-                Reset Progress
+                {t('atlas.resetProgress')}
               </button>
             )}
           </div>
@@ -373,7 +374,7 @@ const Home = () => {
         {/* 24 Constellations Grid (A1–C2 × 4 Categories) */}
         <section className="space-y-4">
           <h2 className="text-xl sm:text-2xl font-bold text-white">
-            ✦ CEFR Level Constellations (A1–C2)
+            ✦ {t('atlas.cefrHeading')}
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -433,7 +434,7 @@ const Home = () => {
         {personalizedWords.length > 0 && (
           <section className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-bold text-white">
-              Your Personalized &amp; Mastered Stars
+              {t('atlas.personalizedHeading')}
             </h2>
             <div className="flex flex-wrap gap-2.5">
               {personalizedWords.map((w) => {
@@ -464,7 +465,16 @@ const Home = () => {
                     }
                   >
                     {a.emoji && <span>{a.emoji}</span>}
-                    <span className="font-bold">{tgt.translation}</span>
+                    <span
+                      className="font-bold"
+                      style={
+                        w.part_of_speech === 'noun' && tgt.gender
+                          ? { color: getNounGenderTextColor(tgt.gender, Boolean(customBg)) }
+                          : undefined
+                      }
+                    >
+                      {tgt.translation}
+                    </span>
                     {src && (
                       <span
                         className={`text-xs ${

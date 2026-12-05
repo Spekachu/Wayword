@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { QRCodeSVG } from 'qrcode.react';
+import { useTranslation } from 'react-i18next';
 import {
   FaQrcode,
   FaCopy,
@@ -19,6 +20,7 @@ import {
 } from '../utils/syncLink';
 
 const SyncModal = ({ isOpen, onClose }) => {
+  const { t } = useTranslation();
   const { exportProgressJson, importProgressJson } = useAuth();
   const { addNotification } = useNotification();
   const [tab, setTab] = useState('send'); // 'send' | 'receive'
@@ -56,9 +58,13 @@ const SyncModal = ({ isOpen, onClose }) => {
       const payload = decodeSyncCode(trimmed);
       return { payload, summary: summarizeSyncPayload(payload), error: null };
     } catch (err) {
-      return { payload: null, summary: null, error: err?.message || 'Invalid sync link.' };
+      return {
+        payload: null,
+        summary: null,
+        error: err?.message || t('sync.invalidLink'),
+      };
     }
-  }, [pasteText]);
+  }, [pasteText, t]);
 
   if (!isOpen || !syncInfo) return null;
 
@@ -69,18 +75,18 @@ const SyncModal = ({ isOpen, onClose }) => {
     try {
       await navigator.clipboard.writeText(syncInfo.url);
       setCopied(true);
-      addNotification('Sync link copied to clipboard', 'success', 2800);
+      addNotification(t('sync.copiedToast'), 'success', 2800);
       setTimeout(() => setCopied(false), 2200);
     } catch {
-      addNotification('Could not copy automatically — select the link manually.', 'error', 4000);
+      addNotification(t('sync.copyFailedToast'), 'error', 4000);
     }
   };
 
   const handleNativeShare = async () => {
     try {
       await navigator.share({
-        title: 'Word Wanderer Progress Sync',
-        text: `Sync my Word Wanderer progress (${syncInfo.wordCount} words)`,
+        title: t('sync.shareTitle'),
+        text: t('sync.shareText', { count: syncInfo.wordCount }),
         url: syncInfo.url,
       });
     } catch (err) {
@@ -93,15 +99,15 @@ const SyncModal = ({ isOpen, onClose }) => {
 
   const handleMergePasted = () => {
     if (!decodedPreview?.payload) {
-      setPasteError(decodedPreview?.error || 'Paste a valid Word Wanderer sync link.');
+      setPasteError(decodedPreview?.error || t('sync.pasteValidPrompt'));
       return;
     }
     try {
       const count = importProgressJson(decodedPreview.payload);
-      addNotification(`Merged ${count} words into this device!`, 'success', 4000);
+      addNotification(t('sync.mergedToast', { count }), 'success', 4000);
       onClose();
     } catch (err) {
-      setPasteError(err?.message || 'Failed to merge progress.');
+      setPasteError(err?.message || t('sync.mergeFailed'));
     }
   };
 
@@ -111,7 +117,7 @@ const SyncModal = ({ isOpen, onClose }) => {
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Sync progress across devices"
+      aria-label={t('sync.title')}
     >
       <div
         className="w-full max-w-md rounded-3xl bg-[#14172a]/95 border border-[#c58b99]/35 shadow-2xl overflow-hidden text-white"
@@ -130,16 +136,14 @@ const SyncModal = ({ isOpen, onClose }) => {
               <FaQrcode />
             </span>
             <div>
-              <h2 className="text-base font-bold leading-tight">Sync Across Devices</h2>
-              <p className="text-[11px] text-rose-100/80">
-                No account needed · Non-destructive merge
-              </p>
+              <h2 className="text-base font-bold leading-tight">{t('sync.title')}</h2>
+              <p className="text-[11px] text-rose-100/80">{t('sync.subtitle')}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close sync modal"
+            aria-label={t('sync.close')}
             className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
           >
             <FaXmark />
@@ -158,7 +162,7 @@ const SyncModal = ({ isOpen, onClose }) => {
                   : 'text-slate-300 hover:text-white'
               }`}
             >
-              <FaQrcode className="text-[11px]" /> Send from here
+              <FaQrcode className="text-[11px]" /> {t('sync.sendTab')}
             </button>
             <button
               type="button"
@@ -169,7 +173,7 @@ const SyncModal = ({ isOpen, onClose }) => {
                   : 'text-slate-300 hover:text-white'
               }`}
             >
-              <FaArrowDown className="text-[11px]" /> Receive link
+              <FaArrowDown className="text-[11px]" /> {t('sync.receiveTab')}
             </button>
           </div>
         </div>
@@ -180,10 +184,9 @@ const SyncModal = ({ isOpen, onClose }) => {
             !hasProgress ? (
               <div className="py-8 px-4 text-center space-y-2 rounded-2xl bg-white/5 border border-white/10">
                 <p className="text-2xl">✨</p>
-                <p className="text-sm font-bold text-white">No progress to sync yet</p>
+                <p className="text-sm font-bold text-white">{t('sync.emptyTitle')}</p>
                 <p className="text-xs text-slate-300 leading-relaxed">
-                  Highlight a word, add a sticker, or mark a word learned — then come back
-                  here to generate a QR code and sync link.
+                  {t('sync.emptyBody')}
                 </p>
               </div>
             ) : (
@@ -200,16 +203,12 @@ const SyncModal = ({ isOpen, onClose }) => {
                       />
                     </div>
                     <p className="text-xs text-slate-300 text-center">
-                      Scan with your phone camera to merge{' '}
-                      <strong className="text-white">{syncInfo.wordCount}</strong>{' '}
-                      {syncInfo.wordCount === 1 ? 'word' : 'words'} into that device.
+                      {t('sync.scanHint', { count: syncInfo.wordCount })}
                     </p>
                   </div>
                 ) : (
                   <div className="p-4 rounded-2xl bg-amber-400/10 border border-amber-300/30 text-xs text-amber-100 leading-relaxed">
-                    Your wordbook has <strong>{syncInfo.wordCount} words</strong>, which is
-                    too large for a scannable QR code. Use <strong>Copy Sync Link</strong> or{' '}
-                    <strong>Share</strong> below (or Export JSON) to transfer everything!
+                    {t('sync.qrTooLarge', { count: syncInfo.wordCount })}
                   </div>
                 )}
 
@@ -221,7 +220,7 @@ const SyncModal = ({ isOpen, onClose }) => {
                     className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-white transition-colors"
                   >
                     {copied ? <FaCheck className="text-emerald-300" /> : <FaCopy />}
-                    {copied ? 'Copied Link!' : 'Copy Sync Link'}
+                    {copied ? t('sync.copiedLink') : t('sync.copyLink')}
                   </button>
                   {canNativeShare && (
                     <button
@@ -229,15 +228,13 @@ const SyncModal = ({ isOpen, onClose }) => {
                       onClick={handleNativeShare}
                       className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#8a5663] hover:bg-[#a0677a] text-xs font-bold text-white transition-colors"
                     >
-                      <FaShareNodes /> Share…
+                      <FaShareNodes /> {t('sync.shareButton')}
                     </button>
                   )}
                 </div>
 
                 <p className="text-[11px] text-slate-400 leading-relaxed text-center">
-                  Using Word Wanderer as an iPhone Home Screen app? Copy or AirDrop the link
-                  and paste it in the <strong className="text-slate-200">Receive link</strong>{' '}
-                  tab on your phone.
+                  {t('sync.iosHint')}
                 </p>
               </>
             )
@@ -245,7 +242,7 @@ const SyncModal = ({ isOpen, onClose }) => {
             <div className="space-y-3">
               <label className="block space-y-1.5">
                 <span className="text-xs font-semibold text-slate-200">
-                  Paste a sync link (or backup JSON) from your other device:
+                  {t('sync.pasteLabel')}
                 </span>
                 <textarea
                   rows={4}
@@ -263,12 +260,11 @@ const SyncModal = ({ isOpen, onClose }) => {
                 <div className="p-3 rounded-2xl bg-emerald-400/10 border border-emerald-300/30 text-xs text-emerald-100 flex items-center gap-2">
                   <FaWandMagicSparkles className="shrink-0 text-emerald-300" />
                   <span>
-                    Ready to merge <strong>{decodedPreview.summary.wordCount}</strong> words
+                    {t('sync.readyToMerge', { count: decodedPreview.summary.wordCount })}
                     {decodedPreview.summary.masteredCount > 0 &&
-                      ` (${decodedPreview.summary.masteredCount} mastered)`}
+                      ` (${t('sync.masteredCount', { count: decodedPreview.summary.masteredCount })})`}
                     {decodedPreview.summary.bestStreak > 0 &&
-                      ` · Best streak ${decodedPreview.summary.bestStreak}`}
-                    .
+                      ` · ${t('sync.bestStreakCount', { count: decodedPreview.summary.bestStreak })}`}
                   </span>
                 </div>
               )}
@@ -285,7 +281,7 @@ const SyncModal = ({ isOpen, onClose }) => {
                 disabled={!decodedPreview?.payload}
                 className="w-full py-2.5 px-4 rounded-xl bg-[#8a5663] hover:bg-[#a0677a] disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold text-white transition-colors"
               >
-                Merge Progress into This Device
+                {t('sync.mergeButton')}
               </button>
             </div>
           )}

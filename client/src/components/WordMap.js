@@ -3,8 +3,7 @@ import Word from './Word';
 import { AppContext } from '../contexts/AppContext';
 import { WordMapContext } from '../contexts/WordMapContext';
 import { useAuth } from '../contexts/AuthContext';
-import { fetchWords, getConstellationPageInfo } from '../api/fetchWords';
-import { useAnimationFrame } from '../hooks/useAnimationFrame';
+import { fetchWords, getConstellationPageInfo, PAGE_SIZE } from '../api/fetchWords';
 import { useGesture } from '@use-gesture/react';
 import useWordListCache from '../utils/useWordListCache';
 import MapPin from './MapPin';
@@ -49,6 +48,7 @@ const WordMap = () => {
     setLayoutMode,
     userLanguage,
     userLearningLanguage,
+    interactionMode,
     zoomLevel,
     setZoomLevel,
     focusWordId,
@@ -69,9 +69,13 @@ const WordMap = () => {
 
   const wordRefs = useRef([]);
   const mapRef = useRef(null);
+  const mapContainerRef = useRef(null);
   const zoomMin = 0.42;
   const zoomMax = 1.25;
-  const [dragStartTime, setDragStartTime] = useState(null);
+  const dragStartTimeRef = useRef(null);
+  const lastTrackpadWheelRef = useRef(0);
+  const wheelTimerRef = useRef(null);
+  const [isGestureActive, setIsGestureActive] = useState(false);
   const dragThreshold = 90;
 
   // Re-evaluate "due for review" once a minute so stars light up on time
@@ -241,56 +245,93 @@ const WordMap = () => {
     setFocusWordId,
   ]);
 
-  const queueUpdate = useAnimationFrame();
+  const handleZoom = useCallback(
+    (zoomDelta) => {
+      setZoomLevel((prev) => calculateZoom(zoomDelta, prev, zoomMin, zoomMax));
+    },
+    [setZoomLevel]
+  );
 
-  const bind = useGesture(
+  const handlePan = useCallback(
+    (deltaX, deltaY) => {
+      if (!mapRef.current) return;
+      const mapRect = mapRef.current.getBoundingClientRect();
+      setPanOffset((prev) => calculatePan(deltaX, deltaY, prev, mapRect));
+    },
+    [setPanOffset]
+  );
+
+  useGesture(
     {
-      onWheel: ({ delta: [, dy] }) => {
-        handleZoom(-dy * 0.001);
+      onWheel: ({ delta: [dx, dy], event, pinching }) => {
+        if (pinching || event.ctrlKey || event.metaKey) return;
+        if (event.cancelable) event.preventDefault();
+
+        const now = performance.now();
+        const isClearlyTrackpad =
+          dx !== 0 ||
+          (event.deltaMode === 0 && (!Number.isInteger(dy) || Math.abs(dy) < 48));
+        if (isClearlyTrackpad) {
+          lastTrackpadWheelRef.current = now;
+        }
+        const inTrackpadStream = now - lastTrackpadWheelRef.current < 280;
+        const isDiscreteMouseWheel =
+          !inTrackpadStream &&
+          dx === 0 &&
+          (event.deltaMode !== 0 ||
+            (Math.abs(dy) >= 50 &&
+              (Math.abs(dy) % 120 === 0 || Math.abs(dy) % 100 === 0)));
+
+        if (isDiscreteMouseWheel) {
+          handleZoom(-dy * 0.001);
+        } else {
+          setIsGestureActive(true);
+          if (wheelTimerRef.current) clearTimeout(wheelTimerRef.current);
+          wheelTimerRef.current = setTimeout(() => setIsGestureActive(false), 120);
+          handlePan(-dx, -dy);
+        }
       },
-      onPinch: ({ delta: [dScale] }) => {
-        handleZoom(dScale * 0.45);
+      onPinchStart: () => {
+        setIsGestureActive(true);
+      },
+      onPinch: ({ delta: [dScale], event }) => {
+        if (event?.cancelable) event.preventDefault();
+        handleZoom(dScale * 0.55);
+      },
+      onPinchEnd: () => {
+        setIsGestureActive(false);
       },
       onDragStart: () => {
-        setDragStartTime(performance.now());
+        dragStartTimeRef.current = performance.now();
       },
-      onDrag: ({ delta: [dx, dy], timeStamp }) => {
-        if (dragStartTime && timeStamp - dragStartTime > dragThreshold) {
+      onDrag: ({ delta: [dx, dy], movement: [mx, my], timeStamp, pinching }) => {
+        if (pinching) return;
+        const elapsed = dragStartTimeRef.current
+          ? timeStamp - dragStartTimeRef.current
+          : 0;
+        if (elapsed > dragThreshold || Math.hypot(mx, my) > 5) {
           setIsDragging(true);
         }
         handlePan(dx, dy);
       },
       onDragEnd: () => {
         setIsDragging(false);
-        setDragStartTime(null);
+        dragStartTimeRef.current = null;
       },
     },
     {
+      target: mapContainerRef,
       eventOptions: { passive: false },
+      drag: { filterTaps: true, threshold: 3, pointer: { touch: true } },
+      pinch: { threshold: 0.005 },
     }
   );
 
-  const handleZoom = useCallback(
-    (zoomDelta) => {
-      queueUpdate(() => {
-        const nextZoom = calculateZoom(zoomDelta, zoomLevel, zoomMin, zoomMax);
-        setZoomLevel(nextZoom);
-      });
-    },
-    [zoomLevel, queueUpdate, setZoomLevel]
-  );
-
-  const handlePan = useCallback(
-    (deltaX, deltaY) => {
-      queueUpdate(() => {
-        if (!mapRef.current) return;
-        const mapRect = mapRef.current.getBoundingClientRect();
-        const newOffset = calculatePan(deltaX, deltaY, panOffset, mapRect);
-        setPanOffset(newOffset);
-      });
-    },
-    [panOffset, queueUpdate, setPanOffset]
-  );
+  useEffect(() => {
+    return () => {
+      if (wheelTimerRef.current) clearTimeout(wheelTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!wordList?.length || !mapRef.current) return;
@@ -320,7 +361,6 @@ const WordMap = () => {
       const dims = wordDimensions?.[idx] || { width: 150, height: 52 };
 
       setShowEmojiPicker(false);
-      setShowHighlightPicker(false);
 
       setPanOffset(
         computePanForSelectedWord(pos, zoomLevel, panOffset, centerAlways)
@@ -334,6 +374,12 @@ const WordMap = () => {
       const assoc = userWordAssociations[targetWord.id];
       const sticker = assoc?.emoji || '';
       const highlight = assoc?.highlightColor || '#ffffff';
+      const wordHasHighlight = Boolean(highlight && highlight !== '#ffffff');
+      if (interactionMode === 'explore') {
+        setShowHighlightPicker((prev) => prev || !wordHasHighlight);
+      } else {
+        setShowHighlightPicker(false);
+      }
       if (!assoc?.languageCodes?.includes(userLearningLanguage)) {
         updateUserWordAssociation(
           targetWord.id,
@@ -356,6 +402,7 @@ const WordMap = () => {
       panOffset,
       userWordAssociations,
       userLearningLanguage,
+      interactionMode,
       setShowEmojiPicker,
       setShowHighlightPicker,
       setPanOffset,
@@ -491,11 +538,11 @@ const WordMap = () => {
         }
       }
 
-      // Fallback in Trail mode: ArrowDown/ArrowRight advances, ArrowUp/ArrowLeft steps back
+      // Fallback in Trail mode: ArrowUp/ArrowRight climbs forward, ArrowDown/ArrowLeft steps back
       if (bestIdx === -1 && layoutMode === 'trail') {
-        if ((e.key === 'ArrowDown' || e.key === 'ArrowRight') && currIdx + 1 < wordList.length) {
+        if ((e.key === 'ArrowUp' || e.key === 'ArrowRight') && currIdx + 1 < wordList.length) {
           bestIdx = currIdx + 1;
-        } else if ((e.key === 'ArrowUp' || e.key === 'ArrowLeft') && currIdx - 1 >= 0) {
+        } else if ((e.key === 'ArrowDown' || e.key === 'ArrowLeft') && currIdx - 1 >= 0) {
           bestIdx = currIdx - 1;
         }
       }
@@ -578,7 +625,14 @@ const WordMap = () => {
   const watermarkY = topMostY - (layoutMode === 'trail' ? 168 : 145);
 
   const frameConstellationStart = useCallback(() => {
-    if (window.innerWidth < 640) {
+    if (layoutMode === 'trail' && positions[0]) {
+      const vh = window.innerHeight;
+      const startTargetY = vh * 0.66;
+      setPanOffset({
+        x: Math.round(-positions[0].centerX * zoomLevel),
+        y: Math.round(startTargetY - vh / 2 - positions[0].centerY * zoomLevel),
+      });
+    } else if (window.innerWidth < 640) {
       const topEdgeY = watermarkY - 36;
       const panY = Math.max(
         0,
@@ -588,7 +642,7 @@ const WordMap = () => {
     } else {
       recenterMap();
     }
-  }, [watermarkY, zoomLevel, setPanOffset, recenterMap]);
+  }, [layoutMode, positions, watermarkY, zoomLevel, setPanOffset, recenterMap]);
 
   // On mobile, start at the top of the Island/Path once the NEW positions arrive so the watermark is visible
   useEffect(() => {
@@ -623,11 +677,13 @@ const WordMap = () => {
   return (
     <>
       <div
-        className="word-map celestial-backdrop text-white w-full h-dvh overflow-hidden fixed top-0 left-0 touch-none"
+        ref={mapContainerRef}
+        className="word-map celestial-backdrop text-white w-full h-dvh overflow-hidden fixed top-0 left-0 touch-none select-none"
         style={{
           cursor: isDragging ? 'grabbing' : 'grab',
+          WebkitUserSelect: 'none',
+          WebkitTouchCallout: 'none',
         }}
-        {...bind()}
       >
         {isLoading ? (
           <div className="absolute inset-0 flex items-center justify-center">
@@ -642,7 +698,10 @@ const WordMap = () => {
                 width: `${svgBounds.width}px`,
                 height: `${svgBounds.height}px`,
                 transform: `translate3d(${panOffset.x}px, ${panOffset.y}px, 0) scale(${zoomLevel})`,
-                transition: isDragging ? 'none' : 'transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)',
+                transition:
+                  isDragging || isGestureActive
+                    ? 'none'
+                    : 'transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)',
               }}
             >
               {/* Mobile-only celestial star-chart watermark engraved above the top of the constellation */}
@@ -722,8 +781,10 @@ const WordMap = () => {
                 <Word
                   key={word.id}
                   index={index}
+                  pageOffset={(page - 1) * PAGE_SIZE}
                   word={word}
                   isTrailStart={layoutMode === 'trail' && index === 0}
+                  isTrailMilestone={layoutMode === 'trail' && index > 0 && (index + 1) % 10 === 0}
                   isRelatedToSelected={relatedIndexSet.has(index)}
                   position={positions[index] || { centerX: 0, centerY: 0 }}
                   dimensions={wordDimensions[index] || { width: 150, height: 52 }}
@@ -792,7 +853,7 @@ const WordMap = () => {
           >
             <FaMinus className="text-xs" />
           </button>
-          <span className="font-mono text-[11px] font-semibold text-white min-w-[2.25rem] px-0.5 text-center">
+          <span className="font-mono text-[11px] font-semibold text-white text-center">
             {Math.round(zoomLevel * 100)}%
           </span>
           <button
@@ -906,15 +967,15 @@ const WordMap = () => {
 
         <div className="hidden md:flex items-center gap-2.5 bg-gradient-to-r from-[#4b2534]/95 via-[#6e3f4d]/90 to-[#3d1f2d]/95 backdrop-blur-xl border border-[#d49aa8]/45 rounded-2xl px-3.5 py-2 text-xs text-rose-100 shadow-xl shadow-black/45">
           <span>
-            <strong className="text-white">{discoveredCount}</strong>/{totalCount} explored
+            <strong className="text-white">{discoveredCount}</strong>/{totalCount} {t('hud.explored')}
           </span>
           <span className="text-white/20">·</span>
           <span className="text-emerald-300 font-semibold">
-            ✓ {masteredCount} mastered
+            ✓ {masteredCount} {t('hud.mastered')}
           </span>
           <span className="text-white/20 hidden lg:inline">·</span>
           <span className="text-slate-400 hidden lg:inline font-mono text-[11px]">
-            ←↑↓→ hop
+            ←↑↓→ {t('hud.hop')}
           </span>
         </div>
       </div>

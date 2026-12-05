@@ -2,15 +2,18 @@ import React, { useContext, useState, useEffect, useMemo, useCallback, useRef } 
 import { AppContext } from '../contexts/AppContext';
 import { WordMapContext } from '../contexts/WordMapContext';
 import { useAuth } from '../contexts/AuthContext';
-import { THEMES } from '../api/fetchWords';
+import { THEMES, getNextConstellationStart } from '../api/fetchWords';
 import {
   getSrs,
   isWordDueForReview,
+  isWordMarked,
+  isWordMastered,
   formatNextReview,
   SRS_LADDER_DAYS,
 } from '../utils/srs';
-import EmojiPicker from 'emoji-picker-react';
+import EmojiPicker, { EmojiStyle } from 'emoji-picker-react';
 import { useTranslation } from 'react-i18next';
+import { useNotification } from '../contexts/NotificationContext';
 import {
   FaVolumeHigh,
   FaXmark,
@@ -20,10 +23,14 @@ import {
   FaCompass,
   FaChevronUp,
   FaChevronDown,
+  FaTableList,
 } from 'react-icons/fa6';
 import { RiEmojiStickerLine } from 'react-icons/ri';
 import { PiHighlighterDuotone } from 'react-icons/pi';
 import { isBottomSheetViewport } from '../utils/wordMapCalculations';
+import { extractFirstEmoji } from '../utils/emoji';
+import { getNounGenderTextColor } from '../utils/nounGender';
+import VerbConjugationModal from './VerbConjugationModal';
 
 const HIGHLIGHT_SWATCHES = [
   { color: '#ffffff', label: 'Clear highlight' },
@@ -61,6 +68,7 @@ const THEME_ICON_MAP = Object.fromEntries(THEMES.map((th) => [th.id, th.icon]));
 
 const ContentWindow = () => {
   const { t } = useTranslation();
+  const { addNotification } = useNotification();
   const {
     userWordAssociations,
     toggleMasteredWord,
@@ -80,6 +88,7 @@ const ContentWindow = () => {
     setSelectedHighlight,
     showHighlightPicker,
     setShowHighlightPicker,
+    userLanguage,
     userLearningLanguage,
     interactionMode,
     setFocusWordId,
@@ -88,6 +97,7 @@ const ContentWindow = () => {
     setBrowseMode,
     selectedTheme,
     setSelectedTheme,
+    themeTier,
     setThemeTier,
     cefrLevel,
     set_cefrLevel,
@@ -98,6 +108,8 @@ const ContentWindow = () => {
   const { currentWordList } = useContext(WordMapContext);
 
   const [showPolyglot, setShowPolyglot] = useState(false);
+  const [showConjugation, setShowConjugation] = useState(false);
+  const [nativeEmojiInput, setNativeEmojiInput] = useState('');
   const [wrongAttempts, setWrongAttempts] = useState({});
   const [answeredCorrectly, setAnsweredCorrectly] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState(false);
@@ -114,8 +126,12 @@ const ContentWindow = () => {
     setWrongAttempts({});
     setAnsweredCorrectly(false);
     setShowEmojiPicker(false);
-    setShowHighlightPicker(false);
+    setShowConjugation(false);
+    setNativeEmojiInput('');
     setMobileExpanded(false);
+    if (interactionMode === 'quiz') {
+      setShowHighlightPicker(false);
+    }
   }, [selectedWord?.id, interactionMode, setShowEmojiPicker, setShowHighlightPicker]);
 
   const playPronunciation = useCallback(
@@ -134,6 +150,7 @@ const ContentWindow = () => {
     setActiveContent(false);
     setShowEmojiPicker(false);
     setShowHighlightPicker(false);
+    setShowConjugation(false);
     setSelectedWord(null);
     setPinPosition(null);
   }, [setActiveContent, setShowEmojiPicker, setShowHighlightPicker, setSelectedWord, setPinPosition]);
@@ -196,19 +213,88 @@ const ContentWindow = () => {
 
   const jumpToNextQuizWord = useCallback(() => {
     if (!selectedWord || !currentWordList?.length) return;
-    const unmastered = currentWordList.filter(
-      (w) =>
-        w.id !== selectedWord.id &&
-        !userWordAssociations[w.id]?.masteredLanguages?.includes(userLearningLanguage)
+    const currIdx = currentWordList.findIndex((w) => w.id === selectedWord.id);
+    if (currIdx !== -1 && currIdx + 1 < currentWordList.length) {
+      setFocusWordId(currentWordList[currIdx + 1].id);
+      return;
+    }
+
+    // Finished the list being viewed: advance to the next page or next constellation list
+    const markedIds =
+      browseMode === 'marked'
+        ? Object.entries(userWordAssociations || {})
+            .filter(([, a]) =>
+              markedFilter === 'due'
+                ? isWordDueForReview(a, userLearningLanguage)
+                : markedFilter === 'mastered'
+                ? isWordMastered(a, userLearningLanguage)
+                : isWordMarked(a, userLearningLanguage)
+            )
+            .map(([id]) => Number(id))
+            .sort((a, b) => a - b)
+        : null;
+
+    const nextList = getNextConstellationStart(
+      userLanguage,
+      userLearningLanguage,
+      cefrLevel,
+      partOfSpeech,
+      browseMode,
+      selectedTheme,
+      themeTier,
+      markedIds,
+      selectedWord.id
     );
-    const candidates =
-      unmastered.length > 0
-        ? unmastered
-        : currentWordList.filter((w) => w.id !== selectedWord.id);
-    if (!candidates.length) return;
-    const next = candidates[Math.floor(Math.random() * candidates.length)];
-    setFocusWordId(next.id);
-  }, [selectedWord, currentWordList, userWordAssociations, userLearningLanguage, setFocusWordId]);
+
+    if (!nextList?.id) {
+      if (currentWordList[0] && currentWordList[0].id !== selectedWord.id) {
+        setFocusWordId(currentWordList[0].id);
+      }
+      return;
+    }
+
+    setFocusWordId(nextList.id);
+    if (nextList.theme && nextList.theme !== selectedTheme) {
+      setSelectedTheme(nextList.theme);
+      addNotification(
+        t('card.quizNextList', { label: t(`themes.${nextList.theme}`) }),
+        'info',
+        3200
+      );
+    } else if (
+      nextList.level &&
+      nextList.partOfSpeech &&
+      (nextList.level !== cefrLevel || nextList.partOfSpeech !== partOfSpeech)
+    ) {
+      set_cefrLevel(nextList.level);
+      set_partOfSpeech(nextList.partOfSpeech);
+      addNotification(
+        t('card.quizNextList', {
+          label: `${nextList.level.toUpperCase()} · ${t(`partOfSpeech.${nextList.partOfSpeech}`)}`,
+        }),
+        'info',
+        3200
+      );
+    }
+  }, [
+    selectedWord,
+    currentWordList,
+    browseMode,
+    markedFilter,
+    userWordAssociations,
+    userLanguage,
+    userLearningLanguage,
+    cefrLevel,
+    partOfSpeech,
+    selectedTheme,
+    themeTier,
+    setFocusWordId,
+    setSelectedTheme,
+    set_cefrLevel,
+    set_partOfSpeech,
+    addNotification,
+    t,
+  ]);
 
   // Spaced repetition rating; in the "Due" constellation, hop straight to the next due star
   const handleReviewRating = useCallback(
@@ -381,6 +467,27 @@ const ContentWindow = () => {
 
   const hasHighlight = Boolean(selectedHighlight && selectedHighlight !== '#ffffff');
   const isSheetExpanded = !isBottomSheet || mobileExpanded || interactionMode === 'quiz';
+  const nounGender =
+    selectedWord.partOfSpeech === 'noun'
+      ? selectedWord.translations?.target?.gender || null
+      : null;
+  const targetGenderColor = getNounGenderTextColor(nounGender, hasHighlight);
+  const isVerb = selectedWord.partOfSpeech === 'verb';
+  const isLastInQuizList =
+    interactionMode === 'quiz' &&
+    currentWordList?.length > 0 &&
+    currentWordList[currentWordList.length - 1]?.id === selectedWord.id;
+
+  const handleNativeEmojiChange = (e) => {
+    const val = e.target.value;
+    setNativeEmojiInput(val);
+    const found = extractFirstEmoji(val);
+    if (found) {
+      setSelectedSticker(found);
+      setNativeEmojiInput('');
+      setShowEmojiPicker(false);
+    }
+  };
 
   const emojiPopoverContent = (
     <div className="bg-[#0d1329]/95 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.75)] overflow-hidden">
@@ -398,7 +505,7 @@ const ContentWindow = () => {
               }}
               className="px-2 py-0.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-[11px] font-semibold text-rose-200 transition-colors"
             >
-              Clear
+              {t('card.clear')}
             </button>
           )}
           <button
@@ -411,17 +518,38 @@ const ContentWindow = () => {
           </button>
         </div>
       </div>
+      {/* Native device emoji keyboard input for full OS emoji variety (ZWJ, skin tones, flags, newest Unicode) */}
+      <div className="px-3 py-2 border-b border-white/10 bg-white/[0.03] space-y-1">
+        <div className="flex items-center gap-2">
+          <input
+            type="text"
+            value={nativeEmojiInput}
+            onChange={handleNativeEmojiChange}
+            placeholder={t('card.nativeEmojiPlaceholder')}
+            aria-label={t('card.nativeEmojiPlaceholder')}
+            className="flex-1 px-2.5 py-1.5 rounded-xl bg-slate-950/70 border border-white/15 focus:border-amber-300/70 focus:outline-none text-base sm:text-xs text-white placeholder-slate-400"
+          />
+          {selectedSticker && (
+            <span className="text-xl leading-none px-1 select-none" aria-hidden="true">
+              {selectedSticker}
+            </span>
+          )}
+        </div>
+        <p className="text-[10px] text-slate-400 leading-tight">
+          {t('card.nativeEmojiHint')}
+        </p>
+      </div>
       <EmojiPicker
         onEmojiClick={(emojiData) => {
           setSelectedSticker(emojiData.emoji);
           setShowEmojiPicker(false);
         }}
+        emojiStyle={EmojiStyle.NATIVE}
         width="100%"
-        height={isBottomSheet ? 320 : 360}
+        height={isBottomSheet ? 280 : 320}
         theme="dark"
         lazyLoadEmojis
         autoFocusSearch={false}
-        skinTonesDisabled
         previewConfig={{ showPreview: false }}
       />
     </div>
@@ -563,6 +691,18 @@ const ContentWindow = () => {
                   </button>
                 ))}
 
+                {isVerb && (interactionMode === 'explore' || answeredCorrectly) && (
+                  <button
+                    type="button"
+                    onClick={() => setShowConjugation(true)}
+                    title={t('conjugation.title')}
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-300/35 transition-colors"
+                  >
+                    <FaTableList className="text-[10px]" />
+                    <span>{t('conjugation.button')}</span>
+                  </button>
+                )}
+
                 {interactionMode === 'explore' && (
                   <button
                     type="button"
@@ -597,12 +737,12 @@ const ContentWindow = () => {
                   >
                     {mobileExpanded ? (
                       <>
-                        <span>Less</span>
+                        <span>{t('card.less')}</span>
                         <FaChevronDown className="text-[9px]" />
                       </>
                     ) : (
                       <>
-                        <span>More</span>
+                        <span>{t('card.more')}</span>
                         <FaChevronUp className="text-[9px]" />
                       </>
                     )}
@@ -633,7 +773,6 @@ const ContentWindow = () => {
                     <button
                       type="button"
                       onClick={() => {
-                        setShowHighlightPicker(false);
                         setShowEmojiPicker((v) => !v);
                       }}
                       title={selectedSticker ? `${t('card.sticker')} (change)` : `Add ${t('card.sticker').toLowerCase()}`}
@@ -646,7 +785,9 @@ const ContentWindow = () => {
                           : 'bg-white/5 hover:bg-white/15 text-slate-300 hover:text-amber-200'
                       }`}
                     >
-                      {selectedSticker || <RiEmojiStickerLine className="w-[1.5em] h-[1.5em]" />}
+                      {selectedSticker || (
+                        <RiEmojiStickerLine className="w-[1.5em] h-[1.5em] sticker-idle-wiggle" />
+                      )}
                     </button>
                     {selectedSticker && (
                       <button
@@ -698,11 +839,28 @@ const ContentWindow = () => {
                           style={{ backgroundColor: selectedHighlight }}
                         />
                       )}
-                      <span className="relative z-10">{targetText}</span>
+                      <span
+                        className="relative z-10"
+                        style={targetGenderColor ? { color: targetGenderColor } : undefined}
+                      >
+                        {targetText}
+                      </span>
                     </span>
                   </h3>
 
-                  {interactionMode === 'explore' && (
+                  {isVerb && (interactionMode === 'explore' || answeredCorrectly) && (
+                  <button
+                    type="button"
+                    onClick={() => setShowConjugation(true)}
+                    title={t('conjugation.title')}
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-300/35 transition-colors"
+                  >
+                    <FaTableList className="text-[10px]" />
+                    <span>{t('conjugation.button')}</span>
+                  </button>
+                )}
+
+                {interactionMode === 'explore' && (
                     <p className="mt-1 text-base sm:text-lg font-semibold text-indigo-100 leading-snug break-words">
                       {sourceText}
                       {selectedWord.translations.source.alternateTranslations?.length > 0 && (
@@ -894,7 +1052,9 @@ const ContentWindow = () => {
                   onClick={jumpToNextQuizWord}
                   className="w-full py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs inline-flex items-center justify-center gap-2 transition-colors"
                 >
-                  <span>{t('card.nextWord')} (↵)</span>
+                  <span>
+                    {isLastInQuizList ? t('card.nextListButton') : t('card.nextWord')} (↵)
+                  </span>
                   <FaArrowRight />
                 </button>
               </div>
@@ -953,7 +1113,7 @@ const ContentWindow = () => {
                 >
                   <span>🌍 {t('card.otherLanguages')}</span>
                   <span className="text-[11px] text-indigo-300">
-                    {showPolyglot ? 'Hide' : 'Show'}
+                    {showPolyglot ? t('card.hide') : t('card.show')}
                   </span>
                 </button>
 
@@ -990,6 +1150,15 @@ const ContentWindow = () => {
           </div>
         </div>
       </aside>
+
+      <VerbConjugationModal
+        isOpen={showConjugation && isVerb}
+        onClose={() => setShowConjugation(false)}
+        verbText={targetText}
+        sourceText={sourceText}
+        languageCode={userLearningLanguage}
+        onSpeak={playPronunciation}
+      />
     </>
   );
 };

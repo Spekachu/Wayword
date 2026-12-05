@@ -199,7 +199,7 @@ export const MainMenu = () => {
                   : 'text-slate-200 hover:text-white'
               }`}
             >
-              <span className="sm:hidden">Map</span>
+              <span className="sm:hidden">{t('menu.mapShort')}</span>
               <span className="hidden sm:inline">{t('menu.map')}</span>
             </Link>
             <Link
@@ -210,7 +210,7 @@ export const MainMenu = () => {
                   : 'text-slate-200 hover:text-white'
               }`}
             >
-              <span className="sm:hidden">Atlas</span>
+              <span className="sm:hidden">{t('menu.atlasShort')}</span>
               <span className="hidden sm:inline">{t('menu.atlas')}</span>
             </Link>
             <Link
@@ -587,7 +587,7 @@ export const MainMenu = () => {
               onClick={() => setMobilePanel(null)}
               className="px-3 py-1 rounded-lg bg-white/10 text-xs font-semibold text-slate-200 hover:text-white"
             >
-              Done
+              {t('menu.done')}
             </button>
           </div>
 

@@ -1,4 +1,5 @@
 import LZString from 'lz-string';
+import { sanitizeSticker } from './emoji';
 
 const LANG_ORDER = ['en', 'de', 'fr', 'es', 'it', 'pt'];
 export const MAX_QR_URL_LENGTH = 1850;
@@ -44,7 +45,7 @@ export const buildSyncLink = (exportPayload, baseHref) => {
     const id = Number(idStr);
     if (!Number.isFinite(id)) continue;
 
-    const emoji = assoc.emoji || '';
+    const emoji = sanitizeSticker(assoc.emoji);
     const color = encodeColor(assoc.highlightColor);
     const langMask = encodeLangMask(assoc.languageCodes);
     const masteredMask = encodeLangMask(assoc.masteredLanguages);
@@ -159,7 +160,7 @@ export const decodeSyncCode = (rawInput) => {
       }
     }
     userWordAssociations[String(id)] = {
-      emoji: emoji || '',
+      emoji: sanitizeSticker(emoji),
       highlightColor: decodeColor(color),
       languageCodes: decodeLangMask(langMask || 0),
       masteredLanguages: decodeLangMask(masteredMask || 0),

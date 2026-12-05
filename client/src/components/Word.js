@@ -4,10 +4,33 @@ import { useAuth } from '../contexts/AuthContext';
 import { WordMapContext } from '../contexts/WordMapContext';
 import { useAnimationFrame } from '../hooks/useAnimationFrame';
 import { FaCheck } from 'react-icons/fa6';
+import { useTranslation } from 'react-i18next';
 import { isWordDueForReview } from '../utils/srs';
 import { computePanForSelectedWord } from '../utils/wordMapCalculations';
+import { getNounGenderTextColor } from '../utils/nounGender';
 
-const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelected, isTrailStart }, ref) => {
+const TrailFlagIcon = ({ className = 'w-2.5 h-2.5 shrink-0' }) => (
+  <svg
+    viewBox="0 0 16 16"
+    fill="none"
+    aria-hidden="true"
+    className={className}
+  >
+    <path
+      d="M3 1.5v13"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    />
+    <path
+      d="M3.6 2.2l8.9 2.4c.7.2.7 1.1 0 1.4L3.6 8.6V2.2z"
+      fill="currentColor"
+    />
+  </svg>
+);
+
+const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, isRelatedToSelected, isTrailStart, isTrailMilestone }, ref) => {
+  const { t } = useTranslation();
   const { userWordAssociations, updateUserWordAssociation } = useAuth();
   const {
     selectedWord,
@@ -22,6 +45,7 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
     setSelectedHighlight,
     setShowHighlightPicker,
     userLearningLanguage,
+    interactionMode,
     zoomLevel,
     setPinPosition,
     setHoverPinPosition,
@@ -50,6 +74,14 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
   const [isFadingFootstep, setIsFadingFootstep] = useState(false);
   const wasSelectedRef = useRef(false);
   const fadeTimerRef = useRef(null);
+
+  const nounGender =
+    word.partOfSpeech === 'noun' ? word.translations?.target?.gender || null : null;
+  const isLightPillSurface = isSelected || isPermanentlyMarked;
+  const genderTextColor =
+    !isFadingFootstep || isLightPillSurface
+      ? getNounGenderTextColor(nounGender, isLightPillSurface)
+      : undefined;
 
   const clearFadeTimer = useCallback(() => {
     if (fadeTimerRef.current) {
@@ -83,14 +115,21 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
 
   const handleWordClick = useCallback(() => {
     setShowEmojiPicker(false);
-    setShowHighlightPicker(false);
 
     if (selectedWord?.id === word.id && activeContent) {
+      setShowHighlightPicker(false);
       setActiveContent(false);
       setSelectedWord(null);
       setPinPosition(null);
       resetHoverPinPosition();
       return;
+    }
+
+    const wordHasHighlight = Boolean(highlight && highlight !== '#ffffff');
+    if (interactionMode === 'explore') {
+      setShowHighlightPicker((prev) => prev || !wordHasHighlight);
+    } else {
+      setShowHighlightPicker(false);
     }
 
     setPinPosition(computePinAnchor());
@@ -115,6 +154,7 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
     highlight,
     discoveredThisLanguage,
     userLearningLanguage,
+    interactionMode,
     zoomLevel,
     position,
     panOffset,
@@ -166,6 +206,7 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
   const pointerStartRef = useRef({ time: 0, x: 0, y: 0 });
 
   const handlePointerDown = (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     pointerStartRef.current = {
       time: Date.now(),
       x: e.clientX,
@@ -178,11 +219,21 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
     if (start.time) {
       const elapsed = Date.now() - start.time;
       const moved = Math.hypot(e.clientX - start.x, e.clientY - start.y);
-      if (elapsed < 320 && moved < 12 && !isDragging) {
+      if (elapsed < 450 && moved < 14 && !isDragging) {
         handleWordClick();
       }
     }
+    if (e.pointerType !== 'mouse') {
+      setIsHovering(false);
+      resetHoverPinPosition();
+    }
     pointerStartRef.current = { time: 0, x: 0, y: 0 };
+  };
+
+  const handlePointerCancel = () => {
+    pointerStartRef.current = { time: 0, x: 0, y: 0 };
+    setIsHovering(false);
+    resetHoverPinPosition();
   };
 
   const handleWordHover = (e) => {
@@ -198,17 +249,33 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
     resetHoverPinPosition();
   };
 
+  const trailGlobalIndex = pageOffset + index + 1;
+
   return (
     <>
       {isTrailStart && (
         <div
-          className="absolute pointer-events-none z-10 -translate-x-1/2 -translate-y-1/2 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/45 text-[10px] font-extrabold uppercase tracking-wider text-amber-200 whitespace-nowrap"
+          className="absolute pointer-events-none z-10 -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/50 text-[10px] font-extrabold uppercase tracking-wider text-amber-200 whitespace-nowrap shadow-sm"
+          style={{
+            top: `calc(50% + ${position.centerY + (dimensions.height || 52) / 2 + 18}px)`,
+            left: `calc(50% + ${position.centerX}px)`,
+          }}
+        >
+          <TrailFlagIcon className="w-2.5 h-2.5 text-amber-300 shrink-0" />
+          <span>{t('trail.trailhead', { number: trailGlobalIndex })}</span>
+        </div>
+      )}
+
+      {!isTrailStart && isTrailMilestone && (
+        <div
+          className="absolute pointer-events-none z-10 -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-400/20 border border-rose-200/45 text-[10px] font-bold tracking-wide text-rose-100 whitespace-nowrap shadow-sm backdrop-blur-sm"
           style={{
             top: `calc(50% + ${position.centerY - (dimensions.height || 52) / 2 - 18}px)`,
             left: `calc(50% + ${position.centerX}px)`,
           }}
         >
-          ✦ Trailhead #{index + 1}
+          <TrailFlagIcon className="w-2.5 h-2.5 text-amber-300 shrink-0" />
+          <span>{t('trail.wordsWandered', { count: trailGlobalIndex })}</span>
         </div>
       )}
 
@@ -217,9 +284,10 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
         data-flip-id={`word-${word.id}`}
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
         onPointerEnter={handleWordHover}
         onPointerLeave={handleWordHoverEnd}
-        className={`word select-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full px-5 py-2 whitespace-nowrap font-bold tracking-tight transition-[background-color,border-color,color,box-shadow,transform] duration-300 ${
+        className={`word select-none touch-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full px-5 py-2 whitespace-nowrap font-bold tracking-tight transition-[background-color,border-color,color,box-shadow,transform] duration-300 ${
           isSelected
             ? 'bg-white text-slate-950 ring-4 ring-amber-300 shadow-[0_0_32px_rgba(251,191,36,0.55)] z-20 scale-105'
             : isRelatedToSelected
@@ -245,12 +313,17 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
           cursor: isDragging ? 'grabbing' : 'pointer',
         }}
       >
-        <span className="relative z-10">{word.translations.target?.translation}</span>
+        <span
+          className="relative z-10"
+          style={genderTextColor ? { color: genderTextColor } : undefined}
+        >
+          {word.translations.target?.translation}
+        </span>
 
         {/* Connected word diamond: outer wrapper orbits path only; inner glyph breathes fade/scale */}
         {isRelatedToSelected && (
           <span
-            title="Connected word — click to wander next!"
+            title={t('trail.connectedHint')}
             className="word-related-sparkle text-base text-amber-300 font-extrabold drop-shadow-[0_0_8px_rgba(251,191,36,0.95)]"
           >
             <span className="word-related-sparkle-glyph">✦</span>
@@ -266,7 +339,7 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
 
         {isDueForReview ? (
           <span
-            title="Due for review"
+            title={t('saved.dueNow')}
             className="absolute -top-1.5 -right-1.5 z-20 w-5 h-5 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center shadow-md border border-white text-[10px] leading-none"
           >
             ⏰
@@ -274,7 +347,7 @@ const Word = forwardRef(({ word, index, position, dimensions, isRelatedToSelecte
         ) : (
           isMastered && (
             <span
-              title="Mastered"
+              title={t('card.mastered')}
               className="absolute -top-1.5 -right-1.5 z-20 w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-md border border-white"
             >
               <FaCheck className="text-[10px]" />

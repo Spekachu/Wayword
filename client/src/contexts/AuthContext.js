@@ -1,5 +1,6 @@
 import React, { createContext, useState, useContext, useCallback } from 'react';
 import { computeNextSrs } from '../utils/srs';
+import { sanitizeSticker } from '../utils/emoji';
 
 const AuthContext = createContext();
 
@@ -43,11 +44,12 @@ export const AuthProvider = ({ children }) => {
     (wordId, emoji, highlightColor, languageCode) => {
       setUserWordAssociations((prev) => {
         const existing = prev[wordId] || {};
+        const cleanEmoji = emoji !== undefined ? sanitizeSticker(emoji) : undefined;
         const next = {
           ...prev,
           [wordId]: {
             ...existing,
-            emoji: emoji ?? existing.emoji ?? '',
+            emoji: cleanEmoji ?? existing.emoji ?? '',
             highlightColor: highlightColor ?? existing.highlightColor ?? '#ffffff',
             languageCodes: [
               ...new Set([...(existing.languageCodes || []), languageCode]),
@@ -225,9 +227,11 @@ export const AuthProvider = ({ children }) => {
           }
         }
         const incColor = inc.highlightColor && inc.highlightColor !== '#ffffff';
+        const incEmoji = sanitizeSticker(inc.emoji);
+        const curEmoji = sanitizeSticker(cur.emoji);
         next[wordId] = {
           ...cur,
-          emoji: inc.emoji || cur.emoji || '',
+          emoji: incEmoji || curEmoji || '',
           highlightColor: incColor ? inc.highlightColor : cur.highlightColor || '#ffffff',
           languageCodes: [
             ...new Set([...(cur.languageCodes || []), ...(inc.languageCodes || [])]),

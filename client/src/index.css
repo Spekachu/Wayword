@@ -129,7 +129,32 @@ code {
 @media (prefers-reduced-motion: reduce) {
   .word-related-sparkle,
   .word-related-sparkle-glyph,
-  .word-footstep-fade {
+  .word-footstep-fade,
+  .sticker-idle-wiggle {
     animation: none !important;
   }
+}
+
+/* Gentle back-and-forth tilt on empty emoji sticker button */
+@keyframes ww-sticker-wiggle {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+.sticker-idle-wiggle {
+  animation: ww-sticker-wiggle 2.4s ease-in-out infinite;
+  transform-origin: center;
+}
+
+/* Prevent iPadOS Apple Pencil Scribble / long-press callouts on interactive word pills */
+.word {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
