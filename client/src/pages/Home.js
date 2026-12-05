@@ -1,9 +1,10 @@
-import React, { useContext, useMemo, useRef } from 'react';
+import React, { useContext, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppContext } from '../contexts/AppContext';
 import { useAuth } from '../contexts/AuthContext';
 import { getDatasetStats, THEMES, buildAnkiCsv } from '../api/fetchWords';
 import { useNotification } from '../contexts/NotificationContext';
+import SyncModal from '../components/SyncModal';
 import {
   isWordMarked,
   isWordDueForReview,
@@ -22,6 +23,7 @@ import {
   FaUpload,
   FaStar,
   FaClock,
+  FaQrcode,
 } from 'react-icons/fa6';
 
 const LEVELS = [
@@ -58,6 +60,7 @@ const Home = () => {
   } = useAuth();
   const { addNotification } = useNotification();
   const importInputRef = useRef(null);
+  const [isSyncOpen, setIsSyncOpen] = useState(false);
 
   const { totalWords, allWords, bucketIds, themeIds } = useMemo(
     () => getDatasetStats(),
@@ -271,6 +274,13 @@ const Home = () => {
             <div className="flex flex-wrap gap-1.5">
               <button
                 type="button"
+                onClick={() => setIsSyncOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#8a5663] hover:bg-[#a0677a] text-xs font-bold text-white transition-colors"
+              >
+                <FaQrcode className="text-[11px]" /> Sync devices
+              </button>
+              <button
+                type="button"
                 onClick={handleExportJson}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-colors"
               >
@@ -471,6 +481,7 @@ const Home = () => {
           </section>
         )}
       </div>
+      <SyncModal isOpen={isSyncOpen} onClose={() => setIsSyncOpen(false)} />
     </div>
   );
 };

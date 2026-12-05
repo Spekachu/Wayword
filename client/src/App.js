@@ -8,6 +8,7 @@ import { AppWindow } from './pages/AppWindow';
 import { MainMenu } from './components/MainMenu';
 import Home from './pages/Home';
 import About from './pages/About';
+import SyncImport from './pages/SyncImport';
 import NotificationDisplay from './components/NotificationDisplay';
 import Starfield from 'react-starfield';
 
@@ -42,6 +43,7 @@ function App() {
                   <Route path="/map" element={<AppWindow />} />
                   <Route path="/atlas" element={<Home />} />
                   <Route path="/about" element={<About />} />
+                  <Route path="/sync" element={<SyncImport />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </div>
