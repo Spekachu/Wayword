@@ -128,7 +128,7 @@ function formatWordGroup(group, sourceLanguage, targetLanguage) {
 
 /**
  * Greedy semantic nearest-neighbor chain so adjacent words along a Constellation Trail
- * share semantic clusters, related_ids, and themes!
+ * share semantic clusters and themes.
  */
 export function orderBySemanticChain(words) {
   if (!words || words.length <= 2) return words || [];
@@ -137,7 +137,6 @@ export function orderBySemanticChain(words) {
 
   while (remaining.length > 0) {
     const curr = ordered[ordered.length - 1];
-    const currRel = new Set(curr.relatedIds || []);
     const currThemes = new Set(curr.themes || []);
 
     let bestIdx = 0;
@@ -146,9 +145,6 @@ export function orderBySemanticChain(words) {
     for (let i = 0; i < remaining.length; i++) {
       const cand = remaining[i];
       let score = 0;
-      if (currRel.has(cand.id) || (cand.relatedIds || []).includes(curr.id)) {
-        score += 110;
-      }
       if (curr.cluster && curr.cluster === cand.cluster) {
         score += 55;
       }

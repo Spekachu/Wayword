@@ -20,7 +20,6 @@ import {
   FaCheck,
   FaLightbulb,
   FaArrowRight,
-  FaCompass,
   FaChevronUp,
   FaChevronDown,
   FaChevronLeft,
@@ -451,26 +450,7 @@ const ContentWindow = () => {
     null;
   const targetExample = selectedWord.translations.target.example || null;
   const sourceExample = selectedWord.translations.source.example || null;
-  const relatedWords = selectedWord.relatedWords || [];
   const wordThemes = selectedWord.themes || [];
-
-  const handleWanderToWord = (rel) => {
-    const onCurrentMap = currentWordList?.some((w) => w.id === rel.id);
-    if (onCurrentMap) {
-      setFocusWordId(rel.id);
-      return;
-    }
-
-    // Set focusWordId synchronously BEFORE/ALONGSIDE switching constellations so mobile never races
-    setFocusWordId(rel.id);
-    if (browseMode === 'theme' && rel.themes?.includes(selectedTheme)) {
-      setThemeTier('all');
-    } else {
-      setBrowseMode('grammar');
-      if (cefrLevel !== rel.level) set_cefrLevel(rel.level);
-      if (partOfSpeech !== rel.partOfSpeech) set_partOfSpeech(rel.partOfSpeech);
-    }
-  };
 
   const handleOpenTheme = (themeId) => {
     setFocusWordId(selectedWord.id);
@@ -1193,48 +1173,8 @@ const ContentWindow = () => {
             )}
           </div>
         ) : (
-          /* EXPLORE MODE: WANDER NEXT DISCOVERY + 6-LANGUAGE PEEK */
+          /* EXPLORE MODE: 6-LANGUAGE PEEK (space reserved for future curated lexical links) */
           <div className={`${isSheetExpanded ? 'block' : 'hidden'} space-y-3.5`}>
-            {/* "Word Wanderer" Semantic Discovery Chips */}
-            {relatedWords.length > 0 && (
-              <div className="pt-2 border-t border-white/10 space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300/90 inline-flex items-center gap-1.5">
-                    <FaCompass className="text-[11px]" />
-                    {t('card.wanderNext')}
-                  </span>
-                  <span className="text-[10px] text-slate-400 font-mono">
-                    ←↑↓→ or click
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {relatedWords.slice(0, 5).map((rel) => {
-                    const onCurrentMap = currentWordList?.some((w) => w.id === rel.id);
-                    return (
-                      <button
-                        key={rel.id}
-                        type="button"
-                        onClick={() => handleWanderToWord(rel)}
-                        className={`px-2.5 py-1 rounded-xl text-xs transition-all inline-flex items-center gap-1.5 border ${
-                          onCurrentMap
-                            ? 'bg-amber-400/10 hover:bg-amber-400/20 border-amber-300/35 text-amber-100'
-                            : 'bg-white/5 hover:bg-white/15 border-white/15 text-slate-200'
-                        }`}
-                      >
-                        <span className="font-bold text-white">{rel.targetText}</span>
-                        <span className="text-[11px] text-slate-400">· {rel.sourceText}</span>
-                        {!onCurrentMap && (
-                          <span className="text-[9px] uppercase px-1 rounded bg-white/10 text-rose-200">
-                            {rel.partOfSpeech.slice(0, 3)}↗
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
             {/* Collapsible 6-Language Polyglot Comparison */}
             {selectedWord.allLanguages && (
               <div className="pt-2 border-t border-white/10">

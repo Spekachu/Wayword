@@ -29,9 +29,6 @@ import {
   getSrs,
 } from '../utils/srs';
 
-// Temporarily hide gold dashed related-word lines on the map while evaluating the feature
-const SHOW_RELATED_WORD_LINES = false;
-
 const WordMap = () => {
   const { t } = useTranslation();
   const { userWordAssociations, updateUserWordAssociation } = useAuth();
@@ -578,46 +575,6 @@ const WordMap = () => {
     selectWordAtIndex,
   ]);
 
-  // Compute semantic discovery edges currently visible & nearby on the active map
-  const { relatedIndexSet, activeSemanticPairs, selectedIdx } = useMemo(() => {
-    if (!activeContent || !selectedWord || !wordList?.length) {
-      return { relatedIndexSet: new Set(), activeSemanticPairs: [], selectedIdx: -1 };
-    }
-    const sIdx = wordList.findIndex((w) => w.id === selectedWord.id);
-    const sPos = sIdx !== -1 ? positions[sIdx] : null;
-    const relSet = new Set(selectedWord.relatedIds || []);
-    const candidates = [];
-
-    wordList.forEach((w, idx) => {
-      if (idx === sIdx) return;
-      const isDirect = relSet.has(w.id);
-      const isReverse = (w.relatedIds || []).includes(selectedWord.id);
-      if (!isDirect && !isReverse) return;
-
-      const p = positions[idx];
-      const dist =
-        sPos && p ? Math.hypot(p.centerX - sPos.centerX, p.centerY - sPos.centerY) : 300;
-      if (dist <= 640) {
-        candidates.push({ idx, dist, priority: isDirect ? 0 : 1 });
-      }
-    });
-
-    candidates.sort((a, b) => a.priority - b.priority || a.dist - b.dist);
-    const top = candidates.slice(0, 5);
-    const idxSet = new Set(top.map((c) => c.idx));
-    const pairs = sIdx !== -1 ? top.map((c) => [sIdx, c.idx]) : [];
-
-    // Also highlight the immediate next stone along the Archipelago Path
-    if (sIdx !== -1 && sIdx + 1 < wordList.length) {
-      idxSet.add(sIdx + 1);
-      if (!pairs.some(([, b]) => b === sIdx + 1)) {
-        pairs.push([sIdx, sIdx + 1]);
-      }
-    }
-
-    return { relatedIndexSet: idxSet, activeSemanticPairs: pairs, selectedIdx: sIdx };
-  }, [activeContent, selectedWord, wordList, positions]);
-
   // Compute SVG coordinate bounds + top-most star Y directly from positions so trails & watermark never clip
   const { svgBounds, topMostY } = useMemo(() => {
     let maxX = 1000;
@@ -788,11 +745,6 @@ const WordMap = () => {
                     const p1 = positions[i];
                     const p2 = positions[j];
                     if (!p1 || !p2) return null;
-                    const isStepFromSelected =
-                      SHOW_RELATED_WORD_LINES &&
-                      selectedIdx !== -1 &&
-                      ((i === selectedIdx && j === selectedIdx + 1) ||
-                        (i === selectedIdx - 1 && j === selectedIdx));
 
                     return (
                       <line
@@ -801,36 +753,12 @@ const WordMap = () => {
                         y1={p1.centerY}
                         x2={p2.centerX}
                         y2={p2.centerY}
-                        stroke={
-                          isStepFromSelected
-                            ? 'rgba(251, 191, 36, 0.72)'
-                            : 'rgba(165, 180, 252, 0.18)'
-                        }
+                        stroke="rgba(165, 180, 252, 0.18)"
                         strokeWidth="1.4"
                         strokeDasharray="3 5"
                       />
                     );
                   })}
-
-                  {/* Glowing Semantic Discovery Lines ("Word Wanderer" connections!) */}
-                  {SHOW_RELATED_WORD_LINES &&
-                    activeSemanticPairs.map(([i, j]) => {
-                      const p1 = positions[i];
-                      const p2 = positions[j];
-                      if (!p1 || !p2) return null;
-                      const mx = (p1.centerX + p2.centerX) / 2;
-                      const my = (p1.centerY + p2.centerY) / 2 - 26;
-                      return (
-                        <path
-                          key={`sem-${i}-${j}`}
-                          d={`M ${p1.centerX} ${p1.centerY} Q ${mx} ${my} ${p2.centerX} ${p2.centerY}`}
-                          fill="none"
-                          stroke="rgba(251, 191, 36, 0.68)"
-                          strokeWidth="2.4"
-                          strokeDasharray="5 4"
-                        />
-                      );
-                    })}
                 </svg>
               )}
 
@@ -841,7 +769,6 @@ const WordMap = () => {
                   pageOffset={(page - 1) * PAGE_SIZE}
                   word={word}
                   isTrailStart={index === 0}
-                  isRelatedToSelected={relatedIndexSet.has(index)}
                   position={positions[index] || { centerX: 0, centerY: 0 }}
                   dimensions={wordDimensions[index] || { width: 150, height: 52 }}
                   ref={(el) => (wordRefs.current[index] = el)}

@@ -28,7 +28,7 @@ const TrailFlagIcon = ({ className = 'w-2.5 h-2.5 shrink-0' }) => (
   </svg>
 );
 
-const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, isRelatedToSelected, isTrailStart }, ref) => {
+const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, isTrailStart }, ref) => {
   const { t } = useTranslation();
   const { userWordAssociations, updateUserWordAssociation } = useAuth();
   const {
@@ -253,10 +253,6 @@ const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, is
         className={`word select-none touch-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full px-5 py-2 whitespace-nowrap font-bold tracking-tight transition-[background-color,border-color,color,box-shadow,transform] duration-300 ${
           isSelected
             ? 'bg-white text-slate-950 ring-4 ring-amber-300 shadow-[0_0_32px_rgba(251,191,36,0.55)] z-20 scale-105'
-            : isRelatedToSelected
-            ? isPermanentlyMarked
-              ? 'bg-white text-slate-900 ring-2 ring-amber-300/90 shadow-[0_0_22px_rgba(251,191,36,0.38)] hover:scale-105 z-[15]'
-              : 'bg-[#2b1930]/90 backdrop-blur-md text-amber-100 border-2 border-amber-300/75 shadow-[0_0_22px_rgba(251,191,36,0.32)] hover:scale-105 z-[15]'
             : isPermanentlyMarked
             ? 'bg-white/95 text-slate-900 border-2 border-white shadow-lg shadow-black/30 hover:scale-105 z-10'
             : 'bg-[#1a1326]/75 backdrop-blur-md text-slate-100 border border-dashed border-rose-200/35 hover:border-white hover:bg-white/15 hover:scale-105'
@@ -280,16 +276,6 @@ const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, is
         >
           {word.translations.target?.translation}
         </span>
-
-        {/* Connected word diamond: outer wrapper orbits path only; inner glyph breathes fade/scale */}
-        {isRelatedToSelected && (
-          <span
-            title={t('trail.connectedHint')}
-            className="word-related-sparkle text-base text-amber-300 font-extrabold drop-shadow-[0_0_8px_rgba(251,191,36,0.95)]"
-          >
-            <span className="word-related-sparkle-glyph">✦</span>
-          </span>
-        )}
 
         {isDueForReview && !isSelected && (
           <span
