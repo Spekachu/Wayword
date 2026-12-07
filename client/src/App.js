@@ -1,7 +1,7 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useContext } from 'react';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import './App.css';
-import { WordProvider } from './contexts/AppContext';
+import { WordProvider, AppContext } from './contexts/AppContext';
 import { AuthProvider } from './contexts/AuthContext';
 import { NotificationProvider, useNotification } from './contexts/NotificationContext';
 import { AppWindow } from './pages/AppWindow';
@@ -11,6 +11,26 @@ import About from './pages/About';
 import SyncImport from './pages/SyncImport';
 import NotificationDisplay from './components/NotificationDisplay';
 import Starfield from 'react-starfield';
+
+const AmbientParticles = () => {
+  const { colorScheme } = useContext(AppContext);
+  const isForest = colorScheme === 'forest';
+  return (
+    <div
+      className={`hidden md:block fixed inset-0 mix-blend-screen pointer-events-none z-10 ${
+        isForest ? 'opacity-45' : 'opacity-70'
+      }`}
+    >
+      <Starfield
+        key={colorScheme}
+        starCount={isForest ? 200 : 700}
+        starColor={isForest ? [214, 232, 186] : [255, 255, 255]}
+        speedFactor={isForest ? 0.01 : 0.02}
+        backgroundColor="black"
+      />
+    </div>
+  );
+};
 
 const OfflineStatusWatcher = () => {
   const { addNotification } = useNotification();
@@ -49,14 +69,7 @@ function App() {
               </div>
               <NotificationDisplay />
             </div>
-            <div className="hidden md:block fixed inset-0 mix-blend-screen pointer-events-none z-10 opacity-70">
-              <Starfield
-                starCount={700}
-                starColor={[255, 255, 255]}
-                speedFactor={0.02}
-                backgroundColor="black"
-              />
-            </div>
+            <AmbientParticles />
           </WordProvider>
         </AuthProvider>
       </NotificationProvider>

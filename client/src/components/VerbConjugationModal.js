@@ -60,7 +60,7 @@ const VerbConjugationModal = ({
       aria-label={t('conjugation.title')}
     >
       <div
-        className="w-full max-w-md rounded-3xl bg-[#14172a]/95 border border-[#c58b99]/35 shadow-2xl overflow-hidden text-white"
+        className="w-full max-w-md rounded-3xl bg-[rgb(var(--ww-modal-bg)/0.95)] border border-[rgb(var(--ww-border)/0.35)] shadow-2xl overflow-hidden text-white"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -117,7 +117,7 @@ const VerbConjugationModal = ({
                   onClick={() => setActiveTense(tense.id)}
                   className={`py-1.5 px-2 rounded-xl text-[11px] font-bold transition-all truncate ${
                     active
-                      ? 'bg-[#8a5663] text-white shadow'
+                      ? 'bg-[rgb(var(--ww-accent))] text-white shadow'
                       : 'text-slate-300 hover:text-white'
                   }`}
                   title={tense.fallback}

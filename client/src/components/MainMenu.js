@@ -60,6 +60,8 @@ export const MainMenu = () => {
     set_userLearningLanguage,
     interactionMode,
     setInteractionMode,
+    colorScheme,
+    setColorScheme,
     setFocusWordId,
     resetContentWindow,
   } = useContext(AppContext);
@@ -172,7 +174,7 @@ export const MainMenu = () => {
   return (
     <header
       ref={headerRef}
-      className="pwa-header fixed top-0 left-0 right-0 z-30 bg-gradient-to-r from-[#3a1d28]/90 via-[#6e3f4d]/80 to-[#2d1929]/90 backdrop-blur-xl border-b border-[#c58b99]/30 shadow-lg shadow-black/25 pt-[env(safe-area-inset-top)]"
+      className="pwa-header fixed top-0 left-0 right-0 z-30 bg-gradient-to-r from-[rgb(var(--ww-bar-from)/0.9)] via-[rgb(var(--ww-bar-via)/0.8)] to-[rgb(var(--ww-bar-to)/0.9)] backdrop-blur-xl border-b border-[rgb(var(--ww-border)/0.3)] shadow-lg shadow-black/25 pt-[env(safe-area-inset-top)]"
     >
       {/* Top Bar: Single sleek row on mobile, full controls on desktop */}
       <div className="max-w-7xl mx-auto px-2.5 sm:px-5 h-13 sm:h-14 py-2 flex items-center justify-between gap-2">
@@ -182,7 +184,7 @@ export const MainMenu = () => {
             to="/"
             className="inline-flex items-center gap-2 font-extrabold tracking-tight text-white text-base sm:text-lg"
           >
-            <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#b86b7d] via-[#8a5663] to-amber-500 flex items-center justify-center shadow-md shadow-[#8a5663]/40 border border-white/20">
+            <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-[rgb(var(--ww-accent-bright))] via-[rgb(var(--ww-accent))] to-amber-500 flex items-center justify-center shadow-md shadow-[rgb(var(--ww-accent)/0.4)] border border-white/20">
               <FaCompass className="text-white text-sm" />
             </span>
             <span className="hidden sm:inline font-pacifico font-normal text-xl tracking-normal">
@@ -254,7 +256,7 @@ export const MainMenu = () => {
           </div>
 
           {searchOpen && searchResults.length > 0 && (
-            <div className="absolute left-0 right-0 mt-1.5 bg-[#0f152d]/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-2xl overflow-hidden z-50 max-h-80 overflow-y-auto">
+            <div className="absolute left-0 right-0 mt-1.5 bg-[rgb(var(--ww-dropdown-bg)/0.95)] backdrop-blur-xl border border-white/15 rounded-2xl shadow-2xl overflow-hidden z-50 max-h-80 overflow-y-auto">
               {searchResults.map((item) => (
                 <button
                   key={item.id}
@@ -369,6 +371,28 @@ export const MainMenu = () => {
             </select>
           </div>
 
+          {/* Color Scheme Selector (Desktop + non-map routes) */}
+          <div
+            title="Color scheme"
+            className={`${
+              isMapRoute ? 'hidden lg:flex' : 'flex'
+            } items-center bg-white/10 border border-white/15 rounded-xl px-2 py-1 text-xs`}
+          >
+            <select
+              aria-label="Color scheme"
+              value={colorScheme}
+              onChange={(e) => setColorScheme(e.target.value)}
+              className="bg-transparent text-white font-semibold focus:outline-none cursor-pointer"
+            >
+              <option value="space" className="bg-slate-900 text-white">
+                🌌 Space Exploration
+              </option>
+              <option value="forest" className="bg-slate-900 text-white">
+                🌲 Forest Exploration
+              </option>
+            </select>
+          </div>
+
           {/* Desktop Explore/Quiz toggle */}
           {isMapRoute && (
             <div className="hidden lg:flex items-center bg-white/10 border border-white/15 rounded-xl p-0.5 text-xs font-semibold">
@@ -377,7 +401,7 @@ export const MainMenu = () => {
                 onClick={() => setInteractionMode('explore')}
                 className={`px-2.5 py-1 rounded-lg transition-colors ${
                   interactionMode === 'explore'
-                    ? 'bg-[#8a5663] text-white shadow-sm'
+                    ? 'bg-[rgb(var(--ww-accent))] text-white shadow-sm'
                     : 'text-slate-200 hover:text-white'
                 }`}
               >
@@ -407,7 +431,7 @@ export const MainMenu = () => {
 
       {/* MOBILE / TABLET COLLAPSIBLE SEARCH PANEL */}
       {isMapRoute && mobilePanel === 'search' && (
-        <div className="lg:hidden border-t border-white/10 bg-[#22111b]/95 px-3 py-2.5 space-y-2">
+        <div className="lg:hidden border-t border-white/10 bg-[rgb(var(--ww-drawer-search)/0.95)] px-3 py-2.5 space-y-2">
           <div className="relative flex items-center">
             <FaMagnifyingGlass className="absolute left-3 text-slate-400 text-xs pointer-events-none" />
             <input
@@ -434,7 +458,7 @@ export const MainMenu = () => {
           </div>
 
           {searchResults.length > 0 && query && (
-            <div className="bg-[#150d1e] border border-white/15 rounded-xl overflow-hidden max-h-56 overflow-y-auto touch-pan-y">
+            <div className="bg-[rgb(var(--ww-search-box))] border border-white/15 rounded-xl overflow-hidden max-h-56 overflow-y-auto touch-pan-y">
               {searchResults.map((item) => (
                 <button
                   key={item.id}
@@ -458,7 +482,7 @@ export const MainMenu = () => {
 
       {/* MOBILE / TABLET COLLAPSIBLE FILTERS DRAWER */}
       {isMapRoute && mobilePanel === 'filters' && (
-        <div className="lg:hidden border-t border-white/10 bg-[#23121d]/95 backdrop-blur-2xl px-3.5 py-3 space-y-3 max-h-[75dvh] overflow-y-auto touch-pan-y">
+        <div className="lg:hidden border-t border-white/10 bg-[rgb(var(--ww-drawer-bg)/0.95)] backdrop-blur-2xl px-3.5 py-3 space-y-3 max-h-[75dvh] overflow-y-auto touch-pan-y">
           {/* Languages + Explore/Quiz Mode */}
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center bg-white/10 border border-white/15 rounded-xl px-2 py-1 text-xs">
@@ -504,7 +528,7 @@ export const MainMenu = () => {
                 onClick={() => setInteractionMode('explore')}
                 className={`px-2.5 py-1 rounded-lg transition-colors ${
                   interactionMode === 'explore'
-                    ? 'bg-[#8a5663] text-white'
+                    ? 'bg-[rgb(var(--ww-accent))] text-white'
                     : 'text-slate-200'
                 }`}
               >
@@ -532,6 +556,32 @@ export const MainMenu = () => {
             </div>
           </div>
 
+          {/* Mobile Color Scheme Switcher */}
+          <div className="flex items-center gap-1 bg-black/30 border border-white/15 rounded-xl p-0.5 text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => setColorScheme('space')}
+              className={`flex-1 py-1.5 px-2 rounded-lg transition-colors text-center ${
+                colorScheme === 'space'
+                  ? 'bg-[rgb(var(--ww-accent))] text-white shadow-sm'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              🌌 Space Exploration
+            </button>
+            <button
+              type="button"
+              onClick={() => setColorScheme('forest')}
+              className={`flex-1 py-1.5 px-2 rounded-lg transition-colors text-center ${
+                colorScheme === 'forest'
+                  ? 'bg-[rgb(var(--ww-accent))] text-white shadow-sm'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              🌲 Forest Exploration
+            </button>
+          </div>
+
           {/* CEFR vs Situational Themes Switch */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center bg-black/30 border border-white/15 rounded-lg p-0.5 text-xs font-bold">
@@ -543,7 +593,7 @@ export const MainMenu = () => {
                 }}
                 className={`px-3 py-1 rounded-md transition-colors ${
                   browseMode === 'grammar'
-                    ? 'bg-[#8a5663] text-white'
+                    ? 'bg-[rgb(var(--ww-accent))] text-white'
                     : 'text-rose-200/80'
                 }`}
               >
@@ -629,7 +679,7 @@ export const MainMenu = () => {
                       }}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold uppercase transition-all ${
                         active
-                          ? 'bg-gradient-to-r from-[#a86475] to-[#8a5663] text-white border border-rose-200/40'
+                          ? 'bg-gradient-to-r from-[rgb(var(--ww-accent-grad-from))] to-[rgb(var(--ww-accent))] text-white border border-rose-200/40'
                           : 'bg-white/5 text-slate-200 hover:bg-white/15'
                       }`}
                     >
@@ -701,7 +751,7 @@ export const MainMenu = () => {
                       }}
                       className={`px-3 py-1 rounded-xl text-[11px] font-bold transition-all ${
                         active
-                          ? 'bg-gradient-to-r from-[#a86475] to-[#8a5663] text-white border border-rose-200/40'
+                          ? 'bg-gradient-to-r from-[rgb(var(--ww-accent-grad-from))] to-[rgb(var(--ww-accent))] text-white border border-rose-200/40'
                           : 'bg-white/5 text-slate-200 hover:bg-white/15'
                       }`}
                     >
@@ -717,7 +767,7 @@ export const MainMenu = () => {
 
       {/* DESKTOP ALWAYS-VISIBLE SUB-BAR (single-line, never wraps on mid-range screens) */}
       {isMapRoute && (
-        <div className="hidden lg:block border-t border-white/10 bg-[#27141f]/80">
+        <div className="hidden lg:block border-t border-white/10 bg-[rgb(var(--ww-drawer-bar)/0.8)]">
           <div className="max-w-7xl mx-auto px-5 py-2 flex flex-nowrap items-center justify-between gap-3">
             {/* Left Mode Toggle + Horizontally Scrollable Primary Rail */}
             <div className="flex items-center gap-2 flex-1 min-w-0">
@@ -730,7 +780,7 @@ export const MainMenu = () => {
                   }}
                   className={`px-2 py-0.5 rounded-md transition-colors whitespace-nowrap ${
                     browseMode === 'grammar'
-                      ? 'bg-[#8a5663] text-white'
+                      ? 'bg-[rgb(var(--ww-accent))] text-white'
                       : 'text-rose-200/80 hover:text-white'
                   }`}
                 >
@@ -807,7 +857,7 @@ export const MainMenu = () => {
                         }}
                         className={`px-2.5 py-0.5 rounded-lg text-xs font-bold uppercase transition-all shrink-0 ${
                           active
-                            ? 'bg-gradient-to-r from-[#a86475] to-[#8a5663] text-white shadow-sm border border-rose-200/40'
+                            ? 'bg-gradient-to-r from-[rgb(var(--ww-accent-grad-from))] to-[rgb(var(--ww-accent))] text-white shadow-sm border border-rose-200/40'
                             : 'bg-white/5 text-slate-200 hover:bg-white/15 hover:text-white'
                         }`}
                       >
@@ -890,7 +940,7 @@ export const MainMenu = () => {
                       }}
                       className={`px-2.5 py-0.5 rounded-lg text-[11px] font-bold transition-all shrink-0 ${
                         active
-                          ? 'bg-gradient-to-r from-[#a86475] to-[#8a5663] text-white border border-rose-200/40'
+                          ? 'bg-gradient-to-r from-[rgb(var(--ww-accent-grad-from))] to-[rgb(var(--ww-accent))] text-white border border-rose-200/40'
                           : 'bg-white/5 text-slate-200 hover:bg-white/15 hover:text-white'
                       }`}
                     >

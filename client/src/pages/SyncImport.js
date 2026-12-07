@@ -44,7 +44,7 @@ const SyncImport = () => {
 
   return (
     <div className="pwa-page celestial-backdrop min-h-dvh text-white pt-[calc(env(safe-area-inset-top)+5.5rem)] pb-16 px-4 flex items-center justify-center relative z-10">
-      <div className="w-full max-w-md rounded-3xl bg-white/5 backdrop-blur-xl border border-[#c58b99]/35 p-6 sm:p-7 space-y-5 shadow-2xl">
+      <div className="w-full max-w-md rounded-3xl bg-white/5 backdrop-blur-xl border border-[rgb(var(--ww-border)/0.35)] p-6 sm:p-7 space-y-5 shadow-2xl">
         {result.error ? (
           <>
             <div className="flex items-center gap-3 text-rose-200">
@@ -60,7 +60,7 @@ const SyncImport = () => {
             <button
               type="button"
               onClick={() => navigate('/atlas', { replace: true })}
-              className="w-full py-2.5 px-4 rounded-xl bg-[#8a5663] hover:bg-[#a0677a] text-sm font-bold text-white transition-colors"
+              className="w-full py-2.5 px-4 rounded-xl bg-[rgb(var(--ww-accent))] hover:bg-[rgb(var(--ww-accent-hover))] text-sm font-bold text-white transition-colors"
             >
               {t('sync.goToAtlas')}
             </button>
@@ -68,7 +68,7 @@ const SyncImport = () => {
         ) : (
           <>
             <div className="flex items-center gap-3">
-              <span className="w-10 h-10 rounded-2xl bg-[#8a5663]/40 border border-[#c58b99]/40 flex items-center justify-center text-rose-100 text-lg">
+              <span className="w-10 h-10 rounded-2xl bg-[rgb(var(--ww-accent)/0.4)] border border-[rgb(var(--ww-border)/0.4)] flex items-center justify-center text-rose-100 text-lg">
                 <FaQrcode />
               </span>
               <div>
@@ -116,7 +116,7 @@ const SyncImport = () => {
               <button
                 type="button"
                 onClick={handleConfirmMerge}
-                className="flex-1 py-2.5 px-4 rounded-xl bg-[#8a5663] hover:bg-[#a0677a] text-sm font-bold text-white transition-colors shadow-lg"
+                className="flex-1 py-2.5 px-4 rounded-xl bg-[rgb(var(--ww-accent))] hover:bg-[rgb(var(--ww-accent-hover))] text-sm font-bold text-white transition-colors shadow-lg"
               >
                 {t('sync.confirmMerge')}
               </button>

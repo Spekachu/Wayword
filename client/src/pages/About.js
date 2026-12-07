@@ -104,7 +104,7 @@ const About = () => {
         {/* Hero */}
         <section className="bg-white/5 backdrop-blur-xl border border-white/15 rounded-3xl p-6 sm:p-10 space-y-5">
           <div className="flex items-center gap-3">
-            <span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#b86b7d] via-[#8a5663] to-amber-500 flex items-center justify-center shadow-lg shadow-[#8a5663]/40 border border-white/20">
+            <span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[rgb(var(--ww-accent-bright))] via-[rgb(var(--ww-accent))] to-amber-500 flex items-center justify-center shadow-lg shadow-[rgb(var(--ww-accent)/0.4)] border border-white/20">
               <FaCompass className="text-white text-xl" />
             </span>
             <div>
@@ -128,7 +128,7 @@ const About = () => {
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
             <Link
               to="/"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#a86475] to-[#8a5663] hover:brightness-110 text-white text-xs sm:text-sm font-bold shadow-md transition-all"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[rgb(var(--ww-accent-grad-from))] to-[rgb(var(--ww-accent))] hover:brightness-110 text-white text-xs sm:text-sm font-bold shadow-md transition-all"
             >
               <span>Start Wandering</span>
               <FaArrowRight className="text-xs" />
@@ -165,7 +165,10 @@ const About = () => {
         </section>
 
         {/* Cross-Language Mnemonic Superpower */}
-        <section className="bg-gradient-to-r from-[#5a2b3d]/55 via-[#3d2148]/55 to-indigo-950/55 backdrop-blur-xl border border-amber-300/30 rounded-3xl p-5 sm:p-6 flex items-start gap-4">
+        <section
+          className="backdrop-blur-xl border border-amber-300/30 rounded-3xl p-5 sm:p-6 flex items-start gap-4"
+          style={{ background: 'var(--ww-callout-grad)' }}
+        >
           <div className="w-11 h-11 rounded-2xl bg-amber-400/15 border border-amber-300/35 flex items-center justify-center text-2xl shrink-0">
             ✨
           </div>

@@ -242,7 +242,7 @@ const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, is
             ? 'bg-white text-slate-950 ring-4 ring-amber-300 shadow-[0_0_32px_rgba(251,191,36,0.55)] z-20 scale-105'
             : isPermanentlyMarked
             ? 'bg-white/95 text-slate-900 border-2 border-white shadow-lg shadow-black/30 hover:scale-105 z-10'
-            : 'bg-[#1a1326]/75 backdrop-blur-md text-slate-100 border border-dashed border-rose-200/35 hover:border-white hover:bg-white/15 hover:scale-105'
+            : 'bg-[rgb(var(--ww-pill-bg)/0.75)] backdrop-blur-md text-slate-100 border border-dashed border-[rgb(var(--ww-border)/0.4)] hover:border-white hover:bg-white/15 hover:scale-105'
         }`}
         style={{
           top: `calc(50% + ${position.centerY}px)`,
@@ -263,9 +263,9 @@ const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, is
               number: trailGlobalIndex,
               defaultValue: `Continue here (#${trailGlobalIndex})`,
             })}
-            className="absolute left-1/2 -top-[16px] -translate-x-1/2 z-20 pointer-events-none select-none"
+            className="absolute left-1/2 -top-[21px] -translate-x-1/2 z-20 pointer-events-none select-none"
           >
-            <TrailFlagIcon className="w-5 h-5 text-amber-300 drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]" />
+            <TrailFlagIcon className="w-[26px] h-[26px] text-amber-300 drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]" />
           </span>
         )}
 

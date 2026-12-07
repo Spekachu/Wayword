@@ -759,9 +759,9 @@ const WordMap = () => {
                 >
                   <defs>
                     <radialGradient id="ww-island-glow" cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" stopColor="rgba(196, 155, 215, 0.14)" />
-                      <stop offset="58%" stopColor="rgba(165, 180, 252, 0.05)" />
-                      <stop offset="100%" stopColor="rgba(165, 180, 252, 0)" />
+                      <stop offset="0%" stopColor="var(--ww-halo-inner)" />
+                      <stop offset="58%" stopColor="var(--ww-halo-mid)" />
+                      <stop offset="100%" stopColor="var(--ww-halo-outer)" />
                     </radialGradient>
                   </defs>
 
@@ -790,7 +790,7 @@ const WordMap = () => {
                         y1={p1.centerY}
                         x2={p2.centerX}
                         y2={p2.centerY}
-                        stroke="rgba(165, 180, 252, 0.18)"
+                        stroke="var(--ww-edge-stroke)"
                         strokeWidth="1.4"
                         strokeDasharray="3 5"
                       />
@@ -811,7 +811,7 @@ const WordMap = () => {
                     left: `calc(50% + ${positions[0].centerX}px)`,
                   }}
                 >
-                  <div className="relative bg-gradient-to-b from-[#3b2130]/95 to-[#24131e]/95 backdrop-blur-md border-2 border-amber-300/45 rounded-xl px-4 py-2 shadow-[0_10px_28px_rgba(0,0,0,0.48)] text-center min-w-[204px]">
+                  <div className="relative bg-gradient-to-b from-[rgb(var(--ww-sign-from)/0.95)] to-[rgb(var(--ww-sign-to)/0.95)] backdrop-blur-md border-2 border-amber-300/45 rounded-xl px-4 py-2 shadow-[0_10px_28px_rgba(0,0,0,0.48)] text-center min-w-[204px]">
                     {/* Corner sign rivets */}
                     <span className="absolute top-1.5 left-1.5 w-1 h-1 rounded-full bg-amber-300/45" />
                     <span className="absolute top-1.5 right-1.5 w-1 h-1 rounded-full bg-amber-300/45" />
@@ -825,7 +825,7 @@ const WordMap = () => {
 
                     <div className="h-px bg-amber-200/20 my-1.5" />
 
-                    <div className="flex items-center justify-center gap-2 text-[11px] font-semibold text-rose-100/85 whitespace-nowrap">
+                    <div className="flex items-center justify-center gap-2 text-[11px] font-semibold text-slate-200/90 whitespace-nowrap">
                       <span>{totalInBucket || totalCount} words</span>
                       <span className="text-white/25">·</span>
                       <span>
@@ -872,7 +872,7 @@ const WordMap = () => {
       {/* Friendly empty state for the "My Words" constellation */}
       {browseMode === 'marked' && !isLoading && totalCount === 0 && (
         <div className="fixed inset-0 z-20 flex items-center justify-center px-6 pointer-events-none">
-          <div className="pointer-events-auto max-w-sm w-full text-center bg-[#261420]/90 backdrop-blur-2xl border border-[#b07282]/35 rounded-3xl px-6 py-7 shadow-2xl space-y-3">
+          <div className="pointer-events-auto max-w-sm w-full text-center bg-[rgb(var(--ww-empty-bg)/0.9)] backdrop-blur-2xl border border-[rgb(var(--ww-border-dim)/0.35)] rounded-3xl px-6 py-7 shadow-2xl space-y-3">
             <div className="text-4xl">{markedFilter === 'due' ? '🌙' : '⭐'}</div>
             <h2 className="text-lg font-extrabold text-white">
               {markedFilter === 'due'
@@ -897,7 +897,7 @@ const WordMap = () => {
               <button
                 type="button"
                 onClick={() => setBrowseMode('grammar')}
-                className="px-3.5 py-2 rounded-xl bg-[#8a5663] hover:bg-[#a0677a] text-xs font-bold text-white transition-colors"
+                className="px-3.5 py-2 rounded-xl bg-[rgb(var(--ww-accent))] hover:bg-[rgb(var(--ww-accent-hover))] text-xs font-bold text-white transition-colors"
               >
                 {t('menu.levelsMode')}
               </button>
@@ -913,14 +913,14 @@ const WordMap = () => {
         </div>
       )}
 
-      {/* Bottom-left Map HUD: Zoom/Recenter + Island/Trail Layout Toggle + Pager + Stats + Arrow Key Hint */}
+      {/* Bottom-left Map HUD: Zoom/Recenter + Pager + Stats + Arrow Key Hint */}
       <div className="fixed left-3 sm:left-5 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:bottom-4 z-20 flex flex-wrap items-center gap-2 pointer-events-auto">
-        <div className="flex items-center gap-0.5 bg-gradient-to-r from-[#4b2534]/95 via-[#6e3f4d]/90 to-[#3d1f2d]/95 backdrop-blur-xl border border-[#d49aa8]/45 rounded-2xl p-1 shadow-xl shadow-black/45">
+        <div className="flex items-center gap-0.5 bg-gradient-to-r from-[rgb(var(--ww-hud-from)/0.95)] via-[rgb(var(--ww-hud-via)/0.9)] to-[rgb(var(--ww-hud-to)/0.95)] backdrop-blur-xl border border-[rgb(var(--ww-border-soft)/0.45)] rounded-2xl p-1 shadow-xl shadow-black/45">
           <button
             type="button"
             onClick={() => handleZoom(-0.12)}
             aria-label="Zoom out"
-            className="p-1.5 rounded-xl text-rose-100/85 hover:text-white hover:bg-white/15 transition-colors"
+            className="p-1.5 rounded-xl text-white/85 hover:text-white hover:bg-white/15 transition-colors"
           >
             <FaMinus className="text-xs" />
           </button>
@@ -931,7 +931,7 @@ const WordMap = () => {
             type="button"
             onClick={() => handleZoom(0.12)}
             aria-label="Zoom in"
-            className="p-1.5 rounded-xl text-rose-100/85 hover:text-white hover:bg-white/15 transition-colors"
+            className="p-1.5 rounded-xl text-white/85 hover:text-white hover:bg-white/15 transition-colors"
           >
             <FaPlus className="text-xs" />
           </button>
@@ -950,7 +950,7 @@ const WordMap = () => {
         {totalPages > 1 && (
           <div
             title={`Page ${page} of ${totalPages} (${totalInBucket} words total)`}
-            className="flex items-center gap-0.5 bg-gradient-to-r from-[#4b2534]/95 via-[#6e3f4d]/90 to-[#3d1f2d]/95 backdrop-blur-xl border border-[#d49aa8]/45 rounded-2xl p-1 shadow-xl shadow-black/45"
+            className="flex items-center gap-0.5 bg-gradient-to-r from-[rgb(var(--ww-hud-from)/0.95)] via-[rgb(var(--ww-hud-via)/0.9)] to-[rgb(var(--ww-hud-to)/0.95)] backdrop-blur-xl border border-[rgb(var(--ww-border-soft)/0.45)] rounded-2xl p-1 shadow-xl shadow-black/45"
           >
             <button
               type="button"
@@ -964,8 +964,8 @@ const WordMap = () => {
               aria-label="Previous page"
               className={`p-1.5 rounded-xl transition-colors ${
                 page <= 1
-                  ? 'text-rose-200/35 cursor-not-allowed'
-                  : 'text-rose-100 hover:text-white hover:bg-white/15'
+                  ? 'text-white/35 cursor-not-allowed'
+                  : 'text-white/90 hover:text-white hover:bg-white/15'
               }`}
             >
               <FaChevronLeft className="text-[11px]" />
@@ -985,8 +985,8 @@ const WordMap = () => {
               aria-label="Next page"
               className={`p-1.5 rounded-xl transition-colors ${
                 page >= totalPages
-                  ? 'text-rose-200/35 cursor-not-allowed'
-                  : 'text-rose-100 hover:text-white hover:bg-white/15'
+                  ? 'text-white/35 cursor-not-allowed'
+                  : 'text-white/90 hover:text-white hover:bg-white/15'
               }`}
             >
               <FaChevronRight className="text-[11px]" />
@@ -1007,7 +1007,7 @@ const WordMap = () => {
           </button>
         )}
 
-        <div className="hidden md:flex items-center gap-2.5 bg-gradient-to-r from-[#4b2534]/95 via-[#6e3f4d]/90 to-[#3d1f2d]/95 backdrop-blur-xl border border-[#d49aa8]/45 rounded-2xl px-3.5 py-2 text-xs text-rose-100 shadow-xl shadow-black/45">
+        <div className="hidden md:flex items-center gap-2.5 bg-gradient-to-r from-[rgb(var(--ww-hud-from)/0.95)] via-[rgb(var(--ww-hud-via)/0.9)] to-[rgb(var(--ww-hud-to)/0.95)] backdrop-blur-xl border border-[rgb(var(--ww-border-soft)/0.45)] rounded-2xl px-3.5 py-2 text-xs text-white/90 shadow-xl shadow-black/45">
           <span>
             <strong className="text-white">{discoveredCount}</strong>/{totalCount} {t('hud.explored')}
           </span>

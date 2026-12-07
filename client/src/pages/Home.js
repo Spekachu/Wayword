@@ -259,7 +259,7 @@ const Home = () => {
           <button
             type="button"
             onClick={() => openMarkedMap('all')}
-            className="group p-5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#c58b99]/50 text-left transition-all space-y-1.5"
+            className="group p-5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[rgb(var(--ww-border)/0.5)] text-left transition-all space-y-1.5"
           >
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-2 text-sm font-bold text-rose-100">
@@ -276,7 +276,7 @@ const Home = () => {
               <button
                 type="button"
                 onClick={() => setIsSyncOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#8a5663] hover:bg-[#a0677a] text-xs font-bold text-white transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[rgb(var(--ww-accent))] hover:bg-[rgb(var(--ww-accent-hover))] text-xs font-bold text-white transition-colors"
               >
                 <FaQrcode className="text-[11px]" /> {t('sync.button')}
               </button>
@@ -298,7 +298,7 @@ const Home = () => {
                 type="button"
                 onClick={handleExportAnki}
                 title="Compatible with Anki, Quizlet, Excel & Google Sheets"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#8a5663] hover:bg-[#a0677a] text-xs font-bold text-white transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[rgb(var(--ww-accent))] hover:bg-[rgb(var(--ww-accent-hover))] text-xs font-bold text-white transition-colors"
               >
                 <FaDownload className="text-[10px]" /> {t('saved.exportAnki')}
               </button>
@@ -349,7 +349,7 @@ const Home = () => {
                   key={th.id}
                   type="button"
                   onClick={() => openThemeConstellation(th.id)}
-                  className="group p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#c58b99]/50 text-left transition-all space-y-2"
+                  className="group p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[rgb(var(--ww-border)/0.5)] text-left transition-all space-y-2"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xl">{th.icon}</span>

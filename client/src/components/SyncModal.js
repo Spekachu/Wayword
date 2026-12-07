@@ -120,7 +120,7 @@ const SyncModal = ({ isOpen, onClose }) => {
       aria-label={t('sync.title')}
     >
       <div
-        className="w-full max-w-md rounded-3xl bg-[#14172a]/95 border border-[#c58b99]/35 shadow-2xl overflow-hidden text-white"
+        className="w-full max-w-md rounded-3xl bg-[rgb(var(--ww-modal-bg)/0.95)] border border-[rgb(var(--ww-border)/0.35)] shadow-2xl overflow-hidden text-white"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -158,7 +158,7 @@ const SyncModal = ({ isOpen, onClose }) => {
               onClick={() => setTab('send')}
               className={`py-2 px-3 rounded-xl text-xs font-bold transition-all inline-flex items-center justify-center gap-1.5 ${
                 tab === 'send'
-                  ? 'bg-[#8a5663] text-white shadow'
+                  ? 'bg-[rgb(var(--ww-accent))] text-white shadow'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
@@ -169,7 +169,7 @@ const SyncModal = ({ isOpen, onClose }) => {
               onClick={() => setTab('receive')}
               className={`py-2 px-3 rounded-xl text-xs font-bold transition-all inline-flex items-center justify-center gap-1.5 ${
                 tab === 'receive'
-                  ? 'bg-[#8a5663] text-white shadow'
+                  ? 'bg-[rgb(var(--ww-accent))] text-white shadow'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
@@ -226,7 +226,7 @@ const SyncModal = ({ isOpen, onClose }) => {
                     <button
                       type="button"
                       onClick={handleNativeShare}
-                      className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#8a5663] hover:bg-[#a0677a] text-xs font-bold text-white transition-colors"
+                      className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[rgb(var(--ww-accent))] hover:bg-[rgb(var(--ww-accent-hover))] text-xs font-bold text-white transition-colors"
                     >
                       <FaShareNodes /> {t('sync.shareButton')}
                     </button>
@@ -252,7 +252,7 @@ const SyncModal = ({ isOpen, onClose }) => {
                     setPasteError('');
                   }}
                   placeholder="https://spekachu.github.io/Word-Wanderer/#/sync?d=..."
-                  className="w-full rounded-2xl bg-slate-950/70 border border-white/15 focus:border-[#c58b99] focus:outline-none p-3 text-xs text-white placeholder-slate-500 font-mono resize-none"
+                  className="w-full rounded-2xl bg-slate-950/70 border border-white/15 focus:border-[rgb(var(--ww-border))] focus:outline-none p-3 text-xs text-white placeholder-slate-500 font-mono resize-none"
                 />
               </label>
 
@@ -279,7 +279,7 @@ const SyncModal = ({ isOpen, onClose }) => {
                 type="button"
                 onClick={handleMergePasted}
                 disabled={!decodedPreview?.payload}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#8a5663] hover:bg-[#a0677a] disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold text-white transition-colors"
+                className="w-full py-2.5 px-4 rounded-xl bg-[rgb(var(--ww-accent))] hover:bg-[rgb(var(--ww-accent-hover))] disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold text-white transition-colors"
               >
                 {t('sync.mergeButton')}
               </button>

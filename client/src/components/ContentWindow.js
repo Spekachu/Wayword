@@ -518,7 +518,7 @@ const ContentWindow = () => {
   };
 
   const emojiPopoverContent = (
-    <div className="bg-[#0d1329]/95 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.75)] overflow-hidden">
+    <div className="bg-[rgb(var(--ww-card-bg)/0.95)] backdrop-blur-2xl border border-white/15 rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.75)] overflow-hidden">
       <div className="flex items-center justify-between px-3.5 py-2 border-b border-white/10">
         <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
           {t('card.sticker')}
@@ -678,7 +678,7 @@ const ContentWindow = () => {
       >
         {/* Rising Highlighter Marker Palette tucked behind the top edge of the popup (drawer slide) */}
         <div
-          className={`absolute bottom-[calc(100%-6px)] left-5 right-5 h-14 overflow-hidden z-0 ${
+          className={`absolute bottom-[calc(100%-6px)] left-5 right-5 h-[74px] overflow-hidden z-0 ${
             showHighlightPicker ? 'pointer-events-auto' : 'pointer-events-none'
           }`}
         >
@@ -698,7 +698,7 @@ const ContentWindow = () => {
                   aria-label={swatch.label}
                   onClick={() => setSelectedHighlight(swatch.color)}
                   className={`flex-1 rounded-t-full transition-[height] duration-150 cursor-pointer flex items-center justify-center ${
-                    active ? 'h-14' : 'h-9 hover:h-11'
+                    active ? 'h-[74px]' : 'h-12 hover:h-[58px]'
                   }`}
                   style={{ backgroundColor: swatch.color }}
                 >
@@ -727,7 +727,7 @@ const ContentWindow = () => {
 
         {/* Inner Glass Card */}
         <div
-          className={`relative z-10 bg-[#0d1329]/95 backdrop-blur-2xl border-white/15 overflow-hidden ${
+          className={`relative z-10 bg-[rgb(var(--ww-card-bg)/0.95)] backdrop-blur-2xl border-white/15 overflow-hidden ${
             isBottomSheet
               ? 'border-t rounded-t-3xl shadow-[0_-12px_40px_rgba(0,0,0,0.65)] pb-[env(safe-area-inset-bottom)]'
               : 'border rounded-3xl shadow-[0_24px_60px_rgba(0,0,0,0.65)]'
@@ -737,9 +737,7 @@ const ContentWindow = () => {
           <div
             className="h-1.5 w-full"
             style={{
-              background: hasHighlight
-                ? selectedHighlight
-                : 'linear-gradient(90deg, #8a5663, #a855f7, #f59e0b)',
+              background: hasHighlight ? selectedHighlight : 'var(--ww-card-strip)',
             }}
           />
 
@@ -780,7 +778,7 @@ const ContentWindow = () => {
                     type="button"
                     onClick={() => handleOpenTheme(thId)}
                     title={`Browse ${t(`themes.${thId}`)} theme`}
-                    className="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#8a5663]/30 hover:bg-[#8a5663]/50 text-rose-100 border border-[#c58b99]/30 transition-colors items-center gap-1"
+                    className="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[rgb(var(--ww-accent)/0.3)] hover:bg-[rgb(var(--ww-accent)/0.5)] text-slate-100 border border-[rgb(var(--ww-border)/0.3)] transition-colors items-center gap-1"
                   >
                     <span>{THEME_ICON_MAP[thId] || '🏷️'}</span>
                     <span>{t(`themes.${thId}`)}</span>
@@ -871,7 +869,7 @@ const ContentWindow = () => {
                       }`}
                     >
                       {selectedSticker || (
-                        <RiEmojiStickerLine className="w-[1.5em] h-[1.5em] sticker-idle-wiggle" />
+                        <RiEmojiStickerLine className="w-[1.5em] h-[1.5em] sticker-idle-pulse" />
                       )}
                     </button>
 
@@ -1204,7 +1202,7 @@ const ContentWindow = () => {
               <button
                 type="button"
                 onClick={() => stepListWord(1)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#8a5663] hover:bg-[#a0677a] text-xs font-bold text-white transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[rgb(var(--ww-accent))] hover:bg-[rgb(var(--ww-accent-hover))] text-xs font-bold text-white transition-colors"
               >
                 <span>
                   {currentWordIndex === currentWordList.length - 1

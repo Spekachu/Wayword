@@ -372,12 +372,18 @@ export function computePanForSelectedWord(
     };
   }
 
-  // Side-card mode (landscape tablets & desktop)
+  // Side-card mode (desktop, landscape tablets, and large portrait tablets like iPad Pro 13")
   const cardFootprint = 452;
-  const availLeft = 64;
-  const availRight = Math.max(240, vw - cardFootprint - 28);
   const availTop = vw >= 1024 ? 124 : 84;
-  const availBottom = vh - 84;
+  const isPortraitSideCard = vh > vw;
+
+  // On tall portrait screens (e.g. iPad Pro 13" portrait), there is far more open sky
+  // above the bottom-right popup than to its left — frame/nudge into that upper space!
+  const availLeft = 64;
+  const availRight = isPortraitSideCard ? vw - 64 : Math.max(240, vw - cardFootprint - 28);
+  const availBottom = isPortraitSideCard
+    ? Math.max(availTop + 220, vh - Math.min(500, Math.round(vh * 0.42)) - 24)
+    : vh - 84;
 
   const availW = Math.max(120, availRight - availLeft);
   const availH = Math.max(120, availBottom - availTop);

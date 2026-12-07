@@ -45,6 +45,9 @@ export const WordProvider = ({ children }) => {
   const [themeTier, setThemeTier] = useState(savedPrefs.themeTier || 'all'); // 'all' | 'starter' | 'mid' | 'advanced'
   const [markedFilter, setMarkedFilter] = useState(savedPrefs.markedFilter || 'all'); // 'all' | 'due' | 'mastered'
   const [layoutMode, setLayoutMode] = useState(savedPrefs.layoutMode || 'trail'); // 'trail' | 'island'
+  const [colorScheme, setColorScheme] = useState(
+    savedPrefs.colorScheme === 'forest' ? 'forest' : 'space'
+  ); // 'space' | 'forest'
 
   const [partOfSpeech, set_partOfSpeech] = useState(savedPrefs.partOfSpeech || 'noun');
   const [cefrLevel, set_cefrLevel] = useState(savedPrefs.cefrLevel || 'a2');
@@ -53,6 +56,12 @@ export const WordProvider = ({ children }) => {
   const [zoomLevel, setZoomLevel] = useState(
     savedPrefs.zoomLevel || (window.innerWidth < 768 ? 0.72 : 0.88)
   );
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.dataset.theme = colorScheme;
+    }
+  }, [colorScheme]);
 
   useEffect(() => {
     if (i18n.language !== userLanguage) {
@@ -72,6 +81,7 @@ export const WordProvider = ({ children }) => {
           themeTier,
           markedFilter,
           layoutMode,
+          colorScheme,
           userLanguage,
           userLearningLanguage,
           zoomLevel,
@@ -88,6 +98,7 @@ export const WordProvider = ({ children }) => {
     themeTier,
     markedFilter,
     layoutMode,
+    colorScheme,
     userLanguage,
     userLearningLanguage,
     zoomLevel,
@@ -151,6 +162,8 @@ export const WordProvider = ({ children }) => {
         setMarkedFilter,
         layoutMode,
         setLayoutMode,
+        colorScheme,
+        setColorScheme,
         userLanguage,
         set_userLanguage,
         userLearningLanguage,

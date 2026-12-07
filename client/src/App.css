@@ -2,12 +2,90 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --ww-bg-base: #120d1c;
+  --ww-backdrop:
+    radial-gradient(ellipse 85% 48% at 50% 0%, rgba(138, 86, 99, 0.38), transparent 62%),
+    radial-gradient(ellipse 70% 55% at 82% 80%, rgba(138, 86, 99, 0.24), transparent 60%),
+    radial-gradient(ellipse 70% 55% at 18% 72%, rgba(99, 102, 241, 0.18), transparent 62%),
+    linear-gradient(165deg, #160f1d 0%, #17142b 52%, #1f1324 100%);
+  --ww-accent: 138 86 99;
+  --ww-accent-hover: 160 103 122;
+  --ww-accent-bright: 184 107 125;
+  --ww-accent-grad-from: 168 100 117;
+  --ww-border: 197 139 153;
+  --ww-border-soft: 212 154 168;
+  --ww-border-dim: 176 114 130;
+  --ww-bar-from: 58 29 40;
+  --ww-bar-via: 110 63 77;
+  --ww-bar-to: 45 25 41;
+  --ww-hud-from: 75 37 52;
+  --ww-hud-via: 110 63 77;
+  --ww-hud-to: 61 31 45;
+  --ww-drawer-bg: 35 18 29;
+  --ww-drawer-search: 34 17 27;
+  --ww-drawer-bar: 39 20 31;
+  --ww-empty-bg: 38 20 32;
+  --ww-sign-from: 59 33 48;
+  --ww-sign-to: 36 19 30;
+  --ww-card-bg: 13 19 41;
+  --ww-dropdown-bg: 15 21 45;
+  --ww-modal-bg: 20 23 42;
+  --ww-pill-bg: 26 19 38;
+  --ww-search-box: 21 13 30;
+  --ww-card-strip: linear-gradient(90deg, #8a5663, #a855f7, #f59e0b);
+  --ww-callout-grad: linear-gradient(90deg, rgba(90, 43, 61, 0.55), rgba(61, 33, 72, 0.55), rgba(30, 27, 75, 0.55));
+  --ww-halo-inner: rgba(196, 155, 215, 0.14);
+  --ww-halo-mid: rgba(165, 180, 252, 0.05);
+  --ww-halo-outer: rgba(165, 180, 252, 0);
+  --ww-edge-stroke: rgba(165, 180, 252, 0.18);
+}
+
+:root[data-theme='forest'] {
+  --ww-bg-base: #0d1711;
+  --ww-backdrop:
+    radial-gradient(ellipse 85% 48% at 50% 0%, rgba(125, 90, 68, 0.38), transparent 62%),
+    radial-gradient(ellipse 70% 55% at 82% 80%, rgba(125, 90, 68, 0.24), transparent 60%),
+    radial-gradient(ellipse 70% 55% at 18% 72%, rgba(74, 124, 89, 0.22), transparent 62%),
+    linear-gradient(165deg, #101913 0%, #112119 52%, #1b1712 100%);
+  --ww-accent: 125 90 68;
+  --ww-accent-hover: 145 107 82;
+  --ww-accent-bright: 169 124 93;
+  --ww-accent-grad-from: 153 113 86;
+  --ww-border: 184 148 122;
+  --ww-border-soft: 200 166 142;
+  --ww-border-dim: 166 130 104;
+  --ww-bar-from: 47 33 24;
+  --ww-bar-via: 91 65 49;
+  --ww-bar-to: 31 36 28;
+  --ww-hud-from: 60 42 30;
+  --ww-hud-via: 91 65 49;
+  --ww-hud-to: 46 33 24;
+  --ww-drawer-bg: 30 23 18;
+  --ww-drawer-search: 28 22 17;
+  --ww-drawer-bar: 35 27 21;
+  --ww-empty-bg: 33 25 20;
+  --ww-sign-from: 51 37 26;
+  --ww-sign-to: 31 23 17;
+  --ww-card-bg: 16 29 22;
+  --ww-dropdown-bg: 18 33 25;
+  --ww-modal-bg: 19 33 26;
+  --ww-pill-bg: 21 36 27;
+  --ww-search-box: 17 27 21;
+  --ww-card-strip: linear-gradient(90deg, #7d5a44, #4f7d5b, #d97706);
+  --ww-callout-grad: linear-gradient(90deg, rgba(84, 60, 44, 0.55), rgba(45, 72, 54, 0.55), rgba(24, 46, 33, 0.55));
+  --ww-halo-inner: rgba(163, 198, 155, 0.14);
+  --ww-halo-mid: rgba(134, 179, 146, 0.05);
+  --ww-halo-outer: rgba(134, 179, 146, 0);
+  --ww-edge-stroke: rgba(167, 209, 178, 0.18);
+}
+
 @layer base {
   html,
   body,
   #root {
     min-height: 100dvh;
-    background-color: #120d1c;
+    background-color: var(--ww-bg-base);
     color: #f8fafc;
     font-family: 'Inter', 'Nunito', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -27,9 +105,5 @@
 }
 
 .celestial-backdrop {
-  background:
-    radial-gradient(ellipse 85% 48% at 50% 0%, rgba(138, 86, 99, 0.38), transparent 62%),
-    radial-gradient(ellipse 70% 55% at 82% 80%, rgba(138, 86, 99, 0.24), transparent 60%),
-    radial-gradient(ellipse 70% 55% at 18% 72%, rgba(99, 102, 241, 0.18), transparent 62%),
-    linear-gradient(165deg, #160f1d 0%, #17142b 52%, #1f1324 100%);
+  background: var(--ww-backdrop);
 }

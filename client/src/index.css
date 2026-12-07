@@ -29,24 +29,26 @@ code {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sticker-idle-wiggle {
+  .sticker-idle-pulse {
     animation: none !important;
   }
 }
 
-/* Gentle back-and-forth tilt on empty emoji sticker button */
-@keyframes ww-sticker-wiggle {
+/* Gentle pulse on empty emoji sticker button */
+@keyframes ww-sticker-pulse {
   0%,
   100% {
-    transform: rotate(-6deg);
+    transform: scale(1);
+    opacity: 0.78;
   }
   50% {
-    transform: rotate(6deg);
+    transform: scale(1.18);
+    opacity: 1;
   }
 }
 
-.sticker-idle-wiggle {
-  animation: ww-sticker-wiggle 2.4s ease-in-out infinite;
+.sticker-idle-pulse {
+  animation: ww-sticker-pulse 1.9s ease-in-out infinite;
   transform-origin: center;
 }
 
