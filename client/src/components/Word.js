@@ -1,4 +1,4 @@
-import { forwardRef, useContext, useEffect, useRef, useCallback, useState } from 'react';
+import { forwardRef, useContext, useEffect, useRef, useCallback } from 'react';
 import { AppContext } from '../contexts/AppContext';
 import { useAuth } from '../contexts/AuthContext';
 import { WordMapContext } from '../contexts/WordMapContext';
@@ -69,40 +69,10 @@ const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, is
   const isPermanentlyMarked = Boolean(sticker || sticker2 || hasCustomHighlight || isMastered);
   const isDueForReview = isWordDueForReview(assoc, userLearningLanguage);
 
-  // Ephemeral footprint: casually clicked words smoothly dissolve back to undiscovered (8s)
-  // unless the user adds a highlight color, sticker, or marks them learned.
-  const [isFadingFootstep, setIsFadingFootstep] = useState(false);
-  const wasSelectedRef = useRef(false);
-  const fadeTimerRef = useRef(null);
-
   const nounGender =
     word.partOfSpeech === 'noun' ? word.translations?.target?.gender || null : null;
   const isLightPillSurface = isSelected || isPermanentlyMarked;
-  const genderTextColor =
-    !isFadingFootstep || isLightPillSurface
-      ? getNounGenderTextColor(nounGender, isLightPillSurface)
-      : undefined;
-
-  const clearFadeTimer = useCallback(() => {
-    if (fadeTimerRef.current) {
-      clearTimeout(fadeTimerRef.current);
-      fadeTimerRef.current = null;
-    }
-  }, []);
-
-  useEffect(() => {
-    if (isSelected || isPermanentlyMarked) {
-      clearFadeTimer();
-      setIsFadingFootstep(false);
-    } else if (wasSelectedRef.current) {
-      clearFadeTimer();
-      setIsFadingFootstep(true);
-      fadeTimerRef.current = setTimeout(() => setIsFadingFootstep(false), 8000);
-    }
-    wasSelectedRef.current = isSelected;
-  }, [isSelected, isPermanentlyMarked, clearFadeTimer]);
-
-  useEffect(() => clearFadeTimer, [clearFadeTimer]);
+  const genderTextColor = getNounGenderTextColor(nounGender, isLightPillSurface);
 
   const computePinAnchor = useCallback(() => {
     const w = dimensions.width || 140;
@@ -289,8 +259,6 @@ const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, is
               : 'bg-[#2b1930]/90 backdrop-blur-md text-amber-100 border-2 border-amber-300/75 shadow-[0_0_22px_rgba(251,191,36,0.32)] hover:scale-105 z-[15]'
             : isPermanentlyMarked
             ? 'bg-white/95 text-slate-900 border-2 border-white shadow-lg shadow-black/30 hover:scale-105 z-10'
-            : isFadingFootstep
-            ? 'word-footstep-fade backdrop-blur-md border border-dashed hover:border-white hover:scale-105 z-10'
             : 'bg-[#1a1326]/75 backdrop-blur-md text-slate-100 border border-dashed border-rose-200/35 hover:border-white hover:bg-white/15 hover:scale-105'
         }`}
         style={{

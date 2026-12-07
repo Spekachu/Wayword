@@ -61,36 +61,6 @@ code {
   }
 }
 
-/* Single continuous ephemeral footstep fade (zero steppy lag) */
-@keyframes ww-footstep-fade {
-  0% {
-    background-color: rgba(255, 255, 255, 0.88);
-    border-color: rgba(255, 255, 255, 0.85);
-    color: #0f172a;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-  }
-  32% {
-    background-color: rgba(255, 255, 255, 0.62);
-    border-color: rgba(255, 255, 255, 0.62);
-    color: #0f172a;
-  }
-  56% {
-    background-color: rgba(148, 122, 155, 0.42);
-    border-color: rgba(254, 205, 211, 0.48);
-    color: #f8fafc;
-  }
-  100% {
-    background-color: rgba(26, 19, 38, 0.75);
-    border-color: rgba(254, 205, 211, 0.35);
-    color: #f1f5f9;
-    box-shadow: none;
-  }
-}
-
-.word-footstep-fade {
-  animation: ww-footstep-fade 8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-}
-
 .word-related-sparkle {
   position: absolute;
   right: 0.4rem;
@@ -129,7 +99,6 @@ code {
 @media (prefers-reduced-motion: reduce) {
   .word-related-sparkle,
   .word-related-sparkle-glyph,
-  .word-footstep-fade,
   .sticker-idle-wiggle {
     animation: none !important;
   }
