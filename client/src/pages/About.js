@@ -164,6 +164,25 @@ const About = () => {
           )}
         </section>
 
+        {/* Cross-Language Mnemonic Superpower */}
+        <section className="bg-gradient-to-r from-[#5a2b3d]/55 via-[#3d2148]/55 to-indigo-950/55 backdrop-blur-xl border border-amber-300/30 rounded-3xl p-5 sm:p-6 flex items-start gap-4">
+          <div className="w-11 h-11 rounded-2xl bg-amber-400/15 border border-amber-300/35 flex items-center justify-center text-2xl shrink-0">
+            ✨
+          </div>
+          <div className="space-y-1.5">
+            <h2 className="text-base sm:text-lg font-extrabold text-amber-200">
+              Learn One Language, Jump-Start the Next
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+              Every highlight color and emoji memory sticker you assign is tied to the{' '}
+              <strong className="text-white">concept</strong> rather than a single language.
+              When you fill out a constellation in one language and later switch to another,
+              all of your visual mnemonic connections carry right over—giving you an instant
+              mental anchor for every word in your next language.
+            </p>
+          </div>
+        </section>
+
         {/* Feature Grid */}
         <section className="space-y-4">
           <h2 className="text-xl sm:text-2xl font-bold text-white">

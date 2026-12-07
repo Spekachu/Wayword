@@ -22,22 +22,18 @@ export function calculateWordPositions(wordList, wordRefs, mapRef, layoutMode = 
     // Serpentine swaying trail: starts in the upper-center viewport and winds downward
     // swaying smoothly left and right with breathing room for flag milestone markers.
     const stepY = 82;
-    const milestoneExtraGap = 36;
     const swayAmplitude = 240;
     const startY = -Math.min(260, Math.max(90, (wordList.length - 1) * 24));
 
-    let currentY = startY;
     nodes = wordList.map((_, index) => {
       if (index === 0) {
         return { x: 0, y: startY };
       }
-      const isMilestone = (index + 1) % 10 === 0;
-      currentY += stepY + (isMilestone ? milestoneExtraGap : 0);
       const waveX = Math.sin(index * 0.62) * swayAmplitude;
       const zigX = (index % 2 === 0 ? -1 : 1) * 44;
       return {
         x: waveX + zigX,
-        y: currentY,
+        y: startY + index * stepY,
       };
     });
   } else {

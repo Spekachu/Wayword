@@ -579,6 +579,9 @@ const ContentWindow = () => {
 
       {/* Dual-slot pill preview mirroring the exact Word Map layout */}
       <div className="px-3 py-2.5 border-b border-white/10 bg-white/[0.03] space-y-2">
+        <p className="text-[11px] text-slate-300 leading-snug">
+          {t('card.stickerExplain')}
+        </p>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             <button
