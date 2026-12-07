@@ -39,6 +39,7 @@ const useWordListCache = (
   const [positions, setPositions] = useState([]);
   const [wordDimensions, setWordDimensions] = useState([]);
   const [edges, setEdges] = useState([]);
+  const [islandHalos, setIslandHalos] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -67,6 +68,7 @@ const useWordListCache = (
       setPositions(existing.positions || []);
       setWordDimensions(existing.wordDimensions || []);
       setEdges(existing.edges || []);
+      setIslandHalos(existing.islandHalos || []);
       return () => {
         active = false;
       };
@@ -95,12 +97,14 @@ const useWordListCache = (
           positions: [],
           wordDimensions: [],
           edges: [],
+          islandHalos: [],
         });
 
         setData(newData);
         setPositions([]);
         setWordDimensions([]);
         setEdges([]);
+        setIslandHalos([]);
       } catch (err) {
         if (active) setError(err.message);
       } finally {
@@ -128,7 +132,7 @@ const useWordListCache = (
   ]);
 
   const updatePositionsAndDimensions = useCallback(
-    (newPositions, newWordDimensions, newEdges = []) => {
+    (newPositions, newWordDimensions, newEdges = [], newIslandHalos = []) => {
       const cachedData = cache.get(cacheKey);
 
       const positionsChanged =
@@ -142,10 +146,12 @@ const useWordListCache = (
           positions: newPositions,
           wordDimensions: newWordDimensions,
           edges: newEdges,
+          islandHalos: newIslandHalos,
         });
         if (positionsChanged) setPositions(newPositions);
         if (dimensionsChanged) setWordDimensions(newWordDimensions);
         setEdges(newEdges);
+        setIslandHalos(newIslandHalos);
       }
     },
     [cacheKey, positions, wordDimensions]
@@ -165,6 +171,7 @@ const useWordListCache = (
             positions: [],
             wordDimensions: [],
             edges: [],
+            islandHalos: [],
           });
         }
         return next;
@@ -172,6 +179,7 @@ const useWordListCache = (
       setPositions([]);
       setWordDimensions([]);
       setEdges([]);
+      setIslandHalos([]);
     },
     [cacheKey]
   );
@@ -181,6 +189,7 @@ const useWordListCache = (
     positions,
     wordDimensions,
     edges,
+    islandHalos,
     isLoading,
     error,
     updatePositionsAndDimensions,

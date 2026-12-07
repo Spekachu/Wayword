@@ -1,11 +1,62 @@
 /**
- * Collision-free constellation layouts:
- * - 'island': tight elliptical golden-angle cluster
- * - 'trail': swaying serpentine path ordered by semantic relatedness
+ * Unified Archipelago Path layout:
+ * Semantically chained words flow downward along a swaying trail of organic
+ * mini-islands (1 to 10 words each), combining bird's-eye clustering with
+ * clear top-to-bottom path progression.
  */
-export function calculateWordPositions(wordList, wordRefs, mapRef, layoutMode = 'island') {
+
+function partitionIntoMiniIslands(wordList) {
+  const islands = [];
+  let i = 0;
+
+  while (i < wordList.length) {
+    const startWord = wordList[i];
+    // Deterministic organic target size (1..10) weighted toward cozy 3–8 word islands
+    // with occasional 1–2 word stepping stones and 9–10 word larger islands.
+    const hash = ((startWord.id * 2654435761 + i * 40503) >>> 0) % 100;
+    let targetSize;
+    if (i === 0) {
+      // Friendly starter island at the Trailhead (3–5 words)
+      targetSize = 3 + (hash % 3);
+    } else if (hash < 12) {
+      targetSize = 1; // solo stepping-stone islet
+    } else if (hash < 28) {
+      targetSize = 2 + (hash % 2); // 2–3 word islet
+    } else if (hash < 76) {
+      targetSize = 4 + (hash % 4); // 4–7 word island
+    } else {
+      targetSize = 8 + (hash % 3); // 8–10 word major island
+    }
+
+    const maxEnd = Math.min(wordList.length, i + Math.min(10, targetSize));
+    const islandIndices = [i];
+    const baseCluster = startWord.cluster || '';
+    i += 1;
+
+    while (i < maxEnd) {
+      const nextWord = wordList[i];
+      // If semantic cluster shifts after we already have a cozy island (>=3), break naturally
+      if (
+        baseCluster &&
+        nextWord.cluster &&
+        nextWord.cluster !== baseCluster &&
+        islandIndices.length >= 3
+      ) {
+        break;
+      }
+      islandIndices.push(i);
+      i += 1;
+    }
+
+    islands.push(islandIndices);
+  }
+
+  return islands;
+}
+
+export function calculateWordPositions(wordList, wordRefs, mapRef) {
   if (!wordList?.length || !mapRef?.current) {
-    return { positions: [], wordDimensions: [], edges: [] };
+    return { positions: [], wordDimensions: [], edges: [], islandHalos: [] };
   }
 
   const newWordDimensions = wordList.map((_, index) => {
@@ -16,95 +67,179 @@ export function calculateWordPositions(wordList, wordRefs, mapRef, layoutMode = 
     };
   });
 
-  let nodes;
+  const padX = 36;
+  const padY = 16;
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+  const islands = partitionIntoMiniIslands(wordList);
 
-  if (layoutMode === 'trail') {
-    // Serpentine swaying trail: starts in the upper-center viewport and winds downward
-    // swaying smoothly left and right with breathing room for flag milestone markers.
-    const stepY = 82;
-    const swayAmplitude = 240;
-    const startY = -Math.min(260, Math.max(90, (wordList.length - 1) * 24));
+  const nodes = new Array(wordList.length);
+  const edges = [];
+  const islandHalos = [];
 
-    nodes = wordList.map((_, index) => {
-      if (index === 0) {
-        return { x: 0, y: startY };
+  const startY = -Math.min(260, Math.max(100, (wordList.length - 1) * 18));
+  let cursorY = startY;
+
+  islands.forEach((indices, islandIdx) => {
+    const k = indices.length;
+
+    // 1. Local organic cluster coordinates for this 1–10 word mini-island
+    const local = indices.map((_, localIdx) => {
+      if (k === 1) return { x: 0, y: 0 };
+      if (k === 2) {
+        return localIdx === 0 ? { x: -75, y: -14 } : { x: 75, y: 14 };
       }
-      const waveX = Math.sin(index * 0.62) * swayAmplitude;
-      const zigX = (index % 2 === 0 ? -1 : 1) * 44;
+      if (localIdx === 0) return { x: 0, y: 0 };
+      const radiusStep = Math.sqrt(localIdx);
+      const angle = localIdx * goldenAngle + islandIdx * 0.7;
       return {
-        x: waveX + zigX,
-        y: startY + index * stepY,
+        x: Math.cos(angle) * radiusStep * 116,
+        y: Math.sin(angle) * radiusStep * 64,
       };
     });
-  } else {
-    // Semantic bird's-eye archipelago: compact serpentine rows of semantically chained words
-    // (middle ground between Path's clear semantic flow and Island's compact bird's-eye overview)
-    const count = wordList.length;
-    const cols = Math.max(3, Math.min(6, Math.round(Math.sqrt(count * 1.15))));
-    const rows = Math.ceil(count / cols);
-    const colSpacing = 228;
-    const rowSpacing = 88;
 
-    nodes = wordList.map((_, index) => {
-      const row = Math.floor(index / cols);
-      const rawCol = index % cols;
-      // Serpentine direction so the end of one row flows smoothly into the start of the next
-      const col = row % 2 === 0 ? rawCol : cols - 1 - rawCol;
-      const itemsInRow = row === rows - 1 ? count - row * cols : cols;
-      const rowOffset = row === rows - 1 && row % 2 === 0 ? (cols - itemsInRow) / 2 : 0;
-      const centeredCol = col + rowOffset - (cols - 1) / 2;
-      const centeredRow = row - (rows - 1) / 2;
-      const waveY = Math.sin(col * 1.15 + row * 0.9) * 14;
-      const waveX = (row % 2 === 0 ? -1 : 1) * 16;
+    // 2. Local AABB relaxation inside the mini-island so pills pack snugly without overlap
+    for (let iter = 0; iter < 40; iter++) {
+      let moved = false;
+      for (let a = 0; a < k; a++) {
+        for (let b = a + 1; b < k; b++) {
+          const idxA = indices[a];
+          const idxB = indices[b];
+          const halfW = (newWordDimensions[idxA].width + newWordDimensions[idxB].width) / 2 + padX;
+          const halfH = (newWordDimensions[idxA].height + newWordDimensions[idxB].height) / 2 + padY;
 
-      return {
-        x: centeredCol * colSpacing + waveX,
-        y: centeredRow * rowSpacing + waveY,
+          let dx = local[b].x - local[a].x;
+          let dy = local[b].y - local[a].y;
+
+          if (Math.abs(dx) < halfW && Math.abs(dy) < halfH) {
+            moved = true;
+            if (dx === 0 && dy === 0) {
+              dx = (b % 2 === 0 ? 1 : -1) * 4;
+              dy = (b % 3 === 0 ? 1 : -1) * 4;
+            }
+            const overlapX = halfW - Math.abs(dx);
+            const overlapY = halfH - Math.abs(dy);
+            if (overlapX < overlapY) {
+              const push = (overlapX / 2) * (dx >= 0 ? 1 : -1);
+              local[a].x -= push;
+              local[b].x += push;
+            } else {
+              const push = (overlapY / 2) * (dy >= 0 ? 1 : -1);
+              local[a].y -= push;
+              local[b].y += push;
+            }
+          }
+        }
+      }
+      if (!moved) break;
+    }
+
+    // 3. Measure local bounding box and center locally around (0, 0)
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    for (let a = 0; a < k; a++) {
+      const dims = newWordDimensions[indices[a]];
+      minX = Math.min(minX, local[a].x - dims.width / 2);
+      maxX = Math.max(maxX, local[a].x + dims.width / 2);
+      minY = Math.min(minY, local[a].y - dims.height / 2);
+      maxY = Math.max(maxY, local[a].y + dims.height / 2);
+    }
+    const localCenterX = (minX + maxX) / 2;
+    const localCenterY = (minY + maxY) / 2;
+    const islandWidth = maxX - minX;
+    const islandHeight = maxY - minY;
+
+    // 4. Swaying horizontal offset along the downward path (smaller sway for wide islands)
+    const swayAmp = k >= 6 ? 115 : k >= 3 ? 175 : 210;
+    const islandCenterX =
+      islandIdx === 0 ? 0 : Math.round(Math.sin(islandIdx * 1.05) * swayAmp);
+    const islandCenterY =
+      islandIdx === 0 ? cursorY : Math.round(cursorY + islandHeight / 2);
+
+    for (let a = 0; a < k; a++) {
+      const globalIdx = indices[a];
+      nodes[globalIdx] = {
+        x: islandCenterX + (local[a].x - localCenterX),
+        y: islandCenterY + (local[a].y - localCenterY),
       };
-    });
-  }
+    }
 
-  // Fast AABB collision relaxation with extra horizontal clearance for left-border main emoji stickers
-  const padX = layoutMode === 'trail' ? 38 : 34;
-  const padY = layoutMode === 'trail' ? 16 : 13;
-  const maxIter = layoutMode === 'trail' ? 32 : 52;
+    if (k >= 2) {
+      islandHalos.push({
+        cx: Math.round(islandCenterX),
+        cy: Math.round(islandCenterY),
+        rx: Math.round(islandWidth / 2 + 44),
+        ry: Math.round(islandHeight / 2 + 30),
+      });
+    }
 
-  for (let iter = 0; iter < maxIter; iter++) {
+    // Advance downward cursor past this island + starry open-water bridge gap
+    const interIslandGap = k === 1 ? 74 : 96;
+    cursorY = islandCenterY + islandHeight / 2 + interIslandGap;
+
+    // 5. Intra-island constellation web edges (type: 'island')
+    const localEdgeSet = new Set();
+    for (let a = 0; a < k; a++) {
+      const idxA = indices[a];
+      const dists = [];
+      for (let b = 0; b < k; b++) {
+        if (a === b) continue;
+        const idxB = indices[b];
+        const d = Math.hypot(nodes[idxA].x - nodes[idxB].x, nodes[idxA].y - nodes[idxB].y);
+        dists.push({ idxB, d });
+      }
+      dists
+        .sort((u, v) => u.d - v.d)
+        .slice(0, Math.min(2, k - 1))
+        .forEach(({ idxB }) => {
+          const key = idxA < idxB ? `${idxA}-${idxB}` : `${idxB}-${idxA}`;
+          if (!localEdgeSet.has(key)) {
+            localEdgeSet.add(key);
+            edges.push([idxA, idxB, 'island']);
+          }
+        });
+    }
+
+    // 6. Inter-island trail bridge from the bottom-most word of previous island
+    //    to the top-most word of this island (type: 'bridge')
+    if (islandIdx > 0) {
+      const prevIndices = islands[islandIdx - 1];
+      let exitIdx = prevIndices[0];
+      let maxPrevY = -Infinity;
+      for (const pi of prevIndices) {
+        if (nodes[pi].y > maxPrevY) {
+          maxPrevY = nodes[pi].y;
+          exitIdx = pi;
+        }
+      }
+      let entryIdx = indices[0];
+      let minCurrY = Infinity;
+      for (const ci of indices) {
+        if (nodes[ci].y < minCurrY) {
+          minCurrY = nodes[ci].y;
+          entryIdx = ci;
+        }
+      }
+      edges.push([exitIdx, entryIdx, 'bridge']);
+    }
+  });
+
+  // Light global safety pass to guarantee zero cross-island overlap
+  for (let iter = 0; iter < 8; iter++) {
     let moved = false;
     for (let i = 0; i < nodes.length; i++) {
       for (let j = i + 1; j < nodes.length; j++) {
         const halfW = (newWordDimensions[i].width + newWordDimensions[j].width) / 2 + padX;
         const halfH = (newWordDimensions[i].height + newWordDimensions[j].height) / 2 + padY;
-
-        let dx = nodes[j].x - nodes[i].x;
-        let dy = nodes[j].y - nodes[i].y;
-
+        const dx = nodes[j].x - nodes[i].x;
+        const dy = nodes[j].y - nodes[i].y;
         if (Math.abs(dx) < halfW && Math.abs(dy) < halfH) {
           moved = true;
-          if (dx === 0 && dy === 0) {
-            dx = (j % 2 === 0 ? 1 : -1) * 4;
-            dy = (j % 3 === 0 ? 1 : -1) * 4;
-          }
-          const overlapX = halfW - Math.abs(dx);
           const overlapY = halfH - Math.abs(dy);
-
-          if (overlapX < overlapY) {
-            const push = (overlapX / 2) * (dx >= 0 ? 1 : -1);
-            if (i === 0) {
-              nodes[j].x += push * 2;
-            } else {
-              nodes[i].x -= push;
-              nodes[j].x += push;
-            }
-          } else {
-            const push = (overlapY / 2) * (dy >= 0 ? 1 : -1);
-            if (i === 0) {
-              nodes[j].y += push * 2;
-            } else {
-              nodes[i].y -= push;
-              nodes[j].y += push;
-            }
-          }
+          const push = (overlapY / 2) * (dy >= 0 ? 1 : -1);
+          nodes[i].y -= push;
+          nodes[j].y += push;
         }
       }
     }
@@ -116,45 +251,7 @@ export function calculateWordPositions(wordList, wordRefs, mapRef, layoutMode = 
     centerY: Math.round(n.y),
   }));
 
-  const edges = [];
-  if (layoutMode === 'trail') {
-    // Sequential stepping-stone trail edges
-    for (let i = 0; i < newPositions.length - 1; i++) {
-      edges.push([i, i + 1]);
-    }
-  } else {
-    // Semantic bird's-eye constellation mesh: link sequential semantic neighbors + 1 nearby neighbor
-    const edgeSet = new Set();
-    for (let i = 0; i < newPositions.length - 1; i++) {
-      const key = `${i}-${i + 1}`;
-      edgeSet.add(key);
-      edges.push([i, i + 1]);
-    }
-    for (let i = 0; i < newPositions.length; i++) {
-      let bestJ = -1;
-      let bestD = 320;
-      for (let j = 0; j < newPositions.length; j++) {
-        if (Math.abs(i - j) <= 1) continue;
-        const d = Math.hypot(
-          newPositions[i].centerX - newPositions[j].centerX,
-          newPositions[i].centerY - newPositions[j].centerY
-        );
-        if (d < bestD) {
-          bestD = d;
-          bestJ = j;
-        }
-      }
-      if (bestJ !== -1) {
-        const key = i < bestJ ? `${i}-${bestJ}` : `${bestJ}-${i}`;
-        if (!edgeSet.has(key)) {
-          edgeSet.add(key);
-          edges.push([i, bestJ]);
-        }
-      }
-    }
-  }
-
-  return { positions: newPositions, wordDimensions: newWordDimensions, edges };
+  return { positions: newPositions, wordDimensions: newWordDimensions, edges, islandHalos };
 }
 
 export function calculateZoom(zoomDelta, currentZoom, zoomMin, zoomMax) {
@@ -183,10 +280,10 @@ export function isBottomSheetViewport(
 }
 
 /**
- * Compute a pan offset that guarantees the selected word is never covered by the popup:
- * - Bottom-sheet mode (phones & portrait tablets): centers the word in the open area above the Peek sheet.
- * - Side-card mode (landscape tablets & desktop): if the word would be covered by the right-hand popup
- *   (or outside the comfortable viewport), smoothly slides it to the center of the remaining space to the left.
+ * Compute a pan offset that keeps the selected word comfortably framed:
+ * - Bottom-sheet mode (phones & portrait tablets): centers the word in the open sky above the sheet.
+ * - Side-card mode (landscape tablets & desktop): triggers a nudge pan sooner (when outside the
+ *   inner ~48% central zone) and glides the word ~75% of the way toward the center of the open space.
  */
 export function computePanForSelectedWord(
   pos,
@@ -208,60 +305,43 @@ export function computePanForSelectedWord(
     };
   }
 
-  // Side-card mode (landscape tablets & desktop):
-  // Keep the map steady if the word is already comfortably inside the open area left of the card.
-  // If it's close to or past a boundary, nudge it gently back inside a comfortable margin
-  // rather than yanking the entire canvas to dead-center.
+  // Side-card mode (landscape tablets & desktop)
   const cardFootprint = 452;
-  const availLeft = 72;
-  const availRight = Math.max(220, vw - cardFootprint - 36);
-  const availTop = vw >= 1024 ? 128 : 88;
-  const availBottom = vh - 92;
+  const availLeft = 64;
+  const availRight = Math.max(240, vw - cardFootprint - 28);
+  const availTop = vw >= 1024 ? 124 : 84;
+  const availBottom = vh - 84;
 
   const availW = Math.max(120, availRight - availLeft);
   const availH = Math.max(120, availBottom - availTop);
+  const availCenterX = (availLeft + availRight) / 2;
+  const availCenterY = (availTop + availBottom) / 2;
+
+  // Higher trigger threshold (~26% inset on every side) so nudge panning kicks in sooner
+  const triggerInsetX = Math.max(110, Math.min(240, availW * 0.26));
+  const triggerInsetY = Math.max(95, Math.min(200, availH * 0.26));
+  const safeMinX = Math.min(availCenterX - 30, availLeft + triggerInsetX);
+  const safeMaxX = Math.max(availCenterX + 30, availRight - triggerInsetX);
+  const safeMinY = Math.min(availCenterY - 30, availTop + triggerInsetY);
+  const safeMaxY = Math.max(availCenterY + 30, availBottom - triggerInsetY);
 
   const screenX = vw / 2 + panOffset.x + pos.centerX * zoomLevel;
   const screenY = vh / 2 + panOffset.y + pos.centerY * zoomLevel;
 
-  const outOfBounds =
-    screenX < availLeft ||
-    screenX > availRight ||
-    screenY < availTop ||
-    screenY > availBottom;
+  const needsNudgeX = screenX < safeMinX || screenX > safeMaxX;
+  const needsNudgeY = screenY < safeMinY || screenY > safeMaxY;
 
-  if (!outOfBounds && !centerAlways) {
+  if (!needsNudgeX && !needsNudgeY && !centerAlways) {
     return panOffset;
   }
 
-  // Target an inner comfort box so boundary taps glide gently inward instead of snapping across the screen
-  const comfortX = Math.min(130, availW * 0.28);
-  const comfortY = Math.min(100, availH * 0.25);
-  const minTargetX = availLeft + comfortX;
-  const maxTargetX = availRight - comfortX;
-  const minTargetY = availTop + comfortY;
-  const maxTargetY = availBottom - comfortY;
-
-  const availCenterX = (availLeft + availRight) / 2;
-  const availCenterY = (availTop + availBottom) / 2;
-
-  let targetScreenX = screenX;
-  let targetScreenY = screenY;
-
-  if (centerAlways && outOfBounds) {
-    targetScreenX = availCenterX;
-    targetScreenY = availCenterY;
-  } else {
-    if (screenX < availLeft) targetScreenX = Math.min(availCenterX, minTargetX);
-    else if (screenX > availRight) targetScreenX = Math.max(availCenterX, maxTargetX);
-
-    if (screenY < availTop) targetScreenY = Math.min(availCenterY, minTargetY);
-    else if (screenY > availBottom) targetScreenY = Math.max(availCenterY, maxTargetY);
-  }
+  // Pull ~78% of the way toward the center of the available space (or full center if off-screen)
+  const pull = centerAlways ? 1 : 0.78;
+  const targetScreenX = needsNudgeX || centerAlways ? screenX + (availCenterX - screenX) * pull : screenX;
+  const targetScreenY = needsNudgeY || centerAlways ? screenY + (availCenterY - screenY) * pull : screenY;
 
   return {
     x: Math.round(panOffset.x + (targetScreenX - screenX)),
     y: Math.round(panOffset.y + (targetScreenY - screenY)),
   };
 }
-

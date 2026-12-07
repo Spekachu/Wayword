@@ -19,7 +19,6 @@ import {
   FaPlus,
   FaMinus,
   FaCrosshairs,
-  FaRoute,
   FaChevronLeft,
   FaChevronRight,
 } from 'react-icons/fa6';
@@ -44,8 +43,6 @@ const WordMap = () => {
     themeTier,
     markedFilter,
     setMarkedFilter,
-    layoutMode,
-    setLayoutMode,
     userLanguage,
     userLearningLanguage,
     interactionMode,
@@ -180,6 +177,7 @@ const WordMap = () => {
     positions,
     wordDimensions,
     edges,
+    islandHalos,
     updatePositionsAndDimensions,
     injectWord,
     isLoading,
@@ -193,7 +191,7 @@ const WordMap = () => {
     browseMode,
     selectedTheme,
     themeTier,
-    layoutMode,
+    'archipelago',
     markedIds,
     page
   );
@@ -222,7 +220,6 @@ const WordMap = () => {
     selectedTheme,
     themeTier,
     markedFilter,
-    layoutMode,
     page,
     userLanguage,
     userLearningLanguage,
@@ -344,15 +341,16 @@ const WordMap = () => {
         positions: newPositions,
         wordDimensions: newWordDimensions,
         edges: newEdges,
-      } = calculateWordPositions(wordList, wordRefs, mapRef, layoutMode);
+        islandHalos: newIslandHalos,
+      } = calculateWordPositions(wordList, wordRefs, mapRef);
 
       if (newPositions.length) {
-        updatePositionsAndDimensions(newPositions, newWordDimensions, newEdges);
+        updatePositionsAndDimensions(newPositions, newWordDimensions, newEdges, newIslandHalos);
       }
     });
 
     return () => cancelAnimationFrame(frame);
-  }, [wordList, layoutMode, updatePositionsAndDimensions]);
+  }, [wordList, updatePositionsAndDimensions]);
 
   const selectWordAtIndex = useCallback(
     (idx, centerAlways = false) => {
@@ -528,9 +526,9 @@ const WordMap = () => {
         if (cosTheta <= 0.24) continue;
 
         let score = dist / Math.pow(cosTheta, 1.65);
-        // In Trail mode, gently favor the immediate next/previous stepping stone along the path
-        if (layoutMode === 'trail' && Math.abs(j - currIdx) === 1) {
-          score *= 0.72;
+        // Gently favor the immediate next/previous stepping stone along the Archipelago Path
+        if (Math.abs(j - currIdx) === 1) {
+          score *= 0.78;
         }
 
         if (score < bestScore) {
@@ -539,8 +537,8 @@ const WordMap = () => {
         }
       }
 
-      // Fallback in Trail mode: ArrowDown/ArrowRight advances, ArrowUp/ArrowLeft steps back
-      if (bestIdx === -1 && layoutMode === 'trail') {
+      // Fallback along the Archipelago Path: ArrowDown/ArrowRight advances, ArrowUp/ArrowLeft steps back
+      if (bestIdx === -1) {
         if ((e.key === 'ArrowDown' || e.key === 'ArrowRight') && currIdx + 1 < wordList.length) {
           bestIdx = currIdx + 1;
         } else if ((e.key === 'ArrowUp' || e.key === 'ArrowLeft') && currIdx - 1 >= 0) {
@@ -562,7 +560,6 @@ const WordMap = () => {
     selectedWord,
     panOffset,
     zoomLevel,
-    layoutMode,
     selectWordAtIndex,
   ]);
 
@@ -595,8 +592,8 @@ const WordMap = () => {
     const idxSet = new Set(top.map((c) => c.idx));
     const pairs = sIdx !== -1 ? top.map((c) => [sIdx, c.idx]) : [];
 
-    // In Trail mode, also highlight the immediate next stone on the path!
-    if (layoutMode === 'trail' && sIdx !== -1 && sIdx + 1 < wordList.length) {
+    // Also highlight the immediate next stone along the Archipelago Path
+    if (sIdx !== -1 && sIdx + 1 < wordList.length) {
       idxSet.add(sIdx + 1);
       if (!pairs.some(([, b]) => b === sIdx + 1)) {
         pairs.push([sIdx, sIdx + 1]);
@@ -604,7 +601,7 @@ const WordMap = () => {
     }
 
     return { relatedIndexSet: idxSet, activeSemanticPairs: pairs, selectedIdx: sIdx };
-  }, [activeContent, selectedWord, wordList, positions, layoutMode]);
+  }, [activeContent, selectedWord, wordList, positions]);
 
   // Compute SVG coordinate bounds + top-most star Y directly from positions so trails & watermark never clip
   const { svgBounds, topMostY } = useMemo(() => {
@@ -623,7 +620,7 @@ const WordMap = () => {
     };
   }, [positions]);
 
-  const watermarkY = topMostY - (layoutMode === 'trail' ? 168 : 145);
+  const watermarkY = topMostY - 168;
 
   const frameConstellationStart = useCallback(() => {
     if (window.innerWidth < 640) {
@@ -633,9 +630,9 @@ const WordMap = () => {
         Math.round(124 - window.innerHeight / 2 - topEdgeY * zoomLevel)
       );
       setPanOffset({ x: 0, y: panY });
-    } else if (layoutMode === 'trail' && positions[0]) {
+    } else if (positions[0]) {
       const vh = window.innerHeight;
-      const startTargetY = Math.max(190, vh * 0.28);
+      const startTargetY = Math.max(195, vh * 0.28);
       setPanOffset({
         x: Math.round(-positions[0].centerX * zoomLevel),
         y: Math.round(startTargetY - vh / 2 - positions[0].centerY * zoomLevel),
@@ -643,7 +640,7 @@ const WordMap = () => {
     } else {
       recenterMap();
     }
-  }, [layoutMode, positions, watermarkY, zoomLevel, setPanOffset, recenterMap]);
+  }, [positions, watermarkY, zoomLevel, setPanOffset, recenterMap]);
 
   // On mobile, start at the top of the Island/Path once the NEW positions arrive so the watermark is visible
   useEffect(() => {
@@ -728,13 +725,28 @@ const WordMap = () => {
                   className="absolute top-0 left-0 pointer-events-none overflow-visible"
                   viewBox={`${-svgBounds.width / 2} ${-svgBounds.height / 2} ${svgBounds.width} ${svgBounds.height}`}
                 >
-                  {/* Base Constellation / Trail Lines */}
-                  {edges.map(([i, j]) => {
+                  {/* Soft celestial halos framing each multi-word mini-island */}
+                  {islandHalos?.map((h, idx) => (
+                    <ellipse
+                      key={`halo-${idx}`}
+                      cx={h.cx}
+                      cy={h.cy}
+                      rx={h.rx}
+                      ry={h.ry}
+                      fill="rgba(165, 180, 252, 0.035)"
+                      stroke="rgba(244, 180, 198, 0.14)"
+                      strokeWidth="1.2"
+                      strokeDasharray="6 7"
+                    />
+                  ))}
+
+                  {/* Mini-island constellation threads + inter-island dashed trail bridges */}
+                  {edges.map(([i, j, kind]) => {
                     const p1 = positions[i];
                     const p2 = positions[j];
                     if (!p1 || !p2) return null;
-                    const isTrailStepFromSelected =
-                      layoutMode === 'trail' &&
+                    const isBridge = kind === 'bridge';
+                    const isStepFromSelected =
                       selectedIdx !== -1 &&
                       ((i === selectedIdx && j === selectedIdx + 1) ||
                         (i === selectedIdx - 1 && j === selectedIdx));
@@ -747,14 +759,14 @@ const WordMap = () => {
                         x2={p2.centerX}
                         y2={p2.centerY}
                         stroke={
-                          isTrailStepFromSelected
+                          isStepFromSelected
                             ? 'rgba(251, 191, 36, 0.72)'
-                            : layoutMode === 'trail'
-                            ? 'rgba(244, 180, 198, 0.36)'
-                            : 'rgba(165, 180, 252, 0.14)'
+                            : isBridge
+                            ? 'rgba(244, 180, 198, 0.48)'
+                            : 'rgba(165, 180, 252, 0.18)'
                         }
-                        strokeWidth={layoutMode === 'trail' ? '2.6' : '1.5'}
-                        strokeDasharray={layoutMode === 'trail' ? '7 6' : '4 5'}
+                        strokeWidth={isBridge ? '2.6' : '1.4'}
+                        strokeDasharray={isBridge ? '8 6' : '3 5'}
                       />
                     );
                   })}
@@ -786,8 +798,8 @@ const WordMap = () => {
                   index={index}
                   pageOffset={(page - 1) * PAGE_SIZE}
                   word={word}
-                  isTrailStart={layoutMode === 'trail' && index === 0}
-                  isTrailMilestone={layoutMode === 'trail' && index > 0 && (index + 1) % 10 === 0}
+                  isTrailStart={index === 0}
+                  isTrailMilestone={index > 0 && (index + 1) % 10 === 0}
                   isRelatedToSelected={relatedIndexSet.has(index)}
                   position={positions[index] || { centerX: 0, centerY: 0 }}
                   dimensions={wordDimensions[index] || { width: 150, height: 52 }}
@@ -875,35 +887,6 @@ const WordMap = () => {
             className="p-1.5 rounded-xl text-amber-200 hover:text-white hover:bg-white/15 transition-colors"
           >
             <FaCrosshairs className="text-xs" />
-          </button>
-        </div>
-
-        {/* Constellation Shape Toggle: Path (primary) vs Semantic Bird's-Eye Island */}
-        <div className="flex items-center bg-gradient-to-r from-[#4b2534]/95 via-[#6e3f4d]/90 to-[#3d1f2d]/95 backdrop-blur-xl border border-[#d49aa8]/45 rounded-2xl p-1 text-xs font-semibold shadow-xl shadow-black/45">
-          <button
-            type="button"
-            onClick={() => setLayoutMode('trail')}
-            title="Swaying semantic Constellation Path"
-            className={`px-2.5 py-1.5 rounded-xl transition-colors inline-flex items-center gap-1.5 ${
-              layoutMode === 'trail'
-                ? 'bg-amber-400 text-slate-950 font-bold shadow-sm'
-                : 'text-rose-100/85 hover:text-white'
-            }`}
-          >
-            <FaRoute className="text-[11px]" />
-            {t('menu.trail')}
-          </button>
-          <button
-            type="button"
-            onClick={() => setLayoutMode('island')}
-            title="Bird's-eye semantic overview"
-            className={`px-2.5 py-1.5 rounded-xl transition-colors ${
-              layoutMode === 'island'
-                ? 'bg-white text-slate-950 font-bold shadow-sm'
-                : 'text-rose-100/85 hover:text-white'
-            }`}
-          >
-            ✦ {t('menu.island')}
           </button>
         </div>
 
