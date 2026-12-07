@@ -2,7 +2,6 @@ import { forwardRef, useContext, useEffect, useRef, useCallback, useState } from
 import { AppContext } from '../contexts/AppContext';
 import { useAuth } from '../contexts/AuthContext';
 import { WordMapContext } from '../contexts/WordMapContext';
-import { useAnimationFrame } from '../hooks/useAnimationFrame';
 import { FaCheck } from 'react-icons/fa6';
 import { useTranslation } from 'react-i18next';
 import { isWordDueForReview } from '../utils/srs';
@@ -55,9 +54,7 @@ const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, is
     resetHoverPinPosition,
     holdHoverPinPosition,
   } = useContext(AppContext);
-  const { panOffset, setPanOffset } = useContext(WordMapContext);
-
-  const queueUpdate = useAnimationFrame();
+  const { scheduleAutoPan, cancelAutoPan } = useContext(WordMapContext);
 
   const assoc = userWordAssociations[word.id];
   const sticker = assoc?.emoji || '';
@@ -120,6 +117,7 @@ const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, is
     setShowEmojiPicker(false);
 
     if (selectedWord?.id === word.id && activeContent) {
+      cancelAutoPan();
       setShowHighlightPicker(false);
       setActiveContent(false);
       setSelectedWord(null);
@@ -131,12 +129,12 @@ const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, is
     const wordHasHighlight = Boolean(highlight && highlight !== '#ffffff');
     setShowHighlightPicker(interactionMode === 'explore' && !wordHasHighlight);
 
+    const pinDelay = activeContent && selectedWord ? 400 : 240;
     setPinPosition(computePinAnchor());
-    queueUpdate(() => {
-      setPanOffset(
-        computePanForSelectedWord(position, zoomLevel, panOffset, false)
-      );
-    });
+    scheduleAutoPan(
+      (prevPan) => computePanForSelectedWord(position, zoomLevel, prevPan, false),
+      pinDelay
+    );
 
     setSelectedSticker(sticker);
     setSelectedSticker2(sticker2);
@@ -158,10 +156,9 @@ const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, is
     interactionMode,
     zoomLevel,
     position,
-    panOffset,
-    queueUpdate,
     computePinAnchor,
-    setPanOffset,
+    scheduleAutoPan,
+    cancelAutoPan,
     setPinPosition,
     resetHoverPinPosition,
     setSelectedSticker,

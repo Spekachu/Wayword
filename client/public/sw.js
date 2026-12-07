@@ -1,5 +1,5 @@
 /* Word Wanderer Service Worker — offline-first PWA support */
-const APP_CACHE = 'word-wanderer-app-v4.3';
+const APP_CACHE = 'word-wanderer-app-v4.4';
 const FONT_CACHE = 'word-wanderer-fonts-v1';
 
 const PRECACHE_URLS = [
@@ -70,7 +70,7 @@ self.addEventListener('fetch', (event) => {
   //    falling back to cached index.html when offline.
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(new Request(request, { cache: 'no-cache' }))
         .then((res) => {
           if (res && res.status === 200) {
             const copy = res.clone();

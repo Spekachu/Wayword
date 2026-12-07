@@ -62,8 +62,14 @@ const WordMap = () => {
     setShowHighlightPicker,
   } = useContext(AppContext);
 
-  const { panOffset, setPanOffset, recenterMap, setCurrentWordList } =
-    useContext(WordMapContext);
+  const {
+    panOffset,
+    setPanOffset,
+    recenterMap,
+    scheduleAutoPan,
+    cancelAutoPan,
+    setCurrentWordList,
+  } = useContext(WordMapContext);
 
   const wordRefs = useRef([]);
   const mapRef = useRef(null);
@@ -283,6 +289,7 @@ const WordMap = () => {
         if (isDiscreteMouseWheel) {
           handleZoom(-dy * 0.001);
         } else {
+          cancelAutoPan();
           setIsGestureActive(true);
           if (wheelTimerRef.current) clearTimeout(wheelTimerRef.current);
           wheelTimerRef.current = setTimeout(() => setIsGestureActive(false), 120);
@@ -290,6 +297,7 @@ const WordMap = () => {
         }
       },
       onPinchStart: () => {
+        cancelAutoPan();
         setIsGestureActive(true);
       },
       onPinch: ({ delta: [dScale], event }) => {
@@ -300,6 +308,7 @@ const WordMap = () => {
         setIsGestureActive(false);
       },
       onDragStart: () => {
+        cancelAutoPan();
         dragStartTimeRef.current = performance.now();
       },
       onDrag: ({ delta: [dx, dy], movement: [mx, my], timeStamp, pinching }) => {
@@ -361,14 +370,16 @@ const WordMap = () => {
 
       setShowEmojiPicker(false);
 
-      setPanOffset(
-        computePanForSelectedWord(pos, zoomLevel, panOffset, centerAlways)
-      );
-
+      const pinDelay = activeContent && selectedWord ? 400 : 240;
       setPinPosition({
         x: `calc(50% + ${pos.centerX + (dims.width || 140) * 0.28}px)`,
         y: `calc(50% + ${pos.centerY - (dims.height || 50) * 0.24}px)`,
       });
+
+      scheduleAutoPan(
+        (prevPan) => computePanForSelectedWord(pos, zoomLevel, prevPan, centerAlways),
+        pinDelay
+      );
 
       const assoc = userWordAssociations[targetWord.id];
       const sticker = assoc?.emoji || '';
@@ -397,13 +408,14 @@ const WordMap = () => {
       positions,
       wordDimensions,
       zoomLevel,
-      panOffset,
+      activeContent,
+      selectedWord,
       userWordAssociations,
       userLearningLanguage,
       interactionMode,
       setShowEmojiPicker,
       setShowHighlightPicker,
-      setPanOffset,
+      scheduleAutoPan,
       setPinPosition,
       updateUserWordAssociation,
       setSelectedSticker,
@@ -724,7 +736,7 @@ const WordMap = () => {
                 transition:
                   isDragging || isGestureActive
                     ? 'none'
-                    : 'transform 0.68s cubic-bezier(0.22, 1, 0.36, 1)',
+                    : 'transform 0.95s cubic-bezier(0.22, 1, 0.36, 1)',
               }}
             >
               {/* Mobile-only celestial star-chart watermark engraved above the top of the constellation */}

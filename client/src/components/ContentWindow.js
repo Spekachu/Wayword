@@ -110,7 +110,7 @@ const ContentWindow = () => {
     set_partOfSpeech,
     markedFilter,
   } = useContext(AppContext);
-  const { currentWordList } = useContext(WordMapContext);
+  const { currentWordList, cancelAutoPan } = useContext(WordMapContext);
 
   const [showPolyglot, setShowPolyglot] = useState(false);
   const [showConjugation, setShowConjugation] = useState(false);
@@ -160,13 +160,14 @@ const ContentWindow = () => {
   );
 
   const closeCard = useCallback(() => {
+    cancelAutoPan();
     setActiveContent(false);
     setShowEmojiPicker(false);
     setShowHighlightPicker(false);
     setShowConjugation(false);
     setSelectedWord(null);
     setPinPosition(null);
-  }, [setActiveContent, setShowEmojiPicker, setShowHighlightPicker, setSelectedWord, setPinPosition]);
+  }, [cancelAutoPan, setActiveContent, setShowEmojiPicker, setShowHighlightPicker, setSelectedWord, setPinPosition]);
 
   // Build 4 multiple-choice options for Quiz Mode
   const quizOptions = useMemo(() => {
