@@ -93,12 +93,23 @@ export function calculateWordPositions(wordList, wordRefs, mapRef) {
     10: [2, 3, 3, 2],
   };
 
+  const STARTER_ISLAND_ROW_PATTERNS = {
+    1: [1],
+    2: [1, 1],
+    3: [1, 2],
+    4: [1, 2, 1],
+    5: [1, 2, 2],
+  };
+
   const startY = -Math.min(260, Math.max(100, (wordList.length - 1) * 18));
   let cursorY = startY;
 
   islands.forEach((indices, islandIdx) => {
     const k = indices.length;
-    const rowPattern = ISLAND_ROW_PATTERNS[k] || [k];
+    const rowPattern =
+      (islandIdx === 0 && STARTER_ISLAND_ROW_PATTERNS[k]) ||
+      ISLAND_ROW_PATTERNS[k] ||
+      [k];
     const rowGapY = 76;
     const baseColGapX = 215;
 
@@ -106,7 +117,8 @@ export function calculateWordPositions(wordList, wordRefs, mapRef) {
     const local = new Array(k);
     let localCursor = 0;
     rowPattern.forEach((rowCount, rowIdx) => {
-      const rowOffsetX = (rowIdx % 2 === 0 ? -1 : 1) * 18;
+      const rowOffsetX =
+        islandIdx === 0 && rowIdx === 0 ? 0 : (rowIdx % 2 === 0 ? -1 : 1) * 18;
       for (let colIdx = 0; colIdx < rowCount && localCursor < k; colIdx++) {
         const centeredCol = colIdx - (rowCount - 1) / 2;
         // Slight gentle downward step left-to-right within a row (never upward!)
@@ -171,10 +183,14 @@ export function calculateWordPositions(wordList, wordRefs, mapRef) {
     const islandWidth = maxX - minX;
     const islandHeight = maxY - minY;
 
-    // 4. Swaying horizontal offset along the downward path (smaller sway for wide islands)
+    // 4. Swaying horizontal offset along the downward path:
+    //    Keep the starter island and immediate follow-up mostly straight down before veering left/right
     const swayAmp = k >= 6 ? 115 : k >= 3 ? 175 : 210;
+    const swayRamp = islandIdx <= 1 ? 0 : Math.min(1, (islandIdx - 1) * 0.45);
     const islandCenterX =
-      islandIdx === 0 ? 0 : Math.round(Math.sin(islandIdx * 1.05) * swayAmp);
+      islandIdx <= 1
+        ? 0
+        : Math.round(Math.sin((islandIdx - 1) * 0.95) * swayAmp * swayRamp);
     const islandCenterY =
       islandIdx === 0 ? cursorY : Math.round(cursorY + islandHeight / 2);
 
