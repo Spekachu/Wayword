@@ -69,35 +69,55 @@ export function calculateWordPositions(wordList, wordRefs, mapRef) {
 
   const padX = 36;
   const padY = 16;
-  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
   const islands = partitionIntoMiniIslands(wordList);
 
   const nodes = new Array(wordList.length);
   const edges = [];
   const islandHalos = [];
 
+  // Organic tapered row shapes (1..10 words) so each mini-island looks like a cozy
+  // cluster while every word appears strictly to the side and/or below the previous word.
+  const ISLAND_ROW_PATTERNS = {
+    1: [1],
+    2: [2],
+    3: [1, 2],
+    4: [2, 2],
+    5: [2, 3],
+    6: [2, 3, 1],
+    7: [2, 3, 2],
+    8: [2, 3, 3],
+    9: [2, 3, 2, 2],
+    10: [2, 3, 3, 2],
+  };
+
   const startY = -Math.min(260, Math.max(100, (wordList.length - 1) * 18));
   let cursorY = startY;
 
   islands.forEach((indices, islandIdx) => {
     const k = indices.length;
+    const rowPattern = ISLAND_ROW_PATTERNS[k] || [k];
+    const rowGapY = 76;
+    const baseColGapX = 215;
 
-    // 1. Local organic cluster coordinates for this 1–10 word mini-island
-    const local = indices.map((_, localIdx) => {
-      if (k === 1) return { x: 0, y: 0 };
-      if (k === 2) {
-        return localIdx === 0 ? { x: -75, y: -14 } : { x: 75, y: 14 };
+    // 1. Place words row-by-row top-to-bottom (each word is to the side and/or below the previous)
+    const local = new Array(k);
+    let localCursor = 0;
+    rowPattern.forEach((rowCount, rowIdx) => {
+      const rowOffsetX = (rowIdx % 2 === 0 ? -1 : 1) * 18;
+      for (let colIdx = 0; colIdx < rowCount && localCursor < k; colIdx++) {
+        const centeredCol = colIdx - (rowCount - 1) / 2;
+        // Slight gentle downward step left-to-right within a row (never upward!)
+        const gentleDrop = colIdx * 6;
+        local[localCursor] = {
+          x: centeredCol * baseColGapX + rowOffsetX,
+          y: rowIdx * rowGapY + gentleDrop,
+        };
+        localCursor += 1;
       }
-      if (localIdx === 0) return { x: 0, y: 0 };
-      const radiusStep = Math.sqrt(localIdx);
-      const angle = localIdx * goldenAngle + islandIdx * 0.7;
-      return {
-        x: Math.cos(angle) * radiusStep * 116,
-        y: Math.sin(angle) * radiusStep * 64,
-      };
     });
 
-    // 2. Local AABB relaxation inside the mini-island so pills pack snugly without overlap
+    // 2. Local AABB relaxation inside the mini-island: preserve top-to-bottom order
+    //    (only push horizontally or push the later word downward, never pushing a later word above an earlier one)
     for (let iter = 0; iter < 40; iter++) {
       let moved = false;
       for (let a = 0; a < k; a++) {
@@ -113,19 +133,17 @@ export function calculateWordPositions(wordList, wordRefs, mapRef) {
           if (Math.abs(dx) < halfW && Math.abs(dy) < halfH) {
             moved = true;
             if (dx === 0 && dy === 0) {
-              dx = (b % 2 === 0 ? 1 : -1) * 4;
-              dy = (b % 3 === 0 ? 1 : -1) * 4;
+              dx = 12;
             }
             const overlapX = halfW - Math.abs(dx);
             const overlapY = halfH - Math.abs(dy);
-            if (overlapX < overlapY) {
+            if (overlapX < overlapY * 1.4) {
               const push = (overlapX / 2) * (dx >= 0 ? 1 : -1);
               local[a].x -= push;
               local[b].x += push;
             } else {
-              const push = (overlapY / 2) * (dy >= 0 ? 1 : -1);
-              local[a].y -= push;
-              local[b].y += push;
+              // Always push the later word downward so b never moves above a
+              local[b].y = Math.max(local[b].y, local[a].y + halfH);
             }
           }
         }
@@ -225,7 +243,7 @@ export function calculateWordPositions(wordList, wordRefs, mapRef) {
     }
   });
 
-  // Light global safety pass to guarantee zero cross-island overlap
+  // Light global safety pass: only push later nodes downward so list order never moves upward
   for (let iter = 0; iter < 8; iter++) {
     let moved = false;
     for (let i = 0; i < nodes.length; i++) {
@@ -236,10 +254,7 @@ export function calculateWordPositions(wordList, wordRefs, mapRef) {
         const dy = nodes[j].y - nodes[i].y;
         if (Math.abs(dx) < halfW && Math.abs(dy) < halfH) {
           moved = true;
-          const overlapY = halfH - Math.abs(dy);
-          const push = (overlapY / 2) * (dy >= 0 ? 1 : -1);
-          nodes[i].y -= push;
-          nodes[j].y += push;
+          nodes[j].y = Math.max(nodes[j].y, nodes[i].y + halfH);
         }
       }
     }
