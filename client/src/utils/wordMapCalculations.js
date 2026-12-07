@@ -72,7 +72,10 @@ export function calculateWordPositions(wordList, wordRefs, mapRef) {
   const islands = partitionIntoMiniIslands(wordList);
 
   const nodes = new Array(wordList.length);
+  const islandOf = new Array(wordList.length);
   const edges = [];
+  const edgeSet = new Set();
+  const interIslandDegree = new Array(wordList.length).fill(0);
   const islandHalos = [];
 
   // Organic tapered row shapes (1..10 words) so each mini-island looks like a cozy
@@ -177,6 +180,7 @@ export function calculateWordPositions(wordList, wordRefs, mapRef) {
 
     for (let a = 0; a < k; a++) {
       const globalIdx = indices[a];
+      islandOf[globalIdx] = islandIdx;
       nodes[globalIdx] = {
         x: islandCenterX + (local[a].x - localCenterX),
         y: islandCenterY + (local[a].y - localCenterY),
@@ -197,7 +201,6 @@ export function calculateWordPositions(wordList, wordRefs, mapRef) {
     cursorY = islandCenterY + islandHeight / 2 + interIslandGap;
 
     // 5. Intra-island constellation web edges (type: 'island')
-    const localEdgeSet = new Set();
     for (let a = 0; a < k; a++) {
       const idxA = indices[a];
       const dists = [];
@@ -212,8 +215,8 @@ export function calculateWordPositions(wordList, wordRefs, mapRef) {
         .slice(0, Math.min(2, k - 1))
         .forEach(({ idxB }) => {
           const key = idxA < idxB ? `${idxA}-${idxB}` : `${idxB}-${idxA}`;
-          if (!localEdgeSet.has(key)) {
-            localEdgeSet.add(key);
+          if (!edgeSet.has(key)) {
+            edgeSet.add(key);
             edges.push([idxA, idxB, 'island']);
           }
         });
@@ -239,7 +242,13 @@ export function calculateWordPositions(wordList, wordRefs, mapRef) {
           entryIdx = ci;
         }
       }
-      edges.push([exitIdx, entryIdx, 'bridge']);
+      const key = exitIdx < entryIdx ? `${exitIdx}-${entryIdx}` : `${entryIdx}-${exitIdx}`;
+      if (!edgeSet.has(key)) {
+        edgeSet.add(key);
+        edges.push([exitIdx, entryIdx, 'bridge']);
+        interIslandDegree[exitIdx] += 1;
+        interIslandDegree[entryIdx] += 1;
+      }
     }
   });
 
@@ -259,6 +268,33 @@ export function calculateWordPositions(wordList, wordRefs, mapRef) {
       }
     }
     if (!moved) break;
+  }
+
+  // 7. Additional proximity constellation lines between words in different mini-islands
+  const maxInterIslandDist = 260;
+  const maxInterIslandLinksPerWord = 2;
+  const interIslandCandidates = [];
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      if (islandOf[i] === islandOf[j]) continue;
+      if (edgeSet.has(`${i}-${j}`)) continue;
+      const d = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
+      if (d <= maxInterIslandDist) {
+        interIslandCandidates.push({ i, j, d });
+      }
+    }
+  }
+  interIslandCandidates.sort((a, b) => a.d - b.d);
+  for (const { i, j } of interIslandCandidates) {
+    if (
+      interIslandDegree[i] < maxInterIslandLinksPerWord &&
+      interIslandDegree[j] < maxInterIslandLinksPerWord
+    ) {
+      interIslandDegree[i] += 1;
+      interIslandDegree[j] += 1;
+      edgeSet.add(`${i}-${j}`);
+      edges.push([i, j, 'bridge']);
+    }
   }
 
   const newPositions = nodes.map((n) => ({

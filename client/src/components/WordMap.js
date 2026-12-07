@@ -29,6 +29,9 @@ import {
   getSrs,
 } from '../utils/srs';
 
+// Temporarily hide gold dashed related-word lines on the map while evaluating the feature
+const SHOW_RELATED_WORD_LINES = false;
+
 const WordMap = () => {
   const { t } = useTranslation();
   const { userWordAssociations, updateUserWordAssociation } = useAuth();
@@ -780,13 +783,13 @@ const WordMap = () => {
                     />
                   ))}
 
-                  {/* Mini-island constellation threads + inter-island dashed trail bridges */}
-                  {edges.map(([i, j, kind]) => {
+                  {/* Constellation threads within and between mini-islands */}
+                  {edges.map(([i, j]) => {
                     const p1 = positions[i];
                     const p2 = positions[j];
                     if (!p1 || !p2) return null;
-                    const isBridge = kind === 'bridge';
                     const isStepFromSelected =
+                      SHOW_RELATED_WORD_LINES &&
                       selectedIdx !== -1 &&
                       ((i === selectedIdx && j === selectedIdx + 1) ||
                         (i === selectedIdx - 1 && j === selectedIdx));
@@ -801,34 +804,33 @@ const WordMap = () => {
                         stroke={
                           isStepFromSelected
                             ? 'rgba(251, 191, 36, 0.72)'
-                            : isBridge
-                            ? 'rgba(244, 180, 198, 0.48)'
                             : 'rgba(165, 180, 252, 0.18)'
                         }
-                        strokeWidth={isBridge ? '2.6' : '1.4'}
-                        strokeDasharray={isBridge ? '8 6' : '3 5'}
+                        strokeWidth="1.4"
+                        strokeDasharray="3 5"
                       />
                     );
                   })}
 
                   {/* Glowing Semantic Discovery Lines ("Word Wanderer" connections!) */}
-                  {activeSemanticPairs.map(([i, j]) => {
-                    const p1 = positions[i];
-                    const p2 = positions[j];
-                    if (!p1 || !p2) return null;
-                    const mx = (p1.centerX + p2.centerX) / 2;
-                    const my = (p1.centerY + p2.centerY) / 2 - 26;
-                    return (
-                      <path
-                        key={`sem-${i}-${j}`}
-                        d={`M ${p1.centerX} ${p1.centerY} Q ${mx} ${my} ${p2.centerX} ${p2.centerY}`}
-                        fill="none"
-                        stroke="rgba(251, 191, 36, 0.68)"
-                        strokeWidth="2.4"
-                        strokeDasharray="5 4"
-                      />
-                    );
-                  })}
+                  {SHOW_RELATED_WORD_LINES &&
+                    activeSemanticPairs.map(([i, j]) => {
+                      const p1 = positions[i];
+                      const p2 = positions[j];
+                      if (!p1 || !p2) return null;
+                      const mx = (p1.centerX + p2.centerX) / 2;
+                      const my = (p1.centerY + p2.centerY) / 2 - 26;
+                      return (
+                        <path
+                          key={`sem-${i}-${j}`}
+                          d={`M ${p1.centerX} ${p1.centerY} Q ${mx} ${my} ${p2.centerX} ${p2.centerY}`}
+                          fill="none"
+                          stroke="rgba(251, 191, 36, 0.68)"
+                          strokeWidth="2.4"
+                          strokeDasharray="5 4"
+                        />
+                      );
+                    })}
                 </svg>
               )}
 
