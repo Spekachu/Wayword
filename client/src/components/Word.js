@@ -39,6 +39,8 @@ const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, is
     setActiveContent,
     selectedSticker,
     setSelectedSticker,
+    selectedSticker2,
+    setSelectedSticker2,
     isDragging,
     setShowEmojiPicker,
     selectedHighlight,
@@ -59,6 +61,7 @@ const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, is
 
   const assoc = userWordAssociations[word.id];
   const sticker = assoc?.emoji || '';
+  const sticker2 = assoc?.emoji2 || '';
   const highlight = assoc?.highlightColor || '#ffffff';
   const discoveredThisLanguage =
     assoc?.languageCodes?.includes(userLearningLanguage) || false;
@@ -66,7 +69,7 @@ const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, is
     assoc?.masteredLanguages?.includes(userLearningLanguage) || false;
   const isSelected = selectedWord?.id === word.id && activeContent;
   const hasCustomHighlight = Boolean(highlight && highlight !== '#ffffff');
-  const isPermanentlyMarked = Boolean(sticker || hasCustomHighlight || isMastered);
+  const isPermanentlyMarked = Boolean(sticker || sticker2 || hasCustomHighlight || isMastered);
   const isDueForReview = isWordDueForReview(assoc, userLearningLanguage);
 
   // Ephemeral footprint: casually clicked words smoothly dissolve back to undiscovered (8s)
@@ -140,9 +143,10 @@ const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, is
     });
 
     setSelectedSticker(sticker);
+    setSelectedSticker2(sticker2);
     setSelectedHighlight(highlight);
     if (!discoveredThisLanguage) {
-      updateUserWordAssociation(word.id, sticker, highlight, userLearningLanguage);
+      updateUserWordAssociation(word.id, sticker, highlight, userLearningLanguage, sticker2);
     }
     setSelectedWord(word);
     setActiveContent(true);
@@ -151,6 +155,7 @@ const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, is
     word,
     activeContent,
     sticker,
+    sticker2,
     highlight,
     discoveredThisLanguage,
     userLearningLanguage,
@@ -164,6 +169,7 @@ const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, is
     setPinPosition,
     resetHoverPinPosition,
     setSelectedSticker,
+    setSelectedSticker2,
     setSelectedHighlight,
     setSelectedWord,
     setActiveContent,
@@ -182,12 +188,17 @@ const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, is
   // Sync sticker / highlight edits from ContentWindow back to localStorage
   useEffect(() => {
     if (selectedWord?.id === word.id && activeContent) {
-      if (selectedSticker !== sticker || selectedHighlight !== highlight) {
+      if (
+        selectedSticker !== sticker ||
+        selectedSticker2 !== sticker2 ||
+        selectedHighlight !== highlight
+      ) {
         updateUserWordAssociation(
           word.id,
           selectedSticker,
           selectedHighlight,
-          userLearningLanguage
+          userLearningLanguage,
+          selectedSticker2
         );
       }
     }
@@ -195,8 +206,10 @@ const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, is
     selectedWord,
     activeContent,
     selectedSticker,
+    selectedSticker2,
     selectedHighlight,
     sticker,
+    sticker2,
     highlight,
     word.id,
     userLearningLanguage,
@@ -257,7 +270,7 @@ const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, is
         <div
           className="absolute pointer-events-none z-10 -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/50 text-[10px] font-extrabold uppercase tracking-wider text-amber-200 whitespace-nowrap shadow-sm"
           style={{
-            top: `calc(50% + ${position.centerY + (dimensions.height || 52) / 2 + 18}px)`,
+            top: `calc(50% + ${position.centerY - (dimensions.height || 52) / 2 - 18}px)`,
             left: `calc(50% + ${position.centerX}px)`,
           }}
         >
@@ -358,14 +371,27 @@ const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, is
 
       {sticker && (
         <div
-          className="absolute pointer-events-none z-30 -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]"
+          className="absolute pointer-events-none z-30 -translate-x-1/2 -translate-y-1/2 leading-none drop-shadow-[0_3px_8px_rgba(0,0,0,0.55)]"
           style={{
-            top: `calc(50% + ${position.centerY - (dimensions.height || 52) / 2 + 4}px)`,
-            left: `calc(50% + ${position.centerX - (dimensions.width || 140) / 2 + 8}px)`,
-            fontSize: '1.65rem',
+            top: `calc(50% + ${position.centerY}px)`,
+            left: `calc(50% + ${position.centerX - (dimensions.width || 140) / 2 - 2}px)`,
+            fontSize: '2.1rem',
           }}
         >
           {sticker}
+        </div>
+      )}
+
+      {sticker2 && (
+        <div
+          className="absolute pointer-events-none z-30 -translate-x-1/2 -translate-y-1/2 leading-none drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]"
+          style={{
+            top: `calc(50% + ${position.centerY - (dimensions.height || 52) / 2 + 2}px)`,
+            left: `calc(50% + ${position.centerX - (dimensions.width || 140) / 2 + 14}px)`,
+            fontSize: '1.35rem',
+          }}
+        >
+          {sticker2}
         </div>
       )}
     </>

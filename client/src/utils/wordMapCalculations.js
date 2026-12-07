@@ -19,21 +19,25 @@ export function calculateWordPositions(wordList, wordRefs, mapRef, layoutMode = 
   let nodes;
 
   if (layoutMode === 'trail') {
-    // Serpentine swaying trail: starts in the lower-center viewport and climbs UPWARD
-    // so semantically chained words ascend along the path with room for milestone markers.
+    // Serpentine swaying trail: starts in the upper-center viewport and winds downward
+    // swaying smoothly left and right with breathing room for flag milestone markers.
     const stepY = 82;
+    const milestoneExtraGap = 36;
     const swayAmplitude = 240;
-    const startY = Math.min(260, Math.max(90, (wordList.length - 1) * 24));
+    const startY = -Math.min(260, Math.max(90, (wordList.length - 1) * 24));
 
+    let currentY = startY;
     nodes = wordList.map((_, index) => {
       if (index === 0) {
         return { x: 0, y: startY };
       }
+      const isMilestone = (index + 1) % 10 === 0;
+      currentY += stepY + (isMilestone ? milestoneExtraGap : 0);
       const waveX = Math.sin(index * 0.62) * swayAmplitude;
       const zigX = (index % 2 === 0 ? -1 : 1) * 44;
       return {
         x: waveX + zigX,
-        y: startY - index * stepY,
+        y: currentY,
       };
     });
   } else {
@@ -52,9 +56,9 @@ export function calculateWordPositions(wordList, wordRefs, mapRef, layoutMode = 
     });
   }
 
-  // Fast AABB collision relaxation so pills pack snugly with zero overlap
-  const padX = layoutMode === 'trail' ? 18 : 14;
-  const padY = layoutMode === 'trail' ? 14 : 11;
+  // Fast AABB collision relaxation with extra horizontal clearance for left-border main emoji stickers
+  const padX = layoutMode === 'trail' ? 38 : 34;
+  const padY = layoutMode === 'trail' ? 16 : 13;
   const maxIter = layoutMode === 'trail' ? 32 : 52;
 
   for (let iter = 0; iter < maxIter; iter++) {
@@ -182,7 +186,7 @@ export function computePanForSelectedWord(
 
   if (bottomSheet) {
     const headerH = 64;
-    const peekTop = vh * 0.66;
+    const peekTop = vh * 0.56;
     const availCenterY = (headerH + peekTop) / 2;
     return {
       x: Math.round(-pos.centerX * zoomLevel),
@@ -200,8 +204,14 @@ export function computePanForSelectedWord(
   const screenX = vw / 2 + panOffset.x + pos.centerX * zoomLevel;
   const screenY = vh / 2 + panOffset.y + pos.centerY * zoomLevel;
 
+  const isTabletOrTouch =
+    vw <= 1366 ||
+    (typeof window !== 'undefined' &&
+      Boolean(window.matchMedia?.('(pointer: coarse)').matches));
+
   const needsPan =
     centerAlways ||
+    isTabletOrTouch ||
     screenX < safeLeft ||
     screenX > safeRight ||
     screenY < safeTop ||

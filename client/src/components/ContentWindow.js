@@ -23,7 +23,10 @@ import {
   FaCompass,
   FaChevronUp,
   FaChevronDown,
+  FaChevronLeft,
+  FaChevronRight,
   FaTableList,
+  FaPlus,
 } from 'react-icons/fa6';
 import { RiEmojiStickerLine } from 'react-icons/ri';
 import { PiHighlighterDuotone } from 'react-icons/pi';
@@ -82,6 +85,8 @@ const ContentWindow = () => {
     setActiveContent,
     selectedSticker,
     setSelectedSticker,
+    selectedSticker2,
+    setSelectedSticker2,
     showEmojiPicker,
     setShowEmojiPicker,
     selectedHighlight,
@@ -110,11 +115,17 @@ const ContentWindow = () => {
   const [showPolyglot, setShowPolyglot] = useState(false);
   const [showConjugation, setShowConjugation] = useState(false);
   const [nativeEmojiInput, setNativeEmojiInput] = useState('');
+  const [activeStickerSlot, setActiveStickerSlot] = useState(1); // 1 = main, 2 = optional secondary
+  const [showVisualEmojiGrid, setShowVisualEmojiGrid] = useState(false);
   const [wrongAttempts, setWrongAttempts] = useState({});
   const [answeredCorrectly, setAnsweredCorrectly] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState(false);
   const [isBottomSheet, setIsBottomSheet] = useState(() => isBottomSheetViewport());
   const sheetTouchStartY = useRef(null);
+  const nativeEmojiInputRef = useRef(null);
+  const isTouchDevice =
+    typeof window !== 'undefined' &&
+    Boolean(window.matchMedia?.('(pointer: coarse)').matches);
 
   useEffect(() => {
     const onResize = () => setIsBottomSheet(isBottomSheetViewport());
@@ -126,8 +137,10 @@ const ContentWindow = () => {
     setWrongAttempts({});
     setAnsweredCorrectly(false);
     setShowEmojiPicker(false);
+    setShowVisualEmojiGrid(false);
     setShowConjugation(false);
     setNativeEmojiInput('');
+    setActiveStickerSlot(1);
     setMobileExpanded(false);
     if (interactionMode === 'quiz') {
       setShowHighlightPicker(false);
@@ -295,6 +308,25 @@ const ContentWindow = () => {
     addNotification,
     t,
   ]);
+
+  const stepListWord = useCallback(
+    (delta) => {
+      if (!selectedWord || !currentWordList?.length) return;
+      const currIdx = currentWordList.findIndex((w) => w.id === selectedWord.id);
+      if (delta < 0) {
+        if (currIdx > 0) {
+          setFocusWordId(currentWordList[currIdx - 1].id);
+        }
+        return;
+      }
+      if (currIdx !== -1 && currIdx + 1 < currentWordList.length) {
+        setFocusWordId(currentWordList[currIdx + 1].id);
+        return;
+      }
+      jumpToNextQuizWord();
+    },
+    [selectedWord, currentWordList, setFocusWordId, jumpToNextQuizWord]
+  );
 
   // Spaced repetition rating; in the "Due" constellation, hop straight to the next due star
   const handleReviewRating = useCallback(
@@ -473,19 +505,43 @@ const ContentWindow = () => {
       : null;
   const targetGenderColor = getNounGenderTextColor(nounGender, hasHighlight);
   const isVerb = selectedWord.partOfSpeech === 'verb';
+  const currentWordIndex = currentWordList?.length
+    ? currentWordList.findIndex((w) => w.id === selectedWord.id)
+    : -1;
   const isLastInQuizList =
     interactionMode === 'quiz' &&
     currentWordList?.length > 0 &&
     currentWordList[currentWordList.length - 1]?.id === selectedWord.id;
+
+  const applyStickerToSlot = (emoji, slot = activeStickerSlot) => {
+    if (slot === 2) {
+      setSelectedSticker2(emoji);
+    } else {
+      setSelectedSticker(emoji);
+    }
+  };
+
+  const openStickerSlot = (slot) => {
+    setActiveStickerSlot(slot);
+    setNativeEmojiInput('');
+    setShowEmojiPicker(true);
+    setShowVisualEmojiGrid(!isTouchDevice && !isBottomSheet);
+    // Synchronously focus the mounted input inside the tap gesture so mobile/tablet keyboards open immediately
+    if (nativeEmojiInputRef.current) {
+      nativeEmojiInputRef.current.focus();
+    }
+  };
 
   const handleNativeEmojiChange = (e) => {
     const val = e.target.value;
     setNativeEmojiInput(val);
     const found = extractFirstEmoji(val);
     if (found) {
-      setSelectedSticker(found);
+      applyStickerToSlot(found, activeStickerSlot);
       setNativeEmojiInput('');
       setShowEmojiPicker(false);
+      setShowVisualEmojiGrid(false);
+      nativeEmojiInputRef.current?.blur();
     }
   };
 
@@ -496,21 +552,23 @@ const ContentWindow = () => {
           {t('card.sticker')}
         </span>
         <div className="flex items-center gap-1.5">
-          {selectedSticker && (
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedSticker('');
-                setShowEmojiPicker(false);
-              }}
-              className="px-2 py-0.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-[11px] font-semibold text-rose-200 transition-colors"
-            >
-              {t('card.clear')}
-            </button>
-          )}
           <button
             type="button"
-            onClick={() => setShowEmojiPicker(false)}
+            onClick={() => setShowVisualEmojiGrid((v) => !v)}
+            className={`px-2 py-0.5 rounded-lg text-[11px] font-semibold transition-colors ${
+              showVisualEmojiGrid
+                ? 'bg-amber-400/25 text-amber-200 border border-amber-300/40'
+                : 'bg-white/10 hover:bg-white/20 text-slate-200'
+            }`}
+          >
+            {showVisualEmojiGrid ? t('card.hideGrid') : t('card.browseEmojis')}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setShowEmojiPicker(false);
+              setShowVisualEmojiGrid(false);
+            }}
             aria-label="Close emoji picker"
             className="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-colors"
           >
@@ -518,50 +576,113 @@ const ContentWindow = () => {
           </button>
         </div>
       </div>
-      {/* Native device emoji keyboard input for full OS emoji variety (ZWJ, skin tones, flags, newest Unicode) */}
-      <div className="px-3 py-2 border-b border-white/10 bg-white/[0.03] space-y-1">
-        <div className="flex items-center gap-2">
-          <input
-            type="text"
-            value={nativeEmojiInput}
-            onChange={handleNativeEmojiChange}
-            placeholder={t('card.nativeEmojiPlaceholder')}
-            aria-label={t('card.nativeEmojiPlaceholder')}
-            className="flex-1 px-2.5 py-1.5 rounded-xl bg-slate-950/70 border border-white/15 focus:border-amber-300/70 focus:outline-none text-base sm:text-xs text-white placeholder-slate-400"
-          />
-          {selectedSticker && (
-            <span className="text-xl leading-none px-1 select-none" aria-hidden="true">
-              {selectedSticker}
-            </span>
-          )}
+
+      {/* Dual-slot pill preview mirroring the exact Word Map layout */}
+      <div className="px-3 py-2.5 border-b border-white/10 bg-white/[0.03] space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => openStickerSlot(1)}
+              className={`relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold border transition-colors ${
+                activeStickerSlot === 1
+                  ? 'bg-amber-400/20 border-amber-300/60 text-amber-100'
+                  : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'
+              }`}
+            >
+              <span className="text-lg leading-none">{selectedSticker || '✦'}</span>
+              <span>{t('card.mainSticker')}</span>
+              {selectedSticker && (
+                <span
+                  role="button"
+                  tabIndex={0}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedSticker('');
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.stopPropagation();
+                      setSelectedSticker('');
+                    }
+                  }}
+                  className="ml-0.5 p-0.5 rounded-full hover:bg-rose-500/40 text-slate-300 hover:text-white"
+                  aria-label="Clear main sticker"
+                >
+                  <FaXmark className="text-[9px]" />
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => openStickerSlot(2)}
+              className={`relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold border transition-colors ${
+                activeStickerSlot === 2
+                  ? 'bg-amber-400/20 border-amber-300/60 text-amber-100'
+                  : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'
+              }`}
+            >
+              <span className="text-sm leading-none">{selectedSticker2 || '+'}</span>
+              <span>{t('card.secondSticker')}</span>
+              {selectedSticker2 && (
+                <span
+                  role="button"
+                  tabIndex={0}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedSticker2('');
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.stopPropagation();
+                      setSelectedSticker2('');
+                    }
+                  }}
+                  className="ml-0.5 p-0.5 rounded-full hover:bg-rose-500/40 text-slate-300 hover:text-white"
+                  aria-label="Clear secondary sticker"
+                >
+                  <FaXmark className="text-[9px]" />
+                </span>
+              )}
+            </button>
+          </div>
         </div>
+
         <p className="text-[10px] text-slate-400 leading-tight">
           {t('card.nativeEmojiHint')}
         </p>
       </div>
-      <EmojiPicker
-        onEmojiClick={(emojiData) => {
-          setSelectedSticker(emojiData.emoji);
-          setShowEmojiPicker(false);
-        }}
-        emojiStyle={EmojiStyle.NATIVE}
-        width="100%"
-        height={isBottomSheet ? 280 : 320}
-        theme="dark"
-        lazyLoadEmojis
-        autoFocusSearch={false}
-        previewConfig={{ showPreview: false }}
-      />
+
+      {showVisualEmojiGrid && (
+        <EmojiPicker
+          onEmojiClick={(emojiData) => {
+            applyStickerToSlot(emojiData.emoji, activeStickerSlot);
+            setShowEmojiPicker(false);
+            setShowVisualEmojiGrid(false);
+          }}
+          emojiStyle={EmojiStyle.NATIVE}
+          width="100%"
+          height={isBottomSheet ? 260 : 310}
+          theme="dark"
+          lazyLoadEmojis
+          autoFocusSearch={false}
+          previewConfig={{ showPreview: false }}
+        />
+      )}
     </div>
   );
 
   return (
     <>
-      {/* Bottom-sheet mode (phones & portrait tablets): floating Emoji Picker modal sheet */}
-      {isBottomSheet && showEmojiPicker && (
+      {/* Bottom-sheet mode (phones & portrait tablets): compact bar floats cleanly above card (never covered by keyboard); full grid uses modal */}
+      {isBottomSheet && showEmojiPicker && showVisualEmojiGrid && (
         <div
           className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-end justify-center p-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]"
-          onClick={() => setShowEmojiPicker(false)}
+          onClick={() => {
+            setShowEmojiPicker(false);
+            setShowVisualEmojiGrid(false);
+          }}
         >
           <div
             className="w-full max-w-md"
@@ -615,6 +736,13 @@ const ContentWindow = () => {
           </div>
         </div>
 
+        {/* Compact mobile/tablet sticker bar above the card when using native keyboard */}
+        {isBottomSheet && showEmojiPicker && !showVisualEmojiGrid && (
+          <div className="absolute bottom-[calc(100%+8px)] left-3 right-3 z-40">
+            {emojiPopoverContent}
+          </div>
+        )}
+
         {/* Side-card mode (desktop & landscape tablets): floating Emoji Picker popover to the LEFT of the card */}
         {!isBottomSheet && showEmojiPicker && (
           <div className="absolute right-[calc(100%+12px)] bottom-0 w-[21rem] z-40">
@@ -654,13 +782,13 @@ const ContentWindow = () => {
 
           <div
             className={`${
-              isBottomSheet ? 'px-4 pb-3.5 pt-1 space-y-3' : 'p-5 space-y-3.5'
+              isBottomSheet ? 'px-4 pb-2.5 pt-1 space-y-2.5' : 'p-5 pb-3.5 space-y-3'
             } overflow-y-auto touch-pan-y transition-all duration-300 ${
               isBottomSheet
                 ? isSheetExpanded
-                  ? 'max-h-[70dvh]'
-                  : 'max-h-[34dvh]'
-                : 'max-h-[82dvh]'
+                  ? 'max-h-[66dvh]'
+                  : 'max-h-[44dvh]'
+                : 'max-h-[76dvh]'
             }`}
           >
             {/* Header Row: Level/POS + Theme Tags + Mastered + Close */}
@@ -765,22 +893,30 @@ const ContentWindow = () => {
               <div className="flex items-start gap-2.5">
                 {/* Vertically Stacked Memory Tools Dock attached cleanly to the left edge */}
                 <div
-                  className={`flex flex-col shrink-0 rounded-r-xl border border-l-0 border-white/15 shadow-md ${
+                  className={`relative flex flex-col shrink-0 rounded-r-xl border border-l-0 border-white/15 shadow-md ${
                     isBottomSheet ? '-ml-4' : '-ml-5'
                   }`}
                 >
+                  {/* Always-mounted native emoji keyboard input right over the dock for 1-tap synchronous focus without iOS scroll/zoom */}
+                  <input
+                    ref={nativeEmojiInputRef}
+                    type="text"
+                    value={nativeEmojiInput}
+                    onChange={handleNativeEmojiChange}
+                    aria-label={t('card.nativeEmojiPlaceholder')}
+                    tabIndex={-1}
+                    className="opacity-0 absolute inset-0 w-full h-full pointer-events-none text-base"
+                  />
                   <div className="relative">
                     <button
                       type="button"
-                      onClick={() => {
-                        setShowEmojiPicker((v) => !v);
-                      }}
-                      title={selectedSticker ? `${t('card.sticker')} (change)` : `Add ${t('card.sticker').toLowerCase()}`}
+                      onClick={() => openStickerSlot(1)}
+                      title={selectedSticker ? `${t('card.mainSticker')} (change)` : `Add ${t('card.sticker').toLowerCase()}`}
                       aria-label={t('card.sticker')}
-                      className={`w-10 h-9 rounded-tr-xl flex items-center justify-center transition-all ${
+                      className={`w-11 h-10 rounded-tr-xl flex items-center justify-center transition-all ${
                         selectedSticker
-                          ? 'bg-white/10 hover:bg-white/20 text-[1.45em] leading-none'
-                          : showEmojiPicker
+                          ? 'bg-white/10 hover:bg-white/20 text-[1.65em] leading-none'
+                          : showEmojiPicker && activeStickerSlot === 1
                           ? 'bg-amber-400/20 text-amber-200'
                           : 'bg-white/5 hover:bg-white/15 text-slate-300 hover:text-amber-200'
                       }`}
@@ -789,18 +925,24 @@ const ContentWindow = () => {
                         <RiEmojiStickerLine className="w-[1.5em] h-[1.5em] sticker-idle-wiggle" />
                       )}
                     </button>
-                    {selectedSticker && (
+
+                    {/* Optional 2nd sticker slot perched top-right (mirrors map pill corner sticker) */}
+                    {(selectedSticker || selectedSticker2) && (
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setSelectedSticker('');
+                          openStickerSlot(2);
                         }}
-                        title="Remove sticker"
-                        aria-label="Remove sticker"
-                        className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-slate-900 border border-white/30 text-slate-300 hover:text-white hover:bg-rose-500 flex items-center justify-center transition-colors z-10"
+                        title={t('card.secondSticker')}
+                        aria-label={t('card.secondSticker')}
+                        className={`absolute -top-2 -right-2 min-w-[1.25rem] h-5 px-0.5 rounded-full border flex items-center justify-center transition-colors z-10 shadow ${
+                          selectedSticker2
+                            ? 'bg-slate-900/95 border-amber-300/60 text-xs leading-none'
+                            : 'bg-slate-900/95 border-white/30 text-slate-300 hover:text-amber-200 hover:border-amber-300/60'
+                        }`}
                       >
-                        <FaXmark className="text-[9px]" />
+                        {selectedSticker2 || <FaPlus className="text-[8px]" />}
                       </button>
                     )}
                   </div>
@@ -813,7 +955,7 @@ const ContentWindow = () => {
                     }}
                     title={t('card.highlight')}
                     aria-label={t('card.highlight')}
-                    className={`w-10 h-8 rounded-br-xl border-t border-white/15 bg-white/10 hover:bg-white/20 flex items-center justify-center transition-all ${
+                    className={`w-11 h-8 rounded-br-xl border-t border-white/15 bg-white/10 hover:bg-white/20 flex items-center justify-center transition-all ${
                       showHighlightPicker
                         ? 'ring-2 ring-inset ring-white'
                         : ''
@@ -848,19 +990,7 @@ const ContentWindow = () => {
                     </span>
                   </h3>
 
-                  {isVerb && (interactionMode === 'explore' || answeredCorrectly) && (
-                  <button
-                    type="button"
-                    onClick={() => setShowConjugation(true)}
-                    title={t('conjugation.title')}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-300/35 transition-colors"
-                  >
-                    <FaTableList className="text-[10px]" />
-                    <span>{t('conjugation.button')}</span>
-                  </button>
-                )}
-
-                {interactionMode === 'explore' && (
+                  {interactionMode === 'explore' && (
                     <p className="mt-1 text-base sm:text-lg font-semibold text-indigo-100 leading-snug break-words">
                       {sourceText}
                       {selectedWord.translations.source.alternateTranslations?.length > 0 && (
@@ -918,15 +1048,11 @@ const ContentWindow = () => {
                 </div>
               )}
 
-              {/* Contextual Example Sentence (visible on side-card or when bottom sheet is expanded) */}
+              {/* Contextual Example Sentence: quote style, always visible in both short & full views */}
               {targetExample && (
-                <div
-                  className={`${
-                    isSheetExpanded ? 'block' : 'hidden'
-                  } px-3.5 py-2.5 rounded-2xl bg-white/5 border border-white/10 space-y-1`}
-                >
+                <blockquote className="pl-3 pr-1 py-0 border-l-2 border-amber-300/55 space-y-0.5">
                   <div className="flex items-start justify-between gap-2">
-                    <p className="text-xs sm:text-[13px] font-medium text-slate-100 leading-snug">
+                    <p className="text-xs sm:text-[13px] italic font-medium text-slate-100 leading-snug">
                       “{targetExample}”
                     </p>
                     <button
@@ -935,7 +1061,7 @@ const ContentWindow = () => {
                         playPronunciation(targetExample, userLearningLanguage, 0.94)
                       }
                       title="Listen to example sentence (Shift+Space)"
-                      className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-indigo-200 hover:text-white transition-colors shrink-0"
+                      className="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-indigo-200 hover:text-white transition-colors shrink-0"
                     >
                       <FaVolumeHigh className="text-[10px]" />
                     </button>
@@ -945,7 +1071,7 @@ const ContentWindow = () => {
                       {sourceExample}
                     </p>
                   )}
-                </div>
+                </blockquote>
               )}
             </div>
           )}
@@ -1148,6 +1274,38 @@ const ContentWindow = () => {
           </div>
         )}
           </div>
+
+          {/* Always-visible Prev / Next list navigation bar (short & expanded views) */}
+          {currentWordList?.length > 1 && (
+            <div className="flex items-center justify-between gap-2 px-4 py-2 border-t border-white/10 bg-white/[0.03]">
+              <button
+                type="button"
+                disabled={currentWordIndex <= 0}
+                onClick={() => stepListWord(-1)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-35 disabled:cursor-not-allowed text-xs font-bold text-white transition-colors"
+              >
+                <FaChevronLeft className="text-[10px]" />
+                <span>{t('card.prevWord')}</span>
+              </button>
+              <span className="font-mono text-[11px] font-semibold text-slate-400">
+                {currentWordIndex >= 0
+                  ? `${currentWordIndex + 1} / ${currentWordList.length}`
+                  : ''}
+              </span>
+              <button
+                type="button"
+                onClick={() => stepListWord(1)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#8a5663] hover:bg-[#a0677a] text-xs font-bold text-white transition-colors"
+              >
+                <span>
+                  {currentWordIndex === currentWordList.length - 1
+                    ? t('card.nextListButton')
+                    : t('card.nextWord')}
+                </span>
+                <FaChevronRight className="text-[10px]" />
+              </button>
+            </div>
+          )}
         </div>
       </aside>
 

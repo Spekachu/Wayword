@@ -85,7 +85,7 @@ const Home = () => {
       .filter((w) => {
         const a = userWordAssociations[w.word_id];
         if (!a) return false;
-        const hasSticker = !!a.emoji;
+        const hasSticker = Boolean(a.emoji || a.emoji2);
         const hasColor = a.highlightColor && a.highlightColor !== '#ffffff';
         const mastered = a.masteredLanguages?.includes(userLearningLanguage);
         return hasSticker || hasColor || mastered;
@@ -464,7 +464,12 @@ const Home = () => {
                         : undefined
                     }
                   >
-                    {a.emoji && <span>{a.emoji}</span>}
+                    {(a.emoji || a.emoji2) && (
+                      <span className="inline-flex items-center gap-0.5">
+                        {a.emoji && <span className="text-base leading-none">{a.emoji}</span>}
+                        {a.emoji2 && <span className="text-xs leading-none opacity-90">{a.emoji2}</span>}
+                      </span>
+                    )}
                     <span
                       className="font-bold"
                       style={

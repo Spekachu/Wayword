@@ -58,6 +58,7 @@ const WordMap = () => {
     activeContent,
     setActiveContent,
     setSelectedSticker,
+    setSelectedSticker2,
     setSelectedHighlight,
     setPinPosition,
     setShowEmojiPicker,
@@ -373,6 +374,7 @@ const WordMap = () => {
 
       const assoc = userWordAssociations[targetWord.id];
       const sticker = assoc?.emoji || '';
+      const sticker2 = assoc?.emoji2 || '';
       const highlight = assoc?.highlightColor || '#ffffff';
       const wordHasHighlight = Boolean(highlight && highlight !== '#ffffff');
       if (interactionMode === 'explore') {
@@ -385,11 +387,13 @@ const WordMap = () => {
           targetWord.id,
           sticker,
           highlight,
-          userLearningLanguage
+          userLearningLanguage,
+          sticker2
         );
       }
 
       setSelectedSticker(sticker);
+      setSelectedSticker2(sticker2);
       setSelectedHighlight(highlight);
       setSelectedWord(targetWord);
       setActiveContent(true);
@@ -409,6 +413,7 @@ const WordMap = () => {
       setPinPosition,
       updateUserWordAssociation,
       setSelectedSticker,
+      setSelectedSticker2,
       setSelectedHighlight,
       setSelectedWord,
       setActiveContent,
@@ -538,11 +543,11 @@ const WordMap = () => {
         }
       }
 
-      // Fallback in Trail mode: ArrowUp/ArrowRight climbs forward, ArrowDown/ArrowLeft steps back
+      // Fallback in Trail mode: ArrowDown/ArrowRight advances, ArrowUp/ArrowLeft steps back
       if (bestIdx === -1 && layoutMode === 'trail') {
-        if ((e.key === 'ArrowUp' || e.key === 'ArrowRight') && currIdx + 1 < wordList.length) {
+        if ((e.key === 'ArrowDown' || e.key === 'ArrowRight') && currIdx + 1 < wordList.length) {
           bestIdx = currIdx + 1;
-        } else if ((e.key === 'ArrowDown' || e.key === 'ArrowLeft') && currIdx - 1 >= 0) {
+        } else if ((e.key === 'ArrowUp' || e.key === 'ArrowLeft') && currIdx - 1 >= 0) {
           bestIdx = currIdx - 1;
         }
       }
@@ -625,20 +630,20 @@ const WordMap = () => {
   const watermarkY = topMostY - (layoutMode === 'trail' ? 168 : 145);
 
   const frameConstellationStart = useCallback(() => {
-    if (layoutMode === 'trail' && positions[0]) {
-      const vh = window.innerHeight;
-      const startTargetY = vh * 0.66;
-      setPanOffset({
-        x: Math.round(-positions[0].centerX * zoomLevel),
-        y: Math.round(startTargetY - vh / 2 - positions[0].centerY * zoomLevel),
-      });
-    } else if (window.innerWidth < 640) {
+    if (window.innerWidth < 640) {
       const topEdgeY = watermarkY - 36;
       const panY = Math.max(
         0,
         Math.round(124 - window.innerHeight / 2 - topEdgeY * zoomLevel)
       );
       setPanOffset({ x: 0, y: panY });
+    } else if (layoutMode === 'trail' && positions[0]) {
+      const vh = window.innerHeight;
+      const startTargetY = Math.max(190, vh * 0.28);
+      setPanOffset({
+        x: Math.round(-positions[0].centerX * zoomLevel),
+        y: Math.round(startTargetY - vh / 2 - positions[0].centerY * zoomLevel),
+      });
     } else {
       recenterMap();
     }
@@ -701,7 +706,7 @@ const WordMap = () => {
                 transition:
                   isDragging || isGestureActive
                     ? 'none'
-                    : 'transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)',
+                    : 'transform 0.68s cubic-bezier(0.22, 1, 0.36, 1)',
               }}
             >
               {/* Mobile-only celestial star-chart watermark engraved above the top of the constellation */}

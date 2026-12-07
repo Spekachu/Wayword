@@ -28,6 +28,7 @@ export const WordProvider = ({ children }) => {
 
   const [selectedWord, setSelectedWord] = useState(null);
   const [selectedSticker, setSelectedSticker] = useState('');
+  const [selectedSticker2, setSelectedSticker2] = useState('');
   const [selectedHighlight, setSelectedHighlight] = useState('#ffffff');
   const [activeContent, setActiveContent] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
@@ -132,6 +133,8 @@ export const WordProvider = ({ children }) => {
         setActiveContent,
         selectedSticker,
         setSelectedSticker,
+        selectedSticker2,
+        setSelectedSticker2,
         isDragging,
         setIsDragging,
         partOfSpeech,

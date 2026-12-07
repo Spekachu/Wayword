@@ -45,7 +45,9 @@ export const buildSyncLink = (exportPayload, baseHref) => {
     const id = Number(idStr);
     if (!Number.isFinite(id)) continue;
 
-    const emoji = sanitizeSticker(assoc.emoji);
+    const emoji1 = sanitizeSticker(assoc.emoji);
+    const emoji2 = sanitizeSticker(assoc.emoji2);
+    const emoji = emoji2 ? `${emoji1}\t${emoji2}` : emoji1;
     const color = encodeColor(assoc.highlightColor);
     const langMask = encodeLangMask(assoc.languageCodes);
     const masteredMask = encodeLangMask(assoc.masteredLanguages);
@@ -159,8 +161,10 @@ export const decodeSyncCode = (rawInput) => {
         };
       }
     }
+    const [rawE1 = '', rawE2 = ''] = String(emoji || '').split('\t');
     userWordAssociations[String(id)] = {
-      emoji: sanitizeSticker(emoji),
+      emoji: sanitizeSticker(rawE1),
+      emoji2: sanitizeSticker(rawE2),
       highlightColor: decodeColor(color),
       languageCodes: decodeLangMask(langMask || 0),
       masteredLanguages: decodeLangMask(masteredMask || 0),
@@ -189,7 +193,7 @@ export const summarizeSyncPayload = (payload) => {
 
   for (const a of entries) {
     if (a?.masteredLanguages?.length) masteredCount += 1;
-    if (a?.emoji) stickerCount += 1;
+    if (a?.emoji || a?.emoji2) stickerCount += 1;
     if (a?.highlightColor && a.highlightColor !== '#ffffff') highlightCount += 1;
   }
 

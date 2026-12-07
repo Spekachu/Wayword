@@ -41,15 +41,17 @@ export const AuthProvider = ({ children }) => {
   };
 
   const updateUserWordAssociation = useCallback(
-    (wordId, emoji, highlightColor, languageCode) => {
+    (wordId, emoji, highlightColor, languageCode, emoji2) => {
       setUserWordAssociations((prev) => {
         const existing = prev[wordId] || {};
         const cleanEmoji = emoji !== undefined ? sanitizeSticker(emoji) : undefined;
+        const cleanEmoji2 = emoji2 !== undefined ? sanitizeSticker(emoji2) : undefined;
         const next = {
           ...prev,
           [wordId]: {
             ...existing,
             emoji: cleanEmoji ?? existing.emoji ?? '',
+            emoji2: cleanEmoji2 ?? existing.emoji2 ?? '',
             highlightColor: highlightColor ?? existing.highlightColor ?? '#ffffff',
             languageCodes: [
               ...new Set([...(existing.languageCodes || []), languageCode]),
@@ -229,9 +231,12 @@ export const AuthProvider = ({ children }) => {
         const incColor = inc.highlightColor && inc.highlightColor !== '#ffffff';
         const incEmoji = sanitizeSticker(inc.emoji);
         const curEmoji = sanitizeSticker(cur.emoji);
+        const incEmoji2 = sanitizeSticker(inc.emoji2);
+        const curEmoji2 = sanitizeSticker(cur.emoji2);
         next[wordId] = {
           ...cur,
           emoji: incEmoji || curEmoji || '',
+          emoji2: incEmoji2 || curEmoji2 || '',
           highlightColor: incColor ? inc.highlightColor : cur.highlightColor || '#ffffff',
           languageCodes: [
             ...new Set([...(cur.languageCodes || []), ...(inc.languageCodes || [])]),

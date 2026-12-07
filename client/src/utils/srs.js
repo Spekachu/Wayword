@@ -13,7 +13,7 @@ export const isWordMastered = (assoc, languageCode) =>
 /** A word is "marked" when the user intentionally kept it: color, sticker, or learned. */
 export const isWordMarked = (assoc, languageCode) => {
   if (!assoc) return false;
-  const hasSticker = Boolean(assoc.emoji);
+  const hasSticker = Boolean(assoc.emoji || assoc.emoji2);
   const hasColor = Boolean(assoc.highlightColor && assoc.highlightColor !== '#ffffff');
   return hasSticker || hasColor || isWordMastered(assoc, languageCode);
 };
