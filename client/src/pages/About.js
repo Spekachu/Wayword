@@ -18,8 +18,8 @@ import {
 const HIGHLIGHTS = [
   {
     icon: <FaRoute className="text-amber-300" />,
-    title: 'Spatial Constellations (Island & Path)',
-    body: 'Instead of scrolling flat flashcard tables, wander across clustered Island maps or swaying semantic Paths where related words sit near one another.',
+    title: 'Spatial Constellations (Path & Island)',
+    body: 'Instead of scrolling flat flashcard tables, wander along swaying semantic Paths with milestone flags or zoom out to a semantic bird’s-eye Island overview.',
   },
   {
     icon: <FaGlobe className="text-sky-300" />,
@@ -34,7 +34,7 @@ const HIGHLIGHTS = [
   {
     icon: <FaClock className="text-emerald-300" />,
     title: 'Quiz Mode & Spaced Repetition',
-    body: 'Test recall with 4-choice quizzes and built-in “Review Due Stars” scheduling (1d → 3d → 7d → 14d → 30d → 60d) that gently pulses due words.',
+    body: 'Adding a highlight or sticker queues a word for spaced review (1d → 3d → 7d → 14d → 30d → 60d). Quiz Mode advances your schedule, and marking a word Mastered graduates it out of the review queue.',
   },
   {
     icon: <FaVolumeHigh className="text-indigo-300" />,

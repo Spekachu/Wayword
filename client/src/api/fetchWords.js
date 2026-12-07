@@ -294,11 +294,8 @@ export const fetchWords = async (
   const start = (safePage - 1) * PAGE_SIZE;
   const sliced = full.slice(start, start + PAGE_SIZE);
 
-  if (layoutMode === 'trail') {
-    return orderBySemanticChain(sliced);
-  }
-
-  return sliced;
+  // Order by semantic relatedness in both Path and Bird's-Eye Island layouts
+  return orderBySemanticChain(sliced);
 };
 
 const POS_CYCLE = ['verb', 'noun', 'adjective', 'phrase'];

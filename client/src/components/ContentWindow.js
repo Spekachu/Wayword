@@ -369,13 +369,12 @@ const ContentWindow = () => {
     if (!activeContent || !selectedWord) return;
 
     const onKeyDown = (e) => {
-      const tag = document.activeElement?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-
       if (e.key === 'Escape') {
         e.preventDefault();
         if (showEmojiPicker) {
           setShowEmojiPicker(false);
+          setShowVisualEmojiGrid(false);
+          nativeEmojiInputRef.current?.blur();
         } else if (showHighlightPicker) {
           setShowHighlightPicker(false);
         } else {
@@ -383,6 +382,9 @@ const ContentWindow = () => {
         }
         return;
       }
+
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
       if (e.code === 'Space' && tag !== 'BUTTON') {
         e.preventDefault();
@@ -834,7 +836,7 @@ const ContentWindow = () => {
                   </button>
                 )}
 
-                {interactionMode === 'explore' && (
+                {(interactionMode === 'explore' || answeredCorrectly) && (
                   <button
                     type="button"
                     onClick={() => toggleMasteredWord(selectedWord.id, userLearningLanguage)}
@@ -849,7 +851,7 @@ const ContentWindow = () => {
                   </button>
                 )}
 
-                {srs && !isDue && nextReviewLabel && (
+                {!isMastered && srs && !isDue && nextReviewLabel && (
                   <span
                     title={t('saved.nextReviewTitle')}
                     className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/5 text-slate-300 border border-white/10"

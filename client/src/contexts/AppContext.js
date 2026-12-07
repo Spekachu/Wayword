@@ -44,7 +44,7 @@ export const WordProvider = ({ children }) => {
   const [selectedTheme, setSelectedTheme] = useState(savedPrefs.selectedTheme || 'kitchen');
   const [themeTier, setThemeTier] = useState(savedPrefs.themeTier || 'all'); // 'all' | 'starter' | 'mid' | 'advanced'
   const [markedFilter, setMarkedFilter] = useState(savedPrefs.markedFilter || 'all'); // 'all' | 'due' | 'mastered'
-  const [layoutMode, setLayoutMode] = useState(savedPrefs.layoutMode || 'island'); // 'island' | 'trail'
+  const [layoutMode, setLayoutMode] = useState(savedPrefs.layoutMode || 'trail'); // 'trail' | 'island'
 
   const [partOfSpeech, set_partOfSpeech] = useState(savedPrefs.partOfSpeech || 'noun');
   const [cefrLevel, set_cefrLevel] = useState(savedPrefs.cefrLevel || 'a2');

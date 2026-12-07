@@ -377,11 +377,7 @@ const WordMap = () => {
       const sticker2 = assoc?.emoji2 || '';
       const highlight = assoc?.highlightColor || '#ffffff';
       const wordHasHighlight = Boolean(highlight && highlight !== '#ffffff');
-      if (interactionMode === 'explore') {
-        setShowHighlightPicker((prev) => prev || !wordHasHighlight);
-      } else {
-        setShowHighlightPicker(false);
-      }
+      setShowHighlightPicker(interactionMode === 'explore' && !wordHasHighlight);
       if (!assoc?.languageCodes?.includes(userLearningLanguage)) {
         updateUserWordAssociation(
           targetWord.id,
@@ -617,7 +613,7 @@ const WordMap = () => {
     let minY = Infinity;
     positions.forEach((p) => {
       if (!p) return;
-      maxX = Math.max(maxX, Math.abs(p.centerX) + 260);
+      maxX = Math.max(maxX, Math.abs(p.centerX) + 380);
       maxY = Math.max(maxY, Math.abs(p.centerY) + 320);
       if (p.centerY < minY) minY = p.centerY;
     });
@@ -660,8 +656,10 @@ const WordMap = () => {
     }
     prevPositionsRef.current = positions;
     needsInitialFrameRef.current = false;
-    frameConstellationStart();
-  }, [positions, frameConstellationStart]);
+    if (!activeContent) {
+      frameConstellationStart();
+    }
+  }, [positions, activeContent, frameConstellationStart]);
 
   if (error) {
     return (
@@ -880,20 +878,8 @@ const WordMap = () => {
           </button>
         </div>
 
-        {/* Constellation Shape Toggle: Island vs Trail Path */}
+        {/* Constellation Shape Toggle: Path (primary) vs Semantic Bird's-Eye Island */}
         <div className="flex items-center bg-gradient-to-r from-[#4b2534]/95 via-[#6e3f4d]/90 to-[#3d1f2d]/95 backdrop-blur-xl border border-[#d49aa8]/45 rounded-2xl p-1 text-xs font-semibold shadow-xl shadow-black/45">
-          <button
-            type="button"
-            onClick={() => setLayoutMode('island')}
-            title="Clustered Island constellation"
-            className={`px-2.5 py-1.5 rounded-xl transition-colors ${
-              layoutMode === 'island'
-                ? 'bg-white text-slate-950 font-bold shadow-sm'
-                : 'text-rose-100/85 hover:text-white'
-            }`}
-          >
-            ✦ {t('menu.island')}
-          </button>
           <button
             type="button"
             onClick={() => setLayoutMode('trail')}
@@ -906,6 +892,18 @@ const WordMap = () => {
           >
             <FaRoute className="text-[11px]" />
             {t('menu.trail')}
+          </button>
+          <button
+            type="button"
+            onClick={() => setLayoutMode('island')}
+            title="Bird's-eye semantic overview"
+            className={`px-2.5 py-1.5 rounded-xl transition-colors ${
+              layoutMode === 'island'
+                ? 'bg-white text-slate-950 font-bold shadow-sm'
+                : 'text-rose-100/85 hover:text-white'
+            }`}
+          >
+            ✦ {t('menu.island')}
           </button>
         </div>
 

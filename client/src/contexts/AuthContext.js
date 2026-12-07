@@ -46,17 +46,30 @@ export const AuthProvider = ({ children }) => {
         const existing = prev[wordId] || {};
         const cleanEmoji = emoji !== undefined ? sanitizeSticker(emoji) : undefined;
         const cleanEmoji2 = emoji2 !== undefined ? sanitizeSticker(emoji2) : undefined;
+        const nextEmoji = cleanEmoji ?? existing.emoji ?? '';
+        const nextEmoji2 = cleanEmoji2 ?? existing.emoji2 ?? '';
+        const nextColor = highlightColor ?? existing.highlightColor ?? '#ffffff';
+        const hasMnemonic = Boolean(
+          nextEmoji || nextEmoji2 || (nextColor && nextColor !== '#ffffff')
+        );
+        const isMastered = (existing.masteredLanguages || []).includes(languageCode);
+        const nextSrsMap = { ...(existing.srs || {}) };
+        if (hasMnemonic && !isMastered && languageCode && !nextSrsMap[languageCode]) {
+          // Assigning a mnemonic queues the word for spaced-repetition review
+          nextSrsMap[languageCode] = computeNextSrs(null, 'good');
+        }
         const next = {
           ...prev,
           [wordId]: {
             ...existing,
-            emoji: cleanEmoji ?? existing.emoji ?? '',
-            emoji2: cleanEmoji2 ?? existing.emoji2 ?? '',
-            highlightColor: highlightColor ?? existing.highlightColor ?? '#ffffff',
+            emoji: nextEmoji,
+            emoji2: nextEmoji2,
+            highlightColor: nextColor,
             languageCodes: [
               ...new Set([...(existing.languageCodes || []), languageCode]),
             ],
             masteredLanguages: existing.masteredLanguages || [],
+            ...(Object.keys(nextSrsMap).length ? { srs: nextSrsMap } : {}),
           },
         };
         persistAssociations(next);
@@ -70,6 +83,7 @@ export const AuthProvider = ({ children }) => {
     setUserWordAssociations((prev) => {
       const existing = prev[wordId] || {
         emoji: '',
+        emoji2: '',
         highlightColor: '#ffffff',
         languageCodes: [languageCode],
         masteredLanguages: [],
@@ -83,13 +97,18 @@ export const AuthProvider = ({ children }) => {
       const nextSrsMap = { ...(existing.srs || {}) };
       if (shouldAdd) {
         currentMastered.add(languageCode);
-        // First time learned → schedule its first review tomorrow
-        if (!nextSrsMap[languageCode]) {
-          nextSrsMap[languageCode] = computeNextSrs(null, 'good');
-        }
+        // Marking Mastered graduates the word OUT of the spaced-repetition review queue
+        delete nextSrsMap[languageCode];
       } else {
         currentMastered.delete(languageCode);
-        delete nextSrsMap[languageCode];
+        const hasMnemonic = Boolean(
+          existing.emoji ||
+            existing.emoji2 ||
+            (existing.highlightColor && existing.highlightColor !== '#ffffff')
+        );
+        if (hasMnemonic && !nextSrsMap[languageCode]) {
+          nextSrsMap[languageCode] = computeNextSrs(null, 'good');
+        }
       }
 
       const next = {
@@ -110,19 +129,23 @@ export const AuthProvider = ({ children }) => {
 
   /**
    * Spaced repetition rating for a word: 'again' | 'good' | 'easy'.
-   * Good/Easy also mark the word learned; Again resets its interval.
+   * Advances or resets the review schedule without marking the word mastered;
+   * users explicitly mark a word Mastered to graduate it out of the review queue.
    */
   const recordReviewResult = useCallback((wordId, languageCode, rating) => {
     if (!wordId || !languageCode) return;
     setUserWordAssociations((prev) => {
       const existing = prev[wordId] || {
         emoji: '',
+        emoji2: '',
         highlightColor: '#ffffff',
         languageCodes: [languageCode],
         masteredLanguages: [],
       };
-      const mastered = new Set(existing.masteredLanguages || []);
-      if (rating !== 'again') mastered.add(languageCode);
+      // Already mastered words stay graduated out of the review queue
+      if ((existing.masteredLanguages || []).includes(languageCode)) {
+        return prev;
+      }
       const prevSrs = existing.srs?.[languageCode] || null;
 
       const next = {
@@ -132,7 +155,7 @@ export const AuthProvider = ({ children }) => {
           languageCodes: [
             ...new Set([...(existing.languageCodes || []), languageCode]),
           ],
-          masteredLanguages: [...mastered],
+          masteredLanguages: existing.masteredLanguages || [],
           srs: {
             ...(existing.srs || {}),
             [languageCode]: computeNextSrs(prevSrs, rating),

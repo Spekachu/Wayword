@@ -357,7 +357,7 @@ const Home = () => {
                   </div>
                   <p className="text-sm font-bold text-white">{t(`themes.${th.id}`)}</p>
                   <p className="text-[11px] text-slate-400">
-                    {explored} / {ids.length} words
+                    {explored} / {ids.length} {t('sync.wordsLabel').toLowerCase()}
                   </p>
                   <div className="h-1 w-full rounded-full bg-white/10 overflow-hidden">
                     <div
@@ -413,7 +413,7 @@ const Home = () => {
                           <FaArrowRight className="text-[10px] text-slate-400 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
                         </div>
                         <p className="text-[11px] text-slate-400 mt-1">
-                          {explored} / {ids.length} words
+                          {explored} / {ids.length} {t('sync.wordsLabel').toLowerCase()}
                         </p>
                         <div className="mt-2 h-1 w-full rounded-full bg-white/10 overflow-hidden">
                           <div

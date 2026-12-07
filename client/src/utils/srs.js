@@ -19,6 +19,7 @@ export const isWordMarked = (assoc, languageCode) => {
 };
 
 export const isWordDueForReview = (assoc, languageCode, now = Date.now()) => {
+  if (isWordMastered(assoc, languageCode)) return false;
   const srs = getSrs(assoc, languageCode);
   return Boolean(srs && srs.nextReviewAt && srs.nextReviewAt <= now);
 };

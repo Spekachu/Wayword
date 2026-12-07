@@ -37,17 +37,29 @@ export function calculateWordPositions(wordList, wordRefs, mapRef, layoutMode = 
       };
     });
   } else {
-    // Classic tight elliptical golden-angle island
-    const goldenAngle = Math.PI * (3 - Math.sqrt(5)); // ~2.39996 rad
+    // Semantic bird's-eye archipelago: compact serpentine rows of semantically chained words
+    // (middle ground between Path's clear semantic flow and Island's compact bird's-eye overview)
+    const count = wordList.length;
+    const cols = Math.max(3, Math.min(6, Math.round(Math.sqrt(count * 1.15))));
+    const rows = Math.ceil(count / cols);
+    const colSpacing = 228;
+    const rowSpacing = 88;
+
     nodes = wordList.map((_, index) => {
-      if (index === 0) {
-        return { x: 0, y: 0 };
-      }
-      const radiusStep = Math.sqrt(index);
-      const angle = index * goldenAngle;
+      const row = Math.floor(index / cols);
+      const rawCol = index % cols;
+      // Serpentine direction so the end of one row flows smoothly into the start of the next
+      const col = row % 2 === 0 ? rawCol : cols - 1 - rawCol;
+      const itemsInRow = row === rows - 1 ? count - row * cols : cols;
+      const rowOffset = row === rows - 1 && row % 2 === 0 ? (cols - itemsInRow) / 2 : 0;
+      const centeredCol = col + rowOffset - (cols - 1) / 2;
+      const centeredRow = row - (rows - 1) / 2;
+      const waveY = Math.sin(col * 1.15 + row * 0.9) * 14;
+      const waveX = (row % 2 === 0 ? -1 : 1) * 16;
+
       return {
-        x: Math.cos(angle) * radiusStep * 104,
-        y: Math.sin(angle) * radiusStep * 66,
+        x: centeredCol * colSpacing + waveX,
+        y: centeredRow * rowSpacing + waveY,
       };
     });
   }
@@ -111,28 +123,34 @@ export function calculateWordPositions(wordList, wordRefs, mapRef, layoutMode = 
       edges.push([i, i + 1]);
     }
   } else {
-    // Subtle constellation mesh (connect each node to its 2 closest neighbors)
+    // Semantic bird's-eye constellation mesh: link sequential semantic neighbors + 1 nearby neighbor
     const edgeSet = new Set();
+    for (let i = 0; i < newPositions.length - 1; i++) {
+      const key = `${i}-${i + 1}`;
+      edgeSet.add(key);
+      edges.push([i, i + 1]);
+    }
     for (let i = 0; i < newPositions.length; i++) {
-      const dists = [];
+      let bestJ = -1;
+      let bestD = 320;
       for (let j = 0; j < newPositions.length; j++) {
-        if (i === j) continue;
+        if (Math.abs(i - j) <= 1) continue;
         const d = Math.hypot(
           newPositions[i].centerX - newPositions[j].centerX,
           newPositions[i].centerY - newPositions[j].centerY
         );
-        if (d < 440) dists.push({ j, d });
+        if (d < bestD) {
+          bestD = d;
+          bestJ = j;
+        }
       }
-      dists
-        .sort((a, b) => a.d - b.d)
-        .slice(0, 2)
-        .forEach(({ j }) => {
-          const key = i < j ? `${i}-${j}` : `${j}-${i}`;
-          if (!edgeSet.has(key)) {
-            edgeSet.add(key);
-            edges.push([i, j]);
-          }
-        });
+      if (bestJ !== -1) {
+        const key = i < bestJ ? `${i}-${bestJ}` : `${bestJ}-${i}`;
+        if (!edgeSet.has(key)) {
+          edgeSet.add(key);
+          edges.push([i, bestJ]);
+        }
+      }
     }
   }
 
@@ -190,39 +208,60 @@ export function computePanForSelectedWord(
     };
   }
 
-  // Side-card mode: popup occupies ~432px + 20px right margin on the right edge
+  // Side-card mode (landscape tablets & desktop):
+  // Keep the map steady if the word is already comfortably inside the open area left of the card.
+  // If it's close to or past a boundary, nudge it gently back inside a comfortable margin
+  // rather than yanking the entire canvas to dead-center.
   const cardFootprint = 452;
-  const safeLeft = 80;
-  const safeRight = Math.max(200, vw - cardFootprint - 32);
-  const safeTop = vw >= 1024 ? 128 : 88;
-  const safeBottom = vh - 96;
+  const availLeft = 72;
+  const availRight = Math.max(220, vw - cardFootprint - 36);
+  const availTop = vw >= 1024 ? 128 : 88;
+  const availBottom = vh - 92;
+
+  const availW = Math.max(120, availRight - availLeft);
+  const availH = Math.max(120, availBottom - availTop);
 
   const screenX = vw / 2 + panOffset.x + pos.centerX * zoomLevel;
   const screenY = vh / 2 + panOffset.y + pos.centerY * zoomLevel;
 
-  const isTabletOrTouch =
-    vw <= 1366 ||
-    (typeof window !== 'undefined' &&
-      Boolean(window.matchMedia?.('(pointer: coarse)').matches));
+  const outOfBounds =
+    screenX < availLeft ||
+    screenX > availRight ||
+    screenY < availTop ||
+    screenY > availBottom;
 
-  const needsPan =
-    centerAlways ||
-    isTabletOrTouch ||
-    screenX < safeLeft ||
-    screenX > safeRight ||
-    screenY < safeTop ||
-    screenY > safeBottom;
-
-  if (!needsPan) {
+  if (!outOfBounds && !centerAlways) {
     return panOffset;
   }
 
-  const availCenterX = Math.max(130, (vw - cardFootprint) / 2);
-  const availCenterY = (safeTop + vh - 64) / 2;
+  // Target an inner comfort box so boundary taps glide gently inward instead of snapping across the screen
+  const comfortX = Math.min(130, availW * 0.28);
+  const comfortY = Math.min(100, availH * 0.25);
+  const minTargetX = availLeft + comfortX;
+  const maxTargetX = availRight - comfortX;
+  const minTargetY = availTop + comfortY;
+  const maxTargetY = availBottom - comfortY;
+
+  const availCenterX = (availLeft + availRight) / 2;
+  const availCenterY = (availTop + availBottom) / 2;
+
+  let targetScreenX = screenX;
+  let targetScreenY = screenY;
+
+  if (centerAlways && outOfBounds) {
+    targetScreenX = availCenterX;
+    targetScreenY = availCenterY;
+  } else {
+    if (screenX < availLeft) targetScreenX = Math.min(availCenterX, minTargetX);
+    else if (screenX > availRight) targetScreenX = Math.max(availCenterX, maxTargetX);
+
+    if (screenY < availTop) targetScreenY = Math.min(availCenterY, minTargetY);
+    else if (screenY > availBottom) targetScreenY = Math.max(availCenterY, maxTargetY);
+  }
 
   return {
-    x: Math.round(-pos.centerX * zoomLevel + (availCenterX - vw / 2)),
-    y: Math.round(-pos.centerY * zoomLevel + (availCenterY - vh / 2)),
+    x: Math.round(panOffset.x + (targetScreenX - screenX)),
+    y: Math.round(panOffset.y + (targetScreenY - screenY)),
   };
 }
 

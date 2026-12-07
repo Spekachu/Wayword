@@ -129,11 +129,7 @@ const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, is
     }
 
     const wordHasHighlight = Boolean(highlight && highlight !== '#ffffff');
-    if (interactionMode === 'explore') {
-      setShowHighlightPicker((prev) => prev || !wordHasHighlight);
-    } else {
-      setShowHighlightPicker(false);
-    }
+    setShowHighlightPicker(interactionMode === 'explore' && !wordHasHighlight);
 
     setPinPosition(computePinAnchor());
     queueUpdate(() => {
