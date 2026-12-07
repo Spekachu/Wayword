@@ -29,8 +29,14 @@ code {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sticker-idle-pulse {
+  .sticker-idle-pulse,
+  .ww-shooting-star,
+  .ww-firefly-speck,
+  .ww-falling-leaf {
     animation: none !important;
+  }
+  .ww-ambient-layer {
+    display: none !important;
   }
 }
 
@@ -50,6 +56,111 @@ code {
 .sticker-idle-pulse {
   animation: ww-sticker-pulse 1.9s ease-in-out infinite;
   transform-origin: center;
+}
+
+/* Space Exploration: occasional transient shooting stars */
+@keyframes ww-shooting-star {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--star-angle, 30deg)) translate3d(0, 0, 0) scaleX(0.35);
+  }
+  2% {
+    opacity: 0.85;
+    transform: rotate(var(--star-angle, 30deg)) translate3d(40px, 0, 0) scaleX(1);
+  }
+  10% {
+    opacity: 0.65;
+    transform: rotate(var(--star-angle, 30deg)) translate3d(340px, 0, 0) scaleX(1.08);
+  }
+  14%,
+  100% {
+    opacity: 0;
+    transform: rotate(var(--star-angle, 30deg)) translate3d(460px, 0, 0) scaleX(0.2);
+  }
+}
+
+.ww-shooting-star {
+  position: absolute;
+  height: 1.75px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(224, 231, 255, 0.5) 70%,
+    rgba(255, 255, 255, 0.95) 100%
+  );
+  box-shadow: 0 0 8px rgba(224, 231, 255, 0.5);
+  opacity: 0;
+  transform-origin: left center;
+  will-change: transform, opacity;
+  animation: ww-shooting-star 15s ease-out infinite;
+}
+
+/* Forest Exploration: drifting glowing gold specks (fireflies) */
+@keyframes ww-firefly-drift {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.7);
+  }
+  22% {
+    opacity: 0.58;
+    transform: translate3d(18px, -22px, 0) scale(1.15);
+  }
+  50% {
+    opacity: 0.16;
+    transform: translate3d(-14px, -44px, 0) scale(0.85);
+  }
+  76% {
+    opacity: 0.55;
+    transform: translate3d(20px, -66px, 0) scale(1.1);
+  }
+  95% {
+    opacity: 0;
+    transform: translate3d(6px, -84px, 0) scale(0.6);
+  }
+}
+
+.ww-firefly-speck {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fef08a 0%, #fbbf24 55%, rgba(251, 191, 36, 0) 100%);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: ww-firefly-drift 13s ease-in-out infinite;
+}
+
+/* Forest Exploration: occasional gently drifting leaves */
+@keyframes ww-leaf-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -24px, 0) rotate(0deg);
+  }
+  6% {
+    opacity: 1;
+  }
+  26% {
+    opacity: 0.85;
+    transform: translate3d(52px, 22vh, 0) rotate(68deg);
+  }
+  46% {
+    opacity: 0.65;
+    transform: translate3d(-18px, 48vh, 0) rotate(138deg);
+  }
+  60%,
+  100% {
+    opacity: 0;
+    transform: translate3d(42px, 72vh, 0) rotate(210deg);
+  }
+}
+
+.ww-falling-leaf {
+  position: absolute;
+  top: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: ww-leaf-fall 22s ease-in-out infinite;
 }
 
 /* Prevent iPadOS Apple Pencil Scribble / long-press callouts on interactive word pills */

@@ -8,6 +8,7 @@ import { useGesture } from '@use-gesture/react';
 import useWordListCache from '../utils/useWordListCache';
 import MapPin from './MapPin';
 import HoverMapPin from './HoverMapPin';
+import MapAmbientEffects from './MapAmbientEffects';
 import {
   calculateWordPositions,
   calculateZoom,
@@ -43,6 +44,7 @@ const WordMap = () => {
     themeTier,
     markedFilter,
     setMarkedFilter,
+    colorScheme,
     userLanguage,
     userLearningLanguage,
     interactionMode,
@@ -640,6 +642,76 @@ const WordMap = () => {
     return `${cefrLevel.toUpperCase()} · ${t(`partOfSpeech.${partOfSpeech}`)}`;
   }, [browseMode, markedFilter, selectedTheme, themeTier, cefrLevel, partOfSpeech, t]);
 
+  // Antique-map style "sea beast" margin illustrations built from the user's chosen emojis
+  const cartographicStickers = useMemo(() => {
+    if (!wordList?.length || !positions?.length) return [];
+    const placed = [];
+    const seenEmoji = new Set();
+    let lastLeftY = -Infinity;
+    let lastRightY = -Infinity;
+    let sideToggle = 0;
+
+    for (let idx = 0; idx < wordList.length; idx++) {
+      const w = wordList[idx];
+      const pos = positions[idx];
+      if (!pos) continue;
+      const assoc = userWordAssociations[w.id];
+      const emoji = assoc?.emoji || assoc?.emoji2;
+      if (!emoji || seenEmoji.has(emoji)) continue;
+      seenEmoji.add(emoji);
+
+      const h = (w.id * 2654435761 + idx * 40503) >>> 0;
+      const preferRight = sideToggle % 2 === 1;
+      sideToggle += 1;
+
+      let side = preferRight ? 1 : -1;
+      const minGapY = 320;
+      const baseY = pos.centerY + ((h % 91) - 45);
+      const lastOnPref = side === 1 ? lastRightY : lastLeftY;
+      const lastOnOther = side === 1 ? lastLeftY : lastRightY;
+      if (baseY - lastOnPref < minGapY && baseY - lastOnOther >= minGapY) {
+        side = -side;
+      }
+
+      const lastY = side === 1 ? lastRightY : lastLeftY;
+      const y = Math.max(baseY, lastY + minGapY);
+      if (side === 1) lastRightY = y;
+      else lastLeftY = y;
+
+      // Keep each illustration cleanly in the open left/right ocean outside nearby words
+      let localEdge = 0;
+      for (let j = 0; j < positions.length; j++) {
+        const p = positions[j];
+        if (!p || Math.abs(p.centerY - y) > 250) continue;
+        const halfW = (wordDimensions?.[j]?.width || 160) / 2;
+        if (side === 1) {
+          localEdge = Math.max(localEdge, p.centerX + halfW);
+        } else {
+          localEdge = Math.min(localEdge, p.centerX - halfW);
+        }
+      }
+
+      const marginOffset = 185 + ((h >>> 8) % 135);
+      const x = Math.round(localEdge + side * marginOffset);
+      const sizePx = 104 + ((h >>> 16) % 68);
+      const rawRot = 10 + ((h >>> 22) % 20);
+      const rotation = ((h >>> 27) & 1 ? 1 : -1) * rawRot;
+      const opacity = Number((0.075 + ((h >>> 4) % 5) * 0.01).toFixed(3));
+
+      placed.push({
+        key: `${w.id}-${emoji}`,
+        emoji,
+        x,
+        y: Math.round(y),
+        sizePx,
+        rotation,
+        opacity,
+      });
+    }
+
+    return placed;
+  }, [wordList, positions, wordDimensions, userWordAssociations]);
+
   const frameConstellationStart = useCallback(() => {
     if (!positions.length || !wordList?.length) {
       recenterMap();
@@ -717,12 +789,14 @@ const WordMap = () => {
           WebkitTouchCallout: 'none',
         }}
       >
+        <MapAmbientEffects colorScheme={colorScheme} />
+
         {isLoading ? (
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="w-12 h-12 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" />
           </div>
         ) : (
-          <div className="absolute left-1/2 top-1/2 transform-gpu -translate-x-1/2 -translate-y-1/2">
+          <div className="absolute left-1/2 top-1/2 transform-gpu -translate-x-1/2 -translate-y-1/2 z-[1]">
             <div
               ref={mapRef}
               className="relative will-change-transform"
@@ -736,6 +810,25 @@ const WordMap = () => {
                     : 'transform 1.05s cubic-bezier(0.45, 0, 0.2, 1)',
               }}
             >
+              {/* Antique-map style "sea beast" margin illustrations from the user's chosen emojis */}
+              {cartographicStickers.map((item) => (
+                <div
+                  key={`carto-${item.key}`}
+                  aria-hidden="true"
+                  className="absolute pointer-events-none select-none leading-none transition-opacity duration-700"
+                  style={{
+                    top: `calc(50% + ${item.y}px)`,
+                    left: `calc(50% + ${item.x}px)`,
+                    fontSize: `${item.sizePx}px`,
+                    opacity: item.opacity,
+                    transform: `translate(-50%, -50%) rotate(${item.rotation}deg)`,
+                    filter: 'saturate(0.72)',
+                  }}
+                >
+                  {item.emoji}
+                </div>
+              ))}
+
               {/* Mobile-only celestial star-chart watermark engraved above the top of the constellation */}
               {positions.length > 0 && (
                 <div
