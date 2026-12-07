@@ -20,8 +20,6 @@ import {
   FaCheck,
   FaLightbulb,
   FaArrowRight,
-  FaChevronUp,
-  FaChevronDown,
   FaChevronLeft,
   FaChevronRight,
   FaTableList,
@@ -118,7 +116,6 @@ const ContentWindow = () => {
   const [showVisualEmojiGrid, setShowVisualEmojiGrid] = useState(false);
   const [wrongAttempts, setWrongAttempts] = useState({});
   const [answeredCorrectly, setAnsweredCorrectly] = useState(false);
-  const [mobileExpanded, setMobileExpanded] = useState(false);
   const [isBottomSheet, setIsBottomSheet] = useState(() => isBottomSheetViewport());
   const sheetTouchStartY = useRef(null);
   const nativeEmojiInputRef = useRef(null);
@@ -140,7 +137,6 @@ const ContentWindow = () => {
     setShowConjugation(false);
     setNativeEmojiInput('');
     setActiveStickerSlot(1);
-    setMobileExpanded(false);
     if (interactionMode === 'quiz') {
       setShowHighlightPicker(false);
     }
@@ -469,19 +465,12 @@ const ContentWindow = () => {
     const deltaY = endY - sheetTouchStartY.current;
     sheetTouchStartY.current = null;
 
-    if (deltaY < -28) {
-      setMobileExpanded(true);
-    } else if (deltaY > 36) {
-      if (mobileExpanded) {
-        setMobileExpanded(false);
-      } else {
-        closeCard();
-      }
+    if (deltaY > 36) {
+      closeCard();
     }
   };
 
   const hasHighlight = Boolean(selectedHighlight && selectedHighlight !== '#ffffff');
-  const isSheetExpanded = !isBottomSheet || mobileExpanded || interactionMode === 'quiz';
   const nounGender =
     selectedWord.partOfSpeech === 'noun'
       ? selectedWord.translations?.target?.gender || null
@@ -754,13 +743,12 @@ const ContentWindow = () => {
             }}
           />
 
-          {/* Pull Handle for Bottom-Sheet Mode (phones & portrait tablets) */}
+          {/* Pull Handle for Bottom-Sheet Mode (swipe down to close) */}
           {isBottomSheet && (
             <div
               onTouchStart={handleSheetTouchStart}
               onTouchEnd={handleSheetTouchEnd}
-              onClick={() => setMobileExpanded((v) => !v)}
-              className="flex items-center justify-center pt-2 pb-1 cursor-pointer select-none touch-none"
+              className="flex items-center justify-center pt-2 pb-1 select-none touch-none"
             >
               <span className="w-11 h-1.5 rounded-full bg-white/30" />
             </div>
@@ -770,11 +758,7 @@ const ContentWindow = () => {
             className={`${
               isBottomSheet ? 'px-4 pb-2.5 pt-1 space-y-2.5' : 'p-5 pb-3.5 space-y-3'
             } overflow-y-auto touch-pan-y transition-all duration-300 ${
-              isBottomSheet
-                ? isSheetExpanded
-                  ? 'max-h-[66dvh]'
-                  : 'max-h-[44dvh]'
-                : 'max-h-[76dvh]'
+              isBottomSheet ? 'max-h-[60dvh]' : 'max-h-[76dvh]'
             }`}
           >
             {/* Header Row: Level/POS + Theme Tags + Mastered + Close */}
@@ -796,9 +780,7 @@ const ContentWindow = () => {
                     type="button"
                     onClick={() => handleOpenTheme(thId)}
                     title={`Browse ${t(`themes.${thId}`)} theme`}
-                    className={`${
-                      isSheetExpanded ? 'inline-flex' : 'hidden'
-                    } px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#8a5663]/30 hover:bg-[#8a5663]/50 text-rose-100 border border-[#c58b99]/30 transition-colors items-center gap-1`}
+                    className="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#8a5663]/30 hover:bg-[#8a5663]/50 text-rose-100 border border-[#c58b99]/30 transition-colors items-center gap-1"
                   >
                     <span>{THEME_ICON_MAP[thId] || '🏷️'}</span>
                     <span>{t(`themes.${thId}`)}</span>
@@ -843,25 +825,6 @@ const ContentWindow = () => {
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0">
-                {isBottomSheet && interactionMode === 'explore' && (
-                  <button
-                    type="button"
-                    onClick={() => setMobileExpanded((v) => !v)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-amber-200 border border-white/15 transition-colors"
-                  >
-                    {mobileExpanded ? (
-                      <>
-                        <span>{t('card.less')}</span>
-                        <FaChevronDown className="text-[9px]" />
-                      </>
-                    ) : (
-                      <>
-                        <span>{t('card.more')}</span>
-                        <FaChevronUp className="text-[9px]" />
-                      </>
-                    )}
-                  </button>
-                )}
                 <button
                   type="button"
                   onClick={closeCard}
@@ -1174,7 +1137,7 @@ const ContentWindow = () => {
           </div>
         ) : (
           /* EXPLORE MODE: 6-LANGUAGE PEEK (space reserved for future curated lexical links) */
-          <div className={`${isSheetExpanded ? 'block' : 'hidden'} space-y-3.5`}>
+          <div className="space-y-3.5">
             {/* Collapsible 6-Language Polyglot Comparison */}
             {selectedWord.allLanguages && (
               <div className="pt-2 border-t border-white/10">
