@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useRef, useCallback, useContext, useMemo } from 'react';
-import Word from './Word';
+import Word, { TrailFlagIcon } from './Word';
 import { AppContext } from '../contexts/AppContext';
 import { WordMapContext } from '../contexts/WordMapContext';
 import { useAuth } from '../contexts/AuthContext';
-import { fetchWords, getConstellationPageInfo, PAGE_SIZE } from '../api/fetchWords';
+import { fetchWords, getConstellationPageInfo, PAGE_SIZE, THEMES } from '../api/fetchWords';
 import { useGesture } from '@use-gesture/react';
 import useWordListCache from '../utils/useWordListCache';
 import MapPin from './MapPin';
@@ -146,7 +146,7 @@ const WordMap = () => {
       focusWordId,
     ]
   );
-  const { totalPages, totalInBucket, pageOfFocusWord } = pageInfo;
+  const { totalPages, totalInBucket, pageOfFocusWord, bucketWordIds } = pageInfo;
 
   // Reset to page 1 when switching constellations (unless flying straight to a word on another page)
   useEffect(() => {
@@ -592,22 +592,59 @@ const WordMap = () => {
     };
   }, [positions]);
 
-  const watermarkY = topMostY - 168;
+  const watermarkY = topMostY - 210;
+
+  // Earliest word on this page without mnemonics (emoji/highlight) and not yet mastered
+  const firstUnmarkedIdx = useMemo(() => {
+    if (!wordList?.length) return -1;
+    return wordList.findIndex((w) => {
+      const a = userWordAssociations[w.id];
+      const hasMnemonic = Boolean(
+        a?.emoji || a?.emoji2 || (a?.highlightColor && a.highlightColor !== '#ffffff')
+      );
+      const mastered = isWordMastered(a, userLearningLanguage);
+      return !hasMnemonic && !mastered;
+    });
+  }, [wordList, userWordAssociations, userLearningLanguage]);
+
+  const { listExploredCount, listMasteredCount } = useMemo(() => {
+    const ids = bucketWordIds?.length ? bucketWordIds : (wordList || []).map((w) => w.id);
+    let explored = 0;
+    let mastered = 0;
+    for (const id of ids) {
+      const a = userWordAssociations[id];
+      if (a?.languageCodes?.includes(userLearningLanguage)) explored += 1;
+      if (isWordMastered(a, userLearningLanguage)) mastered += 1;
+    }
+    return { listExploredCount: explored, listMasteredCount: mastered };
+  }, [bucketWordIds, wordList, userWordAssociations, userLearningLanguage]);
+
+  const trailheadName = useMemo(() => {
+    if (browseMode === 'marked') {
+      if (markedFilter === 'due') return `⏰ ${t('saved.due')}`;
+      if (markedFilter === 'mastered') return `✓ ${t('saved.mastered')}`;
+      return `⭐ ${t('saved.allMarked')}`;
+    }
+    if (browseMode === 'theme') {
+      const themeObj = THEMES.find((th) => th.id === selectedTheme);
+      const tierSuffix =
+        themeTier === 'starter'
+          ? ' · A1–A2'
+          : themeTier === 'mid'
+          ? ' · B1–B2'
+          : themeTier === 'advanced'
+          ? ' · C1–C2'
+          : '';
+      return `${themeObj?.icon || '🏷️'} ${t(`themes.${selectedTheme}`)}${tierSuffix}`;
+    }
+    return `${cefrLevel.toUpperCase()} · ${t(`partOfSpeech.${partOfSpeech}`)}`;
+  }, [browseMode, markedFilter, selectedTheme, themeTier, cefrLevel, partOfSpeech, t]);
 
   const frameConstellationStart = useCallback(() => {
     if (!positions.length || !wordList?.length) {
       recenterMap();
       return;
     }
-
-    // Find the earliest word in the list without mnemonics (emoji or highlight) assigned
-    const firstUnmarkedIdx = wordList.findIndex((w) => {
-      const a = userWordAssociations[w.id];
-      const hasMnemonic = Boolean(
-        a?.emoji || a?.emoji2 || (a?.highlightColor && a.highlightColor !== '#ffffff')
-      );
-      return !hasMnemonic;
-    });
 
     if (firstUnmarkedIdx > 0 && positions[firstUnmarkedIdx]) {
       const targetPos = positions[firstUnmarkedIdx];
@@ -627,7 +664,7 @@ const WordMap = () => {
       setPanOffset({ x: 0, y: panY });
     } else if (positions[0]) {
       const vh = window.innerHeight;
-      const startTargetY = Math.max(195, vh * 0.28);
+      const startTargetY = Math.max(245, vh * 0.34);
       setPanOffset({
         x: Math.round(-positions[0].centerX * zoomLevel),
         y: Math.round(startTargetY - vh / 2 - positions[0].centerY * zoomLevel),
@@ -635,7 +672,7 @@ const WordMap = () => {
     } else {
       recenterMap();
     }
-  }, [positions, wordList, userWordAssociations, watermarkY, zoomLevel, setPanOffset, recenterMap]);
+  }, [positions, wordList, firstUnmarkedIdx, watermarkY, zoomLevel, setPanOffset, recenterMap]);
 
   // On mobile, start at the top of the Island/Path once the NEW positions arrive so the watermark is visible
   useEffect(() => {
@@ -762,13 +799,64 @@ const WordMap = () => {
                 </svg>
               )}
 
+              {/* Hiking Trailhead Signpost anchored above word #1 */}
+              {positions[0] && wordList?.length > 0 && (
+                <div
+                  aria-label="Trailhead sign"
+                  className="absolute z-10 -translate-x-1/2 -translate-y-full flex flex-col items-center pointer-events-none select-none"
+                  style={{
+                    top: `calc(50% + ${
+                      positions[0].centerY - (wordDimensions[0]?.height || 56) / 2 - 6
+                    }px)`,
+                    left: `calc(50% + ${positions[0].centerX}px)`,
+                  }}
+                >
+                  <div className="relative bg-gradient-to-b from-[#3b2130]/95 to-[#24131e]/95 backdrop-blur-md border-2 border-amber-300/45 rounded-xl px-4 py-2 shadow-[0_10px_28px_rgba(0,0,0,0.48)] text-center min-w-[204px]">
+                    {/* Corner sign rivets */}
+                    <span className="absolute top-1.5 left-1.5 w-1 h-1 rounded-full bg-amber-300/45" />
+                    <span className="absolute top-1.5 right-1.5 w-1 h-1 rounded-full bg-amber-300/45" />
+                    <span className="absolute bottom-1.5 left-1.5 w-1 h-1 rounded-full bg-amber-300/45" />
+                    <span className="absolute bottom-1.5 right-1.5 w-1 h-1 rounded-full bg-amber-300/45" />
+
+                    <div className="inline-flex items-center justify-center gap-1.5 text-sm font-extrabold text-amber-100 tracking-wide whitespace-nowrap">
+                      <TrailFlagIcon className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                      <span>{trailheadName}</span>
+                    </div>
+
+                    <div className="h-px bg-amber-200/20 my-1.5" />
+
+                    <div className="flex items-center justify-center gap-2 text-[11px] font-semibold text-rose-100/85 whitespace-nowrap">
+                      <span>{totalInBucket || totalCount} words</span>
+                      <span className="text-white/25">·</span>
+                      <span>
+                        {totalPages > 1
+                          ? `Page ${page}/${totalPages}`
+                          : '1 page'}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-center gap-2 text-[11px] font-semibold mt-0.5 whitespace-nowrap">
+                      <span className="text-amber-200/95">
+                        {listExploredCount} {t('hud.explored')}
+                      </span>
+                      <span className="text-white/25">·</span>
+                      <span className="text-emerald-300">
+                        ✓ {listMasteredCount} {t('hud.mastered')}
+                      </span>
+                    </div>
+                  </div>
+                  {/* Wooden signpost stem */}
+                  <div className="w-1.5 h-3.5 bg-gradient-to-b from-amber-300/60 to-amber-500/20 rounded-b-sm" />
+                </div>
+              )}
+
               {wordList?.map((word, index) => (
                 <Word
                   key={word.id}
                   index={index}
                   pageOffset={(page - 1) * PAGE_SIZE}
                   word={word}
-                  isTrailStart={index === 0}
+                  isContinuePoint={firstUnmarkedIdx > 0 && index === firstUnmarkedIdx}
                   position={positions[index] || { centerX: 0, centerY: 0 }}
                   dimensions={wordDimensions[index] || { width: 150, height: 52 }}
                   ref={(el) => (wordRefs.current[index] = el)}

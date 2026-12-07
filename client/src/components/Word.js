@@ -8,7 +8,7 @@ import { isWordDueForReview } from '../utils/srs';
 import { computePanForSelectedWord } from '../utils/wordMapCalculations';
 import { getNounGenderTextColor } from '../utils/nounGender';
 
-const TrailFlagIcon = ({ className = 'w-2.5 h-2.5 shrink-0' }) => (
+export const TrailFlagIcon = ({ className = 'w-2.5 h-2.5 shrink-0' }) => (
   <svg
     viewBox="0 0 16 16"
     fill="none"
@@ -28,7 +28,7 @@ const TrailFlagIcon = ({ className = 'w-2.5 h-2.5 shrink-0' }) => (
   </svg>
 );
 
-const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, isTrailStart }, ref) => {
+const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, isContinuePoint }, ref) => {
   const { t } = useTranslation();
   const { userWordAssociations, updateUserWordAssociation } = useAuth();
   const {
@@ -229,19 +229,6 @@ const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, is
 
   return (
     <>
-      {isTrailStart && (
-        <div
-          className="absolute pointer-events-none z-10 -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/50 text-[10px] font-extrabold uppercase tracking-wider text-amber-200 whitespace-nowrap shadow-sm"
-          style={{
-            top: `calc(50% + ${position.centerY - (dimensions.height || 52) / 2 - 20}px)`,
-            left: `calc(50% + ${position.centerX}px)`,
-          }}
-        >
-          <TrailFlagIcon className="w-5 h-5 -mt-3 -ml-0.5 text-amber-300 shrink-0 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]" />
-          <span>{t('trail.trailhead', { number: trailGlobalIndex })}</span>
-        </div>
-      )}
-
       <div
         ref={ref}
         data-flip-id={`word-${word.id}`}
@@ -270,6 +257,18 @@ const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, is
           cursor: isDragging ? 'grabbing' : 'pointer',
         }}
       >
+        {isContinuePoint && (
+          <span
+            title={t('trail.continueHere', {
+              number: trailGlobalIndex,
+              defaultValue: `Continue here (#${trailGlobalIndex})`,
+            })}
+            className="absolute left-1/2 -top-[16px] -translate-x-1/2 z-20 pointer-events-none select-none"
+          >
+            <TrailFlagIcon className="w-5 h-5 text-amber-300 drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]" />
+          </span>
+        )}
+
         <span
           className="relative z-10"
           style={genderTextColor ? { color: genderTextColor } : undefined}

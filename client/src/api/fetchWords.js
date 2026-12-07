@@ -259,7 +259,12 @@ export const getConstellationPageInfo = (
       pageOfFocusWord = Math.floor(idx / PAGE_SIZE) + 1;
     }
   }
-  return { totalInBucket, totalPages, pageOfFocusWord };
+  return {
+    totalInBucket,
+    totalPages,
+    pageOfFocusWord,
+    bucketWordIds: full.map((w) => w.id),
+  };
 };
 
 export const fetchWords = async (
