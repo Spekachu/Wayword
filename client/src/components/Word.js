@@ -29,7 +29,7 @@ const TrailFlagIcon = ({ className = 'w-2.5 h-2.5 shrink-0' }) => (
   </svg>
 );
 
-const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, isRelatedToSelected, isTrailStart, isTrailMilestone }, ref) => {
+const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, isRelatedToSelected, isTrailStart }, ref) => {
   const { t } = useTranslation();
   const { userWordAssociations, updateUserWordAssociation } = useAuth();
   const {
@@ -272,19 +272,6 @@ const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, is
         >
           <TrailFlagIcon className="w-5 h-5 -mt-3 -ml-0.5 text-amber-300 shrink-0 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]" />
           <span>{t('trail.trailhead', { number: trailGlobalIndex })}</span>
-        </div>
-      )}
-
-      {!isTrailStart && isTrailMilestone && (
-        <div
-          className="absolute pointer-events-none z-10 -translate-y-1/2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-400/20 border border-rose-200/45 text-[10px] font-bold tracking-wide text-rose-100 whitespace-nowrap shadow-sm backdrop-blur-sm"
-          style={{
-            top: `calc(50% + ${position.centerY}px)`,
-            left: `calc(50% + ${position.centerX + (dimensions.width || 140) / 2 + 16}px)`,
-          }}
-        >
-          <TrailFlagIcon className="w-5 h-5 -mt-3 -ml-0.5 text-amber-300 shrink-0 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]" />
-          <span>{t('trail.wordsWandered', { count: trailGlobalIndex })}</span>
         </div>
       )}
 

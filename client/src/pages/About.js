@@ -18,8 +18,8 @@ import {
 const HIGHLIGHTS = [
   {
     icon: <FaRoute className="text-amber-300" />,
-    title: 'Archipelago Constellation Path',
-    body: 'Instead of scrolling flat flashcard tables, wander along a swaying semantic trail of cozy 1-to-10-word mini-islands linked by starry bridges and milestone flags.',
+    title: 'Archipelago Path',
+    body: 'Instead of scrolling flat flashcard tables, wander along a swaying semantic trail of cozy 1-to-10-word mini-islands linked by starry bridges.',
   },
   {
     icon: <FaGlobe className="text-sky-300" />,

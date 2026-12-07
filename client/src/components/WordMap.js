@@ -623,6 +623,29 @@ const WordMap = () => {
   const watermarkY = topMostY - 168;
 
   const frameConstellationStart = useCallback(() => {
+    if (!positions.length || !wordList?.length) {
+      recenterMap();
+      return;
+    }
+
+    // Find the earliest word in the list without mnemonics (emoji or highlight) assigned
+    const firstUnmarkedIdx = wordList.findIndex((w) => {
+      const a = userWordAssociations[w.id];
+      const hasMnemonic = Boolean(
+        a?.emoji || a?.emoji2 || (a?.highlightColor && a.highlightColor !== '#ffffff')
+      );
+      return !hasMnemonic;
+    });
+
+    if (firstUnmarkedIdx > 0 && positions[firstUnmarkedIdx]) {
+      const targetPos = positions[firstUnmarkedIdx];
+      setPanOffset({
+        x: Math.round(-targetPos.centerX * zoomLevel),
+        y: Math.round(-targetPos.centerY * zoomLevel),
+      });
+      return;
+    }
+
     if (window.innerWidth < 640) {
       const topEdgeY = watermarkY - 36;
       const panY = Math.max(
@@ -640,7 +663,7 @@ const WordMap = () => {
     } else {
       recenterMap();
     }
-  }, [positions, watermarkY, zoomLevel, setPanOffset, recenterMap]);
+  }, [positions, wordList, userWordAssociations, watermarkY, zoomLevel, setPanOffset, recenterMap]);
 
   // On mobile, start at the top of the Island/Path once the NEW positions arrive so the watermark is visible
   useEffect(() => {
@@ -725,18 +748,23 @@ const WordMap = () => {
                   className="absolute top-0 left-0 pointer-events-none overflow-visible"
                   viewBox={`${-svgBounds.width / 2} ${-svgBounds.height / 2} ${svgBounds.width} ${svgBounds.height}`}
                 >
-                  {/* Soft celestial halos framing each multi-word mini-island */}
+                  <defs>
+                    <radialGradient id="ww-island-glow" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stopColor="rgba(196, 155, 215, 0.14)" />
+                      <stop offset="58%" stopColor="rgba(165, 180, 252, 0.05)" />
+                      <stop offset="100%" stopColor="rgba(165, 180, 252, 0)" />
+                    </radialGradient>
+                  </defs>
+
+                  {/* Soft radial nebula glow behind each multi-word mini-island */}
                   {islandHalos?.map((h, idx) => (
                     <ellipse
                       key={`halo-${idx}`}
                       cx={h.cx}
                       cy={h.cy}
-                      rx={h.rx}
-                      ry={h.ry}
-                      fill="rgba(165, 180, 252, 0.035)"
-                      stroke="rgba(244, 180, 198, 0.14)"
-                      strokeWidth="1.2"
-                      strokeDasharray="6 7"
+                      rx={h.rx + 22}
+                      ry={h.ry + 18}
+                      fill="url(#ww-island-glow)"
                     />
                   ))}
 
@@ -799,7 +827,6 @@ const WordMap = () => {
                   pageOffset={(page - 1) * PAGE_SIZE}
                   word={word}
                   isTrailStart={index === 0}
-                  isTrailMilestone={index > 0 && (index + 1) % 10 === 0}
                   isRelatedToSelected={relatedIndexSet.has(index)}
                   position={positions[index] || { centerX: 0, centerY: 0 }}
                   dimensions={wordDimensions[index] || { width: 150, height: 52 }}
