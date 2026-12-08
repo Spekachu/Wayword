@@ -638,11 +638,13 @@ const WordMap = () => {
 
   const watermarkY = topMostY - 270;
 
-  // Earliest word on this page without mnemonics (emoji/highlight) and not yet mastered
+  // Earliest word on this page not yet explored & marked/mastered in the active language
   const firstUnmarkedIdx = useMemo(() => {
     if (!wordList?.length) return -1;
     return wordList.findIndex((w) => {
       const a = userWordAssociations[w.id];
+      const exploredThisLang = Boolean(a?.languageCodes?.includes(userLearningLanguage));
+      if (!exploredThisLang) return true;
       const hasMnemonic = Boolean(
         a?.emoji || a?.emoji2 || (a?.highlightColor && a.highlightColor !== '#ffffff')
       );
