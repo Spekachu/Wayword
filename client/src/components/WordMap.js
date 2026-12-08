@@ -682,13 +682,23 @@ const WordMap = () => {
     return `${cefrLevel.toUpperCase()} · ${t(`partOfSpeech.${partOfSpeech}`)}`;
   }, [browseMode, markedFilter, selectedTheme, themeTier, cefrLevel, partOfSpeech, t]);
 
-  // Antique-map style "sea beast" margin illustrations built from the user's chosen emojis
+  // Antique-map style "sea beast" margin illustrations built from the user's chosen emojis.
+  // Uses up to 3 staggered columns on each side so illustrations stay aligned with actual progress
+  // instead of stacking far below the words you've reached.
   const cartographicStickers = useMemo(() => {
     if (!wordList?.length || !positions?.length) return [];
     const placed = [];
     const seenEmoji = new Set();
-    let lastLeftY = -Infinity;
-    let lastRightY = -Infinity;
+    const COLS_PER_SIDE = 3;
+    const COL_OFFSETS = [190, 385, 580];
+    const COL_STAGGER_Y = [0, 75, -55];
+    const MIN_GAP_Y = 230;
+
+    // Track last placed Y in each (side, col) lane
+    const laneLastY = {
+      left: Array(COLS_PER_SIDE).fill(-Infinity),
+      right: Array(COLS_PER_SIDE).fill(-Infinity),
+    };
     let sideToggle = 0;
 
     for (let idx = 0; idx < wordList.length; idx++) {
@@ -704,19 +714,36 @@ const WordMap = () => {
       const preferRight = sideToggle % 2 === 1;
       sideToggle += 1;
 
-      let side = preferRight ? 1 : -1;
-      const minGapY = 320;
-      const baseY = pos.centerY + ((h % 91) - 45);
-      const lastOnPref = side === 1 ? lastRightY : lastLeftY;
-      const lastOnOther = side === 1 ? lastLeftY : lastRightY;
-      if (baseY - lastOnPref < minGapY && baseY - lastOnOther >= minGapY) {
-        side = -side;
+      const baseY = pos.centerY + ((h % 71) - 35);
+
+      // Evaluate all 6 lanes (3 left, 3 right); prefer lanes that stay near baseY without drifting down,
+      // breaking ties in favor of inner columns and the alternating preferred side.
+      let bestLane = null;
+      let bestScore = Infinity;
+
+      for (let col = 0; col < COLS_PER_SIDE; col++) {
+        for (const sideKey of preferRight ? ['right', 'left'] : ['left', 'right']) {
+          const targetY = baseY + COL_STAGGER_Y[col];
+          const minAllowedY = laneLastY[sideKey][col] + MIN_GAP_Y;
+          const candidateY = Math.max(targetY, minAllowedY);
+          const driftDown = Math.max(0, candidateY - targetY);
+          const sidePenalty =
+            (preferRight && sideKey === 'right') || (!preferRight && sideKey === 'left')
+              ? 0
+              : 18;
+          // Strongly penalize downward drift past the word's row; mildly prefer inner columns when free
+          const score = driftDown * 4 + col * 36 + sidePenalty;
+          if (score < bestScore) {
+            bestScore = score;
+            bestLane = { sideKey, col, y: candidateY };
+          }
+        }
       }
 
-      const lastY = side === 1 ? lastRightY : lastLeftY;
-      const y = Math.max(baseY, lastY + minGapY);
-      if (side === 1) lastRightY = y;
-      else lastLeftY = y;
+      if (!bestLane) continue;
+      const { sideKey, col, y } = bestLane;
+      const side = sideKey === 'right' ? 1 : -1;
+      laneLastY[sideKey][col] = y;
 
       // Keep each illustration cleanly in the open left/right ocean outside nearby words
       let localEdge = 0;
@@ -731,12 +758,15 @@ const WordMap = () => {
         }
       }
 
-      const marginOffset = 185 + ((h >>> 8) % 135);
+      const xJitter = ((h >>> 8) % 65) - 32;
+      const marginOffset = COL_OFFSETS[col] + xJitter;
       const x = Math.round(localEdge + side * marginOffset);
-      const sizePx = 104 + ((h >>> 16) % 68);
+      const sizePx = Math.max(88, 102 + ((h >>> 16) % 58) - col * 6);
       const rawRot = 10 + ((h >>> 22) % 20);
       const rotation = ((h >>> 27) & 1 ? 1 : -1) * rawRot;
-      const opacity = Number((0.075 + ((h >>> 4) % 5) * 0.01).toFixed(3));
+      const opacity = Number(
+        Math.max(0.05, 0.08 + ((h >>> 4) % 4) * 0.01 - col * 0.008).toFixed(3)
+      );
 
       placed.push({
         key: `${w.id}-${emoji}`,
