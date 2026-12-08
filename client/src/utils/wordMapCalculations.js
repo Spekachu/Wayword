@@ -323,9 +323,9 @@ export function calculateWordPositions(wordList, wordRefs, mapRef) {
 
 /**
  * Compact Bird's-Eye Summary layout:
- * Places the Trailhead Signpost at (0, 0) and spirals all words outward in a
- * tight organic radial cloud so the entire list & all mnemonics can be viewed
- * (or screenshotted) at a glance.
+ * Places the Trailhead Signpost at (0, 0) and packs all words almost side-by-side
+ * in clean, uniform centered horizontal rows around it (leaving snug breathing room
+ * for corner emoji stickers) so the whole list fits at a crisp, readable zoom level.
  */
 export function calculateCompactWordPositions(wordList, wordRefs, mapRef) {
   if (!wordList?.length || !mapRef?.current) {
@@ -340,75 +340,142 @@ export function calculateCompactWordPositions(wordList, wordRefs, mapRef) {
     };
   });
 
-  const padX = 24;
-  const padY = 14;
-  // Reserve central signboard footprint around (0, 0)
-  const signHalfW = 165;
+  const gapX = 24;
+  const rowPitchY = 82;
+  const signHalfW = 160;
   const signHalfH = 84;
+  const signSplitHalfSpan = signHalfW + gapX;
+
   const aspect =
     typeof window !== 'undefined' && window.innerHeight > 0
-      ? Math.max(0.75, Math.min(1.55, window.innerWidth / window.innerHeight))
+      ? Math.max(0.75, Math.min(1.6, window.innerWidth / window.innerHeight))
       : 1.35;
 
-  const goldenAngle = 2.399963229728653;
-  const nodes = wordList.map((_, i) => {
-    const r = 165 + Math.sqrt(i + 1) * 98;
-    const angle = i * goldenAngle;
-    return {
-      x: Math.cos(angle) * r * Math.sqrt(aspect),
-      y: Math.sin(angle) * r / Math.sqrt(aspect),
-    };
-  });
+  const totalLinearW = newWordDimensions.reduce((sum, d) => sum + d.width + gapX, 0);
+  // Add equivalent linear width for the 2–3 middle rows that reserve center space for the signpost
+  const effectiveLinearW = totalLinearW + signSplitHalfSpan * 2 * 2.4;
+  const estRows = Math.max(
+    4,
+    Math.round(Math.sqrt(effectiveLinearW / (rowPitchY * aspect)))
+  );
+  const targetRowW = Math.max(540, Math.ceil(effectiveLinearW / estRows));
+  const halfWingCap = Math.max(180, (targetRowW - signSplitHalfSpan * 2) / 2);
 
-  // Relax overlaps between words and push any word clear of the central trailhead sign
-  for (let iter = 0; iter < 55; iter++) {
-    let moved = false;
+  // Build rows outward from top to bottom; middle rows split cleanly left & right of the signpost
+  const fullRows = [];
+  const splitRows = []; // each entry: { left: idx[], right: idx[] }
+  const splitRowCount = wordList.length >= 12 ? 3 : 2;
 
-    for (let i = 0; i < nodes.length; i++) {
-      const dims = newWordDimensions[i];
-      const clearX = signHalfW + dims.width / 2 + padX;
-      const clearY = signHalfH + dims.height / 2 + padY;
-      if (Math.abs(nodes[i].x) < clearX && Math.abs(nodes[i].y) < clearY) {
-        moved = true;
-        const ox = clearX - Math.abs(nodes[i].x);
-        const oy = clearY - Math.abs(nodes[i].y);
-        if (ox < oy) {
-          nodes[i].x = (nodes[i].x >= 0 ? 1 : -1) * clearX;
-        } else {
-          nodes[i].y = (nodes[i].y >= 0 ? 1 : -1) * clearY;
-        }
+  let cursor = 0;
+  // Reserve words for the middle split rows first so the signpost is always framed nicely
+  for (let s = 0; s < splitRowCount && cursor < wordList.length; s++) {
+    const left = [];
+    const right = [];
+    let leftW = 0;
+    let rightW = 0;
+
+    while (cursor < wordList.length) {
+      const w = newWordDimensions[cursor].width;
+      const canLeft = left.length === 0 || leftW + gapX + w <= halfWingCap;
+      const canRight = right.length === 0 || rightW + gapX + w <= halfWingCap;
+      if (!canLeft && !canRight) break;
+
+      if (canLeft && (!canRight || leftW <= rightW)) {
+        left.push(cursor);
+        leftW += (left.length > 1 ? gapX : 0) + w;
+      } else {
+        right.push(cursor);
+        rightW += (right.length > 1 ? gapX : 0) + w;
       }
+      cursor += 1;
     }
 
-    for (let i = 0; i < nodes.length; i++) {
-      for (let j = i + 1; j < nodes.length; j++) {
-        const halfW = (newWordDimensions[i].width + newWordDimensions[j].width) / 2 + padX;
-        const halfH = (newWordDimensions[i].height + newWordDimensions[j].height) / 2 + padY;
-        let dx = nodes[j].x - nodes[i].x;
-        let dy = nodes[j].y - nodes[i].y;
-
-        if (Math.abs(dx) < halfW && Math.abs(dy) < halfH) {
-          moved = true;
-          if (dx === 0 && dy === 0) dx = 10;
-          const ox = halfW - Math.abs(dx);
-          const oy = halfH - Math.abs(dy);
-          if (ox < oy * 1.35) {
-            const push = (ox / 2) * (dx >= 0 ? 1 : -1);
-            nodes[i].x -= push;
-            nodes[j].x += push;
-          } else {
-            const push = (oy / 2) * (dy >= 0 ? 1 : -1);
-            nodes[i].y -= push;
-            nodes[j].y += push;
-          }
-        }
-      }
+    if (left.length || right.length) {
+      splitRows.push({ left, right });
     }
-
-    if (!moved) break;
   }
 
-  // Faint nearest-neighbor constellation mesh
+  // Pack all remaining words into uniform horizontal rows
+  while (cursor < wordList.length) {
+    const row = [];
+    let rowW = 0;
+    while (cursor < wordList.length) {
+      const w = newWordDimensions[cursor].width;
+      if (row.length > 0 && rowW + gapX + w > targetRowW) break;
+      row.push(cursor);
+      rowW += (row.length > 1 ? gapX : 0) + w;
+      cursor += 1;
+    }
+    fullRows.push(row);
+  }
+
+  // Distribute full rows evenly above and below the middle split rows
+  const topRowCount = Math.ceil(fullRows.length / 2);
+  const topRows = fullRows.slice(0, topRowCount);
+  const bottomRows = fullRows.slice(topRowCount);
+
+  const nodes = new Array(wordList.length);
+
+  // Place middle split rows symmetrically around y = 0
+  const splitStartY = -((splitRows.length - 1) * rowPitchY) / 2;
+  splitRows.forEach((sr, sIdx) => {
+    const y = splitStartY + sIdx * rowPitchY;
+
+    // Left wing flows leftward from -signSplitHalfSpan
+    let lx = -signSplitHalfSpan;
+    for (let i = sr.left.length - 1; i >= 0; i--) {
+      const idx = sr.left[i];
+      const w = newWordDimensions[idx].width;
+      nodes[idx] = { x: lx - w / 2, y };
+      lx -= w + gapX;
+    }
+
+    // Right wing flows rightward from +signSplitHalfSpan
+    let rx = signSplitHalfSpan;
+    for (let i = 0; i < sr.right.length; i++) {
+      const idx = sr.right[i];
+      const w = newWordDimensions[idx].width;
+      nodes[idx] = { x: rx + w / 2, y };
+      rx += w + gapX;
+    }
+  });
+
+  // Ensure full rows above/below clear the signpost vertically
+  const topBaseY = Math.min(
+    splitStartY - rowPitchY,
+    -(signHalfH + 44)
+  );
+  topRows.forEach((row, rIdx) => {
+    const y = topBaseY - (topRows.length - 1 - rIdx) * rowPitchY;
+    const totalW =
+      row.reduce((sum, idx) => sum + newWordDimensions[idx].width, 0) +
+      Math.max(0, row.length - 1) * gapX;
+    let x = -totalW / 2;
+    row.forEach((idx) => {
+      const w = newWordDimensions[idx].width;
+      nodes[idx] = { x: x + w / 2, y };
+      x += w + gapX;
+    });
+  });
+
+  const bottomBaseY = Math.max(
+    splitStartY + (splitRows.length - 1) * rowPitchY + rowPitchY,
+    signHalfH + 44
+  );
+  bottomRows.forEach((row, rIdx) => {
+    const y = bottomBaseY + rIdx * rowPitchY;
+    const totalW =
+      row.reduce((sum, idx) => sum + newWordDimensions[idx].width, 0) +
+      Math.max(0, row.length - 1) * gapX;
+    let x = -totalW / 2;
+    row.forEach((idx) => {
+      const w = newWordDimensions[idx].width;
+      nodes[idx] = { x: x + w / 2, y };
+      x += w + gapX;
+    });
+  });
+
+  // Subtle faint nearest-neighbor constellation threads
   const edges = [];
   const edgeSet = new Set();
   for (let i = 0; i < nodes.length; i++) {
@@ -416,7 +483,7 @@ export function calculateCompactWordPositions(wordList, wordRefs, mapRef) {
     for (let j = 0; j < nodes.length; j++) {
       if (i === j) continue;
       const d = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
-      if (d <= 250) dists.push({ j, d });
+      if (d <= 210) dists.push({ j, d });
     }
     dists
       .sort((a, b) => a.d - b.d)
@@ -430,7 +497,7 @@ export function calculateCompactWordPositions(wordList, wordRefs, mapRef) {
       });
   }
 
-  // Single soft radial glow behind the whole compact cluster
+  // Single soft radial glow behind the whole compact grid
   let maxAbsX = 240;
   let maxAbsY = 180;
   for (let i = 0; i < nodes.length; i++) {
@@ -441,8 +508,8 @@ export function calculateCompactWordPositions(wordList, wordRefs, mapRef) {
     {
       cx: 0,
       cy: 0,
-      rx: Math.round(maxAbsX * 0.85),
-      ry: Math.round(maxAbsY * 0.85),
+      rx: Math.round(maxAbsX * 0.9),
+      ry: Math.round(maxAbsY * 0.9),
     },
   ];
 

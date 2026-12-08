@@ -24,7 +24,7 @@ const HIGHLIGHTS = [
   {
     icon: <FaGlobe className="text-sky-300" />,
     title: '2,531 Words · 6 Languages',
-    body: 'Switch freely between English, German, French, Spanish, Italian, and Portuguese across CEFR levels A1–C2 and 10 everyday situational themes.',
+    body: 'Switch freely between English, German, French, Spanish, Italian, and Portuguese across CEFR levels A1–C2 and 12 everyday situational themes.',
   },
   {
     icon: <FaStar className="text-rose-200" />,

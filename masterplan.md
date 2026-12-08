@@ -13,7 +13,7 @@
 3. **Personalization**: User-specific highlights, dual emoji stickers, mastery checkmarks, and a dedicated **Saved (`⭐`)** constellation
 4. **Spaced Repetition**: Built-in review scheduling (`1d → 3d → 7d → 14d → 30d → 60d`) that gently pulses due words on the map
 5. **Multi-language Support**: Instant switching across 6 languages (English, German, French, Spanish, Italian, Portuguese) with 6-language polyglot comparison
-6. **Browsing Modes**: Filter by **CEFR Levels (A1–C2 × POS)**, **10 Situational Themes**, or **Saved / Due Words**
+6. **Browsing Modes**: Filter by **CEFR Levels (A1–C2 × POS)**, **12 Situational Themes**, or **Saved / Due Words**
 
 ## Tech Specs
 1. **Frontend (Production — 100% Static, \$0 Hosting)**:
@@ -37,7 +37,8 @@
 ### Implemented Features
 #### Core Map & Spatial UX
 - [x] Interactive Word Map with pan, wheel zoom, Apple Pencil/trackpad gestures, and mobile pinch-to-zoom
-- [x] **Unified Archipelago Path**: 1–10-word semantic mini-islands (ordered by cluster & themes) with soft radial nebula halos, straight-down start before gentle sway, and unified faint constellation threads within and between nearby mini-islands
+- [x] **Unified Archipelago Path**: 1–10-word semantic mini-islands (ordered by cluster & themes) with soft radial nebula halos, straight-down start before gentle sway, hiking trailhead signpost, animated top-layer Continue flag, and unified faint constellation threads within and between nearby mini-islands
+- [x] **Compact Bird's-Eye Summary View**: 1-tap toggle that packs the list into tight uniform rows around the centered trailhead signpost and smoothly zooms out to frame the whole list
 - [x] Directional arrow-key hopping (`←↑↓→`) across words and full keyboard shortcuts (`Space`, `Shift+Space`, `1–4`, `Enter`, `Esc`)
 - [x] Bouncy map pins (`MapPin` & `HoverMapPin`) with smooth drop-in on first hover, in-place fade-in on select, lift-out on deselect, and relaxed auto-pan after pin landing
 - [x] Responsive mobile UX: single-row header with tap-to-open constellation drawer, unified compact bottom sheet (swipe down to close, no redundant More/Less split), and native scrolling on Atlas/cards
@@ -46,7 +47,7 @@
 #### Content & Discovery
 - [x] **2,531 curated words & expressions** (15,186 translations) across 6 languages (`EN, DE, FR, ES, IT, PT`)
 - [x] **CEFR Levels (`A1–C2`) × 4 Parts of Speech** (`Verbs, Nouns, Adjectives, Phrases`)
-- [x] **10 Situational Themes** (`Kitchen, Travel, Home, Office, Tech, Shopping, Family, Nature, Feelings, Ideas`) with level-tier filters
+- [x] **12 Situational Themes** (`Kitchen, Travel, Home, Office, Tech, Shopping, Family, Nature, Farming, Gardening, Feelings, Ideas`) with level-tier filters
 - [x] **Contextual example sentences** for every word in all 6 languages, with sentence audio playback
 - [x] **Noun gender tints** and **Quick Verb Conjugation** modal
 - [x] **Literal compound breakdowns** & collapsible **6-language polyglot comparison** drawer
@@ -108,3 +109,33 @@
 #### Native Mobile & Social
 - [ ] **Native Mobile Wrapper (Capacitor / React Native)**: App Store & Play Store distribution if PWA adoption warrants it
 - [ ] **Community Constellations**: allow learners and teachers to publish and fork curated thematic word maps
+
+---
+
+## Content Architecture: Themes, Multi-List Membership & Connections
+
+### 1. How a Word Belongs to Multiple Lists
+Every word in `client/src/data/words.json` (mirrored in `server/data/words.json`) is stored **once** by a unique `word_id` and automatically appears in multiple constellations without duplicating user progress (`userWordAssociations` is keyed by `word_id`, so a sticker/highlight/mastery earned in one list carries over everywhere):
+- **Grammar Constellations (`browseMode = 'grammar'`)**: Filtered by `level` (`a1`–`c2`) + `part_of_speech` (`verb`, `noun`, `adjective`, `phrase`).
+- **Situational Theme Constellations (`browseMode = 'theme'`)**: Filtered by `themes.includes(selectedTheme)` (plus optional CEFR tier `starter` = A1–A2, `mid` = B1–B2, `advanced` = C1–C2). A single word can have **multiple themes** (e.g., `"tomato"` belongs to `["kitchen", "farming", "gardening"]`).
+- **My Words (`browseMode = 'marked'`)**: Dynamically built from `userWordAssociations` (`all` marked, `due` for SRS review, or `mastered`).
+- **Pagination**: Any list larger than `PAGE_SIZE = 120` words is automatically split into pages so canvas rendering stays 60 FPS.
+
+### 2. How Words Are Ordered & Connected on the Map
+- **Semantic Chain Ordering (`orderBySemanticChain` in `client/src/api/fetchWords.js`)**: Within each page, words are greedily chained by shared `cluster` (+55), shared `themes` (+18 each), same `level` (+8), and `frequency_score` (*0.08).
+- **Mini-Island Partitioning (`partitionIntoMiniIslands` in `client/src/utils/wordMapCalculations.js`)**: Words are grouped into 1–10-word mini-islands along the downward Archipelago Path, breaking naturally into a new island whenever `cluster` changes (once an island has ≥3 words).
+- **Constellation Lines**: Drawn purely from spatial proximity — each word connects to its 2 nearest neighbors inside its mini-island, consecutive islands share a guaranteed bridge, and nearby words across different mini-islands (`≤ 260px`, max 2 inter-island links per word) receive faint matching threads.
+- **Compact View (`calculateCompactWordPositions`)**: Packs all words into tight uniform centered rows around the central Trailhead Signpost and auto-zooms out to fit the whole page for summary/screenshot viewing.
+- **`related_ids` (Reserved Schema Hook)**: Kept in `words.json` and `resolveRelatedSummary()` as a future hook if we later pivot to curated card-only lexical links (word families, collocations, opposites); it is intentionally **not** used for map lines or trail ordering.
+
+### 3. Step-by-Step: How to Add a New Theme
+1. **Register the theme** in `THEMES` inside `client/src/api/fetchWords.js`:
+   ```js
+   { id: 'gardening', icon: '🌱', accent: 'from-emerald-400 to-green-500' }
+   ```
+   *(All theme pickers in `MainMenu.js`, `Home.js`, `ContentWindow.js`, and `WordMap.js` read dynamically from `THEMES`.)*
+2. **Add 6-language UI labels** under `themes.<id>` in `client/src/i18n.js` (`en`, `de`, `fr`, `es`, `it`, `pt`).
+3. **Tag existing words (and/or add new words)** in `client/src/data/words.json` (and mirror to `server/data/words.json`):
+   - Append the new theme id to each relevant word's `themes` array (avoid figurative idioms or unrelated homonyms).
+   - If adding brand-new words, assign sequential `word_id`s, include all 6 `words_translations` (`en, de, fr, es, it, pt`) with `example` sentences and `gender` (for nouns), set `level`, `part_of_speech`, `frequency_score`, `cluster`, and `qa: 1`.
+4. **Update counts & cache**: Update theme count copy in `client/src/pages/About.js` and `masterplan.md`, bump `APP_CACHE` in `client/public/sw.js`, build, and deploy to `gh-pages`.

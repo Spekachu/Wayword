@@ -9,6 +9,8 @@ export const THEMES = [
   { id: 'shopping', icon: '🛍️', accent: 'from-emerald-400 to-teal-500' },
   { id: 'family', icon: '👨‍👩‍👦', accent: 'from-pink-400 to-rose-500' },
   { id: 'nature', icon: '🌲', accent: 'from-lime-400 to-emerald-500' },
+  { id: 'farming', icon: '🌾', accent: 'from-amber-400 to-lime-500' },
+  { id: 'gardening', icon: '🌱', accent: 'from-emerald-400 to-green-500' },
   { id: 'feelings', icon: '💬', accent: 'from-fuchsia-400 to-purple-500' },
   { id: 'ideas', icon: '🧠', accent: 'from-violet-400 to-amber-400' },
 ];
