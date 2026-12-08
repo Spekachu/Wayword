@@ -965,7 +965,7 @@ const WordMap = () => {
                   firstUnmarkedIdx > 0 && positions[firstUnmarkedIdx]
                     ? positions[firstUnmarkedIdx].centerY -
                       (wordDimensions[firstUnmarkedIdx]?.height || 56) / 2 +
-                      5
+                      10
                     : null
                 }
                 label={

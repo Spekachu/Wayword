@@ -22,12 +22,12 @@ const ContinueFlag = ({ targetX, targetY, label }) => {
     const hasTarget = targetX !== null && targetY !== null;
 
     if (hasTarget) {
-      const dropIn = () => {
+      const dropIn = (delaySec = 0) => {
         setDisplayPos({ x: targetX, y: targetY });
         gsap.set(wrapEl, { marginTop: -36, opacity: 0 });
         gsap.set(iconEl, { scaleX: 0.9, scaleY: 1.14 });
 
-        const tl = gsap.timeline();
+        const tl = gsap.timeline({ delay: delaySec });
         tl.to(wrapEl, { marginTop: 0, opacity: 1, duration: 0.24, ease: 'power2.in' }, 0);
         tl.to(iconEl, { scaleX: 1.16, scaleY: 0.84, duration: 0.08, ease: 'power2.in' }, 0.21);
         tl.to(
@@ -39,13 +39,13 @@ const ContinueFlag = ({ targetX, targetY, label }) => {
       };
 
       if (!wasShowingRef.current) {
-        // First appearance: drop straight into the target word
-        dropIn();
+        // First appearance (load/refresh/list switch): wait for initial pan to settle, then drop in!
+        dropIn(1.05);
       } else {
         // Moving from a previous word: lift off smoothly, then drop into the new word
         const liftTl = gsap.timeline({
           onComplete: () => {
-            dropIn();
+            dropIn(0);
           },
         });
         liftTl.to(
