@@ -846,7 +846,7 @@ const ContentWindow = () => {
               {interactionMode === 'explore' && !onboardingTips?.cardTipDismissed && (
                 <div className="mt-2.5 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-400/15 border border-amber-300/40 text-xs text-amber-100">
                   <span className="leading-snug">
-                    <strong className="text-amber-200">← Tip:</strong> Pick an emoji sticker &amp; highlight color — they appear on the map and queue this word for spaced review.
+                    <strong className="text-amber-200">↖ Tip:</strong> Pick an emoji sticker &amp; highlight color — they appear on the map and queue this word for spaced review.
                   </span>
                   <button
                     type="button"
