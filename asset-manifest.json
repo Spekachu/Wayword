@@ -1,15 +1,31 @@
 {
   "files": {
-    "main.css": "/Word-Wanderer/static/css/main.9dfd7e51.css",
-    "main.js": "/Word-Wanderer/static/js/main.1bad2e2b.js",
+    "main.css": "/Word-Wanderer/static/css/main.93fe19e2.css",
+    "main.js": "/Word-Wanderer/static/js/main.f0160d3e.js",
+    "page-atlas.js": "/Word-Wanderer/static/js/page-atlas.9c0f9f3c.chunk.js",
+    "page-about.js": "/Word-Wanderer/static/js/page-about.8932dc5c.chunk.js",
+    "page-sync.js": "/Word-Wanderer/static/js/page-sync.6b24df0f.chunk.js",
+    "lang-en.js": "/Word-Wanderer/static/js/lang-en.d4535926.chunk.js",
+    "lang-de.js": "/Word-Wanderer/static/js/lang-de.b5b67374.chunk.js",
+    "lang-fr.js": "/Word-Wanderer/static/js/lang-fr.f15a4917.chunk.js",
+    "lang-es.js": "/Word-Wanderer/static/js/lang-es.e97e0add.chunk.js",
+    "lang-it.js": "/Word-Wanderer/static/js/lang-it.eb0b6a38.chunk.js",
+    "lang-pt.js": "/Word-Wanderer/static/js/lang-pt.e3afccd5.chunk.js",
+    "static/js/258.6373a6f3.chunk.js": "/Word-Wanderer/static/js/258.6373a6f3.chunk.js",
     "static/js/453.9d117c53.chunk.js": "/Word-Wanderer/static/js/453.9d117c53.chunk.js",
+    "static/js/550.87f2d6d7.chunk.js": "/Word-Wanderer/static/js/550.87f2d6d7.chunk.js",
     "index.html": "/Word-Wanderer/index.html",
-    "main.9dfd7e51.css.map": "/Word-Wanderer/static/css/main.9dfd7e51.css.map",
-    "main.1bad2e2b.js.map": "/Word-Wanderer/static/js/main.1bad2e2b.js.map",
-    "453.9d117c53.chunk.js.map": "/Word-Wanderer/static/js/453.9d117c53.chunk.js.map"
+    "main.93fe19e2.css.map": "/Word-Wanderer/static/css/main.93fe19e2.css.map",
+    "main.f0160d3e.js.map": "/Word-Wanderer/static/js/main.f0160d3e.js.map",
+    "page-atlas.9c0f9f3c.chunk.js.map": "/Word-Wanderer/static/js/page-atlas.9c0f9f3c.chunk.js.map",
+    "page-about.8932dc5c.chunk.js.map": "/Word-Wanderer/static/js/page-about.8932dc5c.chunk.js.map",
+    "page-sync.6b24df0f.chunk.js.map": "/Word-Wanderer/static/js/page-sync.6b24df0f.chunk.js.map",
+    "258.6373a6f3.chunk.js.map": "/Word-Wanderer/static/js/258.6373a6f3.chunk.js.map",
+    "453.9d117c53.chunk.js.map": "/Word-Wanderer/static/js/453.9d117c53.chunk.js.map",
+    "550.87f2d6d7.chunk.js.map": "/Word-Wanderer/static/js/550.87f2d6d7.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.9dfd7e51.css",
-    "static/js/main.1bad2e2b.js"
+    "static/css/main.93fe19e2.css",
+    "static/js/main.f0160d3e.js"
   ]
 }
