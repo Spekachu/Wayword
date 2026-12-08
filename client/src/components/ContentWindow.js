@@ -856,7 +856,11 @@ const ContentWindow = () => {
                   {targetExample && (
                     <blockquote className="pl-3 pr-1 py-0 border-l-2 border-amber-300/55 space-y-0.5">
                       <div className="flex items-start justify-between gap-2">
-                        <p className="text-xs sm:text-[13px] italic font-medium text-slate-100 leading-snug">
+                        <p
+                          className={`text-xs sm:text-[13px] ${
+                            userLearningLanguage === 'ja' ? 'not-italic' : 'italic'
+                          } font-medium text-slate-100 leading-snug`}
+                        >
                           “{targetExample}”
                         </p>
                         <button

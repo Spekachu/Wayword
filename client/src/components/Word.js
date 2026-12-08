@@ -67,11 +67,13 @@ const Word = forwardRef(({ word, position, dimensions }, ref) => {
   const isSelected = selectedWord?.id === word.id && activeContent;
   const hasCustomHighlight = Boolean(highlight && highlight !== '#ffffff');
   const isPermanentlyMarked = Boolean(sticker || sticker2 || hasCustomHighlight || isMastered);
+  const isExploredMarked = isPermanentlyMarked && discoveredThisLanguage;
+  const isCarriedOver = isPermanentlyMarked && !discoveredThisLanguage;
   const isDueForReview = isWordDueForReview(assoc, userLearningLanguage);
 
   const nounGender =
     word.partOfSpeech === 'noun' ? word.translations?.target?.gender || null : null;
-  const isLightPillSurface = isSelected || isPermanentlyMarked;
+  const isLightPillSurface = isSelected || isExploredMarked;
   const genderTextColor = getNounGenderTextColor(nounGender, isLightPillSurface);
 
   const computePinAnchor = useCallback(() => {
@@ -238,8 +240,10 @@ const Word = forwardRef(({ word, position, dimensions }, ref) => {
         className={`word select-none touch-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full px-5 py-2 whitespace-nowrap font-bold tracking-tight transition-[background-color,border-color,color,box-shadow,transform] duration-300 ${
           isSelected
             ? 'bg-white text-slate-950 ring-4 ring-amber-300 shadow-[0_0_32px_rgba(251,191,36,0.55)] z-20 scale-105'
-            : isPermanentlyMarked
+            : isExploredMarked
             ? 'bg-white/95 text-slate-900 border-2 border-white shadow-lg shadow-black/30 hover:scale-105 z-10'
+            : isCarriedOver
+            ? 'bg-[rgb(var(--ww-pill-bg)/0.75)] backdrop-blur-md text-slate-100 border-2 border-dashed border-[rgb(var(--ww-border)/0.6)] hover:border-white hover:bg-white/15 hover:scale-105'
             : 'bg-[rgb(var(--ww-pill-bg)/0.75)] backdrop-blur-md text-slate-100 border border-dashed border-[rgb(var(--ww-border)/0.4)] hover:border-white hover:bg-white/15 hover:scale-105'
         }`}
         style={{
@@ -247,10 +251,16 @@ const Word = forwardRef(({ word, position, dimensions }, ref) => {
           left: `calc(50% + ${position.centerX}px)`,
           fontSize: '1.65rem',
           ...(hasCustomHighlight &&
-            (isPermanentlyMarked || isSelected) && {
+            (isExploredMarked || isSelected) && {
               backgroundColor: highlight,
               borderColor: highlight,
               color: '#0f172a',
+            }),
+          ...(hasCustomHighlight &&
+            isCarriedOver &&
+            !isSelected && {
+              borderColor: highlight,
+              boxShadow: `0 0 14px ${highlight}33`,
             }),
           cursor: isDragging ? 'grabbing' : 'pointer',
         }}
@@ -290,7 +300,9 @@ const Word = forwardRef(({ word, position, dimensions }, ref) => {
 
       {sticker && (
         <div
-          className="absolute pointer-events-none z-30 -translate-x-1/2 -translate-y-1/2 leading-none drop-shadow-[0_3px_8px_rgba(0,0,0,0.55)]"
+          className={`absolute pointer-events-none z-30 -translate-x-1/2 -translate-y-1/2 leading-none drop-shadow-[0_3px_8px_rgba(0,0,0,0.55)] transition-opacity duration-300 ${
+            isCarriedOver && !isSelected ? 'opacity-75' : 'opacity-100'
+          }`}
           style={{
             top: `calc(50% + ${position.centerY}px)`,
             left: `calc(50% + ${position.centerX - (dimensions.width || 140) / 2 - 2}px)`,
@@ -303,7 +315,9 @@ const Word = forwardRef(({ word, position, dimensions }, ref) => {
 
       {sticker2 && (
         <div
-          className="absolute pointer-events-none z-30 -translate-x-1/2 -translate-y-1/2 leading-none drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]"
+          className={`absolute pointer-events-none z-30 -translate-x-1/2 -translate-y-1/2 leading-none drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)] transition-opacity duration-300 ${
+            isCarriedOver && !isSelected ? 'opacity-75' : 'opacity-100'
+          }`}
           style={{
             top: `calc(50% + ${position.centerY - (dimensions.height || 52) / 2 + 2}px)`,
             left: `calc(50% + ${position.centerX - (dimensions.width || 140) / 2 + 14}px)`,
