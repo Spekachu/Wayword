@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import React, { useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { AppContext } from '../contexts/AppContext';
 import { WordMapContext } from '../contexts/WordMapContext';
 import { useAuth } from '../contexts/AuthContext';
@@ -32,7 +32,7 @@ import VerbConjugationModal from './VerbConjugationModal';
 import HighlightPicker from './HighlightPicker';
 import StickerPicker from './StickerPicker';
 import PracticePanel from './quiz/PracticePanel';
-import { resolveEffectiveQuizType } from './quiz/quizUtils';
+import { getDefaultQuizTypeForWord } from './quiz/quizUtils';
 
 const LANG_META = [
   { code: 'en', flag: '🇬🇧', label: 'EN' },
@@ -82,8 +82,6 @@ const ContentWindow = () => {
     userLearningLanguage,
     interactionMode,
     setInteractionMode,
-    quizType,
-    setQuizType,
     setFocusWordId,
     setPinPosition,
     browseMode,
@@ -106,6 +104,7 @@ const ContentWindow = () => {
   const [activeStickerSlot, setActiveStickerSlot] = useState(1);
   const [showVisualEmojiGrid, setShowVisualEmojiGrid] = useState(false);
   const [quizResolved, setQuizResolved] = useState(false);
+  const [activeQuizType, setActiveQuizType] = useState('choice');
   const [isBottomSheet, setIsBottomSheet] = useState(() => isBottomSheetViewport());
   const [keyboardInset, setKeyboardInset] = useState(0);
   const sheetTouchStartY = useRef(null);
@@ -331,10 +330,16 @@ const ContentWindow = () => {
   const srs = getSrs(assoc, userLearningLanguage);
   const isDue = Boolean(selectedWord && isWordDueForReview(assoc, userLearningLanguage));
 
-  const effectiveQuizType = useMemo(
-    () => resolveEffectiveQuizType(quizType, srs),
-    [quizType, srs]
-  );
+  const associationsRef = useRef(userWordAssociations);
+  associationsRef.current = userWordAssociations;
+
+  // Auto-select the recommended quiz type whenever a new word is opened (or entering Practice mode),
+  // while letting the user freely switch between Choice / Flip / Type for the current word.
+  useEffect(() => {
+    if (!selectedWord?.id || interactionMode !== 'quiz') return;
+    const wordSrs = getSrs(associationsRef.current?.[selectedWord.id], userLearningLanguage);
+    setActiveQuizType(getDefaultQuizTypeForWord(wordSrs));
+  }, [selectedWord?.id, interactionMode, userLearningLanguage]);
 
   // Global keyboard shortcuts for active Detail Card
   useEffect(() => {
@@ -360,7 +365,7 @@ const ContentWindow = () => {
       // Let PracticePanel handle Space for flashcard flip when unresolved
       if (
         e.key === ' ' &&
-        !(interactionMode === 'quiz' && effectiveQuizType === 'flashcard' && !quizResolved)
+        !(interactionMode === 'quiz' && activeQuizType === 'flashcard' && !quizResolved)
       ) {
         e.preventDefault();
         const text = e.shiftKey
@@ -387,7 +392,7 @@ const ContentWindow = () => {
     activeContent,
     selectedWord,
     interactionMode,
-    effectiveQuizType,
+    activeQuizType,
     quizResolved,
     showConjugation,
     showEmojiPicker,
@@ -856,9 +861,8 @@ const ContentWindow = () => {
                 currentWordList={currentWordList}
                 userLanguage={userLanguage}
                 userLearningLanguage={userLearningLanguage}
-                quizType={quizType}
-                setQuizType={setQuizType}
-                effectiveType={effectiveQuizType}
+                activeQuizType={activeQuizType}
+                setActiveQuizType={setActiveQuizType}
                 isDue={isDue}
                 srs={srs}
                 isLastInQuizList={isLastInQuizList}

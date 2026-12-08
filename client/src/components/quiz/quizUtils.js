@@ -1,14 +1,11 @@
-// Pure helpers for Practice / Quiz Mode: Smart (Adaptive), Flashcard, Multiple Choice, and Type Meaning.
+// Pure helpers for Practice / Quiz Mode: Choice, Flashcard, and Type Meaning.
 // All modes pair naturally with the visible target-language Word Map (target word -> native meaning recall).
 
 export const QUIZ_TYPES = [
-  { id: 'smart', icon: '✨' },
-  { id: 'flashcard', icon: '🃏' },
   { id: 'choice', icon: '🎯' },
+  { id: 'flashcard', icon: '🃏' },
   { id: 'typing', icon: '⌨️' },
 ];
-
-export const VALID_QUIZ_TYPE_IDS = new Set(QUIZ_TYPES.map((qt) => qt.id));
 
 const ARTICLE_PREFIXES = {
   en: /^(the|an?|to)\s+/i,
@@ -176,17 +173,13 @@ export const buildQuizOptions = (selectedWord, currentWordList) => {
 };
 
 /**
- * Resolve the concrete challenge type for a word.
- * In 'smart' mode, adapts difficulty to SRS repetitions:
+ * Auto-select the initial quiz type when a word is opened, based on SRS repetitions:
  *   0 reps  -> Multiple Choice (recognition)
  *   1 rep   -> Flashcard (mental recall & flip)
  *   2+ reps -> Type Meaning (active recall)
+ * The user can then switch to any of the 3 modes freely from the card.
  */
-export const resolveEffectiveQuizType = (quizType, srs) => {
-  if (quizType && quizType !== 'smart' && VALID_QUIZ_TYPE_IDS.has(quizType)) {
-    return quizType;
-  }
-
+export const getDefaultQuizTypeForWord = (srs) => {
   const reps = srs?.repetitions || 0;
   if (reps === 0) return 'choice';
   if (reps === 1) return 'flashcard';

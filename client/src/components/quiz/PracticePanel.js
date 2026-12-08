@@ -26,9 +26,8 @@ const PracticePanel = ({
   currentWordList,
   userLanguage,
   userLearningLanguage,
-  quizType,
-  setQuizType,
-  effectiveType,
+  activeQuizType,
+  setActiveQuizType,
   isDue,
   srs,
   isLastInQuizList,
@@ -71,17 +70,17 @@ const PracticePanel = ({
     setHadMistake(false);
     setGaveUp(false);
     onResolvedChange(false);
-  }, [selectedWord?.id, effectiveType, onResolvedChange]);
+  }, [selectedWord?.id, activeQuizType, onResolvedChange]);
 
   // Auto-focus typing input on desktop (avoid jarring virtual keyboard pop on phones)
   useEffect(() => {
     const isCoarse =
       typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
-    if (effectiveType === 'typing' && !isResolved && !isCoarse) {
+    if (activeQuizType === 'typing' && !isResolved && !isCoarse) {
       const timer = setTimeout(() => typingInputRef.current?.focus(), 60);
       return () => clearTimeout(timer);
     }
-  }, [effectiveType, selectedWord?.id, isResolved]);
+  }, [activeQuizType, selectedWord?.id, isResolved]);
 
   const quizOptions = useMemo(
     () => buildQuizOptions(selectedWord, currentWordList),
@@ -203,7 +202,7 @@ const PracticePanel = ({
           e.preventDefault();
           if (isDue) {
             onReviewRating(recommendedRating);
-          } else if (effectiveType === 'flashcard') {
+          } else if (activeQuizType === 'flashcard') {
             handleFlashcardSelfGrade(true);
           } else {
             onNextWord();
@@ -214,13 +213,13 @@ const PracticePanel = ({
 
       if (isInput) return;
 
-      if (effectiveType === 'flashcard' && (e.key === 'Enter' || e.key === ' ')) {
+      if (activeQuizType === 'flashcard' && (e.key === 'Enter' || e.key === ' ')) {
         e.preventDefault();
         handleFlashcardReveal();
         return;
       }
 
-      if (effectiveType === 'choice' && ['1', '2', '3', '4'].includes(e.key)) {
+      if (activeQuizType === 'choice' && ['1', '2', '3', '4'].includes(e.key)) {
         const idx = Number(e.key) - 1;
         if (quizOptions[idx]) {
           e.preventDefault();
@@ -236,7 +235,7 @@ const PracticePanel = ({
     isDue,
     recommendedRating,
     onReviewRating,
-    effectiveType,
+    activeQuizType,
     handleFlashcardSelfGrade,
     handleFlashcardReveal,
     onNextWord,
@@ -244,21 +243,19 @@ const PracticePanel = ({
     handleChoice,
   ]);
 
-  const effectiveTypeMeta = QUIZ_TYPES.find((qt) => qt.id === effectiveType);
-
   return (
     <div className="space-y-2.5 pt-1">
-      {/* Compact Quiz Type Switcher Bar */}
-      <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5 -mx-0.5 px-0.5">
+      {/* Compact Quiz Type Switcher Bar (auto-selected per word, user can switch anytime) */}
+      <div className="flex items-center gap-1.5">
         {QUIZ_TYPES.map((qt) => {
-          const active = quizType === qt.id;
+          const active = activeQuizType === qt.id;
           return (
             <button
               key={qt.id}
               type="button"
-              onClick={() => setQuizType(qt.id)}
+              onClick={() => setActiveQuizType(qt.id)}
               title={t(`quiz.type_${qt.id}`)}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all shrink-0 whitespace-nowrap border ${
+              className={`flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all border ${
                 active
                   ? 'bg-amber-400/20 border-amber-300/60 text-amber-100 shadow-sm'
                   : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10 hover:text-white'
@@ -271,23 +268,8 @@ const PracticePanel = ({
         })}
       </div>
 
-      {/* Subtle indicator when Smart mode picked a specific challenge */}
-      {quizType === 'smart' && effectiveTypeMeta && (
-        <div className="flex items-center justify-between text-[11px] text-slate-400">
-          <span>
-            {effectiveTypeMeta.icon}{' '}
-            <span className="font-semibold text-slate-300">
-              {t(`quiz.type_${effectiveType}`)}
-            </span>
-          </span>
-          <span className="text-[10px] text-amber-200/75">
-            {t('quiz.smartBadge')}
-          </span>
-        </div>
-      )}
-
       {/* === 1. FLASHCARD (FLIP & RATE) === */}
-      {effectiveType === 'flashcard' && (
+      {activeQuizType === 'flashcard' && (
         <div className="space-y-2.5">
           {!isResolved ? (
             <div className="rounded-2xl bg-white/[0.04] border border-white/12 px-3.5 py-4 text-center space-y-3">
@@ -315,7 +297,7 @@ const PracticePanel = ({
       )}
 
       {/* === 2. MULTIPLE CHOICE === */}
-      {effectiveType === 'choice' && (
+      {activeQuizType === 'choice' && (
         <div className="space-y-2">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
             {t('card.quizPrompt')}
@@ -363,7 +345,7 @@ const PracticePanel = ({
       )}
 
       {/* === 3. TYPE MEANING (NATIVE LANGUAGE RECALL) === */}
-      {effectiveType === 'typing' && (
+      {activeQuizType === 'typing' && (
         <div className="space-y-2.5">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
             {t('quiz.typePrompt')}
@@ -499,7 +481,7 @@ const PracticePanel = ({
               recommendedRating={recommendedRating}
               onRate={onReviewRating}
             />
-          ) : effectiveType === 'flashcard' ? (
+          ) : activeQuizType === 'flashcard' ? (
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
