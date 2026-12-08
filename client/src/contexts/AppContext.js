@@ -45,9 +45,7 @@ export const WordProvider = ({ children }) => {
   const [themeTier, setThemeTier] = useState(savedPrefs.themeTier || 'all'); // 'all' | 'starter' | 'mid' | 'advanced'
   const [markedFilter, setMarkedFilter] = useState(savedPrefs.markedFilter || 'all'); // 'all' | 'due' | 'mastered'
   const [layoutMode, setLayoutMode] = useState(savedPrefs.layoutMode || 'trail'); // 'trail' | 'island'
-  const [colorScheme, setColorScheme] = useState(
-    savedPrefs.colorScheme === 'forest' ? 'forest' : 'space'
-  ); // 'space' | 'forest'
+  const colorScheme = 'space';
 
   const [partOfSpeech, set_partOfSpeech] = useState(savedPrefs.partOfSpeech || 'noun');
   const [cefrLevel, set_cefrLevel] = useState(savedPrefs.cefrLevel || 'a2');
@@ -59,18 +57,9 @@ export const WordProvider = ({ children }) => {
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
-      const themeColor = colorScheme === 'forest' ? '#2f2118' : '#3a1d28';
-      document.documentElement.dataset.theme = colorScheme;
-      document.documentElement.style.backgroundColor = themeColor;
-      if (document.body) {
-        document.body.style.backgroundColor = themeColor;
-      }
-      const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) {
-        meta.setAttribute('content', themeColor);
-      }
+      document.documentElement.dataset.theme = 'space';
     }
-  }, [colorScheme]);
+  }, []);
 
   useEffect(() => {
     if (i18n.language !== userLanguage) {
@@ -90,7 +79,6 @@ export const WordProvider = ({ children }) => {
           themeTier,
           markedFilter,
           layoutMode,
-          colorScheme,
           userLanguage,
           userLearningLanguage,
           zoomLevel,
@@ -107,7 +95,6 @@ export const WordProvider = ({ children }) => {
     themeTier,
     markedFilter,
     layoutMode,
-    colorScheme,
     userLanguage,
     userLearningLanguage,
     zoomLevel,
@@ -172,7 +159,6 @@ export const WordProvider = ({ children }) => {
         layoutMode,
         setLayoutMode,
         colorScheme,
-        setColorScheme,
         userLanguage,
         set_userLanguage,
         userLearningLanguage,

@@ -60,8 +60,6 @@ export const MainMenu = () => {
     set_userLearningLanguage,
     interactionMode,
     setInteractionMode,
-    colorScheme,
-    setColorScheme,
     setFocusWordId,
     resetContentWindow,
   } = useContext(AppContext);
@@ -371,28 +369,6 @@ export const MainMenu = () => {
             </select>
           </div>
 
-          {/* Color Scheme Selector (Desktop + non-map routes) */}
-          <div
-            title="Color scheme"
-            className={`${
-              isMapRoute ? 'hidden lg:flex' : 'flex'
-            } items-center bg-white/10 border border-white/15 rounded-xl px-2 py-1 text-xs`}
-          >
-            <select
-              aria-label="Color scheme"
-              value={colorScheme}
-              onChange={(e) => setColorScheme(e.target.value)}
-              className="bg-transparent text-white font-semibold focus:outline-none cursor-pointer"
-            >
-              <option value="space" className="bg-slate-900 text-white">
-                🌌 Space Exploration
-              </option>
-              <option value="forest" className="bg-slate-900 text-white">
-                🌲 Forest Exploration
-              </option>
-            </select>
-          </div>
-
           {/* Desktop Explore/Quiz toggle */}
           {isMapRoute && (
             <div className="hidden lg:flex items-center bg-white/10 border border-white/15 rounded-xl p-0.5 text-xs font-semibold">
@@ -554,32 +530,6 @@ export const MainMenu = () => {
                 )}
               </button>
             </div>
-          </div>
-
-          {/* Mobile Color Scheme Switcher */}
-          <div className="flex items-center gap-1 bg-black/30 border border-white/15 rounded-xl p-0.5 text-xs font-semibold">
-            <button
-              type="button"
-              onClick={() => setColorScheme('space')}
-              className={`flex-1 py-1.5 px-2 rounded-lg transition-colors text-center ${
-                colorScheme === 'space'
-                  ? 'bg-[rgb(var(--ww-accent))] text-white shadow-sm'
-                  : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              🌌 Space Exploration
-            </button>
-            <button
-              type="button"
-              onClick={() => setColorScheme('forest')}
-              className={`flex-1 py-1.5 px-2 rounded-lg transition-colors text-center ${
-                colorScheme === 'forest'
-                  ? 'bg-[rgb(var(--ww-accent))] text-white shadow-sm'
-                  : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              🌲 Forest Exploration
-            </button>
           </div>
 
           {/* CEFR vs Situational Themes Switch */}
