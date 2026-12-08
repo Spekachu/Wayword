@@ -186,7 +186,37 @@ export const AuthProvider = ({ children }) => {
 
       if (!wordId || !languageCode || skipSrsUpdate) return;
       if (isCorrect) {
-        recordReviewResult(wordId, languageCode, 'good');
+        // Only enroll words that don't have an SRS schedule yet (1d).
+        // Already-scheduled words are NOT advanced by early quizzing; only reviewing
+        // them once actually due (via SrsRatingBar -> recordReviewResult) advances the ladder.
+        setUserWordAssociations((prev) => {
+          const existing = prev[wordId] || {
+            emoji: '',
+            emoji2: '',
+            highlightColor: '#ffffff',
+            languageCodes: [languageCode],
+            masteredLanguages: [],
+          };
+          if ((existing.masteredLanguages || []).includes(languageCode)) return prev;
+          if (existing.srs?.[languageCode]) return prev;
+
+          const next = {
+            ...prev,
+            [wordId]: {
+              ...existing,
+              languageCodes: [
+                ...new Set([...(existing.languageCodes || []), languageCode]),
+              ],
+              masteredLanguages: existing.masteredLanguages || [],
+              srs: {
+                ...(existing.srs || {}),
+                [languageCode]: computeNextSrs(null, 'good'),
+              },
+            },
+          };
+          persistAssociations(next);
+          return next;
+        });
       } else {
         // A miss only resets the schedule for words already in review
         setUserWordAssociations((prev) => {
@@ -207,7 +237,7 @@ export const AuthProvider = ({ children }) => {
         });
       }
     },
-    [recordReviewResult]
+    []
   );
 
   /** Build a portable JSON snapshot of all local progress. */
