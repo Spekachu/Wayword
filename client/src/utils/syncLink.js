@@ -1,7 +1,7 @@
 import LZString from 'lz-string';
 import { sanitizeSticker } from './emoji';
 
-const LANG_ORDER = ['en', 'de', 'fr', 'es', 'it', 'pt'];
+const LANG_ORDER = ['en', 'de', 'fr', 'es', 'it', 'pt', 'ja'];
 export const MAX_QR_URL_LENGTH = 1850;
 
 const encodeLangMask = (codes = []) => {

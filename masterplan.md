@@ -12,7 +12,7 @@
 2. **Interactive Words**: Clickable/tappable pills with bouncy map pins, noun gender tints, dual emoji stickers, highlights, and instant audio
 3. **Personalization**: User-specific highlights, dual emoji stickers, mastery checkmarks, and a dedicated **Saved (`⭐`)** constellation
 4. **Spaced Repetition**: Built-in review scheduling (`1d → 3d → 7d → 14d → 30d → 60d`) that gently pulses due words on the map
-5. **Multi-language Support**: Instant switching across 6 languages (English, German, French, Spanish, Italian, Portuguese) with 6-language polyglot comparison
+5. **Multi-language Support**: Instant switching across 7 languages (English, German, French, Spanish, Italian, Portuguese, Japanese) with 7-language polyglot comparison, kana readings, and Hepburn romaji
 6. **Browsing Modes**: Filter by **CEFR Levels (A1–C2 × POS)**, **20 Situational Themes**, or **Saved / Due Words**
 
 ## Tech Specs
@@ -20,11 +20,11 @@
    - React 18 + React Router (`HashRouter`)
    - Context API (`AppContext`, `AuthContext`, `WordMapContext`, `NotificationContext`)
    - Tailwind CSS v3 for styling
-   - `i18next` for 6-language UI internationalization
+   - `i18next` for 7-language UI internationalization
    - `@use-gesture/react` for pan, wheel zoom, trackpad gestures, and touch pinch-to-zoom
    - Web Speech API for word, slow (`0.7x`), and example-sentence pronunciation
    - Client-side `localStorage` persistence + QR/URL cross-device sync + JSON backup/restore + Flashcards CSV export
-   - Static curated dataset (`client/src/data/words.json`): 2,578 words, 15,468 translations, and 15,468 contextual example sentences (`related_ids` retained in schema for potential future curated lexical links)
+   - Static curated dataset (`client/src/data/words.json`): 2,578 words, 18,046 translations, and 18,046 contextual example sentences, automatically split at build time into compact `core.json` + 7 lazy per-language chunks (`related_ids` retained in schema for potential future curated lexical links)
 2. **Deployment (Live)**:
    - GitHub Pages via `gh-pages`: https://spekachu.github.io/Word-Wanderer/
 3. **Legacy / Optional Backend (`server/`)**:
@@ -45,13 +45,13 @@
 - [x] **Progressive Web App (PWA) & Full Offline Mode**: manifest + service worker so Word Wanderer installs like a native app on iOS/Android/Desktop and works offline
 
 #### Content & Discovery
-- [x] **2,578 curated words & expressions** (15,468 translations) across 6 languages (`EN, DE, FR, ES, IT, PT`)
+- [x] **2,578 curated words & expressions** (18,046 translations) across 7 languages (`EN, DE, FR, ES, IT, PT, JA`) with kana readings & Hepburn romaji for Japanese
 - [x] **CEFR Levels (`A1–C2`) × 4 Parts of Speech** (`Verbs, Nouns, Adjectives, Phrases`)
 - [x] **20 Situational Themes** across 4 categories (Everyday Life, People & Work, Nature & Outdoors, Places & Leisure) with level-tier filters
-- [x] **Contextual example sentences** for every word in all 6 languages, with sentence audio playback
-- [x] **Noun gender tints** and **Quick Verb Conjugation** modal
-- [x] **Literal compound breakdowns** & collapsible **6-language polyglot comparison** drawer
-- [x] **Instant global search** across target words, native translations, and literal meanings
+- [x] **Contextual example sentences** for every word in all 7 languages, with sentence audio playback
+- [x] **Noun gender tints** and **Quick Verb Conjugation** modal (including Japanese godan/ichidan/irregular verbs)
+- [x] **Literal compound breakdowns** & collapsible **7-language polyglot comparison** drawer
+- [x] **Instant global search** across target words, native translations, kana/romaji readings, and literal meanings
 - [x] **Web Speech pronunciation** (normal speed, slow `0.7x` turtle mode, and full example sentences)
 - [x] Duplicate target translations automatically combined with alternate meanings
 

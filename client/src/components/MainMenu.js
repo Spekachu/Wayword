@@ -21,6 +21,7 @@ const LANGUAGES = [
   { code: 'es', flag: '🇪🇸', short: 'ES' },
   { code: 'it', flag: '🇮🇹', short: 'IT' },
   { code: 'pt', flag: '🇵🇹', short: 'PT' },
+  { code: 'ja', flag: '🇯🇵', short: 'JA' },
 ];
 
 const LEVELS = ['a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
@@ -265,6 +266,11 @@ export const MainMenu = () => {
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-white truncate">
                       {item.targetText}
+                      {item.targetReading && (
+                        <span className="ml-1 font-normal text-amber-200/85">
+                          {item.targetReading}
+                        </span>
+                      )}
                       <span className="font-normal text-slate-300"> · {item.sourceText}</span>
                     </p>
                     {item.literalText && (
@@ -443,7 +449,12 @@ export const MainMenu = () => {
                   className="w-full px-3 py-2.5 text-left hover:bg-white/10 flex items-center justify-between text-xs border-b border-white/5 last:border-0"
                 >
                   <span className="truncate text-white font-semibold">
-                    {item.targetText}{' '}
+                    {item.targetText}
+                    {item.targetReading && (
+                      <span className="ml-1 font-normal text-amber-200/85">
+                        {item.targetReading}
+                      </span>
+                    )}{' '}
                     <span className="text-slate-400 font-normal">· {item.sourceText}</span>
                   </span>
                   <span className="text-[10px] uppercase text-rose-200 ml-2 shrink-0">

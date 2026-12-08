@@ -47,6 +47,7 @@ const LANG_META = [
   { code: 'es', flag: '🇪🇸', label: 'ES' },
   { code: 'it', flag: '🇮🇹', label: 'IT' },
   { code: 'pt', flag: '🇵🇹', label: 'PT' },
+  { code: 'ja', flag: '🇯🇵', label: 'JA' },
 ];
 
 const SPEECH_LOCALE = {
@@ -56,6 +57,7 @@ const SPEECH_LOCALE = {
   es: 'es-ES',
   it: 'it-IT',
   pt: 'pt-PT',
+  ja: 'ja-JP',
 };
 
 const THEME_ICON_MAP = Object.fromEntries(THEMES.map((th) => [th.id, th.icon]));
@@ -758,7 +760,7 @@ const ContentWindow = () => {
                   </button>
                 </div>
 
-                {/* Target Word + Translation (cleanly wraps for long German words & phrases) */}
+                {/* Target Word + Reading/Romaji + Translation */}
                 <div className="flex-1 min-w-0">
                   <h3 className="text-xl sm:text-3xl font-extrabold tracking-tight break-words leading-snug">
                     <span
@@ -781,6 +783,18 @@ const ContentWindow = () => {
                       </span>
                     </span>
                   </h3>
+
+                  {(selectedWord.translations.target.reading ||
+                    selectedWord.translations.target.romaji) && (
+                    <p className="mt-0.5 text-xs sm:text-sm font-medium text-amber-200/90 leading-snug break-words">
+                      {[
+                        selectedWord.translations.target.reading,
+                        selectedWord.translations.target.romaji,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </p>
+                  )}
 
                   {interactionMode === 'explore' && (
                     <p className="mt-1 text-base sm:text-lg font-semibold text-indigo-100 leading-snug break-words">
@@ -921,7 +935,7 @@ const ContentWindow = () => {
                     <div className="mt-2 grid grid-cols-2 gap-1.5">
                       {polyglotLoading && !polyglotReady ? (
                         <div className="col-span-2 py-2 text-center text-xs text-slate-400">
-                          Loading all 6 languages…
+                          Loading all 7 languages…
                         </div>
                       ) : (
                         (() => {
@@ -933,6 +947,7 @@ const ContentWindow = () => {
                               <button
                                 key={lm.code}
                                 type="button"
+                                title={entry.romaji ? `${entry.reading || ''} (${entry.romaji})`.trim() : undefined}
                                 onClick={() =>
                                   playPronunciation(entry.translation, lm.code, 1.0)
                                 }
@@ -943,6 +958,11 @@ const ContentWindow = () => {
                                   <span className="font-medium text-white">
                                     {entry.translation}
                                   </span>
+                                  {entry.reading && (
+                                    <span className="ml-1 text-[10px] text-amber-200/80">
+                                      {entry.reading}
+                                    </span>
+                                  )}
                                 </span>
                                 <FaVolumeHigh className="text-[10px] text-slate-400 shrink-0" />
                               </button>

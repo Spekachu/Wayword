@@ -81,6 +81,8 @@ export const gradeTypedMeaning = (rawInput, selectedWord, sourceLangCode) => {
   const sourceEntry = selectedWord.translations.source;
   const rawCandidates = [
     sourceEntry.translation,
+    sourceEntry.reading,
+    sourceEntry.romaji,
     ...(sourceEntry.alternateTranslations || []).map((a) => a.translation),
   ].filter(Boolean);
 

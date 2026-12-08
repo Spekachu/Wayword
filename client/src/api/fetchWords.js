@@ -1,6 +1,6 @@
 import coreWords from '../data/split/core.json';
 
-export const ALL_LANGUAGES = ['en', 'de', 'fr', 'es', 'it', 'pt'];
+export const ALL_LANGUAGES = ['en', 'de', 'fr', 'es', 'it', 'pt', 'ja'];
 
 export const THEME_GROUPS = [
   { id: 'everyday', label: 'Everyday Life' },
@@ -40,6 +40,7 @@ const LANG_LOADERS = {
   es: () => import(/* webpackChunkName: "lang-es" */ '../data/split/lang-es.json'),
   it: () => import(/* webpackChunkName: "lang-it" */ '../data/split/lang-it.json'),
   pt: () => import(/* webpackChunkName: "lang-pt" */ '../data/split/lang-pt.json'),
+  ja: () => import(/* webpackChunkName: "lang-ja" */ '../data/split/lang-ja.json'),
 };
 
 const langCache = {};
@@ -109,6 +110,8 @@ export function getTranslation(wordId, langCode) {
   return {
     language_code: langCode,
     translation: raw.t,
+    reading: raw.rd || null,
+    romaji: raw.rm || null,
     literal_translation: raw.lit || null,
     example: raw.ex || null,
     gender: raw.g || null,
@@ -118,7 +121,7 @@ export function getTranslation(wordId, langCode) {
 
 /**
  * Build a map of translations across all currently loaded languages for a given word_id.
- * Call ensureAllLanguagesLoaded() first when opening the 6-language polyglot drawer.
+ * Call ensureAllLanguagesLoaded() first when opening the 7-language polyglot drawer.
  */
 export function getAllLanguagesForWord(wordId) {
   const map = {};
@@ -127,6 +130,8 @@ export function getAllLanguagesForWord(wordId) {
     if (tr?.translation) {
       map[code] = {
         translation: tr.translation,
+        reading: tr.reading,
+        romaji: tr.romaji,
         literal_translation: tr.literal_translation,
         example: tr.example,
         gender: tr.gender,
@@ -198,6 +203,8 @@ function formatWordGroup(group, sourceLanguage, targetLanguage) {
       source: {
         languageCode: sourceLanguage,
         translation: sourceTranslation?.translation || '',
+        reading: sourceTranslation?.reading || null,
+        romaji: sourceTranslation?.romaji || null,
         literal_translation: sourceTranslation?.literal_translation || null,
         example: sourceTranslation?.example || null,
         gender: sourceTranslation?.gender || null,
@@ -207,6 +214,8 @@ function formatWordGroup(group, sourceLanguage, targetLanguage) {
       target: {
         languageCode: targetLanguage,
         translation: targetTranslation?.translation || '',
+        reading: targetTranslation?.reading || null,
+        romaji: targetTranslation?.romaji || null,
         literal_translation: targetTranslation?.literal_translation || null,
         example: targetTranslation?.example || null,
         gender: targetTranslation?.gender || null,
@@ -497,8 +506,14 @@ export const searchAllWords = (
     const tgt = getTranslation(word.word_id, effectiveTarget);
     if (!src?.translation || !tgt?.translation) continue;
 
-    const srcMatch = src.translation.toLowerCase().includes(trimmed);
-    const tgtMatch = tgt.translation.toLowerCase().includes(trimmed);
+    const srcMatch =
+      src.translation.toLowerCase().includes(trimmed) ||
+      src.reading?.toLowerCase().includes(trimmed) ||
+      src.romaji?.toLowerCase().includes(trimmed);
+    const tgtMatch =
+      tgt.translation.toLowerCase().includes(trimmed) ||
+      tgt.reading?.toLowerCase().includes(trimmed) ||
+      tgt.romaji?.toLowerCase().includes(trimmed);
     const litMatch =
       tgt.literal_translation?.toLowerCase().includes(trimmed) ||
       src.literal_translation?.toLowerCase().includes(trimmed);
@@ -511,9 +526,13 @@ export const searchAllWords = (
         themes: word.themes,
         sourceText: src.translation,
         targetText: tgt.translation,
+        targetReading: tgt.reading || null,
+        targetRomaji: tgt.romaji || null,
         literalText: tgt.literal_translation || src.literal_translation || null,
         exactBoost:
           tgt.translation.toLowerCase().startsWith(trimmed) ||
+          tgt.reading?.toLowerCase().startsWith(trimmed) ||
+          tgt.romaji?.toLowerCase().startsWith(trimmed) ||
           src.translation.toLowerCase().startsWith(trimmed)
             ? 1
             : 0,

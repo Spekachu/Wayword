@@ -39,7 +39,7 @@ const HIGHLIGHTS = [
   {
     icon: <FaVolumeHigh className="text-indigo-300" />,
     title: 'Context, Breakdowns & Audio',
-    body: 'Every word includes contextual example sentences, literal compound breakdowns, a 6-language polyglot peek, and normal + 0.7× slow speech audio.',
+    body: 'Every word includes contextual example sentences, literal compound breakdowns, a 7-language polyglot peek (including Japanese with kana & romaji), and normal + 0.7× slow speech audio.',
   },
   {
     icon: <FaDownload className="text-amber-200" />,

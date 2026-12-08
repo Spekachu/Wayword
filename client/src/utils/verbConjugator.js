@@ -1212,6 +1212,159 @@ function conjugatePortuguese(raw) {
 }
 
 /* ============================================================================
+ * JAPANESE VERB CONJUGATION (Godan, Ichidan, Irregular する / 来る / 行く)
+ * ========================================================================== */
+const JA_GODAN_RU = new Set([
+  '帰る', 'かえる', '走る', 'はしる', '入る', 'はいる', '切る', 'きる', '知る', 'しる',
+  '要る', 'いる', '減る', 'へる', '蹴る', 'ける', '滑る', 'すべる', '握る', 'にぎる',
+  '練る', 'ねる', '参る', 'まいる', '混ぜる', '焦る', 'あせる', '限る', 'かぎる',
+  '喋る', 'しゃべる', '散る', 'ちる', '照る', 'てる', '誇る', 'ほこる', '守る', 'まもる',
+]);
+
+const JA_ICHIDAN_ENDINGS = /[えけせてねへめれげぜでべぺいきしちにひみりぎじぢびぴ]る$/;
+
+const JA_GODAN_TABLE = {
+  う: { i: 'い', a: 'わ', e: 'え', o: 'お', te: 'って', ta: 'った' },
+  く: { i: 'き', a: 'か', e: 'け', o: 'こ', te: 'いて', ta: 'いた' },
+  ぐ: { i: 'ぎ', a: 'が', e: 'げ', o: 'ご', te: 'いで', ta: 'いだ' },
+  す: { i: 'し', a: 'さ', e: 'せ', o: 'そ', te: 'して', ta: 'した' },
+  つ: { i: 'ち', a: 'た', e: 'て', o: 'と', te: 'って', ta: 'った' },
+  ぬ: { i: 'に', a: 'な', e: 'ね', o: 'の', te: 'んで', ta: 'んだ' },
+  ぶ: { i: 'び', a: 'ば', e: 'べ', o: 'ぼ', te: 'んで', ta: 'んだ' },
+  む: { i: 'み', a: 'ま', e: 'め', o: 'も', te: 'んで', ta: 'んだ' },
+  る: { i: 'り', a: 'ら', e: 'れ', o: 'ろ', te: 'って', ta: 'った' },
+};
+
+function conjugateJapanese(raw) {
+  const dict = stripNotes(raw).split(/[/・,、]/)[0].trim();
+  if (!dict) return null;
+
+  let polite, neg, politeNeg, past, politePast, pastNeg, politePastNeg, te, potential, politePot, volitional, politeVol;
+
+  if (dict === 'する' || dict.endsWith('する')) {
+    const stem = dict.slice(0, -2);
+    polite = `${stem}します`;
+    neg = `${stem}しない`;
+    politeNeg = `${stem}しません`;
+    past = `${stem}した`;
+    politePast = `${stem}しました`;
+    pastNeg = `${stem}しなかった`;
+    politePastNeg = `${stem}しませんでした`;
+    te = `${stem}して`;
+    potential = `${stem}できる`;
+    politePot = `${stem}できます`;
+    volitional = `${stem}しよう`;
+    politeVol = `${stem}しましょう`;
+  } else if (dict === '来る' || dict === 'くる' || dict.endsWith('来る')) {
+    const prefix = dict.endsWith('来る') ? dict.slice(0, -2) : '';
+    const k = dict.endsWith('来る') ? '来' : 'く';
+    polite = `${prefix}${k === '来' ? '来ます' : 'きます'}`;
+    neg = `${prefix}${k === '来' ? '来ない' : 'こない'}`;
+    politeNeg = `${prefix}${k === '来' ? '来ません' : 'きません'}`;
+    past = `${prefix}${k === '来' ? '来た' : 'きた'}`;
+    politePast = `${prefix}${k === '来' ? '来ました' : 'きました'}`;
+    pastNeg = `${prefix}${k === '来' ? '来なかった' : 'こなかった'}`;
+    politePastNeg = `${prefix}${k === '来' ? '来ませんでした' : 'きませんでした'}`;
+    te = `${prefix}${k === '来' ? '来て' : 'きて'}`;
+    potential = `${prefix}${k === '来' ? '来られる' : 'こられる'}`;
+    politePot = `${prefix}${k === '来' ? '来られます' : 'こられます'}`;
+    volitional = `${prefix}${k === '来' ? '来よう' : 'こよう'}`;
+    politeVol = `${prefix}${k === '来' ? '来ましょう' : 'きましょう'}`;
+  } else {
+    const last = dict.slice(-1);
+    const stem = dict.slice(0, -1);
+    const isIku = dict === '行く' || dict === 'いく' || dict.endsWith('行く');
+    const isAru = dict === 'ある' || dict === '有る';
+    const isIchidan =
+      last === 'る' &&
+      !JA_GODAN_RU.has(dict) &&
+      (JA_ICHIDAN_ENDINGS.test(dict) || dict === '見る' || dict === '寝る' || dict === '出る' || dict === '着る' || dict === '居る' || dict === '似る' || dict === '煮る');
+
+    if (isIchidan) {
+      polite = `${stem}ます`;
+      neg = `${stem}ない`;
+      politeNeg = `${stem}ません`;
+      past = `${stem}た`;
+      politePast = `${stem}ました`;
+      pastNeg = `${stem}なかった`;
+      politePastNeg = `${stem}ませんでした`;
+      te = `${stem}て`;
+      potential = `${stem}られる`;
+      politePot = `${stem}られます`;
+      volitional = `${stem}よう`;
+      politeVol = `${stem}ましょう`;
+    } else if (JA_GODAN_TABLE[last]) {
+      const g = JA_GODAN_TABLE[last];
+      polite = `${stem}${g.i}ます`;
+      neg = isAru ? 'ない' : `${stem}${g.a}ない`;
+      politeNeg = `${stem}${g.i}ません`;
+      past = isIku ? `${stem}った` : `${stem}${g.ta}`;
+      politePast = `${stem}${g.i}ました`;
+      pastNeg = isAru ? 'なかった' : `${stem}${g.a}なかった`;
+      politePastNeg = `${stem}${g.i}ませんでした`;
+      te = isIku ? `${stem}って` : `${stem}${g.te}`;
+      potential = `${stem}${g.e}る`;
+      politePot = `${stem}${g.e}ます`;
+      volitional = `${stem}${g.o}う`;
+      politeVol = `${stem}${g.i}ましょう`;
+    } else {
+      return null;
+    }
+  }
+
+  return {
+    infinitive: dict,
+    principalParts: `${dict} · ${polite} · ${te}`,
+    tenses: [
+      {
+        id: 'present',
+        labelKey: 'present',
+        fallback: 'Non-past',
+        rows: [
+          { pronoun: 'Plain', form: dict },
+          { pronoun: 'Polite', form: polite },
+          { pronoun: 'Plain Neg.', form: neg },
+          { pronoun: 'Polite Neg.', form: politeNeg },
+        ],
+      },
+      {
+        id: 'past',
+        labelKey: 'past',
+        fallback: 'Past',
+        rows: [
+          { pronoun: 'Plain Past', form: past },
+          { pronoun: 'Polite Past', form: politePast },
+          { pronoun: 'Past Neg.', form: pastNeg },
+          { pronoun: 'Polite Past Neg.', form: politePastNeg },
+        ],
+      },
+      {
+        id: 'imperfect',
+        labelKey: 'imperfect',
+        fallback: 'Te / Ongoing',
+        rows: [
+          { pronoun: 'Te-form', form: te },
+          { pronoun: 'Ongoing', form: `${te}いる` },
+          { pronoun: 'Polite Ongoing', form: `${te}います` },
+          { pronoun: 'Please…', form: `${te}ください` },
+        ],
+      },
+      {
+        id: 'future',
+        labelKey: 'future',
+        fallback: 'Potential / Let’s',
+        rows: [
+          { pronoun: 'Can (Plain)', form: potential },
+          { pronoun: 'Can (Polite)', form: politePot },
+          { pronoun: 'Let’s (Plain)', form: volitional },
+          { pronoun: 'Let’s (Polite)', form: politeVol },
+        ],
+      },
+    ],
+  };
+}
+
+/* ============================================================================
  * PUBLIC API
  * ========================================================================== */
 export function getVerbConjugation(verbText, languageCode = 'de') {
@@ -1229,6 +1382,8 @@ export function getVerbConjugation(verbText, languageCode = 'de') {
       return conjugateItalian(verbText);
     case 'pt':
       return conjugatePortuguese(verbText);
+    case 'ja':
+      return conjugateJapanese(verbText);
     default:
       return conjugateEnglish(verbText);
   }

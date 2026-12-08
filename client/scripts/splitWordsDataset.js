@@ -9,7 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const LANGUAGES = ['en', 'de', 'fr', 'es', 'it', 'pt'];
+const LANGUAGES = ['en', 'de', 'fr', 'es', 'it', 'pt', 'ja'];
 const SRC_PATH = path.resolve(__dirname, '../src/data/words.json');
 const OUT_DIR = path.resolve(__dirname, '../src/data/split');
 
@@ -35,6 +35,8 @@ for (const w of rawWords) {
     const bucket = byLang[tr.language_code];
     if (!bucket || !tr.translation) continue;
     const item = { t: tr.translation };
+    if (tr.reading) item.rd = tr.reading;
+    if (tr.romaji) item.rm = tr.romaji;
     if (tr.literal_translation) item.lit = tr.literal_translation;
     if (tr.example) item.ex = tr.example;
     if (tr.gender) item.g = tr.gender;

@@ -45,6 +45,10 @@ const VerbConjugationModal = ({
 
   const speakRow = (row) => {
     if (!onSpeak || !row?.form || row.form === '—') return;
+    if (languageCode === 'ja') {
+      onSpeak(row.form.replace(/（.*?）|\(.*?\)/g, '').trim(), 'ja', 0.92);
+      return;
+    }
     const primaryPronoun = row.pronoun.split('/')[0].replace(/\(.*?\)/g, '').trim();
     const spokenForm = row.form.replace(/\(e\)s|\(e\)|\/a|\/e|…/g, '').trim();
     const joiner = primaryPronoun.endsWith("'") ? '' : ' ';
