@@ -675,7 +675,7 @@ const ContentWindow = () => {
           }}
           emojiStyle={EmojiStyle.NATIVE}
           width="100%"
-          height={isBottomSheet ? 260 : 310}
+          height={isBottomSheet ? 400 : 440}
           theme="dark"
           lazyLoadEmojis
           autoFocusSearch={false}
