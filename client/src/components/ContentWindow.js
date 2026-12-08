@@ -751,7 +751,7 @@ const ContentWindow = () => {
                   <h3 className="text-xl sm:text-3xl font-extrabold tracking-tight break-words leading-snug">
                     <span
                       className={`relative inline-block max-w-full ${
-                        hasHighlight ? 'text-slate-950' : 'text-white'
+                        hasHighlight ? 'text-slate-950 min-w-[3.2ch]' : 'text-white'
                       }`}
                     >
                       {hasHighlight && (

@@ -237,7 +237,7 @@ const Word = forwardRef(({ word, position, dimensions }, ref) => {
         onPointerCancel={handlePointerCancel}
         onPointerEnter={handleWordHover}
         onPointerLeave={handleWordHoverEnd}
-        className={`word select-none touch-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full px-5 py-2 whitespace-nowrap font-bold tracking-tight transition-[background-color,border-color,color,box-shadow,transform] duration-300 ${
+        className={`word select-none touch-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full min-w-[5.75rem] text-center px-5 py-2 whitespace-nowrap font-bold tracking-tight transition-[background-color,border-color,color,box-shadow,transform] duration-300 ${
           isSelected
             ? 'bg-white text-slate-950 ring-4 ring-amber-300 shadow-[0_0_32px_rgba(251,191,36,0.55)] z-20 scale-105'
             : isExploredMarked
