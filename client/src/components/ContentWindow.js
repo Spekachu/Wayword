@@ -504,16 +504,30 @@ const ContentWindow = () => {
     }
   };
 
+  const handleStickerSelected = (emoji) => {
+    applyStickerToSlot(emoji, activeStickerSlot);
+    const willHaveBoth =
+      (activeStickerSlot === 1 && Boolean(selectedSticker2)) ||
+      (activeStickerSlot === 2 && Boolean(selectedSticker));
+
+    if (willHaveBoth) {
+      setShowEmojiPicker(false);
+      setShowVisualEmojiGrid(false);
+      nativeEmojiInputRef.current?.blur();
+    } else if (activeStickerSlot === 1) {
+      setActiveStickerSlot(2);
+    } else {
+      setActiveStickerSlot(1);
+    }
+  };
+
   const handleNativeEmojiChange = (e) => {
     const val = e.target.value;
     setNativeEmojiInput(val);
     const found = extractFirstEmoji(val);
     if (found) {
-      applyStickerToSlot(found, activeStickerSlot);
       setNativeEmojiInput('');
-      if (activeStickerSlot === 1 && !selectedSticker2) {
-        setActiveStickerSlot(2);
-      }
+      handleStickerSelected(found);
     }
   };
 
@@ -657,10 +671,7 @@ const ContentWindow = () => {
       {showVisualEmojiGrid && (
         <EmojiPicker
           onEmojiClick={(emojiData) => {
-            applyStickerToSlot(emojiData.emoji, activeStickerSlot);
-            if (activeStickerSlot === 1 && !selectedSticker2) {
-              setActiveStickerSlot(2);
-            }
+            handleStickerSelected(emojiData.emoji);
           }}
           emojiStyle={EmojiStyle.NATIVE}
           width="100%"
