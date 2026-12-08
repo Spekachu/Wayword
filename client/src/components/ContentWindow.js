@@ -511,9 +511,9 @@ const ContentWindow = () => {
     if (found) {
       applyStickerToSlot(found, activeStickerSlot);
       setNativeEmojiInput('');
-      setShowEmojiPicker(false);
-      setShowVisualEmojiGrid(false);
-      nativeEmojiInputRef.current?.blur();
+      if (activeStickerSlot === 1 && !selectedSticker2) {
+        setActiveStickerSlot(2);
+      }
     }
   };
 
@@ -540,6 +540,7 @@ const ContentWindow = () => {
             onClick={() => {
               setShowEmojiPicker(false);
               setShowVisualEmojiGrid(false);
+              nativeEmojiInputRef.current?.blur();
             }}
             aria-label="Close emoji picker"
             className="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-colors"
@@ -559,13 +560,25 @@ const ContentWindow = () => {
             <button
               type="button"
               onClick={() => openStickerSlot(1)}
-              className={`relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold border transition-colors ${
+              className={`relative inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
                 activeStickerSlot === 1
-                  ? 'bg-amber-400/20 border-amber-300/60 text-amber-100'
+                  ? 'bg-amber-400/20 border-amber-300/70 ring-1 ring-amber-300/35 text-amber-100'
                   : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'
               }`}
             >
-              <span className="text-lg leading-none">{selectedSticker || '✦'}</span>
+              <span className="inline-flex items-center gap-1">
+                {selectedSticker ? (
+                  <span className="text-lg leading-none">{selectedSticker}</span>
+                ) : (
+                  <RiEmojiStickerLine className="w-4 h-4 text-amber-200/85 shrink-0" />
+                )}
+                {activeStickerSlot === 1 && (
+                  <span
+                    aria-hidden="true"
+                    className="ww-blink-cursor inline-block w-[1.5px] h-3.5 bg-amber-300 rounded-full"
+                  />
+                )}
+              </span>
               <span>{t('card.mainSticker')}</span>
               {selectedSticker && (
                 <span
@@ -592,13 +605,25 @@ const ContentWindow = () => {
             <button
               type="button"
               onClick={() => openStickerSlot(2)}
-              className={`relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold border transition-colors ${
+              className={`relative inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
                 activeStickerSlot === 2
-                  ? 'bg-amber-400/20 border-amber-300/60 text-amber-100'
+                  ? 'bg-amber-400/20 border-amber-300/70 ring-1 ring-amber-300/35 text-amber-100'
                   : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'
               }`}
             >
-              <span className="text-sm leading-none">{selectedSticker2 || '+'}</span>
+              <span className="inline-flex items-center gap-1">
+                {selectedSticker2 ? (
+                  <span className="text-base leading-none">{selectedSticker2}</span>
+                ) : (
+                  <RiEmojiStickerLine className="w-3.5 h-3.5 text-amber-200/80 shrink-0" />
+                )}
+                {activeStickerSlot === 2 && (
+                  <span
+                    aria-hidden="true"
+                    className="ww-blink-cursor inline-block w-[1.5px] h-3.5 bg-amber-300 rounded-full"
+                  />
+                )}
+              </span>
               <span>{t('card.secondSticker')}</span>
               {selectedSticker2 && (
                 <span
@@ -633,8 +658,9 @@ const ContentWindow = () => {
         <EmojiPicker
           onEmojiClick={(emojiData) => {
             applyStickerToSlot(emojiData.emoji, activeStickerSlot);
-            setShowEmojiPicker(false);
-            setShowVisualEmojiGrid(false);
+            if (activeStickerSlot === 1 && !selectedSticker2) {
+              setActiveStickerSlot(2);
+            }
           }}
           emojiStyle={EmojiStyle.NATIVE}
           width="100%"

@@ -30,6 +30,7 @@ code {
 
 @media (prefers-reduced-motion: reduce) {
   .sticker-idle-pulse,
+  .ww-blink-cursor,
   .ww-shooting-star,
   .ww-firefly-speck,
   .ww-falling-leaf {
@@ -38,6 +39,21 @@ code {
   .ww-ambient-layer {
     display: none !important;
   }
+}
+
+@keyframes ww-blink-cursor {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.ww-blink-cursor {
+  animation: ww-blink-cursor 1.05s steps(1, end) infinite;
 }
 
 /* Gentle pulse on empty emoji sticker button */
