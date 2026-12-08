@@ -139,3 +139,32 @@ Every word in `client/src/data/words.json` (mirrored in `server/data/words.json`
    - Append the new theme id to each relevant word's `themes` array (avoid figurative idioms or unrelated homonyms).
    - If adding brand-new words, assign sequential `word_id`s, include all 6 `words_translations` (`en, de, fr, es, it, pt`) with `example` sentences and `gender` (for nouns), set `level`, `part_of_speech`, `frequency_score`, `cluster`, and `qa: 1`.
 4. **Update counts & cache**: Update theme count copy in `client/src/pages/About.js` and `masterplan.md`, bump `APP_CACHE` in `client/public/sw.js`, build, and deploy to `gh-pages`.
+
+### 4. Adding New Words: Translation, Example Sentences & Quality Check
+All words live in `client/src/data/words.json` (and must be mirrored identically to `server/data/words.json`). When adding new words, follow this pipeline end-to-end and set `"qa": 1` only after passing every check:
+
+1. **ID & Metadata**:
+   - Assign the next sequential `word_id` (`max(word_id) + 1`, never reuse deleted IDs so user `localStorage` mnemonics/SRS schedules never collide).
+   - Set `part_of_speech` (`"noun" | "verb" | "adjective" | "phrase"`), `level` (`"a1"–"c2"`), `frequency_score` (`1–100`, higher = more common; governs list ordering), `themes` (one or more valid IDs from `THEMES`), and `cluster` (a tight semantic sub-group like `"plants"`, `"animals"`, `"produce"`, `"weather"`, `"tools"` so mini-islands group cohesively).
+   - Optionally include `related_ids: []` (kept for schema compatibility).
+
+2. **6-Language Translation Conventions (`words_translations`)**:
+   - Every word must include all 6 language entries (`en`, `de`, `fr`, `es`, `it`, `pt`) with `translation_rank: 1`.
+   - **Nouns**:
+     - Include the definite article in gendered languages (`de`: `der/die/das`, `fr`: `le/la/l'`, `es`: `el/la`, `it`: `il/lo/la/l'`, `pt`: `o/a`) and set `"gender": "m" | "f" | "n"` (omit `gender` on English or plural-only entries where not applicable).
+     - English nouns omit `"the"` (e.g., `"greenhouse"`, not `"the greenhouse"`).
+   - **Verbs**:
+     - English verbs use the infinitive `"to ..."` (e.g., `"to sow"`); other languages use the standard infinitive (`"säen"`, `"semer"`, `"sembrar"`, `"seminare"`, `"semear"`).
+     - Verify compatibility with `client/src/utils/verbConjugator.js` if the verb is irregular.
+   - **Literal translations (`literal_translation`)**:
+     - Provide a concise literal breakdown when insightful (especially German compounds like `das Gewächshaus` → `"the growth-house"`, or idioms/phrases); otherwise set `null`.
+
+3. **Contextual Example Sentences (`example`)**:
+   - Write one natural, idiomatic, everyday sentence in **each of the 6 languages** (not robotic word-for-word translations).
+   - Every sentence should clearly illustrate the target word's meaning in context, use the target word naturally (inflected/conjugated as a native speaker would), stay concise (~8–16 words so it reads comfortably in the word card and sounds great via Web Speech TTS), and match the word's CEFR level.
+
+4. **Quality Check & Marking `"qa": 1`**:
+   - **Schema & completeness**: Verify unique `word_id`, valid `part_of_speech`/`level`/`themes`, all 6 `language_code`s present, non-empty `translation` and `example` in all 6 languages, and valid `gender` (`"m" | "f" | "n"`) on gendered nouns.
+   - **Duplicate check**: Confirm the new word does not unintentionally duplicate an existing `(part_of_speech, target translation)` entry unless intended as an alternate translation.
+   - **Linguistic review**: Check article/gender agreement (especially German `der/die/das`, French/Italian elisions `l'`, Spanish `el/la`), natural phrasing, diacritics/accents, and punctuation in every example sentence.
+   - **Mark & sync**: Set `"qa": 1` on every verified entry, write both `client/src/data/words.json` and `server/data/words.json`, update total word counts in `About.js` / `masterplan.md` if needed, bump `APP_CACHE` in `client/public/sw.js`, build (`npm --prefix client run build`), and deploy.
