@@ -175,8 +175,8 @@ const ContentWindow = () => {
   }, [selectedWord?.id, interactionMode, setShowEmojiPicker, setShowHighlightPicker]);
 
   const playPronunciation = useCallback(
-    (text, langCode = userLearningLanguage, rate = 1.0) => {
-      speakText(text, langCode, rate);
+    (text, langCode = userLearningLanguage, rate = 1.0, options = null) => {
+      speakText(text, langCode, rate, options);
     },
     [userLearningLanguage]
   );
@@ -310,7 +310,8 @@ const ContentWindow = () => {
         playPronunciation(
           selectedWord.translations.target.translation,
           userLearningLanguage,
-          1.0
+          1.0,
+          { wordId: selectedWord.id, kind: 'w' }
         );
       }
       if (browseMode === 'marked' && markedFilter === 'due') {
@@ -389,7 +390,10 @@ const ContentWindow = () => {
         const text = e.shiftKey
           ? selectedWord.translations.target.example
           : selectedWord.translations.target.translation;
-        playPronunciation(text, userLearningLanguage, e.shiftKey ? 0.94 : 1.0);
+        playPronunciation(text, userLearningLanguage, e.shiftKey ? 0.94 : 1.0, {
+          wordId: selectedWord.id,
+          kind: e.shiftKey ? 'ex' : 'w',
+        });
         return;
       }
 
@@ -805,7 +809,12 @@ const ContentWindow = () => {
                 >
                   <button
                     type="button"
-                    onClick={() => playPronunciation(targetText, userLearningLanguage, 1.0)}
+                    onClick={() =>
+                      playPronunciation(targetText, userLearningLanguage, 1.0, {
+                        wordId: selectedWord.id,
+                        kind: 'w',
+                      })
+                    }
                     title={`${t('card.listen')} (Space)`}
                     aria-label={t('card.listen')}
                     className="w-10 h-9 bg-indigo-500 hover:bg-indigo-400 text-white font-semibold flex items-center justify-center transition-colors"
@@ -814,7 +823,12 @@ const ContentWindow = () => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => playPronunciation(targetText, userLearningLanguage, 0.68)}
+                    onClick={() =>
+                      playPronunciation(targetText, userLearningLanguage, 0.72, {
+                        wordId: selectedWord.id,
+                        kind: 'w',
+                      })
+                    }
                     title={`${t('card.slow')} (0.7x)`}
                     aria-label={t('card.slow')}
                     className="w-10 h-8 bg-white/10 hover:bg-white/20 border-t border-white/15 text-[1.4em] leading-none flex items-center justify-center transition-colors"
@@ -852,7 +866,10 @@ const ContentWindow = () => {
                         <button
                           type="button"
                           onClick={() =>
-                            playPronunciation(targetExample, userLearningLanguage, 0.94)
+                            playPronunciation(targetExample, userLearningLanguage, 0.94, {
+                              wordId: selectedWord.id,
+                              kind: 'ex',
+                            })
                           }
                           title="Listen to example sentence (Shift+Space)"
                           className="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-indigo-200 hover:text-white transition-colors shrink-0"
@@ -939,7 +956,10 @@ const ContentWindow = () => {
                                 type="button"
                                 title={entry.romaji ? `${entry.reading || ''} (${entry.romaji})`.trim() : undefined}
                                 onClick={() =>
-                                  playPronunciation(entry.translation, lm.code, 1.0)
+                                  playPronunciation(entry.translation, lm.code, 1.0, {
+                                    wordId: selectedWord.id,
+                                    kind: 'w',
+                                  })
                                 }
                                 className="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-left transition-colors flex items-center justify-between gap-1.5"
                               >

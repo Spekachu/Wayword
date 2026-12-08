@@ -101,7 +101,10 @@ const PracticePanel = ({
       if (opt.isCorrect) {
         onResolvedChange(true);
         onRecordQuizResult(true, selectedWord.id, userLearningLanguage, isDue);
-        onSpeak(targetText, userLearningLanguage, 1.0);
+        onSpeak(targetText, userLearningLanguage, 1.0, {
+          wordId: selectedWord.id,
+          kind: 'w',
+        });
       } else {
         setHadMistake(true);
         setWrongAttempts((prev) => {
@@ -128,8 +131,11 @@ const PracticePanel = ({
   const handleFlashcardReveal = useCallback(() => {
     if (isResolved) return;
     onResolvedChange(true);
-    onSpeak(targetText, userLearningLanguage, 1.0);
-  }, [isResolved, onResolvedChange, onSpeak, targetText, userLearningLanguage]);
+    onSpeak(targetText, userLearningLanguage, 1.0, {
+      wordId: selectedWord?.id,
+      kind: 'w',
+    });
+  }, [isResolved, onResolvedChange, onSpeak, targetText, userLearningLanguage, selectedWord?.id]);
 
   const handleFlashcardSelfGrade = useCallback(
     (knewIt) => {
@@ -151,7 +157,10 @@ const PracticePanel = ({
         setMatchedAnswer(result.matchedAnswer);
         onResolvedChange(true);
         onRecordQuizResult(true, selectedWord.id, userLearningLanguage, isDue);
-        onSpeak(targetText, userLearningLanguage, 1.0);
+        onSpeak(targetText, userLearningLanguage, 1.0, {
+          wordId: selectedWord.id,
+          kind: 'w',
+        });
       } else {
         setTypedFeedback('wrong');
         setHadMistake(true);
@@ -178,7 +187,10 @@ const PracticePanel = ({
     setGaveUp(true);
     onResolvedChange(true);
     onRecordQuizResult(false, selectedWord.id, userLearningLanguage, isDue);
-    onSpeak(targetText, userLearningLanguage, 1.0);
+    onSpeak(targetText, userLearningLanguage, 1.0, {
+      wordId: selectedWord.id,
+      kind: 'w',
+    });
   }, [
     selectedWord,
     isResolved,
@@ -460,7 +472,12 @@ const PracticePanel = ({
               </div>
               <button
                 type="button"
-                onClick={() => onSpeak(targetExample, userLearningLanguage, 0.94)}
+                onClick={() =>
+                  onSpeak(targetExample, userLearningLanguage, 0.94, {
+                    wordId: selectedWord.id,
+                    kind: 'ex',
+                  })
+                }
                 title="Listen to example"
                 className="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-indigo-200 hover:text-white shrink-0"
               >

@@ -85,7 +85,7 @@
 #### Grammar & Richer Word Cards
 - [ ] **Curated Lexical Links (Optional Pivot)**: high-signal word families, collocations, and opposites inside the word card only (no map lines), replacing coarse cluster-based `related_ids`
 - [ ] **Personal Mnemonic Notes**: short user note field on each word card (saved locally and included in JSON/CSV exports)
-- [ ] **Natural / Neural Audio Upgrade**: optional higher-quality pre-generated or neural TTS audio packs beyond browser Web Speech
+- [x] **Natural / Neural Audio Upgrade**: pre-generated Microsoft Neural TTS MP3s for all 7 languages (words + example sentences) hosted on `Word-Wanderer-Audio` GitHub Pages CDN, cached offline in `AUDIO_CACHE` (`sw.js`), with instant Web Speech fallback
 
 #### Engagement
 - [ ] **Daily Wander Goal & Calendar Streak**: lightweight daily target (e.g., 10 words explored or reviewed) with a gentle streak calendar on the Atlas page
