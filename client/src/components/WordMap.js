@@ -907,11 +907,14 @@ const WordMap = () => {
         <MapAmbientEffects colorScheme={colorScheme} />
 
         {isLoading ? (
-          <div className="absolute inset-0 flex items-center justify-center">
+          <div key="map-loading" className="absolute inset-0 flex items-center justify-center">
             <div className="w-12 h-12 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" />
           </div>
         ) : (
-          <div className="absolute left-1/2 top-1/2 transform-gpu -translate-x-1/2 -translate-y-1/2 z-[1]">
+          <div
+            key="map-canvas"
+            className="absolute left-1/2 top-1/2 transform-gpu -translate-x-1/2 -translate-y-1/2 z-[1]"
+          >
             <div
               ref={mapRef}
               className="relative will-change-transform"
