@@ -203,7 +203,7 @@ const Home = () => {
               <FaCompass /> Multilingual Constellation Atlas
             </span>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-              {totalWords.toLocaleString()} Words · 6 Languages · 10 Situational Themes
+              {totalWords.toLocaleString()} Words · 7 Languages · 20 Situational Themes
             </h1>
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
               Wander through spatial constellations or serpentine semantic paths across

@@ -23,8 +23,8 @@ const HIGHLIGHTS = [
   },
   {
     icon: <FaGlobe className="text-sky-300" />,
-    title: '2,578 Words · 6 Languages',
-    body: 'Switch freely between English, German, French, Spanish, Italian, and Portuguese across CEFR levels A1–C2 and 20 everyday situational themes.',
+    title: '2,578 Words · 7 Languages',
+    body: 'Switch freely between English, German, French, Spanish, Italian, Portuguese, and Japanese across CEFR levels A1–C2 and 20 everyday situational themes.',
   },
   {
     icon: <FaStar className="text-rose-200" />,
@@ -34,12 +34,12 @@ const HIGHLIGHTS = [
   {
     icon: <FaClock className="text-emerald-300" />,
     title: 'Quiz Mode & Spaced Repetition',
-    body: 'Adding a highlight or sticker queues a word for spaced review (1d → 3d → 7d → 14d → 30d → 60d). Quiz Mode advances your schedule, and marking a word Mastered graduates it out of the review queue.',
+    body: 'Adding a highlight or sticker queues a word for spaced review (1d → 3d → 7d → 14d → 30d → 60d). Review Due tests recall with Choice, Flip, or Type Meaning, and marking a word Mastered graduates it out of the queue.',
   },
   {
     icon: <FaVolumeHigh className="text-indigo-300" />,
-    title: 'Context, Breakdowns & Audio',
-    body: 'Every word includes contextual example sentences, literal compound breakdowns, a 7-language polyglot peek (including Japanese with kana & romaji), and normal + 0.7× slow speech audio.',
+    title: 'Context, Breakdowns & Neural Audio',
+    body: 'Every word includes contextual example sentences, literal compound breakdowns, a 7-language polyglot peek (with Japanese kana & romaji), and studio Neural TTS audio with 0.7× slow playback.',
   },
   {
     icon: <FaDownload className="text-amber-200" />,
