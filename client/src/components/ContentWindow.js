@@ -117,6 +117,7 @@ const ContentWindow = () => {
   const [wrongAttempts, setWrongAttempts] = useState({});
   const [answeredCorrectly, setAnsweredCorrectly] = useState(false);
   const [isBottomSheet, setIsBottomSheet] = useState(() => isBottomSheetViewport());
+  const [keyboardInset, setKeyboardInset] = useState(0);
   const sheetTouchStartY = useRef(null);
   const nativeEmojiInputRef = useRef(null);
   const isTouchDevice =
@@ -128,6 +129,26 @@ const ContentWindow = () => {
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
+
+  // Keep memory sticker popup lifted cleanly above the on-screen keyboard on iOS/iPadOS/Android
+  useEffect(() => {
+    if (!showEmojiPicker || typeof window === 'undefined' || !window.visualViewport) {
+      setKeyboardInset(0);
+      return;
+    }
+    const vv = window.visualViewport;
+    const updateInset = () => {
+      const obscured = Math.round(window.innerHeight - (vv.height + vv.offsetTop));
+      setKeyboardInset(obscured > 80 ? obscured : 0);
+    };
+    updateInset();
+    vv.addEventListener('resize', updateInset);
+    vv.addEventListener('scroll', updateInset);
+    return () => {
+      vv.removeEventListener('resize', updateInset);
+      vv.removeEventListener('scroll', updateInset);
+    };
+  }, [showEmojiPicker]);
 
   useEffect(() => {
     setWrongAttempts({});
@@ -690,7 +711,13 @@ const ContentWindow = () => {
       {/* Bottom-sheet mode (phones & portrait tablets): compact bar floats cleanly above card (never covered by keyboard); full grid uses modal */}
       {isBottomSheet && showEmojiPicker && showVisualEmojiGrid && (
         <div
-          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-end justify-center p-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]"
+          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-end justify-center p-3"
+          style={{
+            paddingBottom:
+              keyboardInset > 0
+                ? `${keyboardInset + 12}px`
+                : 'calc(env(safe-area-inset-bottom) + 0.75rem)',
+          }}
           onClick={() => {
             setShowEmojiPicker(false);
             setShowVisualEmojiGrid(false);
@@ -748,16 +775,28 @@ const ContentWindow = () => {
           </div>
         </div>
 
-        {/* Compact mobile/tablet sticker bar above the card when using native keyboard */}
+        {/* Compact mobile/tablet sticker bar above the card (or lifted above on-screen keyboard) */}
         {isBottomSheet && showEmojiPicker && !showVisualEmojiGrid && (
-          <div className="absolute bottom-[calc(100%+8px)] left-3 right-3 z-40">
+          <div
+            className={`${
+              keyboardInset > 0 ? 'fixed left-3 right-3' : 'absolute bottom-[calc(100%+8px)] left-3 right-3'
+            } z-50 transition-[bottom,transform] duration-200`}
+            style={keyboardInset > 0 ? { bottom: `${keyboardInset + 10}px` } : undefined}
+          >
             {emojiPopoverContent}
           </div>
         )}
 
-        {/* Side-card mode (desktop & landscape tablets): floating Emoji Picker popover to the LEFT of the card */}
+        {/* Side-card mode (desktop & tablets): floating Emoji Picker popover to the LEFT of the card, lifted above on-screen keyboard if present */}
         {!isBottomSheet && showEmojiPicker && (
-          <div className="absolute right-[calc(100%+12px)] bottom-0 w-[21rem] z-40">
+          <div
+            className="absolute right-[calc(100%+12px)] bottom-0 w-[21rem] z-50 transition-transform duration-200"
+            style={
+              keyboardInset > 0
+                ? { transform: `translateY(-${Math.max(0, keyboardInset - 8)}px)` }
+                : undefined
+            }
+          >
             {emojiPopoverContent}
           </div>
         )}

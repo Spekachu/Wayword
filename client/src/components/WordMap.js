@@ -12,6 +12,7 @@ import ContinueFlag from './ContinueFlag';
 import MapAmbientEffects from './MapAmbientEffects';
 import {
   calculateWordPositions,
+  calculateCompactWordPositions,
   calculateZoom,
   calculatePan,
   computePanForSelectedWord,
@@ -23,6 +24,7 @@ import {
   FaCrosshairs,
   FaChevronLeft,
   FaChevronRight,
+  FaCompress,
 } from 'react-icons/fa6';
 import {
   isWordMarked,
@@ -77,7 +79,9 @@ const WordMap = () => {
   const wordRefs = useRef([]);
   const mapRef = useRef(null);
   const mapContainerRef = useRef(null);
-  const zoomMin = 0.42;
+  const [compactMode, setCompactMode] = useState(false);
+  const preCompactZoomRef = useRef(null);
+  const zoomMin = compactMode ? 0.22 : 0.42;
   const zoomMax = 1.25;
   const dragStartTimeRef = useRef(null);
   const lastTrackpadWheelRef = useRef(0);
@@ -200,7 +204,7 @@ const WordMap = () => {
     browseMode,
     selectedTheme,
     themeTier,
-    'archipelago',
+    compactMode ? 'compact' : 'archipelago',
     markedIds,
     page
   );
@@ -229,10 +233,39 @@ const WordMap = () => {
     selectedTheme,
     themeTier,
     markedFilter,
+    compactMode,
     page,
     userLanguage,
     userLearningLanguage,
     setPanOffset,
+  ]);
+
+  const toggleCompactMode = useCallback(() => {
+    cancelAutoPan();
+    setCompactMode((prev) => {
+      if (!prev) {
+        preCompactZoomRef.current = zoomLevel;
+        setActiveContent(false);
+        setSelectedWord(null);
+        setPinPosition(null);
+        setShowEmojiPicker(false);
+        setShowHighlightPicker(false);
+        return true;
+      }
+      if (preCompactZoomRef.current != null) {
+        setZoomLevel(Math.max(0.42, Math.min(zoomMax, preCompactZoomRef.current)));
+      }
+      return false;
+    });
+  }, [
+    cancelAutoPan,
+    zoomLevel,
+    setActiveContent,
+    setSelectedWord,
+    setPinPosition,
+    setShowEmojiPicker,
+    setShowHighlightPicker,
+    setZoomLevel,
   ]);
 
   const startReview = useCallback(() => {
@@ -256,7 +289,7 @@ const WordMap = () => {
     (zoomDelta) => {
       setZoomLevel((prev) => calculateZoom(zoomDelta, prev, zoomMin, zoomMax));
     },
-    [setZoomLevel]
+    [setZoomLevel, zoomMin]
   );
 
   const handlePan = useCallback(
@@ -349,12 +382,15 @@ const WordMap = () => {
 
     const frame = requestAnimationFrame(() => {
       if (!mapRef.current) return;
+      const layoutFn = compactMode
+        ? calculateCompactWordPositions
+        : calculateWordPositions;
       const {
         positions: newPositions,
         wordDimensions: newWordDimensions,
         edges: newEdges,
         islandHalos: newIslandHalos,
-      } = calculateWordPositions(wordList, wordRefs, mapRef);
+      } = layoutFn(wordList, wordRefs, mapRef);
 
       if (newPositions.length) {
         updatePositionsAndDimensions(newPositions, newWordDimensions, newEdges, newIslandHalos);
@@ -362,7 +398,7 @@ const WordMap = () => {
     });
 
     return () => cancelAnimationFrame(frame);
-  }, [wordList, updatePositionsAndDimensions]);
+  }, [wordList, compactMode, updatePositionsAndDimensions]);
 
   const selectWordAtIndex = useCallback(
     (idx, centerAlways = false) => {
@@ -719,6 +755,36 @@ const WordMap = () => {
       return;
     }
 
+    if (compactMode) {
+      let minX = -170;
+      let maxX = 170;
+      let minY = -90;
+      let maxY = 90;
+      positions.forEach((p, idx) => {
+        if (!p) return;
+        const dims = wordDimensions?.[idx] || { width: 160, height: 56 };
+        minX = Math.min(minX, p.centerX - dims.width / 2);
+        maxX = Math.max(maxX, p.centerX + dims.width / 2);
+        minY = Math.min(minY, p.centerY - dims.height / 2);
+        maxY = Math.max(maxY, p.centerY + dims.height / 2);
+      });
+      const contentW = Math.max(420, maxX - minX);
+      const contentH = Math.max(340, maxY - minY);
+      const fitZoomX = (window.innerWidth - 72) / contentW;
+      const fitZoomY = (window.innerHeight - 196) / contentH;
+      const targetZoom = Number(
+        Math.max(0.22, Math.min(0.92, Math.min(fitZoomX, fitZoomY))).toFixed(2)
+      );
+      const centerX = (minX + maxX) / 2;
+      const centerY = (minY + maxY) / 2;
+      setZoomLevel(targetZoom);
+      setPanOffset({
+        x: Math.round(-centerX * targetZoom),
+        y: Math.round(-centerY * targetZoom + 18),
+      });
+      return;
+    }
+
     if (firstUnmarkedIdx > 0 && positions[firstUnmarkedIdx]) {
       const targetPos = positions[firstUnmarkedIdx];
       setPanOffset({
@@ -745,7 +811,18 @@ const WordMap = () => {
     } else {
       recenterMap();
     }
-  }, [positions, wordList, firstUnmarkedIdx, watermarkY, zoomLevel, setPanOffset, recenterMap]);
+  }, [
+    positions,
+    wordList,
+    wordDimensions,
+    compactMode,
+    firstUnmarkedIdx,
+    watermarkY,
+    zoomLevel,
+    setZoomLevel,
+    setPanOffset,
+    recenterMap,
+  ]);
 
   // On mobile, start at the top of the Island/Path once the NEW positions arrive so the watermark is visible
   useEffect(() => {
@@ -812,26 +889,27 @@ const WordMap = () => {
               }}
             >
               {/* Antique-map style "sea beast" margin illustrations from the user's chosen emojis */}
-              {cartographicStickers.map((item) => (
-                <div
-                  key={`carto-${item.key}`}
-                  aria-hidden="true"
-                  className="absolute pointer-events-none select-none leading-none transition-opacity duration-700"
-                  style={{
-                    top: `calc(50% + ${item.y}px)`,
-                    left: `calc(50% + ${item.x}px)`,
-                    fontSize: `${item.sizePx}px`,
-                    opacity: item.opacity,
-                    transform: `translate(-50%, -50%) rotate(${item.rotation}deg)`,
-                    filter: 'saturate(0.72)',
-                  }}
-                >
-                  {item.emoji}
-                </div>
-              ))}
+              {!compactMode &&
+                cartographicStickers.map((item) => (
+                  <div
+                    key={`carto-${item.key}`}
+                    aria-hidden="true"
+                    className="absolute pointer-events-none select-none leading-none transition-opacity duration-700"
+                    style={{
+                      top: `calc(50% + ${item.y}px)`,
+                      left: `calc(50% + ${item.x}px)`,
+                      fontSize: `${item.sizePx}px`,
+                      opacity: item.opacity,
+                      transform: `translate(-50%, -50%) rotate(${item.rotation}deg)`,
+                      filter: 'saturate(0.72)',
+                    }}
+                  >
+                    {item.emoji}
+                  </div>
+                ))}
 
               {/* Mobile-only celestial star-chart watermark engraved above the top of the constellation */}
-              {positions.length > 0 && (
+              {!compactMode && positions.length > 0 && (
                 <div
                   aria-hidden="true"
                   className="sm:hidden absolute left-1/2 -translate-x-1/2 -translate-y-1/2 font-pacifico text-5xl text-rose-100/20 tracking-normal whitespace-nowrap pointer-events-none select-none"
@@ -843,7 +921,7 @@ const WordMap = () => {
                 </div>
               )}
 
-              {/* Constellation Mesh / Serpentine Trail + Semantic Discovery Arcs */}
+              {/* Constellation Mesh / Serpentine Trail */}
               {positions.length > 1 && (
                 <svg
                   width={svgBounds.width}
@@ -893,17 +971,25 @@ const WordMap = () => {
                 </svg>
               )}
 
-              {/* Hiking Trailhead Signpost anchored above word #1 */}
+              {/* Hiking Trailhead Signpost (above word #1 in Archipelago mode, dead-center in Compact mode) */}
               {positions[0] && wordList?.length > 0 && (
                 <div
                   aria-label="Trailhead sign"
-                  className="absolute z-10 -translate-x-1/2 -translate-y-full flex flex-col items-center pointer-events-none select-none"
-                  style={{
-                    top: `calc(50% + ${
-                      positions[0].centerY - (wordDimensions[0]?.height || 56) / 2 - 4
-                    }px)`,
-                    left: `calc(50% + ${positions[0].centerX}px)`,
-                  }}
+                  className={`absolute flex flex-col items-center pointer-events-none select-none ${
+                    compactMode
+                      ? 'z-20 -translate-x-1/2 -translate-y-1/2'
+                      : 'z-10 -translate-x-1/2 -translate-y-full'
+                  }`}
+                  style={
+                    compactMode
+                      ? { top: '50%', left: '50%' }
+                      : {
+                          top: `calc(50% + ${
+                            positions[0].centerY - (wordDimensions[0]?.height || 56) / 2 - 4
+                          }px)`,
+                          left: `calc(50% + ${positions[0].centerX}px)`,
+                        }
+                  }
                 >
                   <div className="relative bg-gradient-to-b from-[rgb(var(--ww-sign-from)/0.95)] to-[rgb(var(--ww-sign-to)/0.95)] backdrop-blur-md border-2 border-amber-300/50 rounded-2xl px-6 py-3.5 shadow-[0_14px_36px_rgba(0,0,0,0.52)] text-center min-w-[268px]">
                     {/* Corner sign rivets */}
@@ -939,8 +1025,10 @@ const WordMap = () => {
                       </span>
                     </div>
                   </div>
-                  {/* Longer wooden fence post */}
-                  <div className="w-2.5 h-9 bg-gradient-to-b from-amber-300/65 via-amber-400/40 to-amber-600/15 rounded-b-sm shadow-sm" />
+                  {/* Longer wooden fence post (only in Archipelago Path mode) */}
+                  {!compactMode && (
+                    <div className="w-2.5 h-9 bg-gradient-to-b from-amber-300/65 via-amber-400/40 to-amber-600/15 rounded-b-sm shadow-sm" />
+                  )}
                 </div>
               )}
 
@@ -957,19 +1045,19 @@ const WordMap = () => {
               <MapPin />
               <ContinueFlag
                 targetX={
-                  firstUnmarkedIdx > 0 && positions[firstUnmarkedIdx]
+                  !compactMode && firstUnmarkedIdx > 0 && positions[firstUnmarkedIdx]
                     ? positions[firstUnmarkedIdx].centerX
                     : null
                 }
                 targetY={
-                  firstUnmarkedIdx > 0 && positions[firstUnmarkedIdx]
+                  !compactMode && firstUnmarkedIdx > 0 && positions[firstUnmarkedIdx]
                     ? positions[firstUnmarkedIdx].centerY -
                       (wordDimensions[firstUnmarkedIdx]?.height || 56) / 2 +
                       10
                     : null
                 }
                 label={
-                  firstUnmarkedIdx > 0
+                  !compactMode && firstUnmarkedIdx > 0
                     ? t('trail.continueHere', {
                         number: (page - 1) * PAGE_SIZE + firstUnmarkedIdx + 1,
                         defaultValue: `Continue here (#${
@@ -1028,7 +1116,7 @@ const WordMap = () => {
         </div>
       )}
 
-      {/* Bottom-left Map HUD: Zoom/Recenter + Pager + Stats + Arrow Key Hint */}
+      {/* Bottom-left Map HUD: Zoom/Recenter + Compact Bird's-Eye Toggle + Pager + Stats + Arrow Key Hint */}
       <div className="fixed left-3 sm:left-5 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:bottom-4 z-20 flex flex-wrap items-center gap-2 pointer-events-auto">
         <div className="flex items-center gap-0.5 bg-gradient-to-r from-[rgb(var(--ww-hud-from)/0.95)] via-[rgb(var(--ww-hud-via)/0.9)] to-[rgb(var(--ww-hud-to)/0.95)] backdrop-blur-xl border border-[rgb(var(--ww-border-soft)/0.45)] rounded-2xl p-1 shadow-xl shadow-black/45">
           <button
@@ -1060,6 +1148,21 @@ const WordMap = () => {
             <FaCrosshairs className="text-xs" />
           </button>
         </div>
+
+        {/* Compact Bird's-Eye Summary View Toggle */}
+        <button
+          type="button"
+          onClick={toggleCompactMode}
+          title={compactMode ? 'Return to Archipelago Path' : 'Compact bird’s-eye summary view'}
+          className={`inline-flex items-center gap-1.5 rounded-2xl px-3 py-2 text-xs font-bold border shadow-xl transition-colors ${
+            compactMode
+              ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 border-amber-200 shadow-amber-500/25'
+              : 'bg-gradient-to-r from-[rgb(var(--ww-hud-from)/0.95)] via-[rgb(var(--ww-hud-via)/0.9)] to-[rgb(var(--ww-hud-to)/0.95)] backdrop-blur-xl text-white/90 hover:text-white border-[rgb(var(--ww-border-soft)/0.45)] shadow-black/45'
+          }`}
+        >
+          <FaCompress className="text-[11px]" />
+          <span>Compact</span>
+        </button>
 
         {/* Constellation Page Switcher (only shown for large buckets/themes > 120 words) */}
         {totalPages > 1 && (

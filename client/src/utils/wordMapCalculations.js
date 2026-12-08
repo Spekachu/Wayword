@@ -321,6 +321,139 @@ export function calculateWordPositions(wordList, wordRefs, mapRef) {
   return { positions: newPositions, wordDimensions: newWordDimensions, edges, islandHalos };
 }
 
+/**
+ * Compact Bird's-Eye Summary layout:
+ * Places the Trailhead Signpost at (0, 0) and spirals all words outward in a
+ * tight organic radial cloud so the entire list & all mnemonics can be viewed
+ * (or screenshotted) at a glance.
+ */
+export function calculateCompactWordPositions(wordList, wordRefs, mapRef) {
+  if (!wordList?.length || !mapRef?.current) {
+    return { positions: [], wordDimensions: [], edges: [], islandHalos: [] };
+  }
+
+  const newWordDimensions = wordList.map((_, index) => {
+    const el = wordRefs.current[index];
+    return {
+      width: el?.offsetWidth || 160,
+      height: el?.offsetHeight || 56,
+    };
+  });
+
+  const padX = 24;
+  const padY = 14;
+  // Reserve central signboard footprint around (0, 0)
+  const signHalfW = 165;
+  const signHalfH = 84;
+  const aspect =
+    typeof window !== 'undefined' && window.innerHeight > 0
+      ? Math.max(0.75, Math.min(1.55, window.innerWidth / window.innerHeight))
+      : 1.35;
+
+  const goldenAngle = 2.399963229728653;
+  const nodes = wordList.map((_, i) => {
+    const r = 165 + Math.sqrt(i + 1) * 98;
+    const angle = i * goldenAngle;
+    return {
+      x: Math.cos(angle) * r * Math.sqrt(aspect),
+      y: Math.sin(angle) * r / Math.sqrt(aspect),
+    };
+  });
+
+  // Relax overlaps between words and push any word clear of the central trailhead sign
+  for (let iter = 0; iter < 55; iter++) {
+    let moved = false;
+
+    for (let i = 0; i < nodes.length; i++) {
+      const dims = newWordDimensions[i];
+      const clearX = signHalfW + dims.width / 2 + padX;
+      const clearY = signHalfH + dims.height / 2 + padY;
+      if (Math.abs(nodes[i].x) < clearX && Math.abs(nodes[i].y) < clearY) {
+        moved = true;
+        const ox = clearX - Math.abs(nodes[i].x);
+        const oy = clearY - Math.abs(nodes[i].y);
+        if (ox < oy) {
+          nodes[i].x = (nodes[i].x >= 0 ? 1 : -1) * clearX;
+        } else {
+          nodes[i].y = (nodes[i].y >= 0 ? 1 : -1) * clearY;
+        }
+      }
+    }
+
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const halfW = (newWordDimensions[i].width + newWordDimensions[j].width) / 2 + padX;
+        const halfH = (newWordDimensions[i].height + newWordDimensions[j].height) / 2 + padY;
+        let dx = nodes[j].x - nodes[i].x;
+        let dy = nodes[j].y - nodes[i].y;
+
+        if (Math.abs(dx) < halfW && Math.abs(dy) < halfH) {
+          moved = true;
+          if (dx === 0 && dy === 0) dx = 10;
+          const ox = halfW - Math.abs(dx);
+          const oy = halfH - Math.abs(dy);
+          if (ox < oy * 1.35) {
+            const push = (ox / 2) * (dx >= 0 ? 1 : -1);
+            nodes[i].x -= push;
+            nodes[j].x += push;
+          } else {
+            const push = (oy / 2) * (dy >= 0 ? 1 : -1);
+            nodes[i].y -= push;
+            nodes[j].y += push;
+          }
+        }
+      }
+    }
+
+    if (!moved) break;
+  }
+
+  // Faint nearest-neighbor constellation mesh
+  const edges = [];
+  const edgeSet = new Set();
+  for (let i = 0; i < nodes.length; i++) {
+    const dists = [];
+    for (let j = 0; j < nodes.length; j++) {
+      if (i === j) continue;
+      const d = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
+      if (d <= 250) dists.push({ j, d });
+    }
+    dists
+      .sort((a, b) => a.d - b.d)
+      .slice(0, 2)
+      .forEach(({ j }) => {
+        const key = i < j ? `${i}-${j}` : `${j}-${i}`;
+        if (!edgeSet.has(key)) {
+          edgeSet.add(key);
+          edges.push([i, j, 'island']);
+        }
+      });
+  }
+
+  // Single soft radial glow behind the whole compact cluster
+  let maxAbsX = 240;
+  let maxAbsY = 180;
+  for (let i = 0; i < nodes.length; i++) {
+    maxAbsX = Math.max(maxAbsX, Math.abs(nodes[i].x) + newWordDimensions[i].width / 2);
+    maxAbsY = Math.max(maxAbsY, Math.abs(nodes[i].y) + newWordDimensions[i].height / 2);
+  }
+  const islandHalos = [
+    {
+      cx: 0,
+      cy: 0,
+      rx: Math.round(maxAbsX * 0.85),
+      ry: Math.round(maxAbsY * 0.85),
+    },
+  ];
+
+  const newPositions = nodes.map((n) => ({
+    centerX: Math.round(n.x),
+    centerY: Math.round(n.y),
+  }));
+
+  return { positions: newPositions, wordDimensions: newWordDimensions, edges, islandHalos };
+}
+
 export function calculateZoom(zoomDelta, currentZoom, zoomMin, zoomMax) {
   return Number(Math.min(Math.max(currentZoom + zoomDelta, zoomMin), zoomMax).toFixed(2));
 }
@@ -349,8 +482,10 @@ export function isBottomSheetViewport(
 /**
  * Compute a pan offset that keeps the selected word comfortably framed:
  * - Bottom-sheet mode (phones & portrait tablets): centers the word in the open sky above the sheet.
- * - Side-card mode (landscape tablets & desktop): triggers a nudge pan sooner (when outside the
- *   inner ~48% central zone) and glides the word ~75% of the way toward the center of the open space.
+ * - Side-card mode (desktop, landscape tablets, and large portrait tablets like iPad Pro 13"):
+ *   - Portrait (vh > vw): frames into the spacious upper sky above the bottom-right popup.
+ *   - Landscape: only triggers a right-side nudge when close to the bottom-right popup and pulls
+ *     gently without shoving the word too far left.
  */
 export function computePanForSelectedWord(
   pos,
@@ -377,10 +512,18 @@ export function computePanForSelectedWord(
   const availTop = vw >= 1024 ? 124 : 84;
   const isPortraitSideCard = vh > vw;
 
-  // On tall portrait screens (e.g. iPad Pro 13" portrait), there is far more open sky
-  // above the bottom-right popup than to its left — frame/nudge into that upper space!
+  const screenX = vw / 2 + panOffset.x + pos.centerX * zoomLevel;
+  const screenY = vh / 2 + panOffset.y + pos.centerY * zoomLevel;
+
+  // On landscape, the popup sits in the bottom-right corner — words in the upper open sky
+  // have much more right-side clearance than words on the same vertical row as the popup.
+  const inPopupVerticalBand = !isPortraitSideCard && screenY >= vh - 470;
   const availLeft = 64;
-  const availRight = isPortraitSideCard ? vw - 64 : Math.max(240, vw - cardFootprint - 28);
+  const availRight = isPortraitSideCard
+    ? vw - 64
+    : inPopupVerticalBand || centerAlways
+    ? Math.max(240, vw - cardFootprint - 28)
+    : vw - 96;
   const availBottom = isPortraitSideCard
     ? Math.max(availTop + 220, vh - Math.min(500, Math.round(vh * 0.42)) - 24)
     : vh - 84;
@@ -390,16 +533,17 @@ export function computePanForSelectedWord(
   const availCenterX = (availLeft + availRight) / 2;
   const availCenterY = (availTop + availBottom) / 2;
 
-  // Higher trigger threshold (~26% inset on every side) so nudge panning kicks in sooner
-  const triggerInsetX = Math.max(110, Math.min(240, availW * 0.26));
-  const triggerInsetY = Math.max(95, Math.min(200, availH * 0.26));
-  const safeMinX = Math.min(availCenterX - 30, availLeft + triggerInsetX);
-  const safeMaxX = Math.max(availCenterX + 30, availRight - triggerInsetX);
+  const leftTriggerInset = Math.max(90, Math.min(180, availW * 0.2));
+  // Keep right-edge trigger tighter in landscape so words near screen center aren't yanked left
+  const rightTriggerInset = isPortraitSideCard
+    ? Math.max(90, Math.min(180, availW * 0.2))
+    : 72;
+  const triggerInsetY = Math.max(95, Math.min(180, availH * 0.24));
+
+  const safeMinX = Math.min(availCenterX - 30, availLeft + leftTriggerInset);
+  const safeMaxX = Math.max(availCenterX + 30, availRight - rightTriggerInset);
   const safeMinY = Math.min(availCenterY - 30, availTop + triggerInsetY);
   const safeMaxY = Math.max(availCenterY + 30, availBottom - triggerInsetY);
-
-  const screenX = vw / 2 + panOffset.x + pos.centerX * zoomLevel;
-  const screenY = vh / 2 + panOffset.y + pos.centerY * zoomLevel;
 
   const needsNudgeX = screenX < safeMinX || screenX > safeMaxX;
   const needsNudgeY = screenY < safeMinY || screenY > safeMaxY;
@@ -408,10 +552,19 @@ export function computePanForSelectedWord(
     return panOffset;
   }
 
-  // Pull ~78% of the way toward the center of the available space (or full center if off-screen)
-  const pull = centerAlways ? 1 : 0.78;
-  const targetScreenX = needsNudgeX || centerAlways ? screenX + (availCenterX - screenX) * pull : screenX;
-  const targetScreenY = needsNudgeY || centerAlways ? screenY + (availCenterY - screenY) * pull : screenY;
+  // When nudging from the right in landscape, settle comfortably near the right-center of
+  // the open area instead of throwing the word far to the left.
+  const restTargetX =
+    !isPortraitSideCard && !centerAlways && screenX > safeMaxX
+      ? Math.min(safeMaxX - 110, availCenterX + availW * 0.14)
+      : availCenterX;
+
+  const pullX = centerAlways ? 1 : screenX > safeMaxX && !isPortraitSideCard ? 0.62 : 0.74;
+  const pullY = centerAlways ? 1 : 0.76;
+  const targetScreenX =
+    needsNudgeX || centerAlways ? screenX + (restTargetX - screenX) * pullX : screenX;
+  const targetScreenY =
+    needsNudgeY || centerAlways ? screenY + (availCenterY - screenY) * pullY : screenY;
 
   return {
     x: Math.round(panOffset.x + (targetScreenX - screenX)),
