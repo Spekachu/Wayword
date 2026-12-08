@@ -77,9 +77,10 @@
 ### Planned Features
 
 #### Active Recall & Quiz Upgrades
-- [ ] **Typing / Spelling Recall Mode**: type the target word from meaning/example with forgiving accent & article checks
-- [ ] **Listening-First Audio Quiz**: play the spoken word or sentence first, then pick or type the meaning (ear training)
-- [ ] **Cloze / Fill-in-the-Blank Sentence Quizzes**: hide the target word inside its contextual example sentence for real-context recall
+- [x] **Typing / Spelling Recall Mode**: type the target word from meaning/example with forgiving accent & article checks
+- [x] **Listening-First Audio Quiz**: play the spoken word or sentence first, then pick or type the meaning (ear training)
+- [x] **Cloze / Fill-in-the-Blank Sentence Quizzes**: hide the target word inside its contextual example sentence for real-context recall
+- [x] **Smart Adaptive Review Mode**: Review Due auto-launches active recall (Flashcard, Multiple Choice, Typing, Cloze, Listening) with post-recall `Again / Good / Easy` rating
 
 #### Grammar & Richer Word Cards
 - [ ] **Curated Lexical Links (Optional Pivot)**: high-signal word families, collocations, and opposites inside the word card only (no map lines), replacing coarse cluster-based `related_ids`

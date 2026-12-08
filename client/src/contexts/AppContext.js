@@ -38,6 +38,7 @@ export const WordProvider = ({ children }) => {
   const [pinPosition, setPinPosition] = useState(null);
   const [hoverPinPosition, setHoverPinPosition] = useState(null);
   const [interactionMode, setInteractionMode] = useState('explore'); // 'explore' | 'quiz'
+  const [quizType, setQuizType] = useState(savedPrefs.quizType || 'smart'); // 'smart' | 'flashcard' | 'choice' | 'typing' | 'cloze' | 'listening'
   const [focusWordId, setFocusWordId] = useState(null);
 
   const [browseMode, setBrowseMode] = useState(savedPrefs.browseMode || 'grammar'); // 'grammar' | 'theme' | 'marked'
@@ -79,6 +80,7 @@ export const WordProvider = ({ children }) => {
           themeTier,
           markedFilter,
           layoutMode,
+          quizType,
           userLanguage,
           userLearningLanguage,
           zoomLevel,
@@ -95,6 +97,7 @@ export const WordProvider = ({ children }) => {
     themeTier,
     markedFilter,
     layoutMode,
+    quizType,
     userLanguage,
     userLearningLanguage,
     zoomLevel,
@@ -179,6 +182,8 @@ export const WordProvider = ({ children }) => {
         setIsHovering,
         interactionMode,
         setInteractionMode,
+        quizType,
+        setQuizType,
         focusWordId,
         setFocusWordId,
         resetContentWindow,

@@ -601,6 +601,10 @@ export const MainMenu = () => {
                     type="button"
                     onClick={() => {
                       setMarkedFilter(f.id);
+                      if (f.id === 'due') {
+                        setInteractionMode('quiz');
+                        setMobilePanel(null);
+                      }
                       resetContentWindow();
                     }}
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
@@ -800,6 +804,9 @@ export const MainMenu = () => {
                         type="button"
                         onClick={() => {
                           setMarkedFilter(f.id);
+                          if (f.id === 'due') {
+                            setInteractionMode('quiz');
+                          }
                           resetContentWindow();
                         }}
                         className={`px-2.5 py-0.5 rounded-lg text-xs font-semibold transition-all shrink-0 whitespace-nowrap ${

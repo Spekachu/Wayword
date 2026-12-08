@@ -51,6 +51,7 @@ const Home = () => {
     setThemeTier,
     setFocusWordId,
     setMarkedFilter,
+    setInteractionMode,
   } = useContext(AppContext);
   const {
     userWordAssociations,
@@ -117,6 +118,9 @@ const Home = () => {
   const openMarkedMap = (filter = 'all') => {
     setBrowseMode('marked');
     setMarkedFilter(filter);
+    if (filter === 'due') {
+      setInteractionMode('quiz');
+    }
     navigate('/');
     if (filter === 'due' && dueIds.length) {
       setTimeout(() => setFocusWordId(dueIds[0]), 80);

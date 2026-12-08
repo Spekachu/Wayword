@@ -51,6 +51,7 @@ const WordMap = () => {
     userLanguage,
     userLearningLanguage,
     interactionMode,
+    setInteractionMode,
     zoomLevel,
     setZoomLevel,
     focusWordId,
@@ -274,6 +275,7 @@ const WordMap = () => {
     setShowHighlightPicker(false);
     setBrowseMode('marked');
     setMarkedFilter('due');
+    setInteractionMode('quiz');
     const firstId = dueWordIds[0];
     setTimeout(() => setFocusWordId(firstId), 60);
   }, [
@@ -282,6 +284,7 @@ const WordMap = () => {
     setShowHighlightPicker,
     setBrowseMode,
     setMarkedFilter,
+    setInteractionMode,
     setFocusWordId,
   ]);
 

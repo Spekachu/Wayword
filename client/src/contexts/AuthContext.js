@@ -168,7 +168,7 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const recordQuizResult = useCallback(
-    (isCorrect, wordId, languageCode) => {
+    (isCorrect, wordId, languageCode, skipSrsUpdate = false) => {
       setQuizStats((prev) => {
         const nextStreak = isCorrect ? prev.streak + 1 : 0;
         const next = {
@@ -184,7 +184,7 @@ export const AuthProvider = ({ children }) => {
         return next;
       });
 
-      if (!wordId || !languageCode) return;
+      if (!wordId || !languageCode || skipSrsUpdate) return;
       if (isCorrect) {
         recordReviewResult(wordId, languageCode, 'good');
       } else {
