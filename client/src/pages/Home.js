@@ -204,7 +204,7 @@ const Home = () => {
                 <FaCompass /> {t('menu.atlas')}
               </span>
               <span className="text-xs font-semibold text-slate-400">
-                {totalWords.toLocaleString()} Words · 7 Languages · 20 Themes
+                {t('atlas.statsLine', { words: totalWords.toLocaleString() })}
               </span>
             </div>
             <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white flex items-center gap-2.5">
@@ -219,17 +219,26 @@ const Home = () => {
                   ja: '🇯🇵',
                 }[userLearningLanguage] || '🌍'}
               </span>
-              <span>{t(`languages.${userLearningLanguage}`)} Progress</span>
+              <span>
+                {t('atlas.progressHeading', {
+                  language: t(`languages.${userLearningLanguage}`),
+                })}
+              </span>
             </h1>
 
             {/* Overall Language Mastery Bar */}
             <div className="space-y-1.5 pt-0.5 max-w-md">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-slate-300 font-medium">
-                  {Math.round((totalExplored / Math.max(1, totalWords)) * 100)}% explored
+                  {t('atlas.pctExplored', {
+                    pct: Math.round((totalExplored / Math.max(1, totalWords)) * 100),
+                  })}
                   {totalMastered > 0 && (
                     <span className="text-emerald-300 ml-2">
-                      · {Math.round((totalMastered / Math.max(1, totalWords)) * 100)}% mastered
+                      ·{' '}
+                      {t('atlas.pctMastered', {
+                        pct: Math.round((totalMastered / Math.max(1, totalWords)) * 100),
+                      })}
                     </span>
                   )}
                 </span>
@@ -429,7 +438,7 @@ const Home = () => {
                   <span
                     className={`inline-block px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-gradient-to-r ${lvl.accent} text-slate-950`}
                   >
-                    {lvl.name}
+                    {t(`atlas.level_${lvl.code}`)}
                   </span>
                 </div>
 

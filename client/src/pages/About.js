@@ -1,5 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { AppContext } from '../contexts/AppContext';
 import { useNotification } from '../contexts/NotificationContext';
 import {
@@ -20,48 +21,25 @@ import {
 } from 'react-icons/fa6';
 
 const HIGHLIGHTS = [
-  {
-    icon: <FaRoute className="text-amber-300" />,
-    title: 'Archipelago Path',
-    body: 'Instead of scrolling flat flashcard tables, wander along a swaying semantic trail of cozy 1-to-10-word mini-islands linked by starry bridges.',
-  },
-  {
-    icon: <FaGlobe className="text-sky-300" />,
-    title: '2,578 Words · 7 Languages',
-    body: 'Switch freely between English, German, French, Spanish, Italian, Portuguese, and Japanese across CEFR levels A1–C2 and 20 everyday situational themes.',
-  },
-  {
-    icon: <FaStar className="text-rose-200" />,
-    title: 'Visual Memory Personalization',
-    body: 'Mark words with pastel highlighter swipes and emoji memory stickers, then filter to your own ⭐ Saved constellation anytime.',
-  },
-  {
-    icon: <FaClock className="text-emerald-300" />,
-    title: 'Quiz Mode & Spaced Repetition',
-    body: 'Adding a highlight or sticker queues a word for spaced review (1d → 3d → 7d → 14d → 30d → 60d). Review Due tests recall with Choice, Flip, or Type Meaning, and marking a word Mastered graduates it out of the queue.',
-  },
-  {
-    icon: <FaVolumeHigh className="text-indigo-300" />,
-    title: 'Context, Breakdowns & Neural Audio',
-    body: 'Every word includes contextual example sentences, literal compound breakdowns, a 7-language polyglot peek (with Japanese kana & romaji), and studio Neural TTS audio with 0.7× slow playback.',
-  },
-  {
-    icon: <FaDownload className="text-amber-200" />,
-    title: 'Offline-Ready, Private & Portable',
-    body: 'Installable as a Progressive Web App that works offline. Your progress stays in your browser with JSON backup/restore and Flashcards CSV export for Anki, Quizlet, Excel, or Google Sheets.',
-  },
+  { icon: <FaRoute className="text-amber-300" />, titleKey: 'about.p1Title', bodyKey: 'about.p1Body' },
+  { icon: <FaGlobe className="text-sky-300" />, titleKey: 'about.p2Title', bodyKey: 'about.p2Body' },
+  { icon: <FaStar className="text-rose-200" />, titleKey: 'about.p3Title', bodyKey: 'about.p3Body' },
+  { icon: <FaClock className="text-emerald-300" />, titleKey: 'about.p4Title', bodyKey: 'about.p4Body' },
+  { icon: <FaVolumeHigh className="text-indigo-300" />, titleKey: 'about.p5Title', bodyKey: 'about.p5Body' },
+  { icon: <FaDownload className="text-amber-200" />, titleKey: 'about.p6Title', bodyKey: 'about.p6Body' },
 ];
 
 const SHORTCUTS = [
-  { keys: '← ↑ ↓ →', desc: 'Hop between neighboring words on the map' },
-  { keys: 'Space', desc: 'Listen to the selected word' },
-  { keys: 'Shift + Space', desc: 'Listen to the contextual example sentence' },
-  { keys: '1 – 4 / Enter', desc: 'Answer in Quiz Mode and jump to the next word' },
-  { keys: 'Esc', desc: 'Close an open picker or dismiss the word card' },
-  { keys: 'Drag / Pinch', desc: 'Pan and zoom smoothly across constellations' },
+  { keys: '← ↑ ↓ →', descKey: 'about.scArrows' },
+  { keys: 'Space', descKey: 'about.scSpace' },
+  { keys: 'Shift + Space', descKey: 'about.scShiftSpace' },
+  { keys: '1 – 4 / Enter', descKey: 'about.scQuiz' },
+  { keys: 'Esc', descKey: 'about.scEsc' },
+  { keysKey: 'about.scDragKeys', descKey: 'about.scDrag' },
 ];
 
 const About = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { resetOnboardingTips } = useContext(AppContext);
   const { addNotification } = useNotification();
@@ -107,7 +85,7 @@ const About = () => {
 
   const handleReplayTips = () => {
     resetOnboardingTips();
-    addNotification('Onboarding tips enabled — tap any word on the map!', 'info', 3500);
+    addNotification(t('tips.enabledToast'), 'info', 3500);
     navigate('/');
   };
 
@@ -121,7 +99,7 @@ const About = () => {
               <FaCompass className="text-white text-2xl" />
             </span>
             <span className="px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/35 text-[11px] font-bold uppercase tracking-[0.2em] text-amber-200">
-              Field Guide &amp; Story
+              {t('about.badge')}
             </span>
           </div>
 
@@ -130,10 +108,7 @@ const About = () => {
           </h1>
 
           <p className="text-sm sm:text-base text-slate-200/95 leading-relaxed max-w-2xl mx-auto">
-            An interactive spatial vocabulary atlas designed to make language learning feel
-            more like exploring a night sky than grinding through a spreadsheet. Tap a word
-            to hear studio neural audio, attach highlights and emoji memory stickers, and
-            revisit words right when they’re due for review.
+            {t('about.intro')}
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
@@ -141,7 +116,7 @@ const About = () => {
               to="/"
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[rgb(var(--ww-accent-grad-from))] to-[rgb(var(--ww-accent))] hover:brightness-110 text-white text-xs sm:text-sm font-bold shadow-md transition-all"
             >
-              <span>Start Wandering</span>
+              <span>{t('about.startWandering')}</span>
               <FaArrowRight className="text-xs" />
             </Link>
             <button
@@ -150,7 +125,7 @@ const About = () => {
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/40 text-amber-100 text-xs sm:text-sm font-semibold transition-colors"
             >
               <FaLightbulb className="text-amber-300 text-xs" />
-              <span>Show Onboarding Tips</span>
+              <span>{t('about.showTips')}</span>
             </button>
             <a
               href="https://github.com/Spekachu/Word-Wanderer/issues"
@@ -159,12 +134,12 @@ const About = () => {
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs sm:text-sm font-semibold transition-colors"
             >
               <FaCommentDots className="text-sky-300 text-xs" />
-              <span>Send Feedback</span>
+              <span>{t('about.sendFeedback')}</span>
             </a>
             {isStandalone ? (
               <span className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 text-xs font-semibold">
                 <FaCheck className="text-[11px]" />
-                Installed · Offline Ready
+                {t('about.installedBadge')}
               </span>
             ) : installEvent ? (
               <button
@@ -173,15 +148,17 @@ const About = () => {
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold shadow-md transition-colors"
               >
                 <FaMobileScreenButton />
-                <span>Install App (Offline)</span>
+                <span>{t('about.installApp')}</span>
               </button>
             ) : null}
           </div>
 
           {!isStandalone && isIos && (
             <p className="text-xs text-slate-300 bg-white/5 border border-white/10 rounded-xl px-3.5 py-2 inline-block">
-              📱 On iPhone or iPad: tap <strong className="text-white">Share</strong> →{' '}
-              <strong className="text-white">Add to Home Screen</strong> to install Word Wanderer for full-screen offline use.
+              📱 {t('about.iosInstallPrefix')}{' '}
+              <strong className="text-white">{t('about.iosShare')}</strong> →{' '}
+              <strong className="text-white">{t('about.iosAddHome')}</strong>{' '}
+              {t('about.iosInstallSuffix')}
             </p>
           )}
         </section>
@@ -203,14 +180,12 @@ const About = () => {
           </div>
           <div className="space-y-1.5">
             <h2 className="text-base sm:text-lg font-extrabold text-amber-200">
-              Learn One Language, Jump-Start the Next
+              {t('about.crossLangTitle')}
             </h2>
             <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-              Every highlight color and emoji memory sticker you assign is tied to the{' '}
-              <strong className="text-white">concept</strong> rather than a single language.
-              When you fill out a constellation in one language and later switch to another,
-              all of your visual mnemonic connections carry right over—giving you an instant
-              mental anchor for every word in your next language.
+              {t('about.crossLangBody1')}{' '}
+              <strong className="text-white">{t('about.crossLangConcept')}</strong>{' '}
+              {t('about.crossLangBody2')}
             </p>
           </div>
         </section>
@@ -219,16 +194,16 @@ const About = () => {
         <section className="space-y-4">
           <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
             <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
-              How Word Wanderer Works
+              {t('about.howItWorks')}
             </h2>
             <span className="text-[11px] font-mono uppercase tracking-widest text-amber-200/75">
-              6 Core Pillars
+              {t('about.sixPillars')}
             </span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {HIGHLIGHTS.map((item, idx) => (
               <div
-                key={item.title}
+                key={item.titleKey}
                 className="bg-slate-950/40 backdrop-blur-xl border border-white/10 rounded-2xl p-5 flex items-start gap-4"
               >
                 <div className="flex flex-col items-center gap-1 shrink-0">
@@ -241,10 +216,10 @@ const About = () => {
                 </div>
                 <div className="space-y-1 min-w-0">
                   <h3 className="text-sm sm:text-base font-bold text-white">
-                    {item.title}
+                    {t(item.titleKey)}
                   </h3>
                   <p className="text-xs sm:text-[13px] text-slate-300 leading-relaxed">
-                    {item.body}
+                    {t(item.bodyKey)}
                   </p>
                 </div>
               </div>
@@ -258,7 +233,7 @@ const About = () => {
             <div className="flex items-center gap-2">
               <FaKeyboard className="text-amber-300 text-lg" />
               <h2 className="text-lg sm:text-xl font-bold text-white">
-                Keyboard &amp; Navigation Shortcuts
+                {t('about.shortcutsTitle')}
               </h2>
             </div>
             <button
@@ -267,18 +242,18 @@ const About = () => {
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-200 hover:text-amber-100 transition-colors"
             >
               <FaLightbulb className="text-[11px]" />
-              <span>Replay map tips</span>
+              <span>{t('about.replayTips')}</span>
             </button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {SHORTCUTS.map((sc) => (
               <div
-                key={sc.keys}
+                key={sc.descKey}
                 className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10"
               >
-                <span className="text-xs text-slate-300">{sc.desc}</span>
+                <span className="text-xs text-slate-300">{t(sc.descKey)}</span>
                 <kbd className="shrink-0 px-2 py-1 rounded-lg bg-white/10 border border-white/15 font-mono text-[11px] font-bold text-amber-200">
-                  {sc.keys}
+                  {sc.keysKey ? t(sc.keysKey) : sc.keys}
                 </kbd>
               </div>
             ))}
@@ -289,14 +264,12 @@ const About = () => {
         <section className="border-t border-white/10 pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <p className="text-xs font-bold uppercase tracking-wider text-rose-200">
-              Built with care
+              {t('about.builtWithCare')}
             </p>
             <p className="text-sm sm:text-base font-semibold text-white">
-              Created by Spencer Johnson
+              {t('about.createdBy')}
             </p>
-            <p className="text-xs text-slate-400">
-              100% static React app hosted on GitHub Pages · No trackers, no ads, no lock-in.
-            </p>
+            <p className="text-xs text-slate-400">{t('about.footerNote')}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <a
@@ -306,7 +279,7 @@ const About = () => {
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-colors"
             >
               <FaCommentDots className="text-xs text-sky-300" />
-              <span>Feedback</span>
+              <span>{t('about.feedback')}</span>
             </a>
             <a
               href="https://spekachu.github.io/"
@@ -315,7 +288,7 @@ const About = () => {
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-colors"
             >
               <FaGlobe className="text-xs text-amber-300" />
-              <span>Portfolio</span>
+              <span>{t('about.portfolio')}</span>
             </a>
             <a
               href="https://github.com/Spekachu/Word-Wanderer"
@@ -324,7 +297,7 @@ const About = () => {
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-colors"
             >
               <FaGithub className="text-sm" />
-              <span>Source on GitHub</span>
+              <span>{t('about.sourceOnGithub')}</span>
             </a>
           </div>
         </section>

@@ -846,14 +846,15 @@ const ContentWindow = () => {
               {interactionMode === 'explore' && !onboardingTips?.cardTipDismissed && (
                 <div className="mt-2.5 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-400/15 border border-amber-300/40 text-xs text-amber-100">
                   <span className="leading-snug">
-                    <strong className="text-amber-200">↖ Tip:</strong> Pick an emoji sticker &amp; highlight color — they appear on the map and queue this word for spaced review.
+                    <strong className="text-amber-200">↖ {t('tips.cardTipPrefix')}</strong>{' '}
+                    {t('tips.cardTipBody')}
                   </span>
                   <button
                     type="button"
                     onClick={dismissCardTip}
                     className="px-2 py-0.5 rounded-lg bg-amber-400/25 hover:bg-amber-400/40 text-amber-100 font-bold text-[11px] shrink-0 transition-colors"
                   >
-                    Got it
+                    {t('tips.gotIt')}
                   </button>
                 </div>
               )}

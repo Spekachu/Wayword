@@ -1170,14 +1170,12 @@ const WordMap = () => {
           <div className="flex items-center justify-between gap-2.5 px-3.5 sm:px-4 py-2 rounded-2xl sm:rounded-full bg-[rgb(var(--ww-card-bg)/0.95)] backdrop-blur-xl border border-amber-300/45 shadow-xl shadow-black/50 text-xs sm:text-[13px] text-amber-100">
             <div className="flex items-center gap-2 min-w-0">
               <span className="shrink-0">✨</span>
-              <span className="font-medium leading-snug">
-                Tap any word to explore — add highlights &amp; emojis to build your memory palace
-              </span>
+              <span className="font-medium leading-snug">{t('tips.mapTip')}</span>
             </div>
             <button
               type="button"
               onClick={dismissMapTip}
-              aria-label="Dismiss tip"
+              aria-label={t('tips.dismiss')}
               className="px-1.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white text-[11px] font-bold transition-colors shrink-0"
             >
               ✕
@@ -1192,7 +1190,8 @@ const WordMap = () => {
           <button
             type="button"
             onClick={() => handleZoom(-0.12)}
-            aria-label="Zoom out"
+            aria-label={t('hud.zoomOut')}
+            title={t('hud.zoomOut')}
             className="p-1.5 rounded-xl text-white/85 hover:text-white hover:bg-white/15 transition-colors"
           >
             <FaMinus className="text-xs" />
@@ -1203,7 +1202,8 @@ const WordMap = () => {
           <button
             type="button"
             onClick={() => handleZoom(0.12)}
-            aria-label="Zoom in"
+            aria-label={t('hud.zoomIn')}
+            title={t('hud.zoomIn')}
             className="p-1.5 rounded-xl text-white/85 hover:text-white hover:bg-white/15 transition-colors"
           >
             <FaPlus className="text-xs" />
@@ -1212,7 +1212,8 @@ const WordMap = () => {
           <button
             type="button"
             onClick={frameConstellationStart}
-            title="Recenter constellation"
+            title={t('hud.recenter')}
+            aria-label={t('hud.recenter')}
             className="p-1.5 rounded-xl text-amber-200 hover:text-white hover:bg-white/15 transition-colors"
           >
             <FaCrosshairs className="text-xs" />
@@ -1223,7 +1224,7 @@ const WordMap = () => {
         <button
           type="button"
           onClick={toggleCompactMode}
-          title={compactMode ? 'Return to Archipelago Path' : 'Compact bird’s-eye summary view'}
+          title={compactMode ? t('hud.compactExitTitle') : t('hud.compactTitle')}
           className={`inline-flex items-center gap-1.5 rounded-2xl px-3 py-2 text-xs font-bold border shadow-xl transition-colors ${
             compactMode
               ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 border-amber-200 shadow-amber-500/25'
@@ -1231,7 +1232,7 @@ const WordMap = () => {
           }`}
         >
           <FaCompress className="text-[11px]" />
-          <span>Compact</span>
+          <span>{t('hud.compact')}</span>
         </button>
 
         {/* Constellation Page Switcher (only shown for large buckets/themes > 120 words) */}
