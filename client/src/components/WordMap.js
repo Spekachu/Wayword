@@ -8,6 +8,7 @@ import { useGesture } from '@use-gesture/react';
 import useWordListCache from '../utils/useWordListCache';
 import MapPin from './MapPin';
 import HoverMapPin from './HoverMapPin';
+import ContinueFlag from './ContinueFlag';
 import MapAmbientEffects from './MapAmbientEffects';
 import {
   calculateWordPositions,
@@ -594,7 +595,7 @@ const WordMap = () => {
     };
   }, [positions]);
 
-  const watermarkY = topMostY - 210;
+  const watermarkY = topMostY - 270;
 
   // Earliest word on this page without mnemonics (emoji/highlight) and not yet mastered
   const firstUnmarkedIdx = useMemo(() => {
@@ -736,7 +737,7 @@ const WordMap = () => {
       setPanOffset({ x: 0, y: panY });
     } else if (positions[0]) {
       const vh = window.innerHeight;
-      const startTargetY = Math.max(245, vh * 0.34);
+      const startTargetY = Math.max(290, vh * 0.38);
       setPanOffset({
         x: Math.round(-positions[0].centerX * zoomLevel),
         y: Math.round(startTargetY - vh / 2 - positions[0].centerY * zoomLevel),
@@ -899,26 +900,26 @@ const WordMap = () => {
                   className="absolute z-10 -translate-x-1/2 -translate-y-full flex flex-col items-center pointer-events-none select-none"
                   style={{
                     top: `calc(50% + ${
-                      positions[0].centerY - (wordDimensions[0]?.height || 56) / 2 - 6
+                      positions[0].centerY - (wordDimensions[0]?.height || 56) / 2 - 4
                     }px)`,
                     left: `calc(50% + ${positions[0].centerX}px)`,
                   }}
                 >
-                  <div className="relative bg-gradient-to-b from-[rgb(var(--ww-sign-from)/0.95)] to-[rgb(var(--ww-sign-to)/0.95)] backdrop-blur-md border-2 border-amber-300/45 rounded-xl px-4 py-2 shadow-[0_10px_28px_rgba(0,0,0,0.48)] text-center min-w-[204px]">
+                  <div className="relative bg-gradient-to-b from-[rgb(var(--ww-sign-from)/0.95)] to-[rgb(var(--ww-sign-to)/0.95)] backdrop-blur-md border-2 border-amber-300/50 rounded-2xl px-6 py-3.5 shadow-[0_14px_36px_rgba(0,0,0,0.52)] text-center min-w-[268px]">
                     {/* Corner sign rivets */}
-                    <span className="absolute top-1.5 left-1.5 w-1 h-1 rounded-full bg-amber-300/45" />
-                    <span className="absolute top-1.5 right-1.5 w-1 h-1 rounded-full bg-amber-300/45" />
-                    <span className="absolute bottom-1.5 left-1.5 w-1 h-1 rounded-full bg-amber-300/45" />
-                    <span className="absolute bottom-1.5 right-1.5 w-1 h-1 rounded-full bg-amber-300/45" />
+                    <span className="absolute top-2 left-2 w-1.5 h-1.5 rounded-full bg-amber-300/50" />
+                    <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-amber-300/50" />
+                    <span className="absolute bottom-2 left-2 w-1.5 h-1.5 rounded-full bg-amber-300/50" />
+                    <span className="absolute bottom-2 right-2 w-1.5 h-1.5 rounded-full bg-amber-300/50" />
 
-                    <div className="inline-flex items-center justify-center gap-1.5 text-sm font-extrabold text-amber-100 tracking-wide whitespace-nowrap">
-                      <TrailFlagIcon className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                    <div className="inline-flex items-center justify-center gap-2 text-lg font-extrabold text-amber-100 tracking-wide whitespace-nowrap">
+                      <TrailFlagIcon className="w-5 h-5 text-amber-300 shrink-0" />
                       <span>{trailheadName}</span>
                     </div>
 
-                    <div className="h-px bg-amber-200/20 my-1.5" />
+                    <div className="h-px bg-amber-200/25 my-2" />
 
-                    <div className="flex items-center justify-center gap-2 text-[11px] font-semibold text-slate-200/90 whitespace-nowrap">
+                    <div className="flex items-center justify-center gap-2.5 text-sm font-semibold text-slate-200/90 whitespace-nowrap">
                       <span>{totalInBucket || totalCount} words</span>
                       <span className="text-white/25">·</span>
                       <span>
@@ -928,7 +929,7 @@ const WordMap = () => {
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-center gap-2 text-[11px] font-semibold mt-0.5 whitespace-nowrap">
+                    <div className="flex items-center justify-center gap-2.5 text-sm font-semibold mt-1 whitespace-nowrap">
                       <span className="text-amber-200/95">
                         {listExploredCount} {t('hud.explored')}
                       </span>
@@ -938,18 +939,15 @@ const WordMap = () => {
                       </span>
                     </div>
                   </div>
-                  {/* Wooden signpost stem */}
-                  <div className="w-1.5 h-3.5 bg-gradient-to-b from-amber-300/60 to-amber-500/20 rounded-b-sm" />
+                  {/* Longer wooden fence post */}
+                  <div className="w-2.5 h-9 bg-gradient-to-b from-amber-300/65 via-amber-400/40 to-amber-600/15 rounded-b-sm shadow-sm" />
                 </div>
               )}
 
               {wordList?.map((word, index) => (
                 <Word
                   key={word.id}
-                  index={index}
-                  pageOffset={(page - 1) * PAGE_SIZE}
                   word={word}
-                  isContinuePoint={firstUnmarkedIdx > 0 && index === firstUnmarkedIdx}
                   position={positions[index] || { centerX: 0, centerY: 0 }}
                   dimensions={wordDimensions[index] || { width: 150, height: 52 }}
                   ref={(el) => (wordRefs.current[index] = el)}
@@ -957,6 +955,30 @@ const WordMap = () => {
               ))}
               <HoverMapPin />
               <MapPin />
+              <ContinueFlag
+                targetX={
+                  firstUnmarkedIdx > 0 && positions[firstUnmarkedIdx]
+                    ? positions[firstUnmarkedIdx].centerX
+                    : null
+                }
+                targetY={
+                  firstUnmarkedIdx > 0 && positions[firstUnmarkedIdx]
+                    ? positions[firstUnmarkedIdx].centerY -
+                      (wordDimensions[firstUnmarkedIdx]?.height || 56) / 2 +
+                      5
+                    : null
+                }
+                label={
+                  firstUnmarkedIdx > 0
+                    ? t('trail.continueHere', {
+                        number: (page - 1) * PAGE_SIZE + firstUnmarkedIdx + 1,
+                        defaultValue: `Continue here (#${
+                          (page - 1) * PAGE_SIZE + firstUnmarkedIdx + 1
+                        })`,
+                      })
+                    : ''
+                }
+              />
             </div>
           </div>
         )}

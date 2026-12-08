@@ -28,7 +28,7 @@ export const TrailFlagIcon = ({ className = 'w-2.5 h-2.5 shrink-0' }) => (
   </svg>
 );
 
-const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, isContinuePoint }, ref) => {
+const Word = forwardRef(({ word, position, dimensions }, ref) => {
   const { t } = useTranslation();
   const { userWordAssociations, updateUserWordAssociation } = useAuth();
   const {
@@ -225,8 +225,6 @@ const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, is
     resetHoverPinPosition();
   };
 
-  const trailGlobalIndex = pageOffset + index + 1;
-
   return (
     <>
       <div
@@ -257,18 +255,6 @@ const Word = forwardRef(({ word, index, pageOffset = 0, position, dimensions, is
           cursor: isDragging ? 'grabbing' : 'pointer',
         }}
       >
-        {isContinuePoint && (
-          <span
-            title={t('trail.continueHere', {
-              number: trailGlobalIndex,
-              defaultValue: `Continue here (#${trailGlobalIndex})`,
-            })}
-            className="absolute left-1/2 -top-[21px] -translate-x-1/2 z-20 pointer-events-none select-none"
-          >
-            <TrailFlagIcon className="w-[26px] h-[26px] text-amber-300 drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]" />
-          </span>
-        )}
-
         <span
           className="relative z-10"
           style={genderTextColor ? { color: genderTextColor } : undefined}
