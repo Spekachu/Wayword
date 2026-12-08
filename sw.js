@@ -1,6 +1,7 @@
 /* Word Wanderer Service Worker — offline-first PWA support */
-const APP_CACHE = 'word-wanderer-app-v4.36';
+const APP_CACHE = 'word-wanderer-app-v4.37';
 const FONT_CACHE = 'word-wanderer-fonts-v1';
+const AUDIO_CACHE = 'word-wanderer-audio-v1';
 
 const PRECACHE_URLS = [
   './',
@@ -22,7 +23,7 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  const validCaches = new Set([APP_CACHE, FONT_CACHE]);
+  const validCaches = new Set([APP_CACHE, FONT_CACHE, AUDIO_CACHE]);
   event.waitUntil(
     caches
       .keys()
@@ -63,7 +64,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Only handle same-origin requests beyond fonts
+  // 1b. Pre-generated Neural TTS MP3 clips (Word-Wanderer-Audio): cache-first for instant offline replay
+  if (url.pathname.includes('/Word-Wanderer-Audio/audio/')) {
+    event.respondWith(
+      caches.open(AUDIO_CACHE).then(async (cache) => {
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        const res = await fetch(request);
+        if (res && res.status === 200) {
+          cache.put(request, res.clone());
+        }
+        return res;
+      })
+    );
+    return;
+  }
+
+  // Only handle same-origin requests beyond fonts & audio
   if (url.origin !== self.location.origin) return;
 
   // 2. HTML navigations: network-first so new deployments appear immediately,
