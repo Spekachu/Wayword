@@ -39,6 +39,7 @@ import HighlightPicker from './HighlightPicker';
 import StickerPicker from './StickerPicker';
 import PracticePanel from './quiz/PracticePanel';
 import { getDefaultQuizTypeForWord } from './quiz/quizUtils';
+import { speakText } from '../utils/speech';
 
 const LANG_META = [
   { code: 'en', flag: '🇬🇧', label: 'EN' },
@@ -49,16 +50,6 @@ const LANG_META = [
   { code: 'pt', flag: '🇵🇹', label: 'PT' },
   { code: 'ja', flag: '🇯🇵', label: 'JA' },
 ];
-
-const SPEECH_LOCALE = {
-  en: 'en-US',
-  de: 'de-DE',
-  fr: 'fr-FR',
-  es: 'es-ES',
-  it: 'it-IT',
-  pt: 'pt-PT',
-  ja: 'ja-JP',
-};
 
 const THEME_ICON_MAP = Object.fromEntries(THEMES.map((th) => [th.id, th.icon]));
 
@@ -185,12 +176,7 @@ const ContentWindow = () => {
 
   const playPronunciation = useCallback(
     (text, langCode = userLearningLanguage, rate = 1.0) => {
-      if (!text || !('speechSynthesis' in window)) return;
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = SPEECH_LOCALE[langCode] || langCode;
-      utterance.rate = rate;
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(utterance);
+      speakText(text, langCode, rate);
     },
     [userLearningLanguage]
   );
