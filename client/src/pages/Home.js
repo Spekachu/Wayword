@@ -2,7 +2,7 @@ import React, { useContext, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppContext } from '../contexts/AppContext';
 import { useAuth } from '../contexts/AuthContext';
-import { getDatasetStats, THEMES, buildAnkiCsv } from '../api/fetchWords';
+import { getDatasetStats, THEMES, buildAnkiCsv, getTranslation } from '../api/fetchWords';
 import { useNotification } from '../contexts/NotificationContext';
 import SyncModal from '../components/SyncModal';
 import {
@@ -443,12 +443,8 @@ const Home = () => {
             <div className="flex flex-wrap gap-2.5">
               {personalizedWords.map((w) => {
                 const a = userWordAssociations[w.word_id] || {};
-                const tgt = w.words_translations.find(
-                  (tr) => tr.language_code === userLearningLanguage
-                );
-                const src = w.words_translations.find(
-                  (tr) => tr.language_code === userLanguage
-                );
+                const tgt = getTranslation(w.word_id, userLearningLanguage);
+                const src = getTranslation(w.word_id, userLanguage);
                 if (!tgt) return null;
                 const customBg = a.highlightColor && a.highlightColor !== '#ffffff';
 

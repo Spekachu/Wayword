@@ -50,6 +50,7 @@ const WordMap = () => {
     colorScheme,
     userLanguage,
     userLearningLanguage,
+    languagesVersion,
     interactionMode,
     setInteractionMode,
     zoomLevel,
@@ -129,22 +130,23 @@ const WordMap = () => {
 
   const [page, setPage] = useState(1);
 
-  const pageInfo = useMemo(
-    () =>
-      getConstellationPageInfo(
-        userLanguage,
-        userLearningLanguage,
-        cefrLevel,
-        partOfSpeech,
-        browseMode,
-        selectedTheme,
-        themeTier,
-        markedIds,
-        focusWordId
-      ),
-    [
+  const pageInfo = useMemo(() => {
+    void languagesVersion;
+    return getConstellationPageInfo(
       userLanguage,
       userLearningLanguage,
+      cefrLevel,
+      partOfSpeech,
+      browseMode,
+      selectedTheme,
+      themeTier,
+      markedIds,
+      focusWordId
+    );
+  }, [
+      userLanguage,
+      userLearningLanguage,
+      languagesVersion,
       cefrLevel,
       partOfSpeech,
       browseMode,

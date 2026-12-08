@@ -92,7 +92,7 @@
 - [ ] **Guided Micro-Journeys**: curated 10–15 word mini-trails for specific real-life scenarios (e.g., "Ordering at a Café", "At the Train Station")
 
 #### Content & Performance Scaling
-- [ ] **Dynamic Dataset Splitting**: split `words.json` by language pair or CEFR tier when growing past 3,500–5,000+ words so initial load stays ultra-fast
+- [x] **Dynamic Dataset Splitting**: `words.json` is automatically split at build time into compact `core.json` (~45 kB gzip) + 6 lazy-loaded per-language chunks (~88–110 kB gzip each), with on-demand 6-language loading for the Polyglot drawer, plus lazy-loaded EmojiPicker & secondary routes
 - [ ] **Additional Languages**: expand beyond the core 6 languages (e.g., Dutch, Japanese, Korean, or Polish)
 
 #### Integrations & Sharing

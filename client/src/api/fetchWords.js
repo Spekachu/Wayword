@@ -1,4 +1,6 @@
-import allWords from '../data/words.json';
+import coreWords from '../data/split/core.json';
+
+export const ALL_LANGUAGES = ['en', 'de', 'fr', 'es', 'it', 'pt'];
 
 export const THEME_GROUPS = [
   { id: 'everyday', label: 'Everyday Life' },
@@ -30,32 +32,125 @@ export const THEMES = [
   { id: 'arts', icon: '🎨', group: 'leisure', accent: 'from-purple-400 to-pink-500' },
 ];
 
-// Fast O(1) lookup index by word_id
-const rawWordById = new Map();
-for (const w of allWords) {
-  rawWordById.set(w.word_id, w);
+// Dynamic per-language webpack chunks so initial load only downloads the active language pair
+const LANG_LOADERS = {
+  en: () => import(/* webpackChunkName: "lang-en" */ '../data/split/lang-en.json'),
+  de: () => import(/* webpackChunkName: "lang-de" */ '../data/split/lang-de.json'),
+  fr: () => import(/* webpackChunkName: "lang-fr" */ '../data/split/lang-fr.json'),
+  es: () => import(/* webpackChunkName: "lang-es" */ '../data/split/lang-es.json'),
+  it: () => import(/* webpackChunkName: "lang-it" */ '../data/split/lang-it.json'),
+  pt: () => import(/* webpackChunkName: "lang-pt" */ '../data/split/lang-pt.json'),
+};
+
+const langCache = {};
+const langPromises = {};
+
+// Normalize compact core.json records once into fast O(1) lookup structures
+const normalizedCore = coreWords.map((w) => ({
+  word_id: w.id,
+  level: w.l,
+  part_of_speech: w.p,
+  frequency_score: w.f ?? 50,
+  themes: w.th || [],
+  cluster: w.c || '',
+  related_ids: w.rel || [],
+}));
+
+const coreWordById = new Map();
+for (const w of normalizedCore) {
+  coreWordById.set(w.word_id, w);
 }
 
-function getEffectiveTarget(sourceLanguage, targetLanguage) {
+export function getEffectiveTarget(sourceLanguage, targetLanguage) {
   if (sourceLanguage !== targetLanguage) return targetLanguage;
   return sourceLanguage === 'en' ? 'de' : 'en';
+}
+
+export async function ensureLanguageLoaded(langCode) {
+  if (!langCode || !LANG_LOADERS[langCode]) return null;
+  if (langCache[langCode]) return langCache[langCode];
+  if (!langPromises[langCode]) {
+    langPromises[langCode] = LANG_LOADERS[langCode]()
+      .then((mod) => {
+        const data = mod?.default || mod || {};
+        langCache[langCode] = data;
+        return data;
+      })
+      .catch((err) => {
+        delete langPromises[langCode];
+        throw err;
+      });
+  }
+  return langPromises[langCode];
+}
+
+export async function ensureLanguagesLoaded(langCodes = []) {
+  const unique = [...new Set(langCodes.filter((c) => c && LANG_LOADERS[c]))];
+  await Promise.all(unique.map((c) => ensureLanguageLoaded(c)));
+}
+
+export async function ensureAllLanguagesLoaded() {
+  await ensureLanguagesLoaded(ALL_LANGUAGES);
+}
+
+export function isLanguageLoaded(langCode) {
+  return Boolean(langCache[langCode]);
+}
+
+export function areAllLanguagesLoaded() {
+  return ALL_LANGUAGES.every((code) => Boolean(langCache[code]));
+}
+
+export function getTranslation(wordId, langCode) {
+  const bucket = langCache[langCode];
+  if (!bucket) return null;
+  const raw = bucket[wordId];
+  if (!raw?.t) return null;
+  return {
+    language_code: langCode,
+    translation: raw.t,
+    literal_translation: raw.lit || null,
+    example: raw.ex || null,
+    gender: raw.g || null,
+    translation_rank: raw.r || 1,
+  };
+}
+
+/**
+ * Build a map of translations across all currently loaded languages for a given word_id.
+ * Call ensureAllLanguagesLoaded() first when opening the 6-language polyglot drawer.
+ */
+export function getAllLanguagesForWord(wordId) {
+  const map = {};
+  for (const code of ALL_LANGUAGES) {
+    const tr = getTranslation(wordId, code);
+    if (tr?.translation) {
+      map[code] = {
+        translation: tr.translation,
+        literal_translation: tr.literal_translation,
+        example: tr.example,
+        gender: tr.gender,
+      };
+    }
+  }
+  return map;
 }
 
 function resolveRelatedSummary(relatedIds, sourceLanguage, targetLanguage) {
   if (!relatedIds?.length) return [];
   const resolved = [];
   for (const rid of relatedIds) {
-    const rw = rawWordById.get(rid);
+    const rw = coreWordById.get(rid);
     if (!rw) continue;
-    const src = rw.words_translations.find((t) => t.language_code === sourceLanguage);
-    const tgt = rw.words_translations.find((t) => t.language_code === targetLanguage);
+    const src = getTranslation(rid, sourceLanguage);
+    const tgt = getTranslation(rid, targetLanguage);
     if (!src?.translation || !tgt?.translation) continue;
     resolved.push({
       id: rw.word_id,
       level: rw.level,
       partOfSpeech: rw.part_of_speech,
-      themes: rw.themes || [],
-      cluster: rw.cluster || '',
+      themes: rw.themes,
+      cluster: rw.cluster,
       sourceText: src.translation,
       targetText: tgt.translation,
     });
@@ -65,30 +160,20 @@ function resolveRelatedSummary(relatedIds, sourceLanguage, targetLanguage) {
 
 function formatWordGroup(group, sourceLanguage, targetLanguage) {
   const highestRankedWord = group.reduce((highest, current) => {
-    const currentTarget = current.words_translations.find(
-      (t) => t.language_code === targetLanguage
-    );
-    const highestTarget = highest.words_translations.find(
-      (t) => t.language_code === targetLanguage
-    );
+    const currentTarget = getTranslation(current.word_id, targetLanguage);
+    const highestTarget = getTranslation(highest.word_id, targetLanguage);
     return (currentTarget?.translation_rank || 1) < (highestTarget?.translation_rank || 1)
       ? current
       : highest;
   });
 
-  const sourceTranslation = highestRankedWord.words_translations.find(
-    (t) => t.language_code === sourceLanguage
-  );
-  const targetTranslation = highestRankedWord.words_translations.find(
-    (t) => t.language_code === targetLanguage
-  );
+  const sourceTranslation = getTranslation(highestRankedWord.word_id, sourceLanguage);
+  const targetTranslation = getTranslation(highestRankedWord.word_id, targetLanguage);
 
   const alternateTranslations = group
     .filter((word) => word !== highestRankedWord)
     .map((word) => {
-      const altSource = word.words_translations.find(
-        (t) => t.language_code === sourceLanguage
-      );
+      const altSource = getTranslation(word.word_id, sourceLanguage);
       return {
         translation: altSource?.translation,
         literal_translation: altSource?.literal_translation,
@@ -97,18 +182,6 @@ function formatWordGroup(group, sourceLanguage, targetLanguage) {
     })
     .filter((alt) => alt.translation);
 
-  const allLanguageMap = {};
-  highestRankedWord.words_translations.forEach((t) => {
-    if (t.translation) {
-      allLanguageMap[t.language_code] = {
-        translation: t.translation,
-        literal_translation: t.literal_translation,
-        example: t.example || null,
-        gender: t.gender || null,
-      };
-    }
-  });
-
   const relatedIds = highestRankedWord.related_ids || [];
 
   return {
@@ -116,11 +189,11 @@ function formatWordGroup(group, sourceLanguage, targetLanguage) {
     partOfSpeech: highestRankedWord.part_of_speech,
     level: highestRankedWord.level,
     frequencyScore: highestRankedWord.frequency_score || 50,
-    themes: highestRankedWord.themes || [],
-    cluster: highestRankedWord.cluster || '',
+    themes: highestRankedWord.themes,
+    cluster: highestRankedWord.cluster,
     relatedIds,
     relatedWords: resolveRelatedSummary(relatedIds, sourceLanguage, targetLanguage),
-    allLanguages: allLanguageMap,
+    allLanguages: getAllLanguagesForWord(highestRankedWord.word_id),
     translations: {
       source: {
         languageCode: sourceLanguage,
@@ -206,13 +279,17 @@ function getFormattedConstellationWords(
   markedIds = null
 ) {
   const effectiveTarget = getEffectiveTarget(sourceLanguage, targetLanguage);
+  if (!langCache[sourceLanguage] || !langCache[effectiveTarget]) {
+    return [];
+  }
+
   const markedSet = browseMode === 'marked' ? new Set(markedIds || []) : null;
 
-  const filtered = allWords.filter((word) => {
+  const filtered = normalizedCore.filter((word) => {
     if (markedSet) {
       if (!markedSet.has(word.word_id)) return false;
     } else if (browseMode === 'theme') {
-      if (!word.themes?.includes(selectedTheme)) return false;
+      if (!word.themes.includes(selectedTheme)) return false;
       if (!matchesTier(word.level, themeTier)) return false;
     } else {
       if (word.level !== cefrLevel || word.part_of_speech !== partOfSpeech) {
@@ -220,19 +297,14 @@ function getFormattedConstellationWords(
       }
     }
 
-    const hasSource = word.words_translations.some(
-      (t) => t.language_code === sourceLanguage && t.translation
+    return Boolean(
+      getTranslation(word.word_id, sourceLanguage) &&
+        getTranslation(word.word_id, effectiveTarget)
     );
-    const hasTarget = word.words_translations.some(
-      (t) => t.language_code === effectiveTarget && t.translation
-    );
-    return hasSource && hasTarget;
   });
 
   const grouped = filtered.reduce((acc, word) => {
-    const targetObj = word.words_translations.find(
-      (t) => t.language_code === effectiveTarget
-    );
+    const targetObj = getTranslation(word.word_id, effectiveTarget);
     if (targetObj?.translation) {
       const key = `${word.part_of_speech}:${targetObj.translation.toLowerCase()}`;
       if (!acc[key]) acc[key] = [];
@@ -296,9 +368,12 @@ export const fetchWords = async (
   markedIds = null,
   page = 1
 ) => {
+  const effectiveTarget = getEffectiveTarget(sourceLanguage, targetLanguage);
+  await ensureLanguagesLoaded([sourceLanguage, effectiveTarget]);
+
   const full = getFormattedConstellationWords(
     sourceLanguage,
-    targetLanguage,
+    effectiveTarget,
     cefrLevel,
     partOfSpeech,
     browseMode,
@@ -319,11 +394,6 @@ export const fetchWords = async (
 const POS_CYCLE = ['verb', 'noun', 'adjective', 'phrase'];
 const LEVEL_CYCLE = ['a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
 
-/**
- * Quiz Mode: when the learner finishes the list they're viewing, find where to continue.
- * Returns the first word of the next page, or of the next constellation
- * (next part of speech / level, or next theme), along with the filters to apply.
- */
 export const getNextConstellationStart = (
   sourceLanguage,
   targetLanguage,
@@ -362,7 +432,14 @@ export const getNextConstellationStart = (
     for (let step = 1; step <= THEMES.length; step++) {
       const nextTheme = THEMES[(tIdx + step) % THEMES.length].id;
       const list = getFormattedConstellationWords(
-        sourceLanguage, targetLanguage, cefrLevel, partOfSpeech, 'theme', nextTheme, themeTier, null
+        sourceLanguage,
+        targetLanguage,
+        cefrLevel,
+        partOfSpeech,
+        'theme',
+        nextTheme,
+        themeTier,
+        null
       );
       if (list.length) return { id: list[0].id, theme: nextTheme };
     }
@@ -378,7 +455,14 @@ export const getNextConstellationStart = (
       lIdx = (lIdx + 1) % LEVEL_CYCLE.length;
     }
     const list = getFormattedConstellationWords(
-      sourceLanguage, targetLanguage, LEVEL_CYCLE[lIdx], POS_CYCLE[pIdx], 'grammar', selectedTheme, themeTier, null
+      sourceLanguage,
+      targetLanguage,
+      LEVEL_CYCLE[lIdx],
+      POS_CYCLE[pIdx],
+      'grammar',
+      selectedTheme,
+      themeTier,
+      null
     );
     if (list.length) {
       return { id: list[0].id, level: LEVEL_CYCLE[lIdx], partOfSpeech: POS_CYCLE[pIdx] };
@@ -388,22 +472,29 @@ export const getNextConstellationStart = (
 };
 
 export const getWordById = (wordId, sourceLanguage = 'en', targetLanguage = 'de') => {
-  const raw = rawWordById.get(wordId);
+  const raw = coreWordById.get(wordId);
   if (!raw) return null;
   const effectiveTarget = getEffectiveTarget(sourceLanguage, targetLanguage);
+  if (!langCache[sourceLanguage] || !langCache[effectiveTarget]) return null;
   return formatWordGroup([raw], sourceLanguage, effectiveTarget);
 };
 
-export const searchAllWords = (query, sourceLanguage = 'en', targetLanguage = 'de', limit = 12) => {
+export const searchAllWords = (
+  query,
+  sourceLanguage = 'en',
+  targetLanguage = 'de',
+  limit = 12
+) => {
   const trimmed = (query || '').trim().toLowerCase();
   if (!trimmed) return [];
 
   const effectiveTarget = getEffectiveTarget(sourceLanguage, targetLanguage);
+  if (!langCache[sourceLanguage] || !langCache[effectiveTarget]) return [];
 
   const matches = [];
-  for (const word of allWords) {
-    const src = word.words_translations.find((t) => t.language_code === sourceLanguage);
-    const tgt = word.words_translations.find((t) => t.language_code === effectiveTarget);
+  for (const word of normalizedCore) {
+    const src = getTranslation(word.word_id, sourceLanguage);
+    const tgt = getTranslation(word.word_id, effectiveTarget);
     if (!src?.translation || !tgt?.translation) continue;
 
     const srcMatch = src.translation.toLowerCase().includes(trimmed);
@@ -417,7 +508,7 @@ export const searchAllWords = (query, sourceLanguage = 'en', targetLanguage = 'd
         id: word.word_id,
         level: word.level,
         partOfSpeech: word.part_of_speech,
-        themes: word.themes || [],
+        themes: word.themes,
         sourceText: src.translation,
         targetText: tgt.translation,
         literalText: tgt.literal_translation || src.literal_translation || null,
@@ -430,9 +521,7 @@ export const searchAllWords = (query, sourceLanguage = 'en', targetLanguage = 'd
     }
   }
 
-  return matches
-    .sort((a, b) => b.exactBoost - a.exactBoost)
-    .slice(0, limit);
+  return matches.sort((a, b) => b.exactBoost - a.exactBoost).slice(0, limit);
 };
 
 export const getDatasetStats = () => {
@@ -441,13 +530,13 @@ export const getDatasetStats = () => {
   const themeCounts = {};
   const themeIds = {};
 
-  for (const w of allWords) {
+  for (const w of normalizedCore) {
     const key = `${w.level}-${w.part_of_speech}`;
     bucketCounts[key] = (bucketCounts[key] || 0) + 1;
     if (!bucketIds[key]) bucketIds[key] = [];
     bucketIds[key].push(w.word_id);
 
-    for (const th of w.themes || []) {
+    for (const th of w.themes) {
       themeCounts[th] = (themeCounts[th] || 0) + 1;
       if (!themeIds[th]) themeIds[th] = [];
       themeIds[th].push(w.word_id);
@@ -455,14 +544,15 @@ export const getDatasetStats = () => {
   }
 
   return {
-    totalWords: allWords.length,
-    allWords,
+    totalWords: normalizedCore.length,
+    allWords: normalizedCore,
     bucketCounts,
     bucketIds,
     themeCounts,
     themeIds,
   };
 };
+
 const csvCell = (value) => {
   const str = value == null ? '' : String(value);
   return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
@@ -470,7 +560,7 @@ const csvCell = (value) => {
 
 /**
  * Build an Anki-ready UTF-8 CSV (Anki 2.1.55+ header directives) for the given word ids
- * in the active source → target language pair.
+ * in the active source -> target language pair.
  */
 export const buildAnkiCsv = (wordIds, sourceLanguage = 'en', targetLanguage = 'de') => {
   const effectiveTarget = getEffectiveTarget(sourceLanguage, targetLanguage);
@@ -482,17 +572,17 @@ export const buildAnkiCsv = (wordIds, sourceLanguage = 'en', targetLanguage = 'd
   ];
   let count = 0;
   for (const id of wordIds) {
-    const raw = rawWordById.get(Number(id)) || rawWordById.get(id);
+    const raw = coreWordById.get(Number(id)) || coreWordById.get(id);
     if (!raw) continue;
-    const src = raw.words_translations.find((t) => t.language_code === sourceLanguage);
-    const tgt = raw.words_translations.find((t) => t.language_code === effectiveTarget);
+    const src = getTranslation(raw.word_id, sourceLanguage);
+    const tgt = getTranslation(raw.word_id, effectiveTarget);
     if (!src?.translation || !tgt?.translation) continue;
     const tags = [
       'word-wanderer',
       `${sourceLanguage}-${effectiveTarget}`,
       raw.level,
       raw.part_of_speech,
-      ...(raw.themes || []),
+      ...raw.themes,
     ].join(' ');
     lines.push(
       [

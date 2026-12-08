@@ -1,6 +1,7 @@
 import React, { createContext, useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
+import { ensureLanguagesLoaded, getEffectiveTarget } from '../api/fetchWords';
 
 export const AppContext = createContext();
 
@@ -51,9 +52,24 @@ export const WordProvider = ({ children }) => {
   const [cefrLevel, set_cefrLevel] = useState(savedPrefs.cefrLevel || 'a2');
   const [userLanguage, set_userLanguage] = useState(defaultUserLang);
   const [userLearningLanguage, set_userLearningLanguage] = useState(defaultLearningLang);
+  const [languagesVersion, setLanguagesVersion] = useState(0);
   const [zoomLevel, setZoomLevel] = useState(
     savedPrefs.zoomLevel || (window.innerWidth < 768 ? 0.72 : 0.88)
   );
+
+  // Load only the 2 active language chunks on startup or when switching languages
+  useEffect(() => {
+    let cancelled = false;
+    const effectiveTarget = getEffectiveTarget(userLanguage, userLearningLanguage);
+    ensureLanguagesLoaded([userLanguage, effectiveTarget])
+      .then(() => {
+        if (!cancelled) setLanguagesVersion((v) => v + 1);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [userLanguage, userLearningLanguage]);
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
@@ -163,6 +179,7 @@ export const WordProvider = ({ children }) => {
         set_userLanguage,
         userLearningLanguage,
         set_userLearningLanguage,
+        languagesVersion,
         showEmojiPicker,
         setShowEmojiPicker,
         selectedHighlight,

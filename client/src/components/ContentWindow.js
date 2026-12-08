@@ -2,7 +2,13 @@ import React, { useContext, useState, useEffect, useCallback, useRef } from 'rea
 import { AppContext } from '../contexts/AppContext';
 import { WordMapContext } from '../contexts/WordMapContext';
 import { useAuth } from '../contexts/AuthContext';
-import { THEMES, getNextConstellationStart } from '../api/fetchWords';
+import {
+  THEMES,
+  getNextConstellationStart,
+  ensureAllLanguagesLoaded,
+  areAllLanguagesLoaded,
+  getAllLanguagesForWord,
+} from '../api/fetchWords';
 import {
   getSrs,
   isWordDueForReview,
@@ -99,6 +105,8 @@ const ContentWindow = () => {
   const { currentWordList, cancelAutoPan } = useContext(WordMapContext);
 
   const [showPolyglot, setShowPolyglot] = useState(false);
+  const [polyglotReady, setPolyglotReady] = useState(() => areAllLanguagesLoaded());
+  const [polyglotLoading, setPolyglotLoading] = useState(false);
   const [showConjugation, setShowConjugation] = useState(false);
   const [nativeEmojiInput, setNativeEmojiInput] = useState('');
   const [activeStickerSlot, setActiveStickerSlot] = useState(1);
@@ -138,6 +146,28 @@ const ContentWindow = () => {
       vv.removeEventListener('scroll', updateInset);
     };
   }, [showEmojiPicker]);
+
+  useEffect(() => {
+    if (!showPolyglot || areAllLanguagesLoaded()) {
+      if (areAllLanguagesLoaded() && !polyglotReady) setPolyglotReady(true);
+      return;
+    }
+    let cancelled = false;
+    setPolyglotLoading(true);
+    ensureAllLanguagesLoaded()
+      .then(() => {
+        if (!cancelled) {
+          setPolyglotReady(true);
+          setPolyglotLoading(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setPolyglotLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [showPolyglot, polyglotReady]);
 
   useEffect(() => {
     setQuizResolved(false);
@@ -875,47 +905,54 @@ const ContentWindow = () => {
               />
             ) : (
               <div className="space-y-3.5">
-                {selectedWord.allLanguages && (
-                  <div className="pt-2 border-t border-white/10">
-                    <button
-                      type="button"
-                      onClick={() => setShowPolyglot((v) => !v)}
-                      className="w-full flex items-center justify-between text-xs font-semibold text-slate-300 hover:text-white transition-colors"
-                    >
-                      <span>🌍 {t('card.otherLanguages')}</span>
-                      <span className="text-[11px] text-indigo-300">
-                        {showPolyglot ? t('card.hide') : t('card.show')}
-                      </span>
-                    </button>
+                <div className="pt-2 border-t border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => setShowPolyglot((v) => !v)}
+                    className="w-full flex items-center justify-between text-xs font-semibold text-slate-300 hover:text-white transition-colors"
+                  >
+                    <span>🌍 {t('card.otherLanguages')}</span>
+                    <span className="text-[11px] text-indigo-300">
+                      {showPolyglot ? t('card.hide') : t('card.show')}
+                    </span>
+                  </button>
 
-                    {showPolyglot && (
-                      <div className="mt-2 grid grid-cols-2 gap-1.5">
-                        {LANG_META.map((lm) => {
-                          const entry = selectedWord.allLanguages[lm.code];
-                          if (!entry) return null;
-                          return (
-                            <button
-                              key={lm.code}
-                              type="button"
-                              onClick={() =>
-                                playPronunciation(entry.translation, lm.code, 1.0)
-                              }
-                              className="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-left transition-colors flex items-center justify-between gap-1.5"
-                            >
-                              <span className="text-xs truncate">
-                                <span className="mr-1">{lm.flag}</span>
-                                <span className="font-medium text-white">
-                                  {entry.translation}
+                  {showPolyglot && (
+                    <div className="mt-2 grid grid-cols-2 gap-1.5">
+                      {polyglotLoading && !polyglotReady ? (
+                        <div className="col-span-2 py-2 text-center text-xs text-slate-400">
+                          Loading all 6 languages…
+                        </div>
+                      ) : (
+                        (() => {
+                          const allLangs = getAllLanguagesForWord(selectedWord.id);
+                          return LANG_META.map((lm) => {
+                            const entry = allLangs[lm.code];
+                            if (!entry) return null;
+                            return (
+                              <button
+                                key={lm.code}
+                                type="button"
+                                onClick={() =>
+                                  playPronunciation(entry.translation, lm.code, 1.0)
+                                }
+                                className="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-left transition-colors flex items-center justify-between gap-1.5"
+                              >
+                                <span className="text-xs truncate">
+                                  <span className="mr-1">{lm.flag}</span>
+                                  <span className="font-medium text-white">
+                                    {entry.translation}
+                                  </span>
                                 </span>
-                              </span>
-                              <FaVolumeHigh className="text-[10px] text-slate-400 shrink-0" />
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                )}
+                                <FaVolumeHigh className="text-[10px] text-slate-400 shrink-0" />
+                              </button>
+                            );
+                          });
+                        })()
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
             )}
           </div>

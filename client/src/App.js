@@ -1,4 +1,4 @@
-import React, { useEffect, useContext } from 'react';
+import React, { Suspense, lazy, useEffect, useContext } from 'react';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import './App.css';
 import { WordProvider, AppContext } from './contexts/AppContext';
@@ -6,11 +6,12 @@ import { AuthProvider } from './contexts/AuthContext';
 import { NotificationProvider, useNotification } from './contexts/NotificationContext';
 import { AppWindow } from './pages/AppWindow';
 import { MainMenu } from './components/MainMenu';
-import Home from './pages/Home';
-import About from './pages/About';
-import SyncImport from './pages/SyncImport';
 import NotificationDisplay from './components/NotificationDisplay';
 import Starfield from 'react-starfield';
+
+const Home = lazy(() => import(/* webpackChunkName: "page-atlas" */ './pages/Home'));
+const About = lazy(() => import(/* webpackChunkName: "page-about" */ './pages/About'));
+const SyncImport = lazy(() => import(/* webpackChunkName: "page-sync" */ './pages/SyncImport'));
 
 const AmbientParticles = () => {
   const { colorScheme } = useContext(AppContext);
@@ -58,14 +59,22 @@ function App() {
             <div className="App relative w-full min-h-dvh flex flex-col text-white">
               <MainMenu />
               <div className="flex-grow">
-                <Routes>
-                  <Route path="/" element={<AppWindow />} />
-                  <Route path="/map" element={<AppWindow />} />
-                  <Route path="/atlas" element={<Home />} />
-                  <Route path="/about" element={<About />} />
-                  <Route path="/sync" element={<SyncImport />} />
-                  <Route path="*" element={<Navigate to="/" replace />} />
-                </Routes>
+                <Suspense
+                  fallback={
+                    <div className="min-h-[60dvh] flex items-center justify-center text-sm text-slate-300">
+                      Loading…
+                    </div>
+                  }
+                >
+                  <Routes>
+                    <Route path="/" element={<AppWindow />} />
+                    <Route path="/map" element={<AppWindow />} />
+                    <Route path="/atlas" element={<Home />} />
+                    <Route path="/about" element={<About />} />
+                    <Route path="/sync" element={<SyncImport />} />
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                  </Routes>
+                </Suspense>
               </div>
               <NotificationDisplay />
             </div>

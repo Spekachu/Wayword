@@ -8,6 +8,7 @@ node_modules/
 
 # Production
 /client/build
+/client/src/data/split
 /server/build
 server/public
 

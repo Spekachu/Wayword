@@ -29,7 +29,10 @@
     "web-vitals": "^2.1.4"
   },
   "scripts": {
+    "split-data": "node scripts/splitWordsDataset.js",
+    "prestart": "npm run split-data",
     "start": "react-scripts start",
+    "prebuild": "npm run split-data",
     "build": "react-scripts build",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d build",

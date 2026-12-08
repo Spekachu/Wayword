@@ -1,8 +1,9 @@
-import React from 'react';
-import EmojiPicker, { EmojiStyle } from 'emoji-picker-react';
+import React, { Suspense, lazy } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaXmark } from 'react-icons/fa6';
 import { RiEmojiStickerLine } from 'react-icons/ri';
+
+const LazyEmojiPicker = lazy(() => import('emoji-picker-react'));
 
 /**
  * Memory Sticker popover & modal for assigning Main + optional 2nd emoji stickers.
@@ -162,18 +163,29 @@ const StickerPicker = ({
       </div>
 
       {showVisualEmojiGrid && (
-        <EmojiPicker
-          onEmojiClick={(emojiData) => {
-            onSelectEmoji(emojiData.emoji);
-          }}
-          emojiStyle={EmojiStyle.NATIVE}
-          width="100%"
-          height={isBottomSheet ? 400 : 440}
-          theme="dark"
-          lazyLoadEmojis
-          autoFocusSearch={false}
-          previewConfig={{ showPreview: false }}
-        />
+        <Suspense
+          fallback={
+            <div
+              className="flex items-center justify-center text-xs text-slate-300"
+              style={{ height: isBottomSheet ? 400 : 440 }}
+            >
+              Loading emojis…
+            </div>
+          }
+        >
+          <LazyEmojiPicker
+            onEmojiClick={(emojiData) => {
+              onSelectEmoji(emojiData.emoji);
+            }}
+            emojiStyle="native"
+            width="100%"
+            height={isBottomSheet ? 400 : 440}
+            theme="dark"
+            lazyLoadEmojis
+            autoFocusSearch={false}
+            previewConfig={{ showPreview: false }}
+          />
+        </Suspense>
       )}
     </div>
   );
