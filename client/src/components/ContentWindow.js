@@ -94,6 +94,8 @@ const ContentWindow = () => {
     partOfSpeech,
     set_partOfSpeech,
     markedFilter,
+    onboardingTips,
+    dismissCardTip,
   } = useContext(AppContext);
   const { currentWordList, cancelAutoPan } = useContext(WordMapContext);
 
@@ -485,6 +487,7 @@ const ContentWindow = () => {
   };
 
   const openStickerSlot = (slot) => {
+    dismissCardTip();
     setActiveStickerSlot(slot);
     setNativeEmojiInput('');
     setShowEmojiPicker(true);
@@ -736,6 +739,7 @@ const ContentWindow = () => {
                   <button
                     type="button"
                     onClick={() => {
+                      dismissCardTip();
                       setShowEmojiPicker(false);
                       setShowHighlightPicker((v) => !v);
                     }}
@@ -837,6 +841,22 @@ const ContentWindow = () => {
                   </button>
                 </div>
               </div>
+
+              {/* Step 2 Onboarding Tip: points to Sticker & Highlighter dock on first card open */}
+              {interactionMode === 'explore' && !onboardingTips?.cardTipDismissed && (
+                <div className="mt-2.5 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-400/15 border border-amber-300/40 text-xs text-amber-100">
+                  <span className="leading-snug">
+                    <strong className="text-amber-200">← Tip:</strong> Pick an emoji sticker &amp; highlight color — they appear on the map and queue this word for spaced review.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={dismissCardTip}
+                    className="px-2 py-0.5 rounded-lg bg-amber-400/25 hover:bg-amber-400/40 text-amber-100 font-bold text-[11px] shrink-0 transition-colors"
+                  >
+                    Got it
+                  </button>
+                </div>
+              )}
 
               {/* EXPLORE MODE DETAILS (Literal + Example) */}
               {interactionMode === 'explore' && (literalText || targetExample) && (

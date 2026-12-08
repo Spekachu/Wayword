@@ -67,6 +67,8 @@ const WordMap = () => {
     setPinPosition,
     setShowEmojiPicker,
     setShowHighlightPicker,
+    onboardingTips,
+    dismissMapTip,
   } = useContext(AppContext);
 
   const {
@@ -877,6 +879,12 @@ const WordMap = () => {
     }
   }, [positions, activeContent, frameConstellationStart]);
 
+  useEffect(() => {
+    if (activeContent && !onboardingTips?.mapTipDismissed) {
+      dismissMapTip();
+    }
+  }, [activeContent, onboardingTips?.mapTipDismissed, dismissMapTip]);
+
   if (error) {
     return (
       <div className="fixed inset-0 flex items-center justify-center text-rose-300">
@@ -1152,6 +1160,26 @@ const WordMap = () => {
                 🏷️ {t('menu.themesMode')}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Step 1 Onboarding Tip (non-blocking pill; auto-dismisses on first word tap or ×) */}
+      {!onboardingTips?.mapTipDismissed && !activeContent && !isLoading && wordList?.length > 0 && (
+        <div className="fixed left-1/2 -translate-x-1/2 bottom-[calc(env(safe-area-inset-bottom)+4.25rem)] sm:bottom-16 z-20 max-w-[92vw] animate-in fade-in duration-300">
+          <div className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-[rgb(var(--ww-card-bg)/0.95)] backdrop-blur-xl border border-amber-300/45 shadow-xl shadow-black/50 text-xs sm:text-[13px] text-amber-100">
+            <span className="shrink-0">✨</span>
+            <span className="font-medium leading-snug">
+              Tap any word to explore — add highlights &amp; emojis to build your memory palace
+            </span>
+            <button
+              type="button"
+              onClick={dismissMapTip}
+              aria-label="Dismiss tip"
+              className="ml-0.5 px-1.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white text-[11px] font-bold transition-colors shrink-0"
+            >
+              ✕
+            </button>
           </div>
         </div>
       )}

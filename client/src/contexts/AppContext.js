@@ -57,6 +57,54 @@ export const WordProvider = ({ children }) => {
     savedPrefs.zoomLevel || (window.innerWidth < 768 ? 0.72 : 0.88)
   );
 
+  const [onboardingTips, setOnboardingTips] = useState(() => {
+    try {
+      const saved = localStorage.getItem('wordWanderer_onboardingTips');
+      if (saved) return JSON.parse(saved);
+      // Returning users who already have saved progress start with tips off (can re-enable anytime on About)
+      const existingAssoc = localStorage.getItem('wordWanderer_associations');
+      const hasProgress = existingAssoc && Object.keys(JSON.parse(existingAssoc) || {}).length > 0;
+      return {
+        mapTipDismissed: Boolean(hasProgress),
+        cardTipDismissed: Boolean(hasProgress),
+      };
+    } catch {
+      return { mapTipDismissed: false, cardTipDismissed: false };
+    }
+  });
+
+  const persistOnboardingTips = React.useCallback((next) => {
+    try {
+      localStorage.setItem('wordWanderer_onboardingTips', JSON.stringify(next));
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const dismissMapTip = React.useCallback(() => {
+    setOnboardingTips((prev) => {
+      if (prev.mapTipDismissed) return prev;
+      const next = { ...prev, mapTipDismissed: true };
+      persistOnboardingTips(next);
+      return next;
+    });
+  }, [persistOnboardingTips]);
+
+  const dismissCardTip = React.useCallback(() => {
+    setOnboardingTips((prev) => {
+      if (prev.cardTipDismissed) return prev;
+      const next = { ...prev, cardTipDismissed: true };
+      persistOnboardingTips(next);
+      return next;
+    });
+  }, [persistOnboardingTips]);
+
+  const resetOnboardingTips = React.useCallback(() => {
+    const next = { mapTipDismissed: false, cardTipDismissed: false };
+    setOnboardingTips(next);
+    persistOnboardingTips(next);
+  }, [persistOnboardingTips]);
+
   // Load only the 2 active language chunks on startup or when switching languages
   useEffect(() => {
     let cancelled = false;
@@ -198,6 +246,10 @@ export const WordProvider = ({ children }) => {
         setInteractionMode,
         focusWordId,
         setFocusWordId,
+        onboardingTips,
+        dismissMapTip,
+        dismissCardTip,
+        resetOnboardingTips,
         resetContentWindow,
         resetHoverPinPosition,
         holdHoverPinPosition,

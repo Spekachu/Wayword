@@ -195,39 +195,77 @@ const Home = () => {
 
   return (
     <div className="pwa-page celestial-backdrop min-h-dvh text-white pt-[calc(env(safe-area-inset-top)+5.25rem)] pb-16 px-4 sm:px-6 relative z-10">
-      <div className="max-w-6xl mx-auto space-y-10">
-        {/* Hero Summary Banner */}
-        <section className="bg-white/5 backdrop-blur-xl border border-white/15 rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-200">
-              <FaCompass /> Multilingual Constellation Atlas
-            </span>
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-              {totalWords.toLocaleString()} Words · 7 Languages · 20 Situational Themes
+      <div className="max-w-6xl mx-auto space-y-8">
+        {/* Personal Learning Dashboard Header (distinct from About's editorial layout) */}
+        <section className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-6 pb-6 border-b border-white/10">
+          <div className="space-y-3 max-w-2xl w-full">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/35 text-[11px] font-bold uppercase tracking-wider text-indigo-200">
+                <FaCompass /> {t('menu.atlas')}
+              </span>
+              <span className="text-xs font-semibold text-slate-400">
+                {totalWords.toLocaleString()} Words · 7 Languages · 20 Themes
+              </span>
+            </div>
+            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white flex items-center gap-2.5">
+              <span>
+                {{
+                  en: '🇬🇧',
+                  de: '🇦🇹',
+                  fr: '🇫🇷',
+                  es: '🇪🇸',
+                  it: '🇮🇹',
+                  pt: '🇵🇹',
+                  ja: '🇯🇵',
+                }[userLearningLanguage] || '🌍'}
+              </span>
+              <span>{t(`languages.${userLearningLanguage}`)} Progress</span>
             </h1>
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-              Wander through spatial constellations or serpentine semantic paths across
-              English, German, French, Spanish, Italian, and Portuguese—with contextual
-              example sentences, literal compound breakdowns, arrow-key hopping, and Quiz Mode.
-            </p>
+
+            {/* Overall Language Mastery Bar */}
+            <div className="space-y-1.5 pt-0.5 max-w-md">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-slate-300 font-medium">
+                  {Math.round((totalExplored / Math.max(1, totalWords)) * 100)}% explored
+                  {totalMastered > 0 && (
+                    <span className="text-emerald-300 ml-2">
+                      · {Math.round((totalMastered / Math.max(1, totalWords)) * 100)}% mastered
+                    </span>
+                  )}
+                </span>
+                <span className="font-mono text-[11px] text-slate-400">
+                  {totalExplored} / {totalWords}
+                </span>
+              </div>
+              <div className="h-2 rounded-full bg-white/10 overflow-hidden flex">
+                <div
+                  className="h-full bg-emerald-400 transition-all duration-500"
+                  style={{ width: `${(totalMastered / Math.max(1, totalWords)) * 100}%` }}
+                />
+                <div
+                  className="h-full bg-indigo-400 transition-all duration-500"
+                  style={{
+                    width: `${(Math.max(0, totalExplored - totalMastered) / Math.max(1, totalWords)) * 100}%`,
+                  }}
+                />
+              </div>
+            </div>
           </div>
 
-          {/* Stats Strip */}
-          <div className="grid grid-cols-3 gap-3 w-full lg:w-auto shrink-0">
-            <div className="bg-slate-950/60 border border-white/10 rounded-2xl px-4 py-3 text-center">
+          {/* KPI Metric Tiles */}
+          <div className="grid grid-cols-3 gap-2.5 w-full lg:w-auto shrink-0">
+            <div className="bg-slate-950/65 border border-white/10 border-t-2 border-t-indigo-400 rounded-2xl px-4 py-3 text-center min-w-[6.2rem]">
               <p className="text-2xl font-extrabold text-white">{totalExplored}</p>
-              <p className="text-[11px] text-slate-400 mt-0.5">
-                / {totalWords} {t('atlas.explored')}
-              </p>
+              <p className="text-[11px] text-slate-400 mt-0.5">{t('atlas.explored')}</p>
             </div>
-            <div className="bg-slate-950/60 border border-white/10 rounded-2xl px-4 py-3 text-center">
+            <div className="bg-slate-950/65 border border-white/10 border-t-2 border-t-emerald-400 rounded-2xl px-4 py-3 text-center min-w-[6.2rem]">
               <p className="text-2xl font-extrabold text-emerald-300 flex items-center justify-center gap-1">
                 <FaCheck className="text-base" />
                 {totalMastered}
               </p>
               <p className="text-[11px] text-slate-400 mt-0.5">{t('card.mastered')}</p>
             </div>
-            <div className="bg-slate-950/60 border border-white/10 rounded-2xl px-4 py-3 text-center">
+            <div className="bg-slate-950/65 border border-white/10 border-t-2 border-t-amber-400 rounded-2xl px-4 py-3 text-center min-w-[6.2rem]">
               <p className="text-2xl font-extrabold text-amber-300 flex items-center justify-center gap-1">
                 <FaFire className="text-base text-orange-400" />
                 {quizStats.bestStreak || 0}
