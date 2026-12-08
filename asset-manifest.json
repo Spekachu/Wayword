@@ -1,9 +1,9 @@
 {
   "files": {
     "main.css": "/Word-Wanderer/static/css/main.44d497b9.css",
-    "main.js": "/Word-Wanderer/static/js/main.b9d1c568.js",
-    "page-atlas.js": "/Word-Wanderer/static/js/page-atlas.8e85a4d6.chunk.js",
-    "page-about.js": "/Word-Wanderer/static/js/page-about.92c0606c.chunk.js",
+    "main.js": "/Word-Wanderer/static/js/main.7c171440.js",
+    "page-atlas.js": "/Word-Wanderer/static/js/page-atlas.da81f22a.chunk.js",
+    "page-about.js": "/Word-Wanderer/static/js/page-about.4ad03539.chunk.js",
     "page-sync.js": "/Word-Wanderer/static/js/page-sync.a0ee857a.chunk.js",
     "lang-en.js": "/Word-Wanderer/static/js/lang-en.d4535926.chunk.js",
     "lang-de.js": "/Word-Wanderer/static/js/lang-de.b5b67374.chunk.js",
@@ -17,9 +17,9 @@
     "static/js/550.87f2d6d7.chunk.js": "/Word-Wanderer/static/js/550.87f2d6d7.chunk.js",
     "index.html": "/Word-Wanderer/index.html",
     "main.44d497b9.css.map": "/Word-Wanderer/static/css/main.44d497b9.css.map",
-    "main.b9d1c568.js.map": "/Word-Wanderer/static/js/main.b9d1c568.js.map",
-    "page-atlas.8e85a4d6.chunk.js.map": "/Word-Wanderer/static/js/page-atlas.8e85a4d6.chunk.js.map",
-    "page-about.92c0606c.chunk.js.map": "/Word-Wanderer/static/js/page-about.92c0606c.chunk.js.map",
+    "main.7c171440.js.map": "/Word-Wanderer/static/js/main.7c171440.js.map",
+    "page-atlas.da81f22a.chunk.js.map": "/Word-Wanderer/static/js/page-atlas.da81f22a.chunk.js.map",
+    "page-about.4ad03539.chunk.js.map": "/Word-Wanderer/static/js/page-about.4ad03539.chunk.js.map",
     "page-sync.a0ee857a.chunk.js.map": "/Word-Wanderer/static/js/page-sync.a0ee857a.chunk.js.map",
     "258.379c3b6e.chunk.js.map": "/Word-Wanderer/static/js/258.379c3b6e.chunk.js.map",
     "453.9d117c53.chunk.js.map": "/Word-Wanderer/static/js/453.9d117c53.chunk.js.map",
@@ -27,6 +27,6 @@
   },
   "entrypoints": [
     "static/css/main.44d497b9.css",
-    "static/js/main.b9d1c568.js"
+    "static/js/main.7c171440.js"
   ]
 }
