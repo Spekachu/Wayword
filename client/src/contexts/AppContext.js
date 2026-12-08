@@ -59,7 +59,16 @@ export const WordProvider = ({ children }) => {
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
+      const themeColor = colorScheme === 'forest' ? '#2f2118' : '#3a1d28';
       document.documentElement.dataset.theme = colorScheme;
+      document.documentElement.style.backgroundColor = themeColor;
+      if (document.body) {
+        document.body.style.backgroundColor = themeColor;
+      }
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) {
+        meta.setAttribute('content', themeColor);
+      }
     }
   }, [colorScheme]);
 
