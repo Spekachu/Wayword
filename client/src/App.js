@@ -36,7 +36,7 @@ const OfflineStatusWatcher = () => {
   const { addNotification } = useNotification();
   useEffect(() => {
     const onOffline = () =>
-      addNotification('Offline mode — all 2,531 words are still available', 'info', 4000);
+      addNotification('Offline mode — all 2,561 words are still available', 'info', 4000);
     const onOnline = () => addNotification('Back online', 'success', 2500);
     window.addEventListener('offline', onOffline);
     window.addEventListener('online', onOnline);

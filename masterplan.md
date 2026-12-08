@@ -24,7 +24,7 @@
    - `@use-gesture/react` for pan, wheel zoom, trackpad gestures, and touch pinch-to-zoom
    - Web Speech API for word, slow (`0.7x`), and example-sentence pronunciation
    - Client-side `localStorage` persistence + QR/URL cross-device sync + JSON backup/restore + Flashcards CSV export
-   - Static curated dataset (`client/src/data/words.json`): 2,531 words, 15,186 translations, and 15,186 contextual example sentences (`related_ids` retained in schema for potential future curated lexical links)
+   - Static curated dataset (`client/src/data/words.json`): 2,561 words, 15,366 translations, and 15,366 contextual example sentences (`related_ids` retained in schema for potential future curated lexical links)
 2. **Deployment (Live)**:
    - GitHub Pages via `gh-pages`: https://spekachu.github.io/Word-Wanderer/
 3. **Legacy / Optional Backend (`server/`)**:
@@ -45,7 +45,7 @@
 - [x] **Progressive Web App (PWA) & Full Offline Mode**: manifest + service worker so Word Wanderer installs like a native app on iOS/Android/Desktop and works offline
 
 #### Content & Discovery
-- [x] **2,531 curated words & expressions** (15,186 translations) across 6 languages (`EN, DE, FR, ES, IT, PT`)
+- [x] **2,561 curated words & expressions** (15,366 translations) across 6 languages (`EN, DE, FR, ES, IT, PT`)
 - [x] **CEFR Levels (`A1–C2`) × 4 Parts of Speech** (`Verbs, Nouns, Adjectives, Phrases`)
 - [x] **12 Situational Themes** (`Kitchen, Travel, Home, Office, Tech, Shopping, Family, Nature, Farming, Gardening, Feelings, Ideas`) with level-tier filters
 - [x] **Contextual example sentences** for every word in all 6 languages, with sentence audio playback
