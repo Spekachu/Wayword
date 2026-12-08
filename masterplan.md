@@ -13,7 +13,7 @@
 3. **Personalization**: User-specific highlights, dual emoji stickers, mastery checkmarks, and a dedicated **Saved (`⭐`)** constellation
 4. **Spaced Repetition**: Built-in review scheduling (`1d → 3d → 7d → 14d → 30d → 60d`) that gently pulses due words on the map
 5. **Multi-language Support**: Instant switching across 6 languages (English, German, French, Spanish, Italian, Portuguese) with 6-language polyglot comparison
-6. **Browsing Modes**: Filter by **CEFR Levels (A1–C2 × POS)**, **12 Situational Themes**, or **Saved / Due Words**
+6. **Browsing Modes**: Filter by **CEFR Levels (A1–C2 × POS)**, **20 Situational Themes**, or **Saved / Due Words**
 
 ## Tech Specs
 1. **Frontend (Production — 100% Static, \$0 Hosting)**:
@@ -24,7 +24,7 @@
    - `@use-gesture/react` for pan, wheel zoom, trackpad gestures, and touch pinch-to-zoom
    - Web Speech API for word, slow (`0.7x`), and example-sentence pronunciation
    - Client-side `localStorage` persistence + QR/URL cross-device sync + JSON backup/restore + Flashcards CSV export
-   - Static curated dataset (`client/src/data/words.json`): 2,561 words, 15,366 translations, and 15,366 contextual example sentences (`related_ids` retained in schema for potential future curated lexical links)
+   - Static curated dataset (`client/src/data/words.json`): 2,578 words, 15,468 translations, and 15,468 contextual example sentences (`related_ids` retained in schema for potential future curated lexical links)
 2. **Deployment (Live)**:
    - GitHub Pages via `gh-pages`: https://spekachu.github.io/Word-Wanderer/
 3. **Legacy / Optional Backend (`server/`)**:
@@ -45,9 +45,9 @@
 - [x] **Progressive Web App (PWA) & Full Offline Mode**: manifest + service worker so Word Wanderer installs like a native app on iOS/Android/Desktop and works offline
 
 #### Content & Discovery
-- [x] **2,561 curated words & expressions** (15,366 translations) across 6 languages (`EN, DE, FR, ES, IT, PT`)
+- [x] **2,578 curated words & expressions** (15,468 translations) across 6 languages (`EN, DE, FR, ES, IT, PT`)
 - [x] **CEFR Levels (`A1–C2`) × 4 Parts of Speech** (`Verbs, Nouns, Adjectives, Phrases`)
-- [x] **12 Situational Themes** (`Kitchen, Travel, Home, Office, Tech, Shopping, Family, Nature, Farming, Gardening, Feelings, Ideas`) with level-tier filters
+- [x] **20 Situational Themes** across 4 categories (Everyday Life, People & Work, Nature & Outdoors, Places & Leisure) with level-tier filters
 - [x] **Contextual example sentences** for every word in all 6 languages, with sentence audio playback
 - [x] **Noun gender tints** and **Quick Verb Conjugation** modal
 - [x] **Literal compound breakdowns** & collapsible **6-language polyglot comparison** drawer

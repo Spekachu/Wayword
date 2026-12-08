@@ -1,18 +1,33 @@
 import allWords from '../data/words.json';
 
+export const THEME_GROUPS = [
+  { id: 'everyday', label: 'Everyday Life' },
+  { id: 'people', label: 'People & Work' },
+  { id: 'nature', label: 'Nature & Outdoors' },
+  { id: 'leisure', label: 'Places & Leisure' },
+];
+
 export const THEMES = [
-  { id: 'kitchen', icon: '🍳', accent: 'from-amber-400 to-orange-500' },
-  { id: 'travel', icon: '✈️', accent: 'from-sky-400 to-indigo-500' },
-  { id: 'home', icon: '🏠', accent: 'from-rose-400 to-pink-500' },
-  { id: 'office', icon: '💼', accent: 'from-indigo-400 to-violet-500' },
-  { id: 'tech', icon: '💻', accent: 'from-cyan-400 to-blue-500' },
-  { id: 'shopping', icon: '🛍️', accent: 'from-emerald-400 to-teal-500' },
-  { id: 'family', icon: '👨‍👩‍👦', accent: 'from-pink-400 to-rose-500' },
-  { id: 'nature', icon: '🌲', accent: 'from-lime-400 to-emerald-500' },
-  { id: 'farming', icon: '🌾', accent: 'from-amber-400 to-lime-500' },
-  { id: 'gardening', icon: '🌱', accent: 'from-emerald-400 to-green-500' },
-  { id: 'feelings', icon: '💬', accent: 'from-fuchsia-400 to-purple-500' },
-  { id: 'ideas', icon: '🧠', accent: 'from-violet-400 to-amber-400' },
+  { id: 'home', icon: '🏠', group: 'everyday', accent: 'from-rose-400 to-pink-500' },
+  { id: 'kitchen', icon: '🍳', group: 'everyday', accent: 'from-amber-400 to-orange-500' },
+  { id: 'dining', icon: '☕', group: 'everyday', accent: 'from-orange-400 to-amber-500' },
+  { id: 'shopping', icon: '🛍️', group: 'everyday', accent: 'from-emerald-400 to-teal-500' },
+  { id: 'clothing', icon: '👕', group: 'everyday', accent: 'from-pink-400 to-fuchsia-500' },
+  { id: 'family', icon: '👨‍👩‍👦', group: 'people', accent: 'from-pink-400 to-rose-500' },
+  { id: 'health', icon: '🩺', group: 'people', accent: 'from-rose-400 to-red-500' },
+  { id: 'feelings', icon: '💬', group: 'people', accent: 'from-fuchsia-400 to-purple-500' },
+  { id: 'ideas', icon: '🧠', group: 'people', accent: 'from-violet-400 to-amber-400' },
+  { id: 'office', icon: '💼', group: 'people', accent: 'from-indigo-400 to-violet-500' },
+  { id: 'tech', icon: '💻', group: 'people', accent: 'from-cyan-400 to-blue-500' },
+  { id: 'nature', icon: '🌲', group: 'nature', accent: 'from-lime-400 to-emerald-500' },
+  { id: 'weather', icon: '⛅', group: 'nature', accent: 'from-sky-400 to-cyan-500' },
+  { id: 'animals', icon: '🐾', group: 'nature', accent: 'from-amber-400 to-yellow-500' },
+  { id: 'farming', icon: '🌾', group: 'nature', accent: 'from-amber-400 to-lime-500' },
+  { id: 'gardening', icon: '🌱', group: 'nature', accent: 'from-emerald-400 to-green-500' },
+  { id: 'travel', icon: '✈️', group: 'leisure', accent: 'from-sky-400 to-indigo-500' },
+  { id: 'city', icon: '🏙️', group: 'leisure', accent: 'from-slate-300 to-sky-400' },
+  { id: 'sports', icon: '🏃', group: 'leisure', accent: 'from-lime-400 to-teal-500' },
+  { id: 'arts', icon: '🎨', group: 'leisure', accent: 'from-purple-400 to-pink-500' },
 ];
 
 // Fast O(1) lookup index by word_id

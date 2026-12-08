@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AppContext } from '../contexts/AppContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useTranslation } from 'react-i18next';
-import { searchAllWords, THEMES } from '../api/fetchWords';
+import { searchAllWords, THEMES, THEME_GROUPS } from '../api/fetchWords';
 import { isWordMarked, isWordMastered, isWordDueForReview } from '../utils/srs';
 import {
   FaArrowRightArrowLeft,
@@ -663,50 +663,70 @@ export const MainMenu = () => {
               </div>
             </div>
           ) : (
-            <div className="space-y-2.5">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                {THEMES.map((th) => {
-                  const active = selectedTheme === th.id;
-                  return (
-                    <button
-                      key={th.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedTheme(th.id);
-                        resetContentWindow();
-                      }}
-                      className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all inline-flex items-center gap-1 ${
-                        active
-                          ? 'bg-white text-slate-950 shadow-sm font-bold'
-                          : 'bg-white/5 text-slate-200 hover:bg-white/15'
-                      }`}
-                    >
-                      <span>{th.icon}</span>
-                      <span>{t(`themes.${th.id}`)}</span>
-                    </button>
-                  );
-                })}
+            <div className="space-y-3">
+              {/* CEFR Tier filter pinned at top so it's always 1 tap away */}
+              <div className="flex items-center justify-between gap-2 pb-1 border-b border-white/10">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-rose-200/70">
+                  Level
+                </span>
+                <div className="flex items-center gap-1 flex-wrap">
+                  {THEME_TIERS.map((tier) => {
+                    const active = themeTier === tier.id;
+                    return (
+                      <button
+                        key={tier.id}
+                        type="button"
+                        onClick={() => {
+                          setThemeTier(tier.id);
+                          resetContentWindow();
+                        }}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${
+                          active
+                            ? 'bg-gradient-to-r from-[rgb(var(--ww-accent-grad-from))] to-[rgb(var(--ww-accent))] text-white border border-rose-200/40'
+                            : 'bg-white/5 text-slate-200 hover:bg-white/15'
+                        }`}
+                      >
+                        {tier.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              <div className="flex items-center gap-1.5 flex-wrap">
-                {THEME_TIERS.map((tier) => {
-                  const active = themeTier === tier.id;
+              {/* 20 themes organized into 4 scannable categories */}
+              <div className="space-y-2.5">
+                {THEME_GROUPS.map((grp) => {
+                  const groupThemes = THEMES.filter((th) => th.group === grp.id);
                   return (
-                    <button
-                      key={tier.id}
-                      type="button"
-                      onClick={() => {
-                        setThemeTier(tier.id);
-                        resetContentWindow();
-                      }}
-                      className={`px-3 py-1 rounded-xl text-[11px] font-bold transition-all ${
-                        active
-                          ? 'bg-gradient-to-r from-[rgb(var(--ww-accent-grad-from))] to-[rgb(var(--ww-accent))] text-white border border-rose-200/40'
-                          : 'bg-white/5 text-slate-200 hover:bg-white/15'
-                      }`}
-                    >
-                      {tier.label}
-                    </button>
+                    <div key={grp.id} className="space-y-1.5">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-rose-200/65 px-0.5">
+                        {grp.label}
+                      </div>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {groupThemes.map((th) => {
+                          const active = selectedTheme === th.id;
+                          return (
+                            <button
+                              key={th.id}
+                              type="button"
+                              onClick={() => {
+                                setSelectedTheme(th.id);
+                                resetContentWindow();
+                                setMobilePanel(null);
+                              }}
+                              className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all inline-flex items-center gap-1 ${
+                                active
+                                  ? 'bg-white text-slate-950 shadow-sm font-bold'
+                                  : 'bg-white/5 text-slate-200 hover:bg-white/15'
+                              }`}
+                            >
+                              <span>{th.icon}</span>
+                              <span>{t(`themes.${th.id}`)}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
                   );
                 })}
               </div>
