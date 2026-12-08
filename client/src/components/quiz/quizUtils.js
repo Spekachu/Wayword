@@ -1,13 +1,14 @@
-// Pure helpers for Practice / Quiz Mode across all 5 recall types + Smart adaptive progression.
+// Pure helpers for Practice / Quiz Mode: Smart (Adaptive), Flashcard, Multiple Choice, and Type Meaning.
+// All modes pair naturally with the visible target-language Word Map (target word -> native meaning recall).
 
 export const QUIZ_TYPES = [
   { id: 'smart', icon: '✨' },
   { id: 'flashcard', icon: '🃏' },
   { id: 'choice', icon: '🎯' },
   { id: 'typing', icon: '⌨️' },
-  { id: 'cloze', icon: '📝' },
-  { id: 'listening', icon: '🎧' },
 ];
+
+export const VALID_QUIZ_TYPE_IDS = new Set(QUIZ_TYPES.map((qt) => qt.id));
 
 const ARTICLE_PREFIXES = {
   en: /^(the|an?|to)\s+/i,
@@ -46,67 +47,87 @@ export const stripDiacritics = (text) =>
     .replace(/[\u0300-\u036f]/g, '');
 
 /**
- * Grade a typed target-language answer with forgiving article & accent tolerance.
- * Returns { status: 'exact' | 'accent' | 'wrong', matchedTarget: string }
+ * Expand a meaning string into acceptable variants:
+ * - full string ("tip (gratuity)")
+ * - without parenthetical ("tip")
+ * - slash-separated parts ("bill / check" -> "bill", "check")
+ * - comma-separated parts ("fast, quick" -> "fast", "quick")
  */
-export const gradeTypedAnswer = (rawInput, selectedWord, langCode) => {
+const expandMeaningVariants = (text) => {
+  if (!text) return [];
+  const out = [text];
+  const noParens = text.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+  if (noParens && noParens !== text) out.push(noParens);
+
+  const splitParts = (str) =>
+    str
+      .split(/[/,]/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+
+  splitParts(text).forEach((p) => out.push(p));
+  if (noParens) splitParts(noParens).forEach((p) => out.push(p));
+
+  return [...new Set(out)];
+};
+
+/**
+ * Grade a typed native-language meaning answer with forgiving article, parenthetical, & accent tolerance.
+ * Returns { status: 'exact' | 'accent' | 'wrong', matchedAnswer: string }
+ */
+export const gradeTypedMeaning = (rawInput, selectedWord, sourceLangCode) => {
   const inputNorm = normalizeBasic(rawInput);
-  if (!inputNorm || !selectedWord?.translations?.target) {
-    return { status: 'wrong', matchedTarget: '' };
+  if (!inputNorm || !selectedWord?.translations?.source) {
+    return { status: 'wrong', matchedAnswer: '' };
   }
 
-  const targetEntry = selectedWord.translations.target;
-  const candidates = [
-    targetEntry.translation,
-    ...(targetEntry.alternateTranslations || []).map((a) => a.translation),
+  const sourceEntry = selectedWord.translations.source;
+  const rawCandidates = [
+    sourceEntry.translation,
+    ...(sourceEntry.alternateTranslations || []).map((a) => a.translation),
   ].filter(Boolean);
 
-  // Also split slash-separated variants like "bill / check"
-  const expanded = [];
-  candidates.forEach((c) => {
-    expanded.push(c);
-    if (c.includes('/')) {
-      c.split('/').forEach((part) => {
-        if (part.trim()) expanded.push(part.trim());
-      });
-    }
-  });
+  const expanded = rawCandidates.flatMap(expandMeaningVariants);
 
-  const inputNoArt = stripLeadingArticle(inputNorm, langCode);
+  const inputNoArt = stripLeadingArticle(inputNorm, sourceLangCode);
   const inputAscii = stripDiacritics(inputNorm);
   const inputAsciiNoArt = stripDiacritics(inputNoArt);
 
-  // 1. Exact match (with or without leading article)
+  // 1. Exact match (with or without leading article / 'to ')
   for (const cand of expanded) {
     const cNorm = normalizeBasic(cand);
-    const cNoArt = stripLeadingArticle(cand, langCode);
+    const cNoArt = stripLeadingArticle(cand, sourceLangCode);
     if (inputNorm === cNorm || inputNoArt === cNoArt || inputNorm === cNoArt) {
-      return { status: 'exact', matchedTarget: cand };
+      return { status: 'exact', matchedAnswer: cand };
     }
   }
 
   // 2. Accent / diacritic tolerant match
   for (const cand of expanded) {
     const cAscii = stripDiacritics(cand);
-    const cAsciiNoArt = stripDiacritics(stripLeadingArticle(cand, langCode));
+    const cAsciiNoArt = stripDiacritics(stripLeadingArticle(cand, sourceLangCode));
     if (
       inputAscii === cAscii ||
       inputAsciiNoArt === cAsciiNoArt ||
       inputAscii === cAsciiNoArt
     ) {
-      return { status: 'accent', matchedTarget: cand };
+      return { status: 'accent', matchedAnswer: cand };
     }
   }
 
-  return { status: 'wrong', matchedTarget: targetEntry.translation || '' };
+  return { status: 'wrong', matchedAnswer: sourceEntry.translation || '' };
 };
 
 /**
  * Build a progressive letter hint for Typing mode (e.g. "k _ _ _ _").
  */
-export const buildTypingHint = (targetText, langCode, revealCount = 1) => {
-  const core = stripLeadingArticle(targetText, langCode);
-  const words = core.split(' ');
+export const buildTypingHint = (meaningText, langCode, revealCount = 1) => {
+  const primary = String(meaningText || '')
+    .replace(/\s*\([^)]*\)\s*/g, ' ')
+    .split('/')[0]
+    .trim();
+  const core = stripLeadingArticle(primary, langCode);
+  const words = core.split(/\s+/).filter(Boolean);
   return words
     .map((w) => {
       if (w.length <= revealCount) return w;
@@ -116,64 +137,7 @@ export const buildTypingHint = (targetText, langCode, revealCount = 1) => {
 };
 
 /**
- * Blank out the target word inside its contextual example sentence.
- * Handles articles, capitalization, accents, and common verb/noun inflections.
- */
-export const buildClozeSentence = (example, targetTranslation, langCode) => {
-  if (!example || !targetTranslation) {
-    return { before: example || '', blanked: '', after: '', found: false };
-  }
-
-  // Take primary phrase before any slash
-  const primary = targetTranslation.split('/')[0].trim();
-  const core = stripLeadingArticle(primary, langCode);
-  const tokens = core.split(/\s+/).filter(Boolean);
-  const keyWord = tokens[tokens.length - 1] || core;
-
-  // Tokenize sentence preserving whitespace & punctuation
-  const parts = example.split(/(\s+)/);
-  const keyAscii = stripDiacritics(keyWord);
-  const stemLen = keyAscii.length >= 5 ? Math.max(4, keyAscii.length - 2) : keyAscii.length;
-  const keyStem = keyAscii.slice(0, stemLen);
-
-  let matchIdx = -1;
-  // Pass 1: exact diacritic-insensitive word match
-  for (let i = 0; i < parts.length; i += 1) {
-    const tokAscii = stripDiacritics(parts[i]);
-    if (tokAscii && tokAscii === keyAscii) {
-      matchIdx = i;
-      break;
-    }
-  }
-  // Pass 2: stem prefix match (handles conjugated verbs & inflected nouns/adjectives)
-  if (matchIdx === -1 && keyStem.length >= 4) {
-    for (let i = 0; i < parts.length; i += 1) {
-      const tokAscii = stripDiacritics(parts[i]);
-      if (tokAscii && tokAscii.startsWith(keyStem) && tokAscii.length <= keyAscii.length + 5) {
-        matchIdx = i;
-        break;
-      }
-    }
-  }
-
-  if (matchIdx === -1) {
-    return { before: example, blanked: primary, after: '', found: false };
-  }
-
-  // Preserve leading/trailing punctuation attached to the matched token
-  const rawToken = parts[matchIdx];
-  const punctMatch = rawToken.match(/^([«„"'(¡¿]*)(.*?)([.,!?;:»“"')]*)$/);
-  const leadP = punctMatch ? punctMatch[1] : '';
-  const blankedWord = punctMatch ? punctMatch[2] : rawToken;
-  const trailP = punctMatch ? punctMatch[3] : '';
-
-  const before = parts.slice(0, matchIdx).join('') + leadP;
-  const after = trailP + parts.slice(matchIdx + 1).join('');
-  return { before, blanked: blankedWord, after, found: true };
-};
-
-/**
- * Deterministic 4-option builder for Multiple Choice, Listening, and Cloze challenges.
+ * Deterministic 4-option builder for Multiple Choice challenges.
  */
 export const buildQuizOptions = (selectedWord, currentWordList) => {
   if (!selectedWord || !currentWordList?.length) return [];
@@ -214,34 +178,17 @@ export const buildQuizOptions = (selectedWord, currentWordList) => {
 /**
  * Resolve the concrete challenge type for a word.
  * In 'smart' mode, adapts difficulty to SRS repetitions:
- *   0 reps -> Multiple Choice (recognition)
- *   1 rep  -> Flashcard or Listening (alternating)
- *   2 reps -> Cloze in-context (falls back to Flashcard if example has no clean blank)
- *   3+ reps -> Type It (active spelling production)
+ *   0 reps  -> Multiple Choice (recognition)
+ *   1 rep   -> Flashcard (mental recall & flip)
+ *   2+ reps -> Type Meaning (active recall)
  */
-export const resolveEffectiveQuizType = (
-  quizType,
-  selectedWord,
-  srs,
-  targetExample,
-  langCode
-) => {
-  const hasCloze =
-    Boolean(targetExample) &&
-    buildClozeSentence(
-      targetExample,
-      selectedWord?.translations?.target?.translation,
-      langCode
-    ).found;
-
-  if (quizType && quizType !== 'smart') {
-    if (quizType === 'cloze' && !hasCloze) return 'choice';
+export const resolveEffectiveQuizType = (quizType, srs) => {
+  if (quizType && quizType !== 'smart' && VALID_QUIZ_TYPE_IDS.has(quizType)) {
     return quizType;
   }
 
   const reps = srs?.repetitions || 0;
   if (reps === 0) return 'choice';
-  if (reps === 1) return (selectedWord?.id || 0) % 2 === 0 ? 'flashcard' : 'listening';
-  if (reps === 2) return hasCloze ? 'cloze' : 'flashcard';
+  if (reps === 1) return 'flashcard';
   return 'typing';
 };

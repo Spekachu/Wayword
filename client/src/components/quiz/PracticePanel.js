@@ -11,20 +11,20 @@ import {
 import SrsRatingBar from './SrsRatingBar';
 import {
   QUIZ_TYPES,
-  buildClozeSentence,
   buildQuizOptions,
   buildTypingHint,
-  gradeTypedAnswer,
+  gradeTypedMeaning,
 } from './quizUtils';
 
 /**
- * Unified Practice / Quiz panel supporting all 5 active-recall challenges
- * (Flashcard, Multiple Choice, Type It, Cloze, Listening) plus Smart adaptive mode.
+ * Unified Practice / Quiz panel supporting Smart (Adaptive), Flashcard, Multiple Choice,
+ * and Type Meaning — all designed to work seamlessly with the visible target-language Word Map.
  * Shows the SRS rating bar (Again / Good / Easy) only when reviewing due words.
  */
 const PracticePanel = ({
   selectedWord,
   currentWordList,
+  userLanguage,
   userLearningLanguage,
   quizType,
   setQuizType,
@@ -41,11 +41,10 @@ const PracticePanel = ({
 }) => {
   const { t } = useTranslation();
 
-  // Per-word challenge state
   const [wrongAttempts, setWrongAttempts] = useState({});
   const [typedValue, setTypedValue] = useState('');
   const [typedFeedback, setTypedFeedback] = useState(null); // null | 'exact' | 'accent' | 'wrong' | 'revealed'
-  const [matchedTarget, setMatchedTarget] = useState('');
+  const [matchedAnswer, setMatchedAnswer] = useState('');
   const [hintLevel, setHintLevel] = useState(0);
   const [hadMistake, setHadMistake] = useState(false);
   const [gaveUp, setGaveUp] = useState(false);
@@ -67,24 +66,14 @@ const PracticePanel = ({
     setWrongAttempts({});
     setTypedValue('');
     setTypedFeedback(null);
-    setMatchedTarget('');
+    setMatchedAnswer('');
     setHintLevel(0);
     setHadMistake(false);
     setGaveUp(false);
     onResolvedChange(false);
   }, [selectedWord?.id, effectiveType, onResolvedChange]);
 
-  // Auto-play pronunciation for Listening-first mode when word opens
-  useEffect(() => {
-    if (effectiveType === 'listening' && targetText && !isResolved) {
-      const timer = setTimeout(() => {
-        onSpeak(targetText, userLearningLanguage, 1.0);
-      }, 120);
-      return () => clearTimeout(timer);
-    }
-  }, [effectiveType, selectedWord?.id, targetText, userLearningLanguage, isResolved, onSpeak]);
-
-  // Auto-focus typing input on desktop (avoid jarring virtual keyboard pop on phones unless tapped)
+  // Auto-focus typing input on desktop (avoid jarring virtual keyboard pop on phones)
   useEffect(() => {
     const isCoarse =
       typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
@@ -99,30 +88,21 @@ const PracticePanel = ({
     [selectedWord, currentWordList]
   );
 
-  const cloze = useMemo(
-    () => buildClozeSentence(targetExample, targetText, userLearningLanguage),
-    [targetExample, targetText, userLearningLanguage]
-  );
-
-  // Determine recommended SRS rating for due words
+  // Recommended SRS rating for due words
   const recommendedRating = useMemo(() => {
     if (gaveUp || hadMistake) return 'again';
     if (hintLevel > 0 || typedFeedback === 'accent') return 'good';
     return 'good';
   }, [gaveUp, hadMistake, hintLevel, typedFeedback]);
 
-  // 1. Multiple Choice / Listening / Cloze choice handler
+  // Multiple Choice handler
   const handleChoice = useCallback(
     (opt) => {
       if (!selectedWord || !opt || isResolved) return;
       if (opt.isCorrect) {
         onResolvedChange(true);
         onRecordQuizResult(true, selectedWord.id, userLearningLanguage, isDue);
-        if (effectiveType === 'cloze' && targetExample) {
-          onSpeak(targetExample, userLearningLanguage, 0.96);
-        } else {
-          onSpeak(targetText, userLearningLanguage, 1.0);
-        }
+        onSpeak(targetText, userLearningLanguage, 1.0);
       } else {
         setHadMistake(true);
         setWrongAttempts((prev) => {
@@ -140,14 +120,12 @@ const PracticePanel = ({
       onRecordQuizResult,
       userLearningLanguage,
       isDue,
-      effectiveType,
-      targetExample,
       targetText,
       onSpeak,
     ]
   );
 
-  // 2. Flashcard reveal handler
+  // Flashcard handlers
   const handleFlashcardReveal = useCallback(() => {
     if (isResolved) return;
     onResolvedChange(true);
@@ -163,15 +141,15 @@ const PracticePanel = ({
     [selectedWord, onRecordQuizResult, userLearningLanguage, onNextWord]
   );
 
-  // 3. Typing submit / reveal handlers
+  // Type Meaning handlers
   const handleTypingSubmit = useCallback(
     (e) => {
       if (e) e.preventDefault();
       if (!selectedWord || isResolved || !typedValue.trim()) return;
-      const result = gradeTypedAnswer(typedValue, selectedWord, userLearningLanguage);
+      const result = gradeTypedMeaning(typedValue, selectedWord, userLanguage);
       if (result.status === 'exact' || result.status === 'accent') {
         setTypedFeedback(result.status);
-        setMatchedTarget(result.matchedTarget);
+        setMatchedAnswer(result.matchedAnswer);
         onResolvedChange(true);
         onRecordQuizResult(true, selectedWord.id, userLearningLanguage, isDue);
         onSpeak(targetText, userLearningLanguage, 1.0);
@@ -185,6 +163,7 @@ const PracticePanel = ({
       selectedWord,
       isResolved,
       typedValue,
+      userLanguage,
       userLearningLanguage,
       onResolvedChange,
       onRecordQuizResult,
@@ -241,12 +220,7 @@ const PracticePanel = ({
         return;
       }
 
-      if (
-        (effectiveType === 'choice' ||
-          effectiveType === 'listening' ||
-          effectiveType === 'cloze') &&
-        ['1', '2', '3', '4'].includes(e.key)
-      ) {
+      if (effectiveType === 'choice' && ['1', '2', '3', '4'].includes(e.key)) {
         const idx = Number(e.key) - 1;
         if (quizOptions[idx]) {
           e.preventDefault();
@@ -284,7 +258,7 @@ const PracticePanel = ({
               type="button"
               onClick={() => setQuizType(qt.id)}
               title={t(`quiz.type_${qt.id}`)}
-              className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold transition-all shrink-0 whitespace-nowrap border ${
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all shrink-0 whitespace-nowrap border ${
                 active
                   ? 'bg-amber-400/20 border-amber-300/60 text-amber-100 shadow-sm'
                   : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10 hover:text-white'
@@ -340,40 +314,12 @@ const PracticePanel = ({
         </div>
       )}
 
-      {/* === 2. MULTIPLE CHOICE & 5. LISTENING-FIRST === */}
-      {(effectiveType === 'choice' || effectiveType === 'listening') && (
+      {/* === 2. MULTIPLE CHOICE === */}
+      {effectiveType === 'choice' && (
         <div className="space-y-2">
-          {effectiveType === 'listening' && (
-            <div className="flex items-center justify-between gap-2 rounded-xl bg-indigo-500/15 border border-indigo-400/30 px-3 py-2">
-              <span className="text-xs font-semibold text-indigo-100">
-                🎧 {t('quiz.listenPrompt')}
-              </span>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => onSpeak(targetText, userLearningLanguage, 1.0)}
-                  className="px-2.5 py-1 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
-                >
-                  <FaVolumeHigh className="text-[11px]" />
-                  <span>{t('card.listen')}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onSpeak(targetText, userLearningLanguage, 0.68)}
-                  title={`${t('card.slow')} (0.7x)`}
-                  className="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs transition-colors"
-                >
-                  🐢
-                </button>
-              </div>
-            </div>
-          )}
-
-          {effectiveType === 'choice' && (
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              {t('card.quizPrompt')}
-            </p>
-          )}
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            {t('card.quizPrompt')}
+          </p>
 
           <div className="grid grid-cols-1 gap-2">
             {quizOptions.map((opt, idx) => {
@@ -416,7 +362,7 @@ const PracticePanel = ({
         </div>
       )}
 
-      {/* === 3. TYPE IT (SPELLING / PRODUCTION) === */}
+      {/* === 3. TYPE MEANING (NATIVE LANGUAGE RECALL) === */}
       {effectiveType === 'typing' && (
         <div className="space-y-2.5">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -427,7 +373,7 @@ const PracticePanel = ({
             <form onSubmit={handleTypingSubmit} className="space-y-2">
               {hintLevel > 0 && (
                 <div className="px-3 py-1.5 rounded-xl bg-amber-400/10 border border-amber-300/25 text-amber-200 font-mono text-xs tracking-wider">
-                  💡 {buildTypingHint(targetText, userLearningLanguage, hintLevel)}
+                  💡 {buildTypingHint(sourceText, userLanguage, hintLevel)}
                 </div>
               )}
 
@@ -498,95 +444,31 @@ const PracticePanel = ({
             >
               {typedFeedback === 'exact' && (
                 <p className="text-xs font-bold text-emerald-300">
-                  ✓ {t('card.correct')} — {matchedTarget || targetText}
+                  ✓ {t('card.correct')} — {matchedAnswer || sourceText}
                 </p>
               )}
               {typedFeedback === 'accent' && (
                 <p className="text-xs font-bold text-amber-200">
-                  ✓ {t('quiz.watchAccent', { answer: matchedTarget || targetText })}
+                  ✓ {t('quiz.watchAccent', { answer: matchedAnswer || sourceText })}
                 </p>
               )}
               {typedFeedback === 'revealed' && (
                 <p className="text-xs font-bold text-rose-200">
-                  {t('quiz.correctAnswer')}: <span className="text-white">{targetText}</span>
+                  {t('quiz.correctAnswer')}: <span className="text-white">{sourceText}</span>
                 </p>
+              )}
+              {altSourceText && (
+                <p className="text-[11px] font-normal text-slate-300">{altSourceText}</p>
               )}
             </div>
           )}
         </div>
       )}
 
-      {/* === 4. CLOZE (FILL IN THE BLANK IN CONTEXT) === */}
-      {effectiveType === 'cloze' && (
-        <div className="space-y-2.5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-            {t('quiz.clozePrompt')}
-          </p>
-
-          <blockquote className="rounded-2xl bg-white/[0.06] border border-white/15 px-3.5 py-3 space-y-1.5">
-            <p className="text-sm font-medium text-white leading-relaxed">
-              “{cloze.before}
-              <span
-                className={`inline-block px-2 py-0.5 mx-0.5 rounded-lg font-bold transition-colors ${
-                  isResolved
-                    ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/50'
-                    : 'bg-amber-400/20 text-amber-200 border border-dashed border-amber-300/60'
-                }`}
-              >
-                {isResolved ? cloze.blanked : '_____'}
-              </span>
-              {cloze.after}”
-            </p>
-            {sourceExample && (
-              <p className="text-xs text-slate-300 italic">{sourceExample}</p>
-            )}
-          </blockquote>
-
-          <div className="grid grid-cols-1 gap-2">
-            {quizOptions.map((opt, idx) => {
-              const isWrong = !!wrongAttempts[opt.id];
-              const showCorrect = isResolved && opt.isCorrect;
-
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => handleChoice(opt)}
-                  className={`w-full px-3.5 py-2.5 rounded-xl border text-left text-sm font-semibold transition-all flex items-center justify-between gap-2 ${
-                    showCorrect
-                      ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100'
-                      : isWrong
-                      ? 'bg-rose-500/20 border-rose-400/60 text-rose-200'
-                      : 'bg-white/5 border-white/15 text-slate-100 hover:bg-white/10 hover:border-white/30'
-                  }`}
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-md bg-white/10 text-[11px] font-mono text-slate-300 inline-flex items-center justify-center shrink-0">
-                      {idx + 1}
-                    </span>
-                    <span>{opt.targetText}</span>
-                  </span>
-                  {showCorrect && (
-                    <span className="text-xs font-bold text-emerald-300 shrink-0">
-                      ✓ {opt.sourceText}
-                    </span>
-                  )}
-                  {isWrong && (
-                    <span className="text-xs font-normal text-rose-200/90 text-right">
-                      {opt.sourceText}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
       {/* === POST-REVEAL CONTEXT + RATING / NEXT FOOTER === */}
       {isResolved && (
         <div className="pt-1 space-y-2">
-          {targetExample && effectiveType !== 'cloze' && (
+          {targetExample && (
             <div className="flex items-start justify-between gap-2 text-xs text-slate-200 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
               <div className="space-y-0.5">
                 <p>💬 “{targetExample}”</p>

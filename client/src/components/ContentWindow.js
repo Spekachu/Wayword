@@ -330,18 +330,10 @@ const ContentWindow = () => {
   const assoc = selectedWord ? userWordAssociations[selectedWord.id] : null;
   const srs = getSrs(assoc, userLearningLanguage);
   const isDue = Boolean(selectedWord && isWordDueForReview(assoc, userLearningLanguage));
-  const targetExampleForType = selectedWord?.translations?.target?.example || '';
 
   const effectiveQuizType = useMemo(
-    () =>
-      resolveEffectiveQuizType(
-        quizType,
-        selectedWord,
-        srs,
-        targetExampleForType,
-        userLearningLanguage
-      ),
-    [quizType, selectedWord, srs, targetExampleForType, userLearningLanguage]
+    () => resolveEffectiveQuizType(quizType, srs),
+    [quizType, srs]
   );
 
   // Global keyboard shortcuts for active Detail Card
@@ -456,13 +448,6 @@ const ContentWindow = () => {
     interactionMode === 'quiz' &&
     currentWordList?.length > 0 &&
     currentWordList[currentWordList.length - 1]?.id === selectedWord.id;
-
-  const hideTargetWord =
-    interactionMode === 'quiz' &&
-    !quizResolved &&
-    (effectiveQuizType === 'typing' ||
-      effectiveQuizType === 'cloze' ||
-      effectiveQuizType === 'listening');
 
   const applyStickerToSlot = (emoji, slot = activeStickerSlot) => {
     if (slot === 2) {
@@ -738,75 +723,42 @@ const ContentWindow = () => {
                   </button>
                 </div>
 
-                {/* Primary Heading Slot (masks target word during Typing / Cloze / Listening challenges) */}
+                {/* Target Word + Translation (cleanly wraps for long German words & phrases) */}
                 <div className="flex-1 min-w-0">
-                  {hideTargetWord ? (
-                    effectiveQuizType === 'typing' ? (
-                      <div>
-                        <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight text-indigo-100 break-words leading-snug">
-                          {sourceText}
-                        </h3>
-                        {selectedWord.translations.source.alternateTranslations?.length > 0 && (
-                          <p className="mt-0.5 text-xs text-slate-300">
-                            {selectedWord.translations.source.alternateTranslations
-                              .map((a) => a.translation)
-                              .join(', ')}
-                          </p>
-                        )}
-                      </div>
-                    ) : effectiveQuizType === 'listening' ? (
-                      <button
-                        type="button"
-                        onClick={() => playPronunciation(targetText, userLearningLanguage, 1.0)}
-                        className="mt-1 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-base font-bold text-indigo-200 transition-colors"
-                      >
-                        <span>🎧</span>
-                        <span className="tracking-[0.25em] text-slate-300">•••••</span>
-                      </button>
-                    ) : (
-                      <div className="mt-1 inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-white/5 border border-dashed border-amber-300/40 text-sm font-bold text-amber-200">
-                        <span>📝</span>
-                        <span>{t('quiz.clozeBadge')}</span>
-                      </div>
-                    )
-                  ) : (
-                    <>
-                      <h3 className="text-xl sm:text-3xl font-extrabold tracking-tight break-words leading-snug">
+                  <h3 className="text-xl sm:text-3xl font-extrabold tracking-tight break-words leading-snug">
+                    <span
+                      className={`relative inline-block max-w-full ${
+                        hasHighlight ? 'text-slate-950' : 'text-white'
+                      }`}
+                    >
+                      {hasHighlight && (
                         <span
-                          className={`relative inline-block max-w-full ${
-                            hasHighlight ? 'text-slate-950' : 'text-white'
-                          }`}
-                        >
-                          {hasHighlight && (
-                            <span
-                              aria-hidden="true"
-                              className="absolute -inset-x-1 inset-y-0 -skew-x-12 -rotate-1 shadow-sm pointer-events-none"
-                              style={{ backgroundColor: selectedHighlight }}
-                            />
-                          )}
-                          <span
-                            className="relative z-10"
-                            style={targetGenderColor ? { color: targetGenderColor } : undefined}
-                          >
-                            {targetText}
-                          </span>
-                        </span>
-                      </h3>
-
-                      {interactionMode === 'explore' && (
-                        <p className="mt-1 text-base sm:text-lg font-semibold text-indigo-100 leading-snug break-words">
-                          {sourceText}
-                          {selectedWord.translations.source.alternateTranslations?.length > 0 && (
-                            <span className="text-sm font-normal text-slate-300">
-                              {' · '}
-                              {selectedWord.translations.source.alternateTranslations
-                                .map((a) => a.translation)
-                                .join(', ')}
-                            </span>
-                          )}
-                        </p>
+                          aria-hidden="true"
+                          className="absolute -inset-x-1 inset-y-0 -skew-x-12 -rotate-1 shadow-sm pointer-events-none"
+                          style={{ backgroundColor: selectedHighlight }}
+                        />
                       )}
-                    </>
+                      <span
+                        className="relative z-10"
+                        style={targetGenderColor ? { color: targetGenderColor } : undefined}
+                      >
+                        {targetText}
+                      </span>
+                    </span>
+                  </h3>
+
+                  {interactionMode === 'explore' && (
+                    <p className="mt-1 text-base sm:text-lg font-semibold text-indigo-100 leading-snug break-words">
+                      {sourceText}
+                      {selectedWord.translations.source.alternateTranslations?.length > 0 && (
+                        <span className="text-sm font-normal text-slate-300">
+                          {' · '}
+                          {selectedWord.translations.source.alternateTranslations
+                            .map((a) => a.translation)
+                            .join(', ')}
+                        </span>
+                      )}
+                    </p>
                   )}
                 </div>
 
@@ -902,6 +854,7 @@ const ContentWindow = () => {
               <PracticePanel
                 selectedWord={selectedWord}
                 currentWordList={currentWordList}
+                userLanguage={userLanguage}
                 userLearningLanguage={userLearningLanguage}
                 quizType={quizType}
                 setQuizType={setQuizType}
