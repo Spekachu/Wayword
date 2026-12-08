@@ -1,5 +1,5 @@
 /* Word Wanderer Service Worker — offline-first PWA support */
-const APP_CACHE = 'word-wanderer-app-v4.24';
+const APP_CACHE = 'word-wanderer-app-v4.25';
 const FONT_CACHE = 'word-wanderer-fonts-v1';
 
 const PRECACHE_URLS = [
