@@ -678,21 +678,187 @@ const ContentWindow = () => {
             }}
           />
 
-          {/* Pull Handle for Bottom-Sheet Mode */}
-          {isBottomSheet && (
-            <div
-              onTouchStart={handleSheetTouchStart}
-              onTouchEnd={handleSheetTouchEnd}
-              className="flex items-center justify-center pt-2 pb-1 select-none touch-none"
-            >
-              <span className="w-11 h-1.5 rounded-full bg-white/30" />
+          {/* Top Action Bar: Memory Tools (left) + Pull Handle (mobile center) + Audio & Close (right) */}
+          <div
+            onTouchStart={handleSheetTouchStart}
+            onTouchEnd={handleSheetTouchEnd}
+            className={`flex items-center justify-between gap-2 ${
+              isBottomSheet ? 'px-3.5 pt-2 pb-1.5' : 'px-4 pt-3 pb-1.5'
+            } select-none`}
+          >
+            {/* Left: Horizontal Memory Tools (Highlighter, Emoji/Doodle Sticker, Memory Hook) */}
+            <div className="relative flex items-center gap-1.5 shrink-0">
+              <input
+                ref={nativeEmojiInputRef}
+                type="text"
+                value={nativeEmojiInput}
+                onChange={handleNativeEmojiChange}
+                aria-label={t('card.nativeEmojiPlaceholder')}
+                tabIndex={-1}
+                className="opacity-0 absolute inset-0 w-full h-full pointer-events-none text-base"
+              />
+
+              {/* 1. Highlighter */}
+              <button
+                type="button"
+                onClick={() => {
+                  dismissCardTip();
+                  setShowEmojiPicker(false);
+                  setShowHighlightPicker((v) => !v);
+                }}
+                title={t('card.highlight')}
+                aria-label={t('card.highlight')}
+                className={`w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition-all ${
+                  showHighlightPicker ? 'ring-2 ring-inset ring-white' : ''
+                } ${hasHighlight ? '' : 'text-slate-300 hover:text-amber-200'}`}
+                style={hasHighlight ? { color: selectedHighlight } : undefined}
+              >
+                <PiHighlighterDuotone className="w-[1.35em] h-[1.35em]" />
+              </button>
+
+              {/* 2. Emoji / Doodle Sticker */}
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => openStickerSlot(1)}
+                  title={
+                    selectedSticker
+                      ? `${t('card.mainSticker')} (change)`
+                      : `Add ${t('card.sticker').toLowerCase()}`
+                  }
+                  aria-label={t('card.sticker')}
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
+                    hasDoodleContent(assoc?.doodle) || selectedSticker
+                      ? 'bg-white/10 hover:bg-white/20 text-[1.45em] leading-none'
+                      : showEmojiPicker && activeStickerSlot === 1
+                      ? 'bg-amber-400/20 text-amber-200 ring-1 ring-amber-300/60'
+                      : 'bg-white/10 hover:bg-white/20 text-slate-300 hover:text-amber-200'
+                  }`}
+                >
+                  {hasDoodleContent(assoc?.doodle) ? (
+                    <DoodleSvg doodle={assoc.doodle} className="w-6 h-6" />
+                  ) : (
+                    selectedSticker || (
+                      <RiEmojiStickerLine className="w-[1.35em] h-[1.35em] sticker-idle-pulse" />
+                    )
+                  )}
+                </button>
+
+                {(selectedSticker ||
+                  selectedSticker2 ||
+                  hasDoodleContent(assoc?.doodle) ||
+                  hasDoodleContent(assoc?.doodle2)) && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openStickerSlot(2);
+                    }}
+                    title={t('card.secondSticker')}
+                    aria-label={t('card.secondSticker')}
+                    className={`absolute -top-1.5 -right-1.5 min-w-[1.2rem] h-[1.2rem] px-0.5 rounded-full border flex items-center justify-center transition-colors z-10 shadow ${
+                      selectedSticker2 || hasDoodleContent(assoc?.doodle2)
+                        ? 'bg-slate-900/95 border-amber-300/60 text-xs leading-none'
+                        : 'bg-slate-900/95 border-white/30 text-slate-300 hover:text-amber-200 hover:border-amber-300/60'
+                    }`}
+                  >
+                    {hasDoodleContent(assoc?.doodle2) ? (
+                      <DoodleSvg doodle={assoc.doodle2} className="w-3.5 h-3.5" />
+                    ) : (
+                      selectedSticker2 || <FaPlus className="text-[8px]" />
+                    )}
+                  </button>
+                )}
+              </div>
+
+              {/* 3. Memory Hook Toggle */}
+              {interactionMode === 'explore' && (
+                <button
+                  type="button"
+                  onMouseDown={(e) => {
+                    if (isEditingNote) e.preventDefault();
+                  }}
+                  onClick={() => {
+                    dismissCardTip();
+                    if (isEditingNote) {
+                      updateWordNote(selectedWord.id, noteDraft, userLearningLanguage);
+                      setIsEditingNote(false);
+                    } else {
+                      setShowEmojiPicker(false);
+                      setShowHighlightPicker(false);
+                      setNoteDraft(assoc?.note || '');
+                      setIsEditingNote(true);
+                    }
+                  }}
+                  title={t('card.memoryHook')}
+                  aria-label={t('card.memoryHook')}
+                  aria-pressed={isEditingNote}
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center text-sm leading-none transition-all ${
+                    isEditingNote
+                      ? 'bg-amber-400/20 ring-2 ring-inset ring-amber-300/70'
+                      : assoc?.note
+                      ? 'bg-indigo-500/25 hover:bg-indigo-500/35'
+                      : 'bg-white/10 hover:bg-white/20 opacity-85 hover:opacity-100'
+                  }`}
+                >
+                  <span aria-hidden="true">💭</span>
+                </button>
+              )}
             </div>
-          )}
+
+            {/* Center: Pull Handle for Mobile Bottom-Sheet Mode */}
+            {isBottomSheet && (
+              <div className="flex-1 flex items-center justify-center touch-none py-2">
+                <span className="w-10 h-1.5 rounded-full bg-white/30" />
+              </div>
+            )}
+
+            {/* Right: Horizontal Audio + Slow Audio + Close */}
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() =>
+                  playPronunciation(targetText, userLearningLanguage, 1.0, {
+                    wordId: selectedWord.id,
+                    kind: 'w',
+                  })
+                }
+                title={`${t('card.listen')} (Space)`}
+                aria-label={t('card.listen')}
+                className="w-9 h-9 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-semibold flex items-center justify-center transition-colors"
+              >
+                <FaVolumeHigh className="w-[1.25em] h-[1.25em]" />
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  playPronunciation(targetText, userLearningLanguage, 0.72, {
+                    wordId: selectedWord.id,
+                    kind: 'w',
+                  })
+                }
+                title={`${t('card.slow')} (0.7x)`}
+                aria-label={t('card.slow')}
+                className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-[1.25em] leading-none flex items-center justify-center transition-colors"
+              >
+                🐢
+              </button>
+              <button
+                type="button"
+                onClick={closeCard}
+                aria-label="Close card"
+                title="Close (Esc)"
+                className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center transition-colors"
+              >
+                <FaXmark className="text-sm" />
+              </button>
+            </div>
+          </div>
 
           <div
             ref={cardScrollRef}
             className={`${
-              isBottomSheet ? 'px-4 pb-2.5 pt-1 space-y-2.5' : 'p-5 pb-3.5 space-y-3'
+              isBottomSheet ? 'px-4 pb-2.5 pt-1 space-y-2.5' : 'px-5 pb-3.5 pt-1 space-y-3'
             } overflow-y-auto touch-pan-y transition-all duration-300 ${
               isBottomSheet
                 ? showEmojiPicker
@@ -708,230 +874,56 @@ const ContentWindow = () => {
                 : undefined
             }
           >
-            {/* Top Section: Left Memory Dock (top-left) + Badges/Close (top-right) + Word + Audio Dock */}
+            {/* Target Word + Reading/Romaji + Translation */}
             <div onTouchStart={handleSheetTouchStart} onTouchEnd={handleSheetTouchEnd}>
-              <div className="flex items-start gap-2.5">
-                {/* Vertically Stacked Memory Tools Dock attached cleanly to the top-left edge */}
-                <div
-                  className={`relative flex flex-col shrink-0 rounded-r-xl border border-l-0 border-white/15 shadow-md ${
-                    isBottomSheet ? '-ml-4 -mt-0.5' : '-ml-5 -mt-2'
-                  }`}
-                >
-                  <input
-                    ref={nativeEmojiInputRef}
-                    type="text"
-                    value={nativeEmojiInput}
-                    onChange={handleNativeEmojiChange}
-                    aria-label={t('card.nativeEmojiPlaceholder')}
-                    tabIndex={-1}
-                    className="opacity-0 absolute inset-0 w-full h-full pointer-events-none text-base"
-                  />
-
-                  {/* 1. Highlighter */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      dismissCardTip();
-                      setShowEmojiPicker(false);
-                      setShowHighlightPicker((v) => !v);
-                    }}
-                    title={t('card.highlight')}
-                    aria-label={t('card.highlight')}
-                    className={`w-11 h-8 rounded-tr-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition-all ${
-                      showHighlightPicker ? 'ring-2 ring-inset ring-white' : ''
-                    } ${hasHighlight ? '' : 'text-slate-300 hover:text-amber-200'}`}
-                    style={hasHighlight ? { color: selectedHighlight } : undefined}
+              <div className="min-w-0">
+                <h3 className="text-xl sm:text-3xl font-extrabold tracking-tight break-words leading-snug">
+                  <span
+                    className={`relative inline-block max-w-full ${
+                      hasHighlight ? 'text-slate-950 min-w-[3.2ch]' : 'text-white'
+                    }`}
                   >
-                    <PiHighlighterDuotone className="w-[1.5em] h-[1.5em]" />
-                  </button>
-
-                  {/* 2. Emoji / Doodle Sticker */}
-                  <div className="relative border-t border-white/15">
-                    <button
-                      type="button"
-                      onClick={() => openStickerSlot(1)}
-                      title={
-                        selectedSticker
-                          ? `${t('card.mainSticker')} (change)`
-                          : `Add ${t('card.sticker').toLowerCase()}`
-                      }
-                      aria-label={t('card.sticker')}
-                      className={`w-11 h-10 ${
-                        interactionMode === 'explore' ? '' : 'rounded-br-xl'
-                      } flex items-center justify-center transition-all ${
-                        hasDoodleContent(assoc?.doodle) || selectedSticker
-                          ? 'bg-white/10 hover:bg-white/20 text-[1.65em] leading-none'
-                          : showEmojiPicker && activeStickerSlot === 1
-                          ? 'bg-amber-400/20 text-amber-200'
-                          : 'bg-white/5 hover:bg-white/15 text-slate-300 hover:text-amber-200'
-                      }`}
-                    >
-                      {hasDoodleContent(assoc?.doodle) ? (
-                        <DoodleSvg doodle={assoc.doodle} className="w-7 h-7" />
-                      ) : (
-                        selectedSticker || (
-                          <RiEmojiStickerLine className="w-[1.5em] h-[1.5em] sticker-idle-pulse" />
-                        )
-                      )}
-                    </button>
-
-                    {(selectedSticker ||
-                      selectedSticker2 ||
-                      hasDoodleContent(assoc?.doodle) ||
-                      hasDoodleContent(assoc?.doodle2)) && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openStickerSlot(2);
-                        }}
-                        title={t('card.secondSticker')}
-                        aria-label={t('card.secondSticker')}
-                        className={`absolute -top-2 -right-2 min-w-[1.25rem] h-5 px-0.5 rounded-full border flex items-center justify-center transition-colors z-10 shadow ${
-                          selectedSticker2 || hasDoodleContent(assoc?.doodle2)
-                            ? 'bg-slate-900/95 border-amber-300/60 text-xs leading-none'
-                            : 'bg-slate-900/95 border-white/30 text-slate-300 hover:text-amber-200 hover:border-amber-300/60'
-                        }`}
-                      >
-                        {hasDoodleContent(assoc?.doodle2) ? (
-                          <DoodleSvg doodle={assoc.doodle2} className="w-3.5 h-3.5" />
-                        ) : (
-                          selectedSticker2 || <FaPlus className="text-[8px]" />
-                        )}
-                      </button>
-                    )}
-                  </div>
-
-                  {/* 3. Memory Hook Toggle */}
-                  {interactionMode === 'explore' && (
-                    <button
-                      type="button"
-                      onMouseDown={(e) => {
-                        if (isEditingNote) e.preventDefault();
-                      }}
-                      onClick={() => {
-                        dismissCardTip();
-                        if (isEditingNote) {
-                          updateWordNote(selectedWord.id, noteDraft, userLearningLanguage);
-                          setIsEditingNote(false);
-                        } else {
-                          setShowEmojiPicker(false);
-                          setShowHighlightPicker(false);
-                          setNoteDraft(assoc?.note || '');
-                          setIsEditingNote(true);
-                        }
-                      }}
-                      title={t('card.memoryHook')}
-                      aria-label={t('card.memoryHook')}
-                      aria-pressed={isEditingNote}
-                      className={`w-11 h-8 rounded-br-xl border-t border-white/15 flex items-center justify-center text-sm leading-none transition-all ${
-                        isEditingNote
-                          ? 'bg-amber-400/20 ring-2 ring-inset ring-amber-300/70'
-                          : assoc?.note
-                          ? 'bg-indigo-500/25 hover:bg-indigo-500/35'
-                          : 'bg-white/5 hover:bg-white/15 opacity-80 hover:opacity-100'
-                      }`}
-                    >
-                      <span aria-hidden="true">💭</span>
-                    </button>
-                  )}
-                </div>
-
-                {/* Center Column: Target Word + Reading/Romaji + Translation */}
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-xl sm:text-3xl font-extrabold tracking-tight break-words leading-snug">
-                    <span
-                      className={`relative inline-block max-w-full ${
-                        hasHighlight ? 'text-slate-950 min-w-[3.2ch]' : 'text-white'
-                      }`}
-                    >
-                      {hasHighlight && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute -inset-x-1 inset-y-0 -skew-x-12 -rotate-1 shadow-sm pointer-events-none"
-                          style={{ backgroundColor: selectedHighlight }}
-                        />
-                      )}
+                    {hasHighlight && (
                       <span
-                        className="relative z-10"
-                        style={targetGenderColor ? { color: targetGenderColor } : undefined}
-                      >
-                        {targetText}
-                      </span>
+                        aria-hidden="true"
+                        className="absolute -inset-x-1 inset-y-0 -skew-x-12 -rotate-1 shadow-sm pointer-events-none"
+                        style={{ backgroundColor: selectedHighlight }}
+                      />
+                    )}
+                    <span
+                      className="relative z-10"
+                      style={targetGenderColor ? { color: targetGenderColor } : undefined}
+                    >
+                      {targetText}
                     </span>
-                  </h3>
+                  </span>
+                </h3>
 
-                  {(selectedWord.translations.target.reading ||
-                    selectedWord.translations.target.romaji) && (
-                    <p className="mt-0.5 text-xs sm:text-sm font-medium text-amber-200/90 leading-snug break-words">
-                      {[
-                        selectedWord.translations.target.reading,
-                        selectedWord.translations.target.romaji,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </p>
-                  )}
+                {(selectedWord.translations.target.reading ||
+                  selectedWord.translations.target.romaji) && (
+                  <p className="mt-0.5 text-xs sm:text-sm font-medium text-amber-200/90 leading-snug break-words">
+                    {[
+                      selectedWord.translations.target.reading,
+                      selectedWord.translations.target.romaji,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                )}
 
-                  {interactionMode === 'explore' && (
-                    <p className="mt-1 text-base sm:text-lg font-semibold text-indigo-100 leading-snug break-words">
-                      {sourceText}
-                      {selectedWord.translations.source.alternateTranslations?.length > 0 && (
-                        <span className="text-sm font-normal text-slate-300">
-                          {' · '}
-                          {selectedWord.translations.source.alternateTranslations
-                            .map((a) => a.translation)
-                            .join(', ')}
-                        </span>
-                      )}
-                    </p>
-                  )}
-                </div>
-
-                {/* Vertically Stacked Right Dock: Close + Audio + Slow Audio */}
-                <div
-                  className={`flex flex-col shrink-0 rounded-l-xl overflow-hidden border border-r-0 border-white/15 shadow-md ${
-                    isBottomSheet ? '-mr-4 -mt-0.5' : '-mr-5 -mt-2'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={closeCard}
-                    aria-label="Close card"
-                    title="Close (Esc)"
-                    className="w-10 h-8 bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center transition-colors"
-                  >
-                    <FaXmark className="text-sm" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      playPronunciation(targetText, userLearningLanguage, 1.0, {
-                        wordId: selectedWord.id,
-                        kind: 'w',
-                      })
-                    }
-                    title={`${t('card.listen')} (Space)`}
-                    aria-label={t('card.listen')}
-                    className="w-10 h-9 border-t border-white/15 bg-indigo-500 hover:bg-indigo-400 text-white font-semibold flex items-center justify-center transition-colors"
-                  >
-                    <FaVolumeHigh className="w-[1.5em] h-[1.5em]" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      playPronunciation(targetText, userLearningLanguage, 0.72, {
-                        wordId: selectedWord.id,
-                        kind: 'w',
-                      })
-                    }
-                    title={`${t('card.slow')} (0.7x)`}
-                    aria-label={t('card.slow')}
-                    className="w-10 h-8 bg-white/10 hover:bg-white/20 border-t border-white/15 text-[1.4em] leading-none flex items-center justify-center transition-colors"
-                  >
-                    🐢
-                  </button>
-                </div>
+                {interactionMode === 'explore' && (
+                  <p className="mt-1 text-base sm:text-lg font-semibold text-indigo-100 leading-snug break-words">
+                    {sourceText}
+                    {selectedWord.translations.source.alternateTranslations?.length > 0 && (
+                      <span className="text-sm font-normal text-slate-300">
+                        {' · '}
+                        {selectedWord.translations.source.alternateTranslations
+                          .map((a) => a.translation)
+                          .join(', ')}
+                      </span>
+                    )}
+                  </p>
+                )}
               </div>
 
               {/* Step 2 Onboarding Tip: points to Sticker & Highlighter dock on first card open */}
