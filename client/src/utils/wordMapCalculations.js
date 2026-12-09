@@ -582,15 +582,12 @@ export function computePanForSelectedWord(
   const screenX = vw / 2 + panOffset.x + pos.centerX * zoomLevel;
   const screenY = vh / 2 + panOffset.y + pos.centerY * zoomLevel;
 
-  // On landscape, the popup sits in the bottom-right corner — words in the upper open sky
-  // have much more right-side clearance than words on the same vertical row as the popup.
-  const inPopupVerticalBand = !isPortraitSideCard && screenY >= vh - 470;
+  // On landscape, the inspector card is vertically centered along the right edge,
+  // so reserve the card's footprint on the right so selected words always sit in the open left sky.
   const availLeft = 64;
   const availRight = isPortraitSideCard
     ? vw - 64
-    : inPopupVerticalBand || centerAlways
-    ? Math.max(240, vw - cardFootprint - 28)
-    : vw - 96;
+    : Math.max(240, vw - cardFootprint - 28);
   const availBottom = isPortraitSideCard
     ? Math.max(availTop + 220, vh - Math.min(500, Math.round(vh * 0.42)) - 24)
     : vh - 84;

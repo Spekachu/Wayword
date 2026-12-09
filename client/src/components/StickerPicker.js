@@ -167,7 +167,7 @@ const StickerPicker = ({
           fallback={
             <div
               className="flex items-center justify-center text-xs text-slate-300"
-              style={{ height: isBottomSheet ? 400 : 440 }}
+              style={{ height: isBottomSheet ? 400 : 380 }}
             >
               Loading emojis…
             </div>
@@ -179,7 +179,7 @@ const StickerPicker = ({
             }}
             emojiStyle="native"
             width="100%"
-            height={isBottomSheet ? 400 : 440}
+            height={isBottomSheet ? 400 : 380}
             theme="dark"
             lazyLoadEmojis
             autoFocusSearch={false}
@@ -230,10 +230,10 @@ const StickerPicker = ({
 
   return (
     <div
-      className="absolute right-[calc(100%+12px)] bottom-0 w-[21rem] z-50 transition-transform duration-200"
+      className="absolute right-[calc(100%+12px)] top-1/2 -translate-y-1/2 w-[21rem] max-h-[calc(100dvh-6rem)] z-50 transition-transform duration-200"
       style={
         keyboardInset > 0
-          ? { transform: `translateY(-${Math.max(0, keyboardInset - 8)}px)` }
+          ? { transform: `translateY(calc(-50% - ${Math.max(0, keyboardInset - 8)}px))` }
           : undefined
       }
     >

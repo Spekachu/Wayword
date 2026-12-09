@@ -834,7 +834,7 @@ const WordMap = () => {
     }
 
     if (window.innerWidth < 640) {
-      const topEdgeY = watermarkY - 36;
+      const topEdgeY = watermarkY - 48;
       const panY = Math.max(
         0,
         Math.round(124 - window.innerHeight / 2 - topEdgeY * zoomLevel)
@@ -960,12 +960,19 @@ const WordMap = () => {
               {!compactMode && positions.length > 0 && (
                 <div
                   aria-hidden="true"
-                  className="sm:hidden absolute left-1/2 -translate-x-1/2 -translate-y-1/2 font-pacifico text-5xl text-rose-100/20 tracking-normal whitespace-nowrap pointer-events-none select-none"
+                  className="sm:hidden absolute left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-2.5 opacity-[0.14] pointer-events-none select-none"
                   style={{
                     top: `calc(50% + ${watermarkY}px)`,
                   }}
                 >
-                  Word Wanderer
+                  <span className="font-pacifico text-[4.25rem] leading-none text-amber-50 px-4 tracking-normal whitespace-nowrap drop-shadow-[0_2px_0_rgba(0,0,0,0.45)]">
+                    Word Wanderer
+                  </span>
+                  <div className="flex items-center gap-3 w-48 text-amber-100">
+                    <span className="h-px flex-1 bg-gradient-to-r from-transparent to-amber-100" />
+                    <span className="text-[11px] leading-none tracking-[0.35em]">✦</span>
+                    <span className="h-px flex-1 bg-gradient-to-l from-transparent to-amber-100" />
+                  </div>
                 </div>
               )}
 

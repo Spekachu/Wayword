@@ -552,7 +552,9 @@ const ContentWindow = () => {
       <aside
         aria-label="Word details"
         className={`fixed z-30 text-white animate-in fade-in transition-all duration-300 ${
-          isBottomSheet ? 'bottom-0 left-0 right-0' : 'bottom-5 right-5 w-[27rem]'
+          isBottomSheet
+            ? 'bottom-0 left-0 right-0'
+            : 'top-[calc(50%+3.5rem)] -translate-y-1/2 right-5 w-[27rem]'
         }`}
       >
         {/* Rising Highlighter Marker Palette */}
@@ -596,7 +598,7 @@ const ContentWindow = () => {
             className={`${
               isBottomSheet ? 'px-4 pb-2.5 pt-1 space-y-2.5' : 'p-5 pb-3.5 space-y-3'
             } overflow-y-auto touch-pan-y transition-all duration-300 ${
-              isBottomSheet ? 'max-h-[66dvh]' : 'max-h-[78dvh]'
+              isBottomSheet ? 'max-h-[66dvh]' : 'max-h-[calc(100dvh-11.5rem)]'
             }`}
           >
             {/* Header Row: Level/POS + Theme Tags + Conjugation + Mastered + Close */}
