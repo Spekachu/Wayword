@@ -183,7 +183,7 @@ export const MainMenu = () => {
             to="/"
             className="inline-flex items-center gap-2 font-extrabold tracking-tight text-white text-base sm:text-lg"
           >
-            <span className="w-7 h-7 rounded-lg overflow-hidden bg-gradient-to-br from-[rgb(var(--ww-accent-bright))] via-[rgb(var(--ww-accent))] to-amber-500 flex items-center justify-center shadow-md shadow-[rgb(var(--ww-accent)/0.4)] border border-white/20">
+            <span className="w-7 h-7 rounded-lg overflow-hidden bg-gradient-to-br from-[#312554] via-[#1e183a] to-[#120f26] flex items-center justify-center shadow-md shadow-black/45 border border-amber-300/35">
               <WordWandererLogo className="w-full h-full" />
             </span>
             <span className="hidden sm:inline font-pacifico font-normal text-xl tracking-normal">
