@@ -1,12 +1,13 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaXmark } from 'react-icons/fa6';
 import { RiEmojiStickerLine } from 'react-icons/ri';
+import DoodlePad from './DoodlePad';
 
 const LazyEmojiPicker = lazy(() => import('emoji-picker-react'));
 
 /**
- * Memory Sticker popover & modal for assigning Main + optional 2nd emoji stickers.
+ * Memory Sticker popover & modal for assigning Main + optional 2nd emoji stickers or a custom SVG Doodle.
  * Supports native OS emoji keyboard focus, visual grid browsing, and visualViewport keyboard lift.
  */
 const StickerPicker = ({
@@ -21,33 +22,69 @@ const StickerPicker = ({
   selectedSticker2,
   setSelectedSticker2,
   onSelectEmoji,
+  doodle,
+  onSaveDoodle,
   onClose,
   keyboardInset = 0,
   isCenteredDesktop = false,
   placement = 'inline', // 'modal' | 'inline'
 }) => {
   const { t } = useTranslation();
+  const [activeTab, setActiveTab] = useState('emoji');
+
+  useEffect(() => {
+    if (showEmojiPicker) {
+      setActiveTab(doodle?.paths?.length && !selectedSticker ? 'doodle' : 'emoji');
+    }
+  }, [showEmojiPicker, doodle, selectedSticker]);
 
   if (!showEmojiPicker) return null;
 
   const popoverContent = (
     <div className="bg-[rgb(var(--ww-card-bg)/0.95)] backdrop-blur-2xl border border-white/15 rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.75)] overflow-hidden">
-      <div className="flex items-center justify-between px-3.5 py-2 border-b border-white/10">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
-          {t('card.sticker')}
-        </span>
-        <div className="flex items-center gap-1.5">
+      <div className="flex items-center justify-between px-3 py-2 border-b border-white/10 gap-2">
+        <div className="inline-flex items-center bg-white/5 border border-white/10 rounded-xl p-0.5 text-[11px] font-bold">
           <button
             type="button"
-            onClick={() => setShowVisualEmojiGrid((v) => !v)}
-            className={`px-2 py-0.5 rounded-lg text-[11px] font-semibold transition-colors ${
-              showVisualEmojiGrid
-                ? 'bg-amber-400/25 text-amber-200 border border-amber-300/40'
-                : 'bg-white/10 hover:bg-white/20 text-slate-200'
+            onClick={() => setActiveTab('emoji')}
+            className={`px-2.5 py-1 rounded-lg transition-colors ${
+              activeTab === 'emoji'
+                ? 'bg-white text-slate-950 shadow-sm'
+                : 'text-slate-300 hover:text-white'
             }`}
           >
-            {showVisualEmojiGrid ? t('card.hideGrid') : t('card.browseEmojis')}
+            😀 Emoji
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('doodle');
+              setShowVisualEmojiGrid(false);
+            }}
+            className={`px-2.5 py-1 rounded-lg transition-colors ${
+              activeTab === 'doodle'
+                ? 'bg-amber-400 text-slate-950 shadow-sm'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            ✏️ Doodle
+          </button>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          {activeTab === 'emoji' && (
+            <button
+              type="button"
+              onClick={() => setShowVisualEmojiGrid((v) => !v)}
+              className={`px-2 py-0.5 rounded-lg text-[11px] font-semibold transition-colors ${
+                showVisualEmojiGrid
+                  ? 'bg-amber-400/25 text-amber-200 border border-amber-300/40'
+                  : 'bg-white/10 hover:bg-white/20 text-slate-200'
+              }`}
+            >
+              {showVisualEmojiGrid ? t('card.hideGrid') : t('card.browseEmojis')}
+            </button>
+          )}
           <button
             type="button"
             onClick={onClose}
@@ -59,6 +96,10 @@ const StickerPicker = ({
         </div>
       </div>
 
+      {activeTab === 'doodle' ? (
+        <DoodlePad initialDoodle={doodle} onSave={onSaveDoodle} onCancel={onClose} />
+      ) : (
+        <>
       {/* Dual-slot pill preview mirroring the exact Word Map layout */}
       <div className="px-3 py-2.5 border-b border-white/10 bg-white/[0.03] space-y-2">
         <p className="text-[11px] text-slate-300 leading-snug">
@@ -187,6 +228,8 @@ const StickerPicker = ({
             previewConfig={{ showPreview: false }}
           />
         </Suspense>
+      )}
+        </>
       )}
     </div>
   );

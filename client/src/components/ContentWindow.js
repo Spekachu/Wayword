@@ -37,6 +37,7 @@ import { getNounGenderTextColor } from '../utils/nounGender';
 import VerbConjugationModal from './VerbConjugationModal';
 import HighlightPicker from './HighlightPicker';
 import StickerPicker from './StickerPicker';
+import DoodleSvg from './DoodleSvg';
 import PracticePanel from './quiz/PracticePanel';
 import { getDefaultQuizTypeForWord } from './quiz/quizUtils';
 import { speakText } from '../utils/speech';
@@ -59,6 +60,7 @@ const ContentWindow = () => {
   const {
     userWordAssociations,
     updateWordNote,
+    updateWordDoodle,
     toggleMasteredWord,
     recordQuizResult,
     recordReviewResult,
@@ -555,6 +557,9 @@ const ContentWindow = () => {
     selectedSticker2,
     setSelectedSticker2,
     onSelectEmoji: handleStickerSelected,
+    doodle: assoc?.doodle || null,
+    onSaveDoodle: (nextDoodle) =>
+      updateWordDoodle(selectedWord.id, nextDoodle, userLearningLanguage),
     onClose: closeStickerPicker,
     keyboardInset,
     isCenteredDesktop,
@@ -733,15 +738,19 @@ const ContentWindow = () => {
                       }
                       aria-label={t('card.sticker')}
                       className={`w-11 h-10 rounded-tr-xl flex items-center justify-center transition-all ${
-                        selectedSticker
+                        assoc?.doodle?.paths?.length || selectedSticker
                           ? 'bg-white/10 hover:bg-white/20 text-[1.65em] leading-none'
                           : showEmojiPicker && activeStickerSlot === 1
                           ? 'bg-amber-400/20 text-amber-200'
                           : 'bg-white/5 hover:bg-white/15 text-slate-300 hover:text-amber-200'
                       }`}
                     >
-                      {selectedSticker || (
-                        <RiEmojiStickerLine className="w-[1.5em] h-[1.5em] sticker-idle-pulse" />
+                      {assoc?.doodle?.paths?.length ? (
+                        <DoodleSvg doodle={assoc.doodle} className="w-7 h-7" />
+                      ) : (
+                        selectedSticker || (
+                          <RiEmojiStickerLine className="w-[1.5em] h-[1.5em] sticker-idle-pulse" />
+                        )
                       )}
                     </button>
 

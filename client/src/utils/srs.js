@@ -16,7 +16,8 @@ export const isWordMarked = (assoc, languageCode) => {
   const hasSticker = Boolean(assoc.emoji || assoc.emoji2);
   const hasColor = Boolean(assoc.highlightColor && assoc.highlightColor !== '#ffffff');
   const hasNote = Boolean(assoc.note && assoc.note.trim());
-  return hasSticker || hasColor || hasNote || isWordMastered(assoc, languageCode);
+  const hasDoodle = Boolean(assoc.doodle?.paths?.length);
+  return hasSticker || hasColor || hasNote || hasDoodle || isWordMastered(assoc, languageCode);
 };
 
 export const isWordDueForReview = (assoc, languageCode, now = Date.now()) => {

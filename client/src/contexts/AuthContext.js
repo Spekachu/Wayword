@@ -115,6 +115,43 @@ export const AuthProvider = ({ children }) => {
     });
   }, []);
 
+  const updateWordDoodle = useCallback((wordId, doodle, languageCode) => {
+    if (!wordId) return;
+    const valid = doodle && Array.isArray(doodle.paths) && doodle.paths.length > 0 ? doodle : null;
+    setUserWordAssociations((prev) => {
+      const existing = prev[wordId] || {
+        emoji: '',
+        emoji2: '',
+        highlightColor: '#ffffff',
+        languageCodes: languageCode ? [languageCode] : [],
+        masteredLanguages: [],
+      };
+      const isMastered = languageCode
+        ? (existing.masteredLanguages || []).includes(languageCode)
+        : false;
+      const nextSrsMap = { ...(existing.srs || {}) };
+      if (valid && !isMastered && languageCode && !nextSrsMap[languageCode]) {
+        nextSrsMap[languageCode] = computeNextSrs(null, 'good');
+      }
+      const nextEntry = {
+        ...existing,
+        languageCodes: languageCode
+          ? [...new Set([...(existing.languageCodes || []), languageCode])]
+          : existing.languageCodes || [],
+        masteredLanguages: existing.masteredLanguages || [],
+        ...(Object.keys(nextSrsMap).length ? { srs: nextSrsMap } : {}),
+      };
+      if (valid) {
+        nextEntry.doodle = valid;
+      } else {
+        delete nextEntry.doodle;
+      }
+      const next = { ...prev, [wordId]: nextEntry };
+      persistAssociations(next);
+      return next;
+    });
+  }, []);
+
   const toggleMasteredWord = useCallback((wordId, languageCode, forceMastered) => {
     setUserWordAssociations((prev) => {
       const existing = prev[wordId] || {
@@ -324,12 +361,18 @@ export const AuthProvider = ({ children }) => {
         const curEmoji2 = sanitizeSticker(cur.emoji2);
         const incNote = typeof inc.note === 'string' ? inc.note.trim().slice(0, 120) : '';
         const curNote = typeof cur.note === 'string' ? cur.note.trim().slice(0, 120) : '';
+        const mergedDoodle = cur.doodle?.paths?.length
+          ? cur.doodle
+          : inc.doodle?.paths?.length
+          ? inc.doodle
+          : null;
         next[wordId] = {
           ...cur,
           emoji: incEmoji || curEmoji || '',
           emoji2: incEmoji2 || curEmoji2 || '',
           highlightColor: incColor ? inc.highlightColor : cur.highlightColor || '#ffffff',
           ...(incNote || curNote ? { note: curNote || incNote } : {}),
+          ...(mergedDoodle ? { doodle: mergedDoodle } : {}),
           languageCodes: [
             ...new Set([...(cur.languageCodes || []), ...(inc.languageCodes || [])]),
           ],
@@ -380,6 +423,7 @@ export const AuthProvider = ({ children }) => {
         setUserWordAssociations,
         updateUserWordAssociation,
         updateWordNote,
+        updateWordDoodle,
         toggleMasteredWord,
         quizStats,
         recordQuizResult,

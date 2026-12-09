@@ -364,6 +364,10 @@ const WordMap = () => {
           wheelTimerRef.current = setTimeout(() => {
             isGestureLiveRef.current = false;
             cachedMapRectRef.current = null;
+            if (mapRef.current) {
+              mapRef.current.style.transition =
+                'transform 1.05s cubic-bezier(0.45, 0, 0.2, 1)';
+            }
             setPanOffset(livePanRef.current);
             setIsGestureActive(false);
           }, 120);
@@ -384,6 +388,10 @@ const WordMap = () => {
       onPinchEnd: () => {
         isGestureLiveRef.current = false;
         cachedMapRectRef.current = null;
+        if (mapRef.current) {
+          mapRef.current.style.transition =
+            'transform 1.05s cubic-bezier(0.45, 0, 0.2, 1)';
+        }
         setZoomLevel(liveZoomRef.current);
         setIsGestureActive(false);
       },
@@ -406,6 +414,10 @@ const WordMap = () => {
       onDragEnd: () => {
         isGestureLiveRef.current = false;
         cachedMapRectRef.current = null;
+        if (mapRef.current) {
+          mapRef.current.style.transition =
+            'transform 1.05s cubic-bezier(0.45, 0, 0.2, 1)';
+        }
         setPanOffset(livePanRef.current);
         setIsDragging(false);
         dragStartTimeRef.current = null;
@@ -1204,9 +1216,9 @@ const WordMap = () => {
                       ? { top: '50%', left: '50%' }
                       : {
                           top: `calc(50% + ${
-                            positions[0].centerY - (wordDimensions[0]?.height || 56) / 2 - 4
+                            positions[0].centerY - (wordDimensions[0]?.height || 56) / 2 - 22
                           }px)`,
-                          left: `calc(50% + ${positions[0].centerX}px)`,
+                          left: '50%',
                         }
                   }
                 >

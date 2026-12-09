@@ -2,6 +2,7 @@ import { forwardRef, memo, useRef } from 'react';
 import { FaCheck } from 'react-icons/fa6';
 import { isWordDueForReview } from '../utils/srs';
 import { getNounGenderTextColor } from '../utils/nounGender';
+import DoodleSvg from './DoodleSvg';
 
 export const TrailFlagIcon = ({ className = 'w-2.5 h-2.5 shrink-0' }) => (
   <svg
@@ -55,6 +56,7 @@ const Word = memo(
       const sticker = assoc?.emoji || '';
       const sticker2 = assoc?.emoji2 || '';
       const note = assoc?.note || '';
+      const doodle = assoc?.doodle?.paths?.length ? assoc.doodle : null;
       const highlight = assoc?.highlightColor || '#ffffff';
       const discoveredThisLanguage =
         assoc?.languageCodes?.includes(userLearningLanguage) || false;
@@ -62,7 +64,7 @@ const Word = memo(
         assoc?.masteredLanguages?.includes(userLearningLanguage) || false;
       const hasCustomHighlight = Boolean(highlight && highlight !== '#ffffff');
       const isPermanentlyMarked = Boolean(
-        sticker || sticker2 || hasCustomHighlight || note || isMastered
+        sticker || sticker2 || doodle || hasCustomHighlight || note || isMastered
       );
       const isExploredMarked = isPermanentlyMarked && discoveredThisLanguage;
       const isCarriedOver = isPermanentlyMarked && !discoveredThisLanguage;
@@ -111,6 +113,8 @@ const Word = memo(
         if (e.pointerType === 'touch') return;
         onHoverEndWord();
       };
+
+      const secondaryEmoji = doodle ? sticker || sticker2 : sticker2;
 
       return (
         <>
@@ -191,22 +195,36 @@ const Word = memo(
             )}
           </div>
 
-          {sticker && (
+          {doodle ? (
             <div
-              className={`absolute pointer-events-none z-30 -translate-x-1/2 -translate-y-1/2 leading-none drop-shadow-[0_4px_10px_rgba(0,0,0,0.6)] transition-opacity duration-300 ${
+              className={`absolute pointer-events-none z-30 -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_4px_10px_rgba(0,0,0,0.6)] transition-opacity duration-300 ${
                 isCarriedOver && !isSelected ? 'opacity-75' : 'opacity-100'
               }`}
               style={{
                 top: `calc(50% + ${position.centerY}px)`,
-                left: `calc(50% + ${position.centerX - (dimensions.width || 140) / 2 - 5}px)`,
-                fontSize: '2.55rem',
+                left: `calc(50% + ${position.centerX - (dimensions.width || 140) / 2 - 6}px)`,
               }}
             >
-              {sticker}
+              <DoodleSvg doodle={doodle} className="w-11 h-11" />
             </div>
+          ) : (
+            sticker && (
+              <div
+                className={`absolute pointer-events-none z-30 -translate-x-1/2 -translate-y-1/2 leading-none drop-shadow-[0_4px_10px_rgba(0,0,0,0.6)] transition-opacity duration-300 ${
+                  isCarriedOver && !isSelected ? 'opacity-75' : 'opacity-100'
+                }`}
+                style={{
+                  top: `calc(50% + ${position.centerY}px)`,
+                  left: `calc(50% + ${position.centerX - (dimensions.width || 140) / 2 - 5}px)`,
+                  fontSize: '2.55rem',
+                }}
+              >
+                {sticker}
+              </div>
+            )
           )}
 
-          {sticker2 && (
+          {secondaryEmoji && (
             <div
               className={`absolute pointer-events-none z-30 -translate-x-1/2 -translate-y-1/2 leading-none drop-shadow-[0_3px_7px_rgba(0,0,0,0.5)] transition-opacity duration-300 ${
                 isCarriedOver && !isSelected ? 'opacity-75' : 'opacity-100'
@@ -217,7 +235,7 @@ const Word = memo(
                 fontSize: '1.65rem',
               }}
             >
-              {sticker2}
+              {secondaryEmoji}
             </div>
           )}
         </>
