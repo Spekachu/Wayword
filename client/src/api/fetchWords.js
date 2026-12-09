@@ -400,7 +400,7 @@ export const fetchWords = async (
   return orderBySemanticChain(sliced);
 };
 
-const POS_CYCLE = ['verb', 'noun', 'adjective', 'phrase'];
+const POS_CYCLE = ['verb', 'noun', 'adjective', 'phrase', 'connector'];
 const LEVEL_CYCLE = ['a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
 
 export const getNextConstellationStart = (

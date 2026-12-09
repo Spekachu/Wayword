@@ -36,7 +36,7 @@ const LEVELS = [
   { code: 'c2', name: 'C2 · Mastery & Idioms', accent: 'from-pink-400 to-amber-400' },
 ];
 
-const POS_LIST = ['verb', 'noun', 'adjective', 'phrase'];
+const POS_LIST = ['verb', 'noun', 'adjective', 'phrase', 'connector'];
 
 const Home = () => {
   const { t } = useTranslation();

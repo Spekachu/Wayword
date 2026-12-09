@@ -25,7 +25,7 @@ const LANGUAGES = [
 ];
 
 const LEVELS = ['a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
-const POS_LIST = ['verb', 'noun', 'adjective', 'phrase'];
+const POS_LIST = ['verb', 'noun', 'adjective', 'phrase', 'connector'];
 const THEME_TIERS = [
   { id: 'all', label: 'All' },
   { id: 'starter', label: 'A1–A2' },
