@@ -109,4 +109,4 @@ const MapAmbientEffects = ({ colorScheme = 'space' }) => {
   );
 };
 
-export default MapAmbientEffects;
+export default React.memo(MapAmbientEffects);

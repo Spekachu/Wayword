@@ -61,10 +61,17 @@ const WordMap = () => {
     setSelectedWord,
     activeContent,
     setActiveContent,
+    selectedSticker,
     setSelectedSticker,
+    selectedSticker2,
     setSelectedSticker2,
+    selectedHighlight,
     setSelectedHighlight,
     setPinPosition,
+    setHoverPinPosition,
+    setIsHovering,
+    resetHoverPinPosition,
+    holdHoverPinPosition,
     setShowEmojiPicker,
     setShowHighlightPicker,
     onboardingTips,
@@ -885,6 +892,207 @@ const WordMap = () => {
     }
   }, [activeContent, onboardingTips?.mapTipDismissed, dismissMapTip]);
 
+  // Single centralized pin-anchor & sticker/highlight sync for the selected word (runs 1x instead of 120x)
+  useEffect(() => {
+    if (!activeContent || !selectedWord) return;
+    const idx = wordList?.findIndex((w) => w.id === selectedWord.id);
+    if (idx === -1 || !positions?.[idx]) return;
+    const pos = positions[idx];
+    const dims = wordDimensions?.[idx] || { width: 140, height: 50 };
+    setPinPosition({
+      x: `calc(50% + ${pos.centerX + (dims.width || 140) * 0.28}px)`,
+      y: `calc(50% + ${pos.centerY - (dims.height || 50) * 0.24}px)`,
+    });
+  }, [selectedWord, activeContent, wordList, positions, wordDimensions, setPinPosition]);
+
+  useEffect(() => {
+    if (!activeContent || !selectedWord) return;
+    const assoc = userWordAssociations[selectedWord.id];
+    const sticker = assoc?.emoji || '';
+    const sticker2 = assoc?.emoji2 || '';
+    const highlight = assoc?.highlightColor || '#ffffff';
+    if (
+      selectedSticker !== sticker ||
+      selectedSticker2 !== sticker2 ||
+      selectedHighlight !== highlight
+    ) {
+      updateUserWordAssociation(
+        selectedWord.id,
+        selectedSticker,
+        selectedHighlight,
+        userLearningLanguage,
+        selectedSticker2
+      );
+    }
+  }, [
+    selectedWord,
+    activeContent,
+    selectedSticker,
+    selectedSticker2,
+    selectedHighlight,
+    userWordAssociations,
+    userLearningLanguage,
+    updateUserWordAssociation,
+  ]);
+
+  // Keep latest handlers/state in a ref so memoized <Word /> callbacks never change identity
+  const wordInteractionRef = useRef(null);
+  wordInteractionRef.current = {
+    isDragging,
+    wordList,
+    positions,
+    wordDimensions,
+    selectedWord,
+    activeContent,
+    selectWordAtIndex,
+    cancelAutoPan,
+    setShowEmojiPicker,
+    setShowHighlightPicker,
+    setActiveContent,
+    setSelectedWord,
+    setPinPosition,
+    setHoverPinPosition,
+    setIsHovering,
+    resetHoverPinPosition,
+    holdHoverPinPosition,
+  };
+
+  const handleTapWord = useCallback((idx) => {
+    const s = wordInteractionRef.current;
+    if (!s || s.isDragging) return;
+    const w = s.wordList?.[idx];
+    if (!w) return;
+    if (s.selectedWord?.id === w.id && s.activeContent) {
+      s.cancelAutoPan();
+      s.setShowEmojiPicker(false);
+      s.setShowHighlightPicker(false);
+      s.setActiveContent(false);
+      s.setSelectedWord(null);
+      s.setPinPosition(null);
+      s.resetHoverPinPosition();
+      return;
+    }
+    s.selectWordAtIndex(idx, false);
+  }, []);
+
+  const handleHoverWord = useCallback((idx) => {
+    const s = wordInteractionRef.current;
+    if (!s) return;
+    const pos = s.positions?.[idx];
+    if (!pos) return;
+    const dims = s.wordDimensions?.[idx] || { width: 140, height: 50 };
+    s.setIsHovering(true);
+    s.holdHoverPinPosition();
+    s.setHoverPinPosition({
+      x: `calc(50% + ${pos.centerX + (dims.width || 140) * 0.28}px)`,
+      y: `calc(50% + ${pos.centerY - (dims.height || 50) * 0.24}px)`,
+    });
+  }, []);
+
+  const handleHoverEndWord = useCallback(() => {
+    const s = wordInteractionRef.current;
+    if (!s) return;
+    s.setIsHovering(false);
+    s.resetHoverPinPosition();
+  }, []);
+
+  // Stable per-index ref setters so React.memo on <Word /> never invalidates on parent re-renders
+  const wordRefSetters = useMemo(
+    () =>
+      (wordList || []).map((_, index) => (el) => {
+        wordRefs.current[index] = el;
+      }),
+    [wordList]
+  );
+
+  const dueLabel = t('saved.dueNow');
+  const masteredLabel = t('card.mastered');
+
+  const totalCount = wordList?.length || 0;
+  const { discoveredCount, masteredCount } = useMemo(() => {
+    let discovered = 0;
+    let mastered = 0;
+    for (const w of wordList || []) {
+      const a = userWordAssociations[w.id];
+      if (a?.languageCodes?.includes(userLearningLanguage)) discovered++;
+      if (a?.masteredLanguages?.includes(userLearningLanguage)) mastered++;
+    }
+    return { discoveredCount: discovered, masteredCount: mastered };
+  }, [wordList, userWordAssociations, userLearningLanguage]);
+
+  const cartographicLayer = useMemo(() => {
+    if (compactMode || !cartographicStickers.length) return null;
+    return cartographicStickers.map((item) => (
+      <div
+        key={`carto-${item.key}`}
+        aria-hidden="true"
+        className="absolute pointer-events-none select-none leading-none transition-opacity duration-700"
+        style={{
+          top: `calc(50% + ${item.y}px)`,
+          left: `calc(50% + ${item.x}px)`,
+          fontSize: `${item.sizePx}px`,
+          opacity: item.opacity,
+          transform: `translate(-50%, -50%) rotate(${item.rotation}deg)`,
+          filter: 'saturate(0.72)',
+        }}
+      >
+        {item.emoji}
+      </div>
+    ));
+  }, [compactMode, cartographicStickers]);
+
+  const constellationMesh = useMemo(() => {
+    if (positions.length <= 1) return null;
+    return (
+      <svg
+        width={svgBounds.width}
+        height={svgBounds.height}
+        className="absolute top-0 left-0 pointer-events-none overflow-visible"
+        viewBox={`${-svgBounds.width / 2} ${-svgBounds.height / 2} ${svgBounds.width} ${svgBounds.height}`}
+      >
+        <defs>
+          <radialGradient id="ww-island-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="var(--ww-halo-inner)" />
+            <stop offset="58%" stopColor="var(--ww-halo-mid)" />
+            <stop offset="100%" stopColor="var(--ww-halo-outer)" />
+          </radialGradient>
+        </defs>
+
+        {/* Soft radial nebula glow behind each multi-word mini-island */}
+        {islandHalos?.map((h, idx) => (
+          <ellipse
+            key={`halo-${idx}`}
+            cx={h.cx}
+            cy={h.cy}
+            rx={h.rx + 22}
+            ry={h.ry + 18}
+            fill="url(#ww-island-glow)"
+          />
+        ))}
+
+        {/* Constellation threads within and between mini-islands */}
+        {edges.map(([i, j]) => {
+          const p1 = positions[i];
+          const p2 = positions[j];
+          if (!p1 || !p2) return null;
+
+          return (
+            <line
+              key={`${i}-${j}`}
+              x1={p1.centerX}
+              y1={p1.centerY}
+              x2={p2.centerX}
+              y2={p2.centerY}
+              stroke="var(--ww-edge-stroke)"
+              strokeWidth="1.4"
+              strokeDasharray="3 5"
+            />
+          );
+        })}
+      </svg>
+    );
+  }, [positions, svgBounds, islandHalos, edges]);
+
   if (error) {
     return (
       <div className="fixed inset-0 flex items-center justify-center text-rose-300">
@@ -893,19 +1101,13 @@ const WordMap = () => {
     );
   }
 
-  const totalCount = wordList?.length || 0;
-  const discoveredCount = (wordList || []).filter((w) =>
-    userWordAssociations[w.id]?.languageCodes?.includes(userLearningLanguage)
-  ).length;
-  const masteredCount = (wordList || []).filter((w) =>
-    userWordAssociations[w.id]?.masteredLanguages?.includes(userLearningLanguage)
-  ).length;
-
   return (
     <>
       <div
         ref={mapContainerRef}
-        className="word-map celestial-backdrop text-white w-full h-dvh overflow-hidden fixed top-0 left-0 touch-none select-none"
+        className={`word-map celestial-backdrop text-white w-full h-dvh overflow-hidden fixed top-0 left-0 touch-none select-none ${
+          isDragging ? '[&_.word]:cursor-grabbing' : ''
+        }`}
         style={{
           cursor: isDragging ? 'grabbing' : 'grab',
           WebkitUserSelect: 'none',
@@ -937,24 +1139,7 @@ const WordMap = () => {
               }}
             >
               {/* Antique-map style "sea beast" margin illustrations from the user's chosen emojis */}
-              {!compactMode &&
-                cartographicStickers.map((item) => (
-                  <div
-                    key={`carto-${item.key}`}
-                    aria-hidden="true"
-                    className="absolute pointer-events-none select-none leading-none transition-opacity duration-700"
-                    style={{
-                      top: `calc(50% + ${item.y}px)`,
-                      left: `calc(50% + ${item.x}px)`,
-                      fontSize: `${item.sizePx}px`,
-                      opacity: item.opacity,
-                      transform: `translate(-50%, -50%) rotate(${item.rotation}deg)`,
-                      filter: 'saturate(0.72)',
-                    }}
-                  >
-                    {item.emoji}
-                  </div>
-                ))}
+              {cartographicLayer}
 
               {/* Mobile-only celestial star-chart watermark engraved above the top of the constellation */}
               {!compactMode && positions.length > 0 && (
@@ -977,54 +1162,7 @@ const WordMap = () => {
               )}
 
               {/* Constellation Mesh / Serpentine Trail */}
-              {positions.length > 1 && (
-                <svg
-                  width={svgBounds.width}
-                  height={svgBounds.height}
-                  className="absolute top-0 left-0 pointer-events-none overflow-visible"
-                  viewBox={`${-svgBounds.width / 2} ${-svgBounds.height / 2} ${svgBounds.width} ${svgBounds.height}`}
-                >
-                  <defs>
-                    <radialGradient id="ww-island-glow" cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" stopColor="var(--ww-halo-inner)" />
-                      <stop offset="58%" stopColor="var(--ww-halo-mid)" />
-                      <stop offset="100%" stopColor="var(--ww-halo-outer)" />
-                    </radialGradient>
-                  </defs>
-
-                  {/* Soft radial nebula glow behind each multi-word mini-island */}
-                  {islandHalos?.map((h, idx) => (
-                    <ellipse
-                      key={`halo-${idx}`}
-                      cx={h.cx}
-                      cy={h.cy}
-                      rx={h.rx + 22}
-                      ry={h.ry + 18}
-                      fill="url(#ww-island-glow)"
-                    />
-                  ))}
-
-                  {/* Constellation threads within and between mini-islands */}
-                  {edges.map(([i, j]) => {
-                    const p1 = positions[i];
-                    const p2 = positions[j];
-                    if (!p1 || !p2) return null;
-
-                    return (
-                      <line
-                        key={`${i}-${j}`}
-                        x1={p1.centerX}
-                        y1={p1.centerY}
-                        x2={p2.centerX}
-                        y2={p2.centerY}
-                        stroke="var(--ww-edge-stroke)"
-                        strokeWidth="1.4"
-                        strokeDasharray="3 5"
-                      />
-                    );
-                  })}
-                </svg>
-              )}
+              {constellationMesh}
 
               {/* Hiking Trailhead Signpost (above word #1 in Archipelago mode, dead-center in Compact mode) */}
               {positions[0] && wordList?.length > 0 && (
@@ -1091,9 +1229,18 @@ const WordMap = () => {
                 <Word
                   key={word.id}
                   word={word}
-                  position={positions[index] || { centerX: 0, centerY: 0 }}
-                  dimensions={wordDimensions[index] || { width: 150, height: 52 }}
-                  ref={(el) => (wordRefs.current[index] = el)}
+                  index={index}
+                  position={positions[index]}
+                  dimensions={wordDimensions[index]}
+                  assoc={userWordAssociations[word.id]}
+                  isSelected={activeContent && selectedWord?.id === word.id}
+                  userLearningLanguage={userLearningLanguage}
+                  dueLabel={dueLabel}
+                  masteredLabel={masteredLabel}
+                  onTapWord={handleTapWord}
+                  onHoverWord={handleHoverWord}
+                  onHoverEndWord={handleHoverEndWord}
+                  ref={wordRefSetters[index]}
                 />
               ))}
               <HoverMapPin />

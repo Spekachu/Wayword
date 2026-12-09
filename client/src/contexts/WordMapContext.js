@@ -1,4 +1,4 @@
-import { createContext, useState, useCallback, useRef, useEffect } from 'react';
+import { createContext, useState, useCallback, useRef, useEffect, useMemo } from 'react';
 
 const WordMapContext = createContext();
 
@@ -37,18 +37,21 @@ const WordMapProvider = ({ children }) => {
 
   useEffect(() => cancelAutoPan, [cancelAutoPan]);
 
+  const contextValue = useMemo(
+    () => ({
+      panOffset,
+      setPanOffset,
+      recenterMap,
+      scheduleAutoPan,
+      cancelAutoPan,
+      currentWordList,
+      setCurrentWordList,
+    }),
+    [panOffset, recenterMap, scheduleAutoPan, cancelAutoPan, currentWordList]
+  );
+
   return (
-    <WordMapContext.Provider
-      value={{
-        panOffset,
-        setPanOffset,
-        recenterMap,
-        scheduleAutoPan,
-        cancelAutoPan,
-        currentWordList,
-        setCurrentWordList,
-      }}
-    >
+    <WordMapContext.Provider value={contextValue}>
       {children}
     </WordMapContext.Provider>
   );
