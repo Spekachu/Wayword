@@ -187,7 +187,7 @@ export const MainMenu = () => {
               <WordWandererLogo className="w-full h-full" />
             </span>
             <span className="hidden sm:inline font-pacifico font-normal text-xl tracking-normal">
-              Word Wanderer
+              Wayword
             </span>
           </Link>
 

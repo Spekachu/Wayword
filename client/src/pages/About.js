@@ -104,7 +104,7 @@ const About = () => {
           </div>
 
           <h1 className="font-pacifico text-4xl sm:text-5xl text-white drop-shadow">
-            Word Wanderer
+            Wayword
           </h1>
 
           <p className="text-sm sm:text-base text-slate-200/95 leading-relaxed max-w-2xl mx-auto">

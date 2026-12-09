@@ -32,7 +32,7 @@ const decodeColor = (raw) => {
 };
 
 /**
- * Pack Word Wanderer progress into a minimal tuple representation, then
+ * Pack Wayword progress into a minimal tuple representation, then
  * compress with LZ-String for URL-safe QR codes & shareable sync links.
  */
 export const buildSyncLink = (exportPayload, baseHref) => {
@@ -114,7 +114,7 @@ export const extractSyncCode = (input) => {
 export const decodeSyncCode = (rawInput) => {
   const trimmed = String(rawInput || '').trim();
   if (!trimmed) {
-    throw new Error('Paste a Word Wanderer sync link or code first.');
+    throw new Error('Paste a Wayword sync link or code first.');
   }
 
   // Also allow pasting raw exported JSON directly
@@ -139,7 +139,7 @@ export const decodeSyncCode = (rawInput) => {
   }
 
   if (!compact || compact.v !== 1 || !Array.isArray(compact.w)) {
-    throw new Error('Unrecognized Word Wanderer sync format.');
+    throw new Error('Unrecognized Wayword sync format.');
   }
 
   const userWordAssociations = {};

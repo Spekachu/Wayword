@@ -1196,7 +1196,7 @@ const WordMap = () => {
                   }}
                 >
                   <span className="font-pacifico text-[4.25rem] leading-none text-amber-50 px-4 tracking-normal whitespace-nowrap drop-shadow-[0_2px_0_rgba(0,0,0,0.45)]">
-                    Word Wanderer
+                    Wayword
                   </span>
                   <div className="flex items-center gap-3 w-48 text-amber-100">
                     <span className="h-px flex-1 bg-gradient-to-r from-transparent to-amber-100" />

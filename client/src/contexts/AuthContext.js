@@ -355,7 +355,7 @@ export const AuthProvider = ({ children }) => {
    */
   const importProgressJson = useCallback((payload) => {
     if (!payload || typeof payload !== 'object' || typeof payload.userWordAssociations !== 'object') {
-      throw new Error('This file is not a Word Wanderer progress backup.');
+      throw new Error('This file is not a Wayword progress backup.');
     }
     const incoming = payload.userWordAssociations || {};
     const count = Object.keys(incoming).length;

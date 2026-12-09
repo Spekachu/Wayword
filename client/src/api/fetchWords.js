@@ -30,6 +30,7 @@ export const THEMES = [
   { id: 'city', icon: '🏙️', group: 'leisure', accent: 'from-slate-300 to-sky-400' },
   { id: 'sports', icon: '🏃', group: 'leisure', accent: 'from-lime-400 to-teal-500' },
   { id: 'arts', icon: '🎨', group: 'leisure', accent: 'from-purple-400 to-pink-500' },
+  { id: 'colors', icon: '🌈', group: 'leisure', accent: 'from-rose-400 via-amber-300 to-sky-400' },
 ];
 
 // Dynamic per-language webpack chunks so initial load only downloads the active language pair

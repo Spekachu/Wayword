@@ -1,22 +1,22 @@
-# Word Wanderer
+# Wayword
 
 **Live App:** [https://spekachu.github.io/Word-Wanderer/](https://spekachu.github.io/Word-Wanderer/)
 
-**Word Wanderer** is an interactive spatial vocabulary atlas and memory palace for exploring words, literal compound breakdowns, and semantic neighborhoods across **7 languages** (**English, German, French, Spanish, Italian, Portuguese, and Japanese**).
+**Wayword** is an interactive spatial vocabulary atlas and memory palace for exploring words, literal compound breakdowns, and semantic neighborhoods across **7 languages** (**English, German, French, Spanish, Italian, Portuguese, and Japanese**).
 
-Instead of drilling flat flashcard tables, learners wander visually along a swaying **Archipelago Path** of cozy semantic mini-islands, personalize words with highlights and dual emoji stickers, listen to studio Neural TTS audio, and retain vocabulary with built-in spaced repetition — with **zero account wall**, **offline PWA support**, and **\$0 static hosting**.
+Instead of drilling flat flashcard tables, learners wander visually along a swaying **Archipelago Path** of cozy semantic mini-islands, personalize words with pastel highlights, emoji or hand-drawn SVG doodle stickers, and 1-line memory hooks, listen to studio Neural TTS audio, and retain vocabulary with built-in spaced repetition — with **zero account wall**, **offline PWA support**, and **\$0 static hosting**.
 
 ---
 
 ## Key Features
 
-- **2,578 Curated Words & Expressions (18,046 Translations & Examples):** Spanning **CEFR A1–C2** across **Verbs, Nouns, Adjectives, and Phrases** in all 7 languages, including **kana readings, Hepburn romaji, and 1,477 literal kanji breakdowns** for Japanese.
-- **20 Situational Themes in 4 Categories:** Browse by grammatical level (`A1–C2 × POS`), by 20 everyday themes (*Everyday Life*, *People & Work*, *Nature & Outdoors*, *Places & Leisure*) with CEFR tier filters, or in your personal **⭐ Saved / Due / Mastered** constellation.
+- **2,760 Curated Words & Expressions (19,320 Translations & Examples):** Spanning **CEFR A1–C2** across **Verbs, Nouns, Adjectives, Phrases, and Connectors** in all 7 languages, including **kana readings, Hepburn romaji, and literal kanji breakdowns** for Japanese.
+- **21 Situational Themes in 4 Categories:** Browse by grammatical level (`A1–C2 × POS`), by 21 everyday themes (*Everyday Life*, *People & Work*, *Nature & Outdoors*, *Places & Leisure* — including **🌈 Colors**) with CEFR tier filters, or in your personal **⭐ Saved / Due / Mastered** constellation.
 - **Archipelago Path & Compact Summary View:**
-  - **Archipelago Path:** 1–10-word semantic mini-islands chained by cluster & theme, with a hiking Trailhead signpost, animated Continue flag, and 3-column cartographic margin illustrations built from your chosen emojis.
+  - **Archipelago Path:** 1–10-word semantic mini-islands chained by cluster & theme, with a hiking Trailhead signpost, animated Continue flag, and 3-column cartographic margin illustrations built from your chosen emojis and doodles.
   - **Compact View:** 1-tap bird's-eye summary layout packing the list around the centered signpost for reviewing or screenshotting progress.
-- **Personal Memory Palace:** Pastel highlighter swipes, **dual emoji stickers** (native device keyboard + lazy-loaded visual picker), noun gender tints, carried-over vs. explored visual state across languages, and a **Quick Verb Conjugation** modal (including Japanese godan/ichidan/irregular verbs).
-- **Studio Neural TTS Audio (36,092 Clips):** Pre-generated Microsoft Neural TTS MP3s for every word and example sentence across all 7 languages hosted on [Word-Wanderer-Audio](https://github.com/Spekachu/Word-Wanderer-Audio), with `0.72×` slow playback, iPhone Silent-Mode bypass, offline Service Worker caching, and automatic Web Speech fallback.
+- **Personal Memory Palace:** Pastel highlighter swipes, **dual visual stickers** (emoji keyboard, built-in picker, or **multi-color hand-drawn SVG doodles**), **1-line Memory Hooks**, noun gender tints, carried-over vs. explored visual state across languages, and a **Quick Verb Conjugation** modal (including Japanese godan/ichidan/irregular verbs).
+- **Studio Neural TTS Audio (38,640 Clips):** Pre-generated Microsoft Neural TTS MP3s for every word and example sentence across all 7 languages hosted on [Word-Wanderer-Audio](https://github.com/Spekachu/Word-Wanderer-Audio), with `0.72×` slow playback, iPhone Silent-Mode bypass, offline Service Worker caching, and automatic Web Speech fallback.
 - **Unified 3-Mode Practice & True Spaced Repetition:**
   - **Choice · Flip · Type Meaning** — automatically selects the best challenge per word based on SRS reps (with 1-tap switching anytime and forgiving article, accent, and kana/romaji grading).
   - **Review Due (`1d → 3d → 7d → 14d → 30d → 60d`)** — auto-launches active recall with post-recall **Again / Good / Easy** rating; early quizzing never inflates future review intervals.
