@@ -125,9 +125,16 @@ const ContentWindow = () => {
   const sheetTouchStartY = useRef(null);
   const nativeEmojiInputRef = useRef(null);
   const cardScrollRef = useRef(null);
+  const noteInputRef = useRef(null);
   const isTouchDevice =
     typeof window !== 'undefined' &&
     Boolean(window.matchMedia?.('(pointer: coarse)').matches);
+
+  useEffect(() => {
+    if (isEditingNote) {
+      noteInputRef.current?.focus();
+    }
+  }, [isEditingNote]);
 
   const scrollToEmbeddedSticker = useCallback(() => {
     const scrollEl = cardScrollRef.current;
@@ -858,13 +865,48 @@ const ContentWindow = () => {
                     }}
                     title={t('card.highlight')}
                     aria-label={t('card.highlight')}
-                    className={`w-11 h-8 rounded-br-xl border-t border-white/15 bg-white/10 hover:bg-white/20 flex items-center justify-center transition-all ${
+                    className={`w-11 h-8 ${
+                      interactionMode === 'explore' ? '' : 'rounded-br-xl'
+                    } border-t border-white/15 bg-white/10 hover:bg-white/20 flex items-center justify-center transition-all ${
                       showHighlightPicker ? 'ring-2 ring-inset ring-white' : ''
                     } ${hasHighlight ? '' : 'text-slate-300 hover:text-amber-200'}`}
                     style={hasHighlight ? { color: selectedHighlight } : undefined}
                   >
                     <PiHighlighterDuotone className="w-[1.5em] h-[1.5em]" />
                   </button>
+
+                  {interactionMode === 'explore' && (
+                    <button
+                      type="button"
+                      onMouseDown={(e) => {
+                        if (isEditingNote) e.preventDefault();
+                      }}
+                      onClick={() => {
+                        dismissCardTip();
+                        if (isEditingNote) {
+                          updateWordNote(selectedWord.id, noteDraft, userLearningLanguage);
+                          setIsEditingNote(false);
+                        } else {
+                          setShowEmojiPicker(false);
+                          setShowHighlightPicker(false);
+                          setNoteDraft(assoc?.note || '');
+                          setIsEditingNote(true);
+                        }
+                      }}
+                      title={t('card.memoryHook')}
+                      aria-label={t('card.memoryHook')}
+                      aria-pressed={isEditingNote}
+                      className={`w-11 h-8 rounded-br-xl border-t border-white/15 flex items-center justify-center text-sm leading-none transition-all ${
+                        isEditingNote
+                          ? 'bg-amber-400/20 ring-2 ring-inset ring-amber-300/70'
+                          : assoc?.note
+                          ? 'bg-indigo-500/25 hover:bg-indigo-500/35'
+                          : 'bg-white/5 hover:bg-white/15 opacity-80 hover:opacity-100'
+                      }`}
+                    >
+                      <span aria-hidden="true">💭</span>
+                    </button>
+                  )}
                 </div>
 
                 {/* Target Word + Reading/Romaji + Translation */}
@@ -1021,13 +1063,14 @@ const ContentWindow = () => {
                 </div>
               )}
 
-              {/* 1-Line Personal Memory Hook (sound-alike or cue) */}
-              {interactionMode === 'explore' && (
+              {/* 1-Line Personal Memory Hook (shown only while editing or when a note is saved) */}
+              {interactionMode === 'explore' && (isEditingNote || Boolean(assoc?.note)) && (
                 <div className="mt-2.5">
                   {isEditingNote ? (
                     <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 border border-amber-300/50">
                       <span className="text-xs shrink-0">💭</span>
                       <input
+                        ref={noteInputRef}
                         type="text"
                         autoFocus
                         maxLength={120}
@@ -1053,7 +1096,7 @@ const ContentWindow = () => {
                         className="flex-1 min-w-0 bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none"
                       />
                     </div>
-                  ) : assoc?.note ? (
+                  ) : (
                     <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-indigo-500/15 border border-indigo-300/30 text-xs text-indigo-100">
                       <button
                         type="button"
@@ -1076,18 +1119,6 @@ const ContentWindow = () => {
                         <FaXmark className="text-[10px]" />
                       </button>
                     </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setNoteDraft('');
-                        setIsEditingNote(true);
-                      }}
-                      className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-400 hover:text-amber-200 transition-colors"
-                    >
-                      <span>💭</span>
-                      <span>+ {t('card.addMemoryHook')}</span>
-                    </button>
                   )}
                 </div>
               )}
