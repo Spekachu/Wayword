@@ -125,6 +125,7 @@ const ContentWindow = () => {
   const sheetTouchStartY = useRef(null);
   const nativeEmojiInputRef = useRef(null);
   const cardScrollRef = useRef(null);
+  const embeddedStickerRef = useRef(null);
   const noteInputRef = useRef(null);
   const isTouchDevice =
     typeof window !== 'undefined' &&
@@ -137,18 +138,17 @@ const ContentWindow = () => {
   }, [isEditingNote]);
 
   const scrollToEmbeddedSticker = useCallback(() => {
-    const scrollEl = cardScrollRef.current;
-    if (!scrollEl) return;
+    const doScroll = () => {
+      const scrollEl = cardScrollRef.current;
+      const pickerEl = embeddedStickerRef.current;
+      if (!scrollEl || !pickerEl) return;
+      const neededTop = pickerEl.offsetTop + pickerEl.offsetHeight - scrollEl.clientHeight + 8;
+      const targetTop = Math.max(0, Math.min(neededTop, pickerEl.offsetTop - 8));
+      scrollEl.scrollTo({ top: targetTop, behavior: 'smooth' });
+    };
     requestAnimationFrame(() => {
-      scrollEl.scrollTo({ top: scrollEl.scrollHeight, behavior: 'smooth' });
-      setTimeout(() => {
-        if (cardScrollRef.current) {
-          cardScrollRef.current.scrollTo({
-            top: cardScrollRef.current.scrollHeight,
-            behavior: 'smooth',
-          });
-        }
-      }, 90);
+      doScroll();
+      setTimeout(doScroll, 90);
     });
   }, []);
 
@@ -951,6 +951,18 @@ const ContentWindow = () => {
                 </div>
               )}
 
+              {/* Embedded mobile Emoji & Doodle panel (close to word/translation, above memory hook) */}
+              {isBottomSheet && showEmojiPicker && (
+                <div
+                  ref={embeddedStickerRef}
+                  onTouchStart={(e) => e.stopPropagation()}
+                  onTouchEnd={(e) => e.stopPropagation()}
+                  className="mt-2.5"
+                >
+                  <StickerPicker {...stickerPickerProps} placement="embedded" />
+                </div>
+              )}
+
               {/* 1-Line Personal Memory Hook (above example sentence; shown only while editing or when saved) */}
               {interactionMode === 'explore' && (isEditingNote || Boolean(assoc?.note)) && (
                 <div className="mt-2.5">
@@ -1212,13 +1224,6 @@ const ContentWindow = () => {
                     </div>
                   )}
                 </div>
-              </div>
-            )}
-
-            {/* Embedded mobile Emoji & Doodle panel (extends card downwards and auto-scrolls into view) */}
-            {isBottomSheet && showEmojiPicker && (
-              <div className="pt-1">
-                <StickerPicker {...stickerPickerProps} placement="embedded" />
               </div>
             )}
           </div>
