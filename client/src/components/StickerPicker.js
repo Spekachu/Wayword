@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaXmark } from 'react-icons/fa6';
 import { RiEmojiStickerLine } from 'react-icons/ri';
@@ -33,13 +33,15 @@ const StickerPicker = ({
 }) => {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState('emoji');
+  const prevOpenRef = useRef(false);
 
   useEffect(() => {
-    if (showEmojiPicker) {
+    if (showEmojiPicker && !prevOpenRef.current) {
       const slotHasDoodle =
         activeStickerSlot === 2 ? hasDoodleContent(doodle2) : hasDoodleContent(doodle);
       setActiveTab(slotHasDoodle ? 'doodle' : 'emoji');
     }
+    prevOpenRef.current = showEmojiPicker;
   }, [showEmojiPicker, activeStickerSlot, doodle, doodle2]);
 
   if (!showEmojiPicker) return null;
