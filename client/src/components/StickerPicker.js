@@ -23,6 +23,7 @@ const StickerPicker = ({
   onSelectEmoji,
   onClose,
   keyboardInset = 0,
+  isCenteredDesktop = false,
   placement = 'inline', // 'modal' | 'inline'
 }) => {
   const { t } = useTranslation();
@@ -230,10 +231,16 @@ const StickerPicker = ({
 
   return (
     <div
-      className="absolute right-[calc(100%+12px)] top-1/2 -translate-y-1/2 w-[21rem] max-h-[calc(100dvh-6rem)] z-50 transition-transform duration-200"
+      className={`absolute right-[calc(100%+12px)] w-[21rem] max-h-[calc(100dvh-6rem)] z-50 transition-transform duration-200 ${
+        isCenteredDesktop ? 'top-1/2 -translate-y-1/2' : 'bottom-0'
+      }`}
       style={
         keyboardInset > 0
-          ? { transform: `translateY(calc(-50% - ${Math.max(0, keyboardInset - 8)}px))` }
+          ? {
+              transform: isCenteredDesktop
+                ? `translateY(calc(-50% - ${Math.max(0, keyboardInset - 8)}px))`
+                : `translateY(-${Math.max(0, keyboardInset - 8)}px)`,
+            }
           : undefined
       }
     >

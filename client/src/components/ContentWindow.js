@@ -108,7 +108,14 @@ const ContentWindow = () => {
   const [showVisualEmojiGrid, setShowVisualEmojiGrid] = useState(false);
   const [quizResolved, setQuizResolved] = useState(false);
   const [activeQuizType, setActiveQuizType] = useState('choice');
+  const isCenteredDesktopViewport = () =>
+    typeof window !== 'undefined' &&
+    !isBottomSheetViewport() &&
+    window.innerWidth >= 1180 &&
+    window.innerHeight >= 760;
+
   const [isBottomSheet, setIsBottomSheet] = useState(() => isBottomSheetViewport());
+  const [isCenteredDesktop, setIsCenteredDesktop] = useState(() => isCenteredDesktopViewport());
   const [keyboardInset, setKeyboardInset] = useState(0);
   const sheetTouchStartY = useRef(null);
   const nativeEmojiInputRef = useRef(null);
@@ -117,7 +124,10 @@ const ContentWindow = () => {
     Boolean(window.matchMedia?.('(pointer: coarse)').matches);
 
   useEffect(() => {
-    const onResize = () => setIsBottomSheet(isBottomSheetViewport());
+    const onResize = () => {
+      setIsBottomSheet(isBottomSheetViewport());
+      setIsCenteredDesktop(isCenteredDesktopViewport());
+    };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
@@ -542,6 +552,7 @@ const ContentWindow = () => {
     onSelectEmoji: handleStickerSelected,
     onClose: closeStickerPicker,
     keyboardInset,
+    isCenteredDesktop,
   };
 
   return (
@@ -554,7 +565,9 @@ const ContentWindow = () => {
         className={`fixed z-30 text-white animate-in fade-in transition-all duration-300 ${
           isBottomSheet
             ? 'bottom-0 left-0 right-0'
-            : 'top-[calc(50%+3.5rem)] -translate-y-1/2 right-5 w-[27rem]'
+            : isCenteredDesktop
+            ? 'top-[calc(50%+3.5rem)] -translate-y-1/2 right-5 w-[27rem]'
+            : 'bottom-4 right-4 w-[25.5rem]'
         }`}
       >
         {/* Rising Highlighter Marker Palette */}
@@ -598,7 +611,11 @@ const ContentWindow = () => {
             className={`${
               isBottomSheet ? 'px-4 pb-2.5 pt-1 space-y-2.5' : 'p-5 pb-3.5 space-y-3'
             } overflow-y-auto touch-pan-y transition-all duration-300 ${
-              isBottomSheet ? 'max-h-[66dvh]' : 'max-h-[calc(100dvh-11.5rem)]'
+              isBottomSheet
+                ? 'max-h-[66dvh]'
+                : isCenteredDesktop
+                ? 'max-h-[calc(100dvh-11.5rem)]'
+                : 'max-h-[calc(100dvh-9.5rem)]'
             }`}
           >
             {/* Header Row: Level/POS + Theme Tags + Conjugation + Mastered + Close */}
