@@ -708,89 +708,13 @@ const ContentWindow = () => {
                 : undefined
             }
           >
-            {/* Header Row: Level/POS + Theme Tags + Conjugation + Mastered + Close */}
-            <div
-              onTouchStart={handleSheetTouchStart}
-              onTouchEnd={handleSheetTouchEnd}
-              className={`flex items-center justify-between gap-2 ${
-                isBottomSheet ? '-mt-0.5 -mx-1' : '-mt-3 -mx-2'
-              }`}
-            >
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
-                  {selectedWord.level.toUpperCase()} · {selectedWord.partOfSpeech}
-                </span>
-
-                {wordThemes.slice(0, 2).map((thId) => (
-                  <button
-                    key={thId}
-                    type="button"
-                    onClick={() => handleOpenTheme(thId)}
-                    title={`Browse ${t(`themes.${thId}`)} theme`}
-                    className="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[rgb(var(--ww-accent)/0.3)] hover:bg-[rgb(var(--ww-accent)/0.5)] text-slate-100 border border-[rgb(var(--ww-border)/0.3)] transition-colors items-center gap-1"
-                  >
-                    <span>{THEME_ICON_MAP[thId] || '🏷️'}</span>
-                    <span>{t(`themes.${thId}`)}</span>
-                  </button>
-                ))}
-
-                {isVerb && (interactionMode === 'explore' || quizResolved) && (
-                  <button
-                    type="button"
-                    onClick={() => setShowConjugation(true)}
-                    title={t('conjugation.title')}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-300/35 transition-colors"
-                  >
-                    <FaTableList className="text-[10px]" />
-                    <span>{t('conjugation.button')}</span>
-                  </button>
-                )}
-
-                {(interactionMode === 'explore' || quizResolved) && (
-                  <button
-                    type="button"
-                    onClick={() => toggleMasteredWord(selectedWord.id, userLearningLanguage)}
-                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition-colors ${
-                      isMastered
-                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
-                        : 'bg-white/5 text-slate-300 border-white/15 hover:text-white'
-                    }`}
-                  >
-                    <FaCheck className="text-[10px]" />
-                    {isMastered ? t('card.mastered') : t('card.markMastered')}
-                  </button>
-                )}
-
-                {!isMastered && srs && !isDue && nextReviewLabel && (
-                  <span
-                    title={t('saved.nextReviewTitle')}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/5 text-slate-300 border border-white/10"
-                  >
-                    ⏰ {t('saved.nextReviewIn', { when: nextReviewLabel })}
-                  </span>
-                )}
-              </div>
-
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={closeCard}
-                  aria-label="Close card"
-                  title="Close (Esc)"
-                  className="p-1.5 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/15 transition-colors shrink-0"
-                >
-                  <FaXmark className="text-sm" />
-                </button>
-              </div>
-            </div>
-
-            {/* Target Word + Memory Tools (left) + Docked Audio Stack (right edge) */}
+            {/* Top Section: Left Memory Dock (top-left) + Badges/Close (top-right) + Word + Audio Dock */}
             <div onTouchStart={handleSheetTouchStart} onTouchEnd={handleSheetTouchEnd}>
               <div className="flex items-start gap-2.5">
-                {/* Vertically Stacked Memory Tools Dock attached cleanly to the left edge */}
+                {/* Vertically Stacked Memory Tools Dock attached cleanly to the top-left edge */}
                 <div
                   className={`relative flex flex-col shrink-0 rounded-r-xl border border-l-0 border-white/15 shadow-md ${
-                    isBottomSheet ? '-ml-4' : '-ml-5'
+                    isBottomSheet ? '-ml-4 -mt-0.5' : '-ml-5 -mt-2'
                   }`}
                 >
                   <input
@@ -802,7 +726,27 @@ const ContentWindow = () => {
                     tabIndex={-1}
                     className="opacity-0 absolute inset-0 w-full h-full pointer-events-none text-base"
                   />
-                  <div className="relative">
+
+                  {/* 1. Highlighter */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      dismissCardTip();
+                      setShowEmojiPicker(false);
+                      setShowHighlightPicker((v) => !v);
+                    }}
+                    title={t('card.highlight')}
+                    aria-label={t('card.highlight')}
+                    className={`w-11 h-8 rounded-tr-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition-all ${
+                      showHighlightPicker ? 'ring-2 ring-inset ring-white' : ''
+                    } ${hasHighlight ? '' : 'text-slate-300 hover:text-amber-200'}`}
+                    style={hasHighlight ? { color: selectedHighlight } : undefined}
+                  >
+                    <PiHighlighterDuotone className="w-[1.5em] h-[1.5em]" />
+                  </button>
+
+                  {/* 2. Emoji / Doodle Sticker */}
+                  <div className="relative border-t border-white/15">
                     <button
                       type="button"
                       onClick={() => openStickerSlot(1)}
@@ -812,7 +756,9 @@ const ContentWindow = () => {
                           : `Add ${t('card.sticker').toLowerCase()}`
                       }
                       aria-label={t('card.sticker')}
-                      className={`w-11 h-10 rounded-tr-xl flex items-center justify-center transition-all ${
+                      className={`w-11 h-10 ${
+                        interactionMode === 'explore' ? '' : 'rounded-br-xl'
+                      } flex items-center justify-center transition-all ${
                         hasDoodleContent(assoc?.doodle) || selectedSticker
                           ? 'bg-white/10 hover:bg-white/20 text-[1.65em] leading-none'
                           : showEmojiPicker && activeStickerSlot === 1
@@ -856,25 +802,7 @@ const ContentWindow = () => {
                     )}
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      dismissCardTip();
-                      setShowEmojiPicker(false);
-                      setShowHighlightPicker((v) => !v);
-                    }}
-                    title={t('card.highlight')}
-                    aria-label={t('card.highlight')}
-                    className={`w-11 h-8 ${
-                      interactionMode === 'explore' ? '' : 'rounded-br-xl'
-                    } border-t border-white/15 bg-white/10 hover:bg-white/20 flex items-center justify-center transition-all ${
-                      showHighlightPicker ? 'ring-2 ring-inset ring-white' : ''
-                    } ${hasHighlight ? '' : 'text-slate-300 hover:text-amber-200'}`}
-                    style={hasHighlight ? { color: selectedHighlight } : undefined}
-                  >
-                    <PiHighlighterDuotone className="w-[1.5em] h-[1.5em]" />
-                  </button>
-
+                  {/* 3. Memory Hook Toggle */}
                   {interactionMode === 'explore' && (
                     <button
                       type="button"
@@ -909,91 +837,170 @@ const ContentWindow = () => {
                   )}
                 </div>
 
-                {/* Target Word + Reading/Romaji + Translation */}
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-xl sm:text-3xl font-extrabold tracking-tight break-words leading-snug">
-                    <span
-                      className={`relative inline-block max-w-full ${
-                        hasHighlight ? 'text-slate-950 min-w-[3.2ch]' : 'text-white'
-                      }`}
-                    >
-                      {hasHighlight && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute -inset-x-1 inset-y-0 -skew-x-12 -rotate-1 shadow-sm pointer-events-none"
-                          style={{ backgroundColor: selectedHighlight }}
-                        />
-                      )}
-                      <span
-                        className="relative z-10"
-                        style={targetGenderColor ? { color: targetGenderColor } : undefined}
-                      >
-                        {targetText}
+                {/* Right Main Column: Badges + Top-Right Close, followed by Word + Audio Dock */}
+                <div className="flex-1 min-w-0 space-y-2">
+                  {/* Header Row: Badges (scooted right of dock) + Close pinned top-right */}
+                  <div
+                    className={`flex items-start justify-between gap-2 ${
+                      isBottomSheet ? '-mt-0.5 -mr-1' : '-mt-2 -mr-2'
+                    }`}
+                  >
+                    <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
+                        {selectedWord.level.toUpperCase()} · {selectedWord.partOfSpeech}
                       </span>
-                    </span>
-                  </h3>
 
-                  {(selectedWord.translations.target.reading ||
-                    selectedWord.translations.target.romaji) && (
-                    <p className="mt-0.5 text-xs sm:text-sm font-medium text-amber-200/90 leading-snug break-words">
-                      {[
-                        selectedWord.translations.target.reading,
-                        selectedWord.translations.target.romaji,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </p>
-                  )}
+                      {wordThemes.slice(0, 2).map((thId) => (
+                        <button
+                          key={thId}
+                          type="button"
+                          onClick={() => handleOpenTheme(thId)}
+                          title={`Browse ${t(`themes.${thId}`)} theme`}
+                          className="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[rgb(var(--ww-accent)/0.3)] hover:bg-[rgb(var(--ww-accent)/0.5)] text-slate-100 border border-[rgb(var(--ww-border)/0.3)] transition-colors items-center gap-1"
+                        >
+                          <span>{THEME_ICON_MAP[thId] || '🏷️'}</span>
+                          <span>{t(`themes.${thId}`)}</span>
+                        </button>
+                      ))}
 
-                  {interactionMode === 'explore' && (
-                    <p className="mt-1 text-base sm:text-lg font-semibold text-indigo-100 leading-snug break-words">
-                      {sourceText}
-                      {selectedWord.translations.source.alternateTranslations?.length > 0 && (
-                        <span className="text-sm font-normal text-slate-300">
-                          {' · '}
-                          {selectedWord.translations.source.alternateTranslations
-                            .map((a) => a.translation)
-                            .join(', ')}
+                      {isVerb && (interactionMode === 'explore' || quizResolved) && (
+                        <button
+                          type="button"
+                          onClick={() => setShowConjugation(true)}
+                          title={t('conjugation.title')}
+                          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-300/35 transition-colors"
+                        >
+                          <FaTableList className="text-[10px]" />
+                          <span>{t('conjugation.button')}</span>
+                        </button>
+                      )}
+
+                      {(interactionMode === 'explore' || quizResolved) && (
+                        <button
+                          type="button"
+                          onClick={() => toggleMasteredWord(selectedWord.id, userLearningLanguage)}
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition-colors ${
+                            isMastered
+                              ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
+                              : 'bg-white/5 text-slate-300 border-white/15 hover:text-white'
+                          }`}
+                        >
+                          <FaCheck className="text-[10px]" />
+                          {isMastered ? t('card.mastered') : t('card.markMastered')}
+                        </button>
+                      )}
+
+                      {!isMastered && srs && !isDue && nextReviewLabel && (
+                        <span
+                          title={t('saved.nextReviewTitle')}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/5 text-slate-300 border border-white/10"
+                        >
+                          ⏰ {t('saved.nextReviewIn', { when: nextReviewLabel })}
                         </span>
                       )}
-                    </p>
-                  )}
-                </div>
+                    </div>
 
-                {/* Vertically Stacked Audio Dock attached cleanly to the right edge */}
-                <div
-                  className={`flex flex-col shrink-0 rounded-l-xl overflow-hidden border border-r-0 border-white/15 shadow-md ${
-                    isBottomSheet ? '-mr-4' : '-mr-5'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() =>
-                      playPronunciation(targetText, userLearningLanguage, 1.0, {
-                        wordId: selectedWord.id,
-                        kind: 'w',
-                      })
-                    }
-                    title={`${t('card.listen')} (Space)`}
-                    aria-label={t('card.listen')}
-                    className="w-10 h-9 bg-indigo-500 hover:bg-indigo-400 text-white font-semibold flex items-center justify-center transition-colors"
-                  >
-                    <FaVolumeHigh className="w-[1.5em] h-[1.5em]" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      playPronunciation(targetText, userLearningLanguage, 0.72, {
-                        wordId: selectedWord.id,
-                        kind: 'w',
-                      })
-                    }
-                    title={`${t('card.slow')} (0.7x)`}
-                    aria-label={t('card.slow')}
-                    className="w-10 h-8 bg-white/10 hover:bg-white/20 border-t border-white/15 text-[1.4em] leading-none flex items-center justify-center transition-colors"
-                  >
-                    🐢
-                  </button>
+                    <div className="flex items-start gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={closeCard}
+                        aria-label="Close card"
+                        title="Close (Esc)"
+                        className="p-1.5 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/15 transition-colors shrink-0"
+                      >
+                        <FaXmark className="text-sm" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Target Word + Reading/Romaji + Translation + Docked Audio Stack */}
+                  <div className="flex items-start gap-2.5">
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-xl sm:text-3xl font-extrabold tracking-tight break-words leading-snug">
+                        <span
+                          className={`relative inline-block max-w-full ${
+                            hasHighlight ? 'text-slate-950 min-w-[3.2ch]' : 'text-white'
+                          }`}
+                        >
+                          {hasHighlight && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute -inset-x-1 inset-y-0 -skew-x-12 -rotate-1 shadow-sm pointer-events-none"
+                              style={{ backgroundColor: selectedHighlight }}
+                            />
+                          )}
+                          <span
+                            className="relative z-10"
+                            style={targetGenderColor ? { color: targetGenderColor } : undefined}
+                          >
+                            {targetText}
+                          </span>
+                        </span>
+                      </h3>
+
+                      {(selectedWord.translations.target.reading ||
+                        selectedWord.translations.target.romaji) && (
+                        <p className="mt-0.5 text-xs sm:text-sm font-medium text-amber-200/90 leading-snug break-words">
+                          {[
+                            selectedWord.translations.target.reading,
+                            selectedWord.translations.target.romaji,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </p>
+                      )}
+
+                      {interactionMode === 'explore' && (
+                        <p className="mt-1 text-base sm:text-lg font-semibold text-indigo-100 leading-snug break-words">
+                          {sourceText}
+                          {selectedWord.translations.source.alternateTranslations?.length > 0 && (
+                            <span className="text-sm font-normal text-slate-300">
+                              {' · '}
+                              {selectedWord.translations.source.alternateTranslations
+                                .map((a) => a.translation)
+                                .join(', ')}
+                            </span>
+                          )}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Vertically Stacked Audio Dock attached cleanly to the right edge */}
+                    <div
+                      className={`flex flex-col shrink-0 rounded-l-xl overflow-hidden border border-r-0 border-white/15 shadow-md ${
+                        isBottomSheet ? '-mr-4' : '-mr-5'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() =>
+                          playPronunciation(targetText, userLearningLanguage, 1.0, {
+                            wordId: selectedWord.id,
+                            kind: 'w',
+                          })
+                        }
+                        title={`${t('card.listen')} (Space)`}
+                        aria-label={t('card.listen')}
+                        className="w-10 h-9 bg-indigo-500 hover:bg-indigo-400 text-white font-semibold flex items-center justify-center transition-colors"
+                      >
+                        <FaVolumeHigh className="w-[1.5em] h-[1.5em]" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          playPronunciation(targetText, userLearningLanguage, 0.72, {
+                            wordId: selectedWord.id,
+                            kind: 'w',
+                          })
+                        }
+                        title={`${t('card.slow')} (0.7x)`}
+                        aria-label={t('card.slow')}
+                        className="w-10 h-8 bg-white/10 hover:bg-white/20 border-t border-white/15 text-[1.4em] leading-none flex items-center justify-center transition-colors"
+                      >
+                        🐢
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -1014,56 +1021,7 @@ const ContentWindow = () => {
                 </div>
               )}
 
-              {/* EXPLORE MODE DETAILS (Literal + Example) */}
-              {interactionMode === 'explore' && (literalText || targetExample) && (
-                <div className="mt-2.5 space-y-2.5">
-                  {literalText && (
-                    <div className="flex items-start gap-2 px-3 py-1.5 sm:py-2 rounded-xl bg-amber-400/10 border border-amber-300/25 text-amber-200 text-xs">
-                      <FaLightbulb className="text-amber-300 mt-0.5 shrink-0" />
-                      <span>
-                        <strong className="font-semibold text-amber-100">
-                          {t('card.literal')}:
-                        </strong>{' '}
-                        “{literalText}”
-                      </span>
-                    </div>
-                  )}
-
-                  {targetExample && (
-                    <blockquote className="pl-3 pr-1 py-0 border-l-2 border-amber-300/55 space-y-0.5">
-                      <div className="flex items-start justify-between gap-2">
-                        <p
-                          className={`text-xs sm:text-[13px] ${
-                            userLearningLanguage === 'ja' ? 'not-italic' : 'italic'
-                          } font-medium text-slate-100 leading-snug`}
-                        >
-                          “{targetExample}”
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            playPronunciation(targetExample, userLearningLanguage, 0.94, {
-                              wordId: selectedWord.id,
-                              kind: 'ex',
-                            })
-                          }
-                          title="Listen to example sentence (Shift+Space)"
-                          className="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-indigo-200 hover:text-white transition-colors shrink-0"
-                        >
-                          <FaVolumeHigh className="text-[10px]" />
-                        </button>
-                      </div>
-                      {sourceExample && (
-                        <p className="text-[11px] text-slate-400 leading-snug">
-                          {sourceExample}
-                        </p>
-                      )}
-                    </blockquote>
-                  )}
-                </div>
-              )}
-
-              {/* 1-Line Personal Memory Hook (shown only while editing or when a note is saved) */}
+              {/* 1-Line Personal Memory Hook (above example sentence; shown only while editing or when saved) */}
               {interactionMode === 'explore' && (isEditingNote || Boolean(assoc?.note)) && (
                 <div className="mt-2.5">
                   {isEditingNote ? (
@@ -1119,6 +1077,55 @@ const ContentWindow = () => {
                         <FaXmark className="text-[10px]" />
                       </button>
                     </div>
+                  )}
+                </div>
+              )}
+
+              {/* EXPLORE MODE DETAILS (Literal + Example) */}
+              {interactionMode === 'explore' && (literalText || targetExample) && (
+                <div className="mt-2.5 space-y-2.5">
+                  {literalText && (
+                    <div className="flex items-start gap-2 px-3 py-1.5 sm:py-2 rounded-xl bg-amber-400/10 border border-amber-300/25 text-amber-200 text-xs">
+                      <FaLightbulb className="text-amber-300 mt-0.5 shrink-0" />
+                      <span>
+                        <strong className="font-semibold text-amber-100">
+                          {t('card.literal')}:
+                        </strong>{' '}
+                        “{literalText}”
+                      </span>
+                    </div>
+                  )}
+
+                  {targetExample && (
+                    <blockquote className="pl-3 pr-1 py-0 border-l-2 border-amber-300/55 space-y-0.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <p
+                          className={`text-xs sm:text-[13px] ${
+                            userLearningLanguage === 'ja' ? 'not-italic' : 'italic'
+                          } font-medium text-slate-100 leading-snug`}
+                        >
+                          “{targetExample}”
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            playPronunciation(targetExample, userLearningLanguage, 0.94, {
+                              wordId: selectedWord.id,
+                              kind: 'ex',
+                            })
+                          }
+                          title="Listen to example sentence (Shift+Space)"
+                          className="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-indigo-200 hover:text-white transition-colors shrink-0"
+                        >
+                          <FaVolumeHigh className="text-[10px]" />
+                        </button>
+                      </div>
+                      {sourceExample && (
+                        <p className="text-[11px] text-slate-400 leading-snug">
+                          {sourceExample}
+                        </p>
+                      )}
+                    </blockquote>
                   )}
                 </div>
               )}
