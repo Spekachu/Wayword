@@ -68,10 +68,6 @@ const WordMap = () => {
     selectedHighlight,
     setSelectedHighlight,
     setPinPosition,
-    setHoverPinPosition,
-    setIsHovering,
-    resetHoverPinPosition,
-    holdHoverPinPosition,
     setShowEmojiPicker,
     setShowHighlightPicker,
     onboardingTips,
@@ -90,6 +86,15 @@ const WordMap = () => {
   const wordRefs = useRef([]);
   const mapRef = useRef(null);
   const mapContainerRef = useRef(null);
+  const hoverPinRef = useRef(null);
+  const livePanRef = useRef(panOffset);
+  const liveZoomRef = useRef(zoomLevel);
+  const cachedMapRectRef = useRef(null);
+  const isGestureLiveRef = useRef(false);
+  if (!isGestureLiveRef.current) {
+    livePanRef.current = panOffset;
+    liveZoomRef.current = zoomLevel;
+  }
   const [compactMode, setCompactMode] = useState(false);
   const preCompactZoomRef = useRef(null);
   const zoomMin = compactMode ? 0.22 : 0.42;
@@ -299,6 +304,12 @@ const WordMap = () => {
     setFocusWordId,
   ]);
 
+  const applyLiveTransform = useCallback((x, y, z) => {
+    if (!mapRef.current) return;
+    mapRef.current.style.transition = 'none';
+    mapRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${z})`;
+  }, []);
+
   const handleZoom = useCallback(
     (zoomDelta) => {
       setZoomLevel((prev) => calculateZoom(zoomDelta, prev, zoomMin, zoomMax));
@@ -306,13 +317,17 @@ const WordMap = () => {
     [setZoomLevel, zoomMin]
   );
 
-  const handlePan = useCallback(
+  const applyLivePan = useCallback(
     (deltaX, deltaY) => {
       if (!mapRef.current) return;
-      const mapRect = mapRef.current.getBoundingClientRect();
-      setPanOffset((prev) => calculatePan(deltaX, deltaY, prev, mapRect));
+      if (!cachedMapRectRef.current) {
+        cachedMapRectRef.current = mapRef.current.getBoundingClientRect();
+      }
+      const next = calculatePan(deltaX, deltaY, livePanRef.current, cachedMapRectRef.current);
+      livePanRef.current = next;
+      applyLiveTransform(next.x, next.y, liveZoomRef.current);
     },
-    [setPanOffset]
+    [applyLiveTransform]
   );
 
   useGesture(
@@ -340,38 +355,58 @@ const WordMap = () => {
           handleZoom(-dy * 0.001);
         } else {
           cancelAutoPan();
-          setIsGestureActive(true);
+          if (!isGestureLiveRef.current) {
+            isGestureLiveRef.current = true;
+            cachedMapRectRef.current = mapRef.current?.getBoundingClientRect() || null;
+          }
+          applyLivePan(-dx, -dy);
           if (wheelTimerRef.current) clearTimeout(wheelTimerRef.current);
-          wheelTimerRef.current = setTimeout(() => setIsGestureActive(false), 120);
-          handlePan(-dx, -dy);
+          wheelTimerRef.current = setTimeout(() => {
+            isGestureLiveRef.current = false;
+            cachedMapRectRef.current = null;
+            setPanOffset(livePanRef.current);
+            setIsGestureActive(false);
+          }, 120);
         }
       },
       onPinchStart: () => {
         cancelAutoPan();
+        isGestureLiveRef.current = true;
+        cachedMapRectRef.current = mapRef.current?.getBoundingClientRect() || null;
         setIsGestureActive(true);
       },
       onPinch: ({ delta: [dScale], event }) => {
         if (event?.cancelable) event.preventDefault();
-        handleZoom(dScale * 0.55);
+        const nextZoom = calculateZoom(dScale * 0.55, liveZoomRef.current, zoomMin, zoomMax);
+        liveZoomRef.current = nextZoom;
+        applyLiveTransform(livePanRef.current.x, livePanRef.current.y, nextZoom);
       },
       onPinchEnd: () => {
+        isGestureLiveRef.current = false;
+        cachedMapRectRef.current = null;
+        setZoomLevel(liveZoomRef.current);
         setIsGestureActive(false);
       },
       onDragStart: () => {
         cancelAutoPan();
         dragStartTimeRef.current = performance.now();
+        isGestureLiveRef.current = true;
+        cachedMapRectRef.current = mapRef.current?.getBoundingClientRect() || null;
       },
       onDrag: ({ delta: [dx, dy], movement: [mx, my], timeStamp, pinching }) => {
         if (pinching) return;
         const elapsed = dragStartTimeRef.current
           ? timeStamp - dragStartTimeRef.current
           : 0;
-        if (elapsed > dragThreshold || Math.hypot(mx, my) > 5) {
+        if (!isDragging && (elapsed > dragThreshold || Math.hypot(mx, my) > 5)) {
           setIsDragging(true);
         }
-        handlePan(dx, dy);
+        applyLivePan(dx, dy);
       },
       onDragEnd: () => {
+        isGestureLiveRef.current = false;
+        cachedMapRectRef.current = null;
+        setPanOffset(livePanRef.current);
         setIsDragging(false);
         dragStartTimeRef.current = null;
       },
@@ -951,10 +986,6 @@ const WordMap = () => {
     setActiveContent,
     setSelectedWord,
     setPinPosition,
-    setHoverPinPosition,
-    setIsHovering,
-    resetHoverPinPosition,
-    holdHoverPinPosition,
   };
 
   const handleTapWord = useCallback((idx) => {
@@ -969,7 +1000,7 @@ const WordMap = () => {
       s.setActiveContent(false);
       s.setSelectedWord(null);
       s.setPinPosition(null);
-      s.resetHoverPinPosition();
+      hoverPinRef.current?.hideImmediate();
       return;
     }
     s.selectWordAtIndex(idx, false);
@@ -981,19 +1012,14 @@ const WordMap = () => {
     const pos = s.positions?.[idx];
     if (!pos) return;
     const dims = s.wordDimensions?.[idx] || { width: 140, height: 50 };
-    s.setIsHovering(true);
-    s.holdHoverPinPosition();
-    s.setHoverPinPosition({
+    hoverPinRef.current?.show({
       x: `calc(50% + ${pos.centerX + (dims.width || 140) * 0.28}px)`,
       y: `calc(50% + ${pos.centerY - (dims.height || 50) * 0.24}px)`,
     });
   }, []);
 
   const handleHoverEndWord = useCallback(() => {
-    const s = wordInteractionRef.current;
-    if (!s) return;
-    s.setIsHovering(false);
-    s.resetHoverPinPosition();
+    hoverPinRef.current?.hide();
   }, []);
 
   // Stable per-index ref setters so React.memo on <Word /> never invalidates on parent re-renders
@@ -1243,7 +1269,7 @@ const WordMap = () => {
                   ref={wordRefSetters[index]}
                 />
               ))}
-              <HoverMapPin />
+              <HoverMapPin ref={hoverPinRef} />
               <MapPin />
               <ContinueFlag
                 targetX={

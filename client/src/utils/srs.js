@@ -10,12 +10,13 @@ export const getSrs = (assoc, languageCode) => assoc?.srs?.[languageCode] || nul
 export const isWordMastered = (assoc, languageCode) =>
   Boolean(assoc?.masteredLanguages?.includes(languageCode));
 
-/** A word is "marked" when the user intentionally kept it: color, sticker, or learned. */
+/** A word is "marked" when the user intentionally kept it: color, sticker, memory hook, or learned. */
 export const isWordMarked = (assoc, languageCode) => {
   if (!assoc) return false;
   const hasSticker = Boolean(assoc.emoji || assoc.emoji2);
   const hasColor = Boolean(assoc.highlightColor && assoc.highlightColor !== '#ffffff');
-  return hasSticker || hasColor || isWordMastered(assoc, languageCode);
+  const hasNote = Boolean(assoc.note && assoc.note.trim());
+  return hasSticker || hasColor || hasNote || isWordMastered(assoc, languageCode);
 };
 
 export const isWordDueForReview = (assoc, languageCode, now = Date.now()) => {

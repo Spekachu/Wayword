@@ -123,6 +123,9 @@ const resources = {
         hideGrid: 'Hide grid',
         nativeEmojiPlaceholder: 'Type or tap device emoji keyboard…',
         nativeEmojiHint: 'Tap an emoji on your keyboard to apply immediately, or tap Browse.',
+        memoryHook: "Memory hook",
+        addMemoryHook: "Add memory hook (sound-alike or cue)…",
+        memoryHookPlaceholder: "e.g. sound-alike or personal cue…",
       },
       quiz: {
         short_smart: 'Smart',
@@ -412,6 +415,9 @@ const resources = {
         hideGrid: 'Ausblenden',
         nativeEmojiPlaceholder: 'Geräte-Emoji-Tastatur nutzen…',
         nativeEmojiHint: 'Tippe ein Emoji auf deiner Tastatur zum sofortigen Übernehmen oder tippe auf Stöbern.',
+        memoryHook: "Eselsbrücke",
+        addMemoryHook: "Eselsbrücke hinzufügen (Klang oder Hinweis)…",
+        memoryHookPlaceholder: "z. B. Klangähnlichkeit oder Merkhilfe…",
       },
       quiz: {
         short_smart: 'Smart',
@@ -701,6 +707,9 @@ const resources = {
         hideGrid: 'Masquer',
         nativeEmojiPlaceholder: 'Clavier emoji de l’appareil…',
         nativeEmojiHint: 'Touchez un emoji sur votre clavier pour l’appliquer aussitôt, ou touchez Parcourir.',
+        memoryHook: "Astuce mémoire",
+        addMemoryHook: "Ajouter une astuce mémoire (son ou repère)…",
+        memoryHookPlaceholder: "ex. jeu de mots ou repère personnel…",
       },
       quiz: {
         short_smart: 'Smart',
@@ -990,6 +999,9 @@ const resources = {
         hideGrid: 'Ocultar',
         nativeEmojiPlaceholder: 'Teclado de emojis del dispositivo…',
         nativeEmojiHint: 'Toca un emoji en tu teclado para aplicarlo al instante, o toca Explorar.',
+        memoryHook: "Gancho de memoria",
+        addMemoryHook: "Añadir gancho de memoria (sonido o pista)…",
+        memoryHookPlaceholder: "p. ej. parecido fonético o pista…",
       },
       quiz: {
         short_smart: 'Smart',
@@ -1279,6 +1291,9 @@ const resources = {
         hideGrid: 'Nascondi',
         nativeEmojiPlaceholder: 'Tastiera emoji del dispositivo…',
         nativeEmojiHint: 'Tocca un emoji sulla tastiera per applicarlo subito, oppure tocca Sfoglia.',
+        memoryHook: "Aggancio mnemonico",
+        addMemoryHook: "Aggiungi aggancio mnemonico (suono o indizio)…",
+        memoryHookPlaceholder: "es. assonanza o indizio personale…",
       },
       quiz: {
         short_smart: 'Smart',
@@ -1568,6 +1583,9 @@ const resources = {
         hideGrid: 'Ocultar',
         nativeEmojiPlaceholder: 'Teclado de emojis do dispositivo…',
         nativeEmojiHint: 'Toque em um emoji no teclado para aplicar na hora, ou toque em Explorar.',
+        memoryHook: "Gancho de memória",
+        addMemoryHook: "Adicionar gancho de memória (som ou pista)…",
+        memoryHookPlaceholder: "ex. semelhança sonora ou dica…",
       },
       quiz: {
         short_smart: 'Smart',
@@ -1857,6 +1875,9 @@ const resources = {
         hideGrid: '一覧を閉じる',
         nativeEmojiPlaceholder: '端末の絵文字キーボードで入力…',
         nativeEmojiHint: 'キーボードの絵文字をタップするか、「一覧」から選べます。',
+        memoryHook: "記憶フック",
+        addMemoryHook: "記憶フックを追加（語呂合わせ・メモ）…",
+        memoryHookPlaceholder: "例：語呂合わせや覚え方のコツ…",
       },
       quiz: {
         short_smart: '自動',

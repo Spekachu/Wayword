@@ -1,9 +1,57 @@
-import React, { useContext, useState, useRef, useLayoutEffect } from 'react';
+import React, {
+  forwardRef,
+  useContext,
+  useState,
+  useRef,
+  useLayoutEffect,
+  useImperativeHandle,
+  useEffect,
+} from 'react';
 import { IoLocationSharp } from 'react-icons/io5';
 import { AppContext } from '../contexts/AppContext';
 
-const HoverMapPin = () => {
-  const { pinPosition, hoverPinPosition } = useContext(AppContext);
+/**
+ * Isolated hover map pin driven imperatively via ref from WordMap,
+ * so hovering words never triggers AppContext re-renders across MainMenu/ContentWindow.
+ */
+const HoverMapPin = forwardRef((_, ref) => {
+  const { pinPosition } = useContext(AppContext);
+  const [hoverPinPosition, setHoverPinPosition] = useState(null);
+  const hideTimerRef = useRef(null);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      show(pos) {
+        if (hideTimerRef.current) {
+          clearTimeout(hideTimerRef.current);
+          hideTimerRef.current = null;
+        }
+        setHoverPinPosition(pos);
+      },
+      hide() {
+        if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
+        hideTimerRef.current = setTimeout(() => {
+          hideTimerRef.current = null;
+          setHoverPinPosition(null);
+        }, 160);
+      },
+      hideImmediate() {
+        if (hideTimerRef.current) {
+          clearTimeout(hideTimerRef.current);
+          hideTimerRef.current = null;
+        }
+        setHoverPinPosition(null);
+      },
+    }),
+    []
+  );
+
+  useEffect(() => {
+    return () => {
+      if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
+    };
+  }, []);
 
   const isOverSelected =
     Boolean(hoverPinPosition && pinPosition) &&
@@ -28,7 +76,6 @@ const HoverMapPin = () => {
 
     if (shouldShow && hoverPinPosition) {
       if (!wasShowingRef.current) {
-        // First appearance: snap silently right above the hovered word, then drop in!
         setInstantMove(true);
         setDisplayPos(hoverPinPosition);
         setOffsetY(-22);
@@ -42,7 +89,6 @@ const HoverMapPin = () => {
           });
         });
       } else {
-        // Already visible: classic bouncy hop from word to word!
         setInstantMove(false);
         setDisplayPos(hoverPinPosition);
         setOffsetY(0);
@@ -50,7 +96,6 @@ const HoverMapPin = () => {
       }
       wasShowingRef.current = true;
     } else {
-      // Leaving hover or hovering the active word: lift gently & fade out in place
       if (wasShowingRef.current) {
         setInstantMove(false);
         setOffsetY(-18);
@@ -87,6 +132,6 @@ const HoverMapPin = () => {
       <IoLocationSharp />
     </div>
   );
-};
+});
 
-export default HoverMapPin;
+export default React.memo(HoverMapPin);

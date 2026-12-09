@@ -79,6 +79,42 @@ export const AuthProvider = ({ children }) => {
     []
   );
 
+  const updateWordNote = useCallback((wordId, note, languageCode) => {
+    if (!wordId) return;
+    const trimmed = typeof note === 'string' ? note.trim().slice(0, 120) : '';
+    setUserWordAssociations((prev) => {
+      const existing = prev[wordId] || {
+        emoji: '',
+        emoji2: '',
+        highlightColor: '#ffffff',
+        languageCodes: languageCode ? [languageCode] : [],
+        masteredLanguages: [],
+      };
+      if ((existing.note || '') === trimmed) return prev;
+      const isMastered = languageCode
+        ? (existing.masteredLanguages || []).includes(languageCode)
+        : false;
+      const nextSrsMap = { ...(existing.srs || {}) };
+      if (trimmed && !isMastered && languageCode && !nextSrsMap[languageCode]) {
+        nextSrsMap[languageCode] = computeNextSrs(null, 'good');
+      }
+      const next = {
+        ...prev,
+        [wordId]: {
+          ...existing,
+          note: trimmed,
+          languageCodes: languageCode
+            ? [...new Set([...(existing.languageCodes || []), languageCode])]
+            : existing.languageCodes || [],
+          masteredLanguages: existing.masteredLanguages || [],
+          ...(Object.keys(nextSrsMap).length ? { srs: nextSrsMap } : {}),
+        },
+      };
+      persistAssociations(next);
+      return next;
+    });
+  }, []);
+
   const toggleMasteredWord = useCallback((wordId, languageCode, forceMastered) => {
     setUserWordAssociations((prev) => {
       const existing = prev[wordId] || {
@@ -286,11 +322,14 @@ export const AuthProvider = ({ children }) => {
         const curEmoji = sanitizeSticker(cur.emoji);
         const incEmoji2 = sanitizeSticker(inc.emoji2);
         const curEmoji2 = sanitizeSticker(cur.emoji2);
+        const incNote = typeof inc.note === 'string' ? inc.note.trim().slice(0, 120) : '';
+        const curNote = typeof cur.note === 'string' ? cur.note.trim().slice(0, 120) : '';
         next[wordId] = {
           ...cur,
           emoji: incEmoji || curEmoji || '',
           emoji2: incEmoji2 || curEmoji2 || '',
           highlightColor: incColor ? inc.highlightColor : cur.highlightColor || '#ffffff',
+          ...(incNote || curNote ? { note: curNote || incNote } : {}),
           languageCodes: [
             ...new Set([...(cur.languageCodes || []), ...(inc.languageCodes || [])]),
           ],
@@ -340,6 +379,7 @@ export const AuthProvider = ({ children }) => {
         userWordAssociations,
         setUserWordAssociations,
         updateUserWordAssociation,
+        updateWordNote,
         toggleMasteredWord,
         quizStats,
         recordQuizResult,

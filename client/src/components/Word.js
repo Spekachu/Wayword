@@ -54,6 +54,7 @@ const Word = memo(
 
       const sticker = assoc?.emoji || '';
       const sticker2 = assoc?.emoji2 || '';
+      const note = assoc?.note || '';
       const highlight = assoc?.highlightColor || '#ffffff';
       const discoveredThisLanguage =
         assoc?.languageCodes?.includes(userLearningLanguage) || false;
@@ -61,7 +62,7 @@ const Word = memo(
         assoc?.masteredLanguages?.includes(userLearningLanguage) || false;
       const hasCustomHighlight = Boolean(highlight && highlight !== '#ffffff');
       const isPermanentlyMarked = Boolean(
-        sticker || sticker2 || hasCustomHighlight || isMastered
+        sticker || sticker2 || hasCustomHighlight || note || isMastered
       );
       const isExploredMarked = isPermanentlyMarked && discoveredThisLanguage;
       const isCarriedOver = isPermanentlyMarked && !discoveredThisLanguage;
@@ -179,17 +180,26 @@ const Word = memo(
                 </span>
               )
             )}
+
+            {note && (
+              <span
+                title={note}
+                className="absolute -bottom-1.5 -right-1 z-20 w-5 h-5 rounded-full bg-slate-900/90 text-[10px] leading-none flex items-center justify-center shadow-md border border-amber-300/55"
+              >
+                💭
+              </span>
+            )}
           </div>
 
           {sticker && (
             <div
-              className={`absolute pointer-events-none z-30 -translate-x-1/2 -translate-y-1/2 leading-none drop-shadow-[0_3px_8px_rgba(0,0,0,0.55)] transition-opacity duration-300 ${
+              className={`absolute pointer-events-none z-30 -translate-x-1/2 -translate-y-1/2 leading-none drop-shadow-[0_4px_10px_rgba(0,0,0,0.6)] transition-opacity duration-300 ${
                 isCarriedOver && !isSelected ? 'opacity-75' : 'opacity-100'
               }`}
               style={{
                 top: `calc(50% + ${position.centerY}px)`,
-                left: `calc(50% + ${position.centerX - (dimensions.width || 140) / 2 - 2}px)`,
-                fontSize: '2.1rem',
+                left: `calc(50% + ${position.centerX - (dimensions.width || 140) / 2 - 5}px)`,
+                fontSize: '2.55rem',
               }}
             >
               {sticker}
@@ -198,13 +208,13 @@ const Word = memo(
 
           {sticker2 && (
             <div
-              className={`absolute pointer-events-none z-30 -translate-x-1/2 -translate-y-1/2 leading-none drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)] transition-opacity duration-300 ${
+              className={`absolute pointer-events-none z-30 -translate-x-1/2 -translate-y-1/2 leading-none drop-shadow-[0_3px_7px_rgba(0,0,0,0.5)] transition-opacity duration-300 ${
                 isCarriedOver && !isSelected ? 'opacity-75' : 'opacity-100'
               }`}
               style={{
-                top: `calc(50% + ${position.centerY - (dimensions.height || 52) / 2 + 2}px)`,
-                left: `calc(50% + ${position.centerX - (dimensions.width || 140) / 2 + 14}px)`,
-                fontSize: '1.35rem',
+                top: `calc(50% + ${position.centerY - (dimensions.height || 52) / 2 - 2}px)`,
+                left: `calc(50% + ${position.centerX - (dimensions.width || 140) / 2 + 12}px)`,
+                fontSize: '1.65rem',
               }}
             >
               {sticker2}

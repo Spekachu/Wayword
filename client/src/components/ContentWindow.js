@@ -58,6 +58,7 @@ const ContentWindow = () => {
   const { addNotification } = useNotification();
   const {
     userWordAssociations,
+    updateWordNote,
     toggleMasteredWord,
     recordQuizResult,
     recordReviewResult,
@@ -103,6 +104,8 @@ const ContentWindow = () => {
   const [polyglotReady, setPolyglotReady] = useState(() => areAllLanguagesLoaded());
   const [polyglotLoading, setPolyglotLoading] = useState(false);
   const [showConjugation, setShowConjugation] = useState(false);
+  const [isEditingNote, setIsEditingNote] = useState(false);
+  const [noteDraft, setNoteDraft] = useState('');
   const [nativeEmojiInput, setNativeEmojiInput] = useState('');
   const [activeStickerSlot, setActiveStickerSlot] = useState(1);
   const [showVisualEmojiGrid, setShowVisualEmojiGrid] = useState(false);
@@ -179,6 +182,7 @@ const ContentWindow = () => {
     setShowEmojiPicker(false);
     setShowVisualEmojiGrid(false);
     setShowConjugation(false);
+    setIsEditingNote(false);
     setNativeEmojiInput('');
     setActiveStickerSlot(1);
     if (interactionMode === 'quiz') {
@@ -199,6 +203,7 @@ const ContentWindow = () => {
     setShowEmojiPicker(false);
     setShowHighlightPicker(false);
     setShowConjugation(false);
+    setIsEditingNote(false);
     setSelectedWord(null);
     setPinPosition(null);
   }, [
@@ -928,6 +933,77 @@ const ContentWindow = () => {
                         </p>
                       )}
                     </blockquote>
+                  )}
+                </div>
+              )}
+
+              {/* 1-Line Personal Memory Hook (sound-alike or cue) */}
+              {interactionMode === 'explore' && (
+                <div className="mt-2.5">
+                  {isEditingNote ? (
+                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 border border-amber-300/50">
+                      <span className="text-xs shrink-0">💭</span>
+                      <input
+                        type="text"
+                        autoFocus
+                        maxLength={120}
+                        value={noteDraft}
+                        onChange={(e) => setNoteDraft(e.target.value)}
+                        onBlur={() => {
+                          updateWordNote(selectedWord.id, noteDraft, userLearningLanguage);
+                          setIsEditingNote(false);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            updateWordNote(selectedWord.id, noteDraft, userLearningLanguage);
+                            setIsEditingNote(false);
+                          } else if (e.key === 'Escape') {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            setIsEditingNote(false);
+                          }
+                        }}
+                        placeholder={t('card.memoryHookPlaceholder')}
+                        aria-label={t('card.memoryHook')}
+                        className="flex-1 min-w-0 bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none"
+                      />
+                    </div>
+                  ) : assoc?.note ? (
+                    <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-indigo-500/15 border border-indigo-300/30 text-xs text-indigo-100">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNoteDraft(assoc.note || '');
+                          setIsEditingNote(true);
+                        }}
+                        title={t('card.memoryHook')}
+                        className="flex items-center gap-1.5 min-w-0 text-left flex-1 hover:text-white transition-colors"
+                      >
+                        <span className="shrink-0">💭</span>
+                        <span className="truncate font-medium">{assoc.note}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => updateWordNote(selectedWord.id, '', userLearningLanguage)}
+                        aria-label={t('card.clear')}
+                        className="p-0.5 rounded-md text-slate-400 hover:text-white hover:bg-white/10 transition-colors shrink-0"
+                      >
+                        <FaXmark className="text-[10px]" />
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNoteDraft('');
+                        setIsEditingNote(true);
+                      }}
+                      className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-400 hover:text-amber-200 transition-colors"
+                    >
+                      <span>💭</span>
+                      <span>+ {t('card.addMemoryHook')}</span>
+                    </button>
                   )}
                 </div>
               )}
