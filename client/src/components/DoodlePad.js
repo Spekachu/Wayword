@@ -2,16 +2,9 @@ import React, { useState, useRef, useEffect } from 'react';
 import { FaRotateLeft, FaTrashCan, FaCheck } from 'react-icons/fa6';
 import { pointsToSmoothSvgPath, getDoodleStrokes } from './DoodleSvg';
 
-const STROKE_COLORS = [
-  '#ffffff',
-  '#fde68a',
-  '#fda4af',
-  '#86efac',
-  '#7dd3fc',
-  '#d8b4fe',
-  '#fdba74',
-  '#0f172a',
-];
+const HUE_STOPS = [0, 28, 52, 95, 145, 185, 215, 255, 290, 330];
+const SAT_STOPS = [0, 12, 25, 38, 50, 62, 74, 84, 92, 100];
+const LIGHT_STOPS = [8, 18, 28, 38, 48, 58, 68, 78, 88, 97];
 
 const STROKE_WIDTHS = [
   { value: 4, dot: 'w-1.5 h-1.5', label: 'Thin' },
@@ -19,26 +12,20 @@ const STROKE_WIDTHS = [
   { value: 11, dot: 'w-3.5 h-3.5', label: 'Bold' },
 ];
 
-const FILL_COLORS = [
-  { value: 'none', label: 'No fill' },
-  { value: 'rgba(255,255,255,0.35)', swatch: '#ffffff', label: 'White fill' },
-  { value: 'rgba(253,230,138,0.45)', swatch: '#fde68a', label: 'Gold fill' },
-  { value: 'rgba(253,164,175,0.45)', swatch: '#fda4af', label: 'Coral fill' },
-  { value: 'rgba(134,239,172,0.45)', swatch: '#86efac', label: 'Mint fill' },
-  { value: 'rgba(125,211,252,0.45)', swatch: '#7dd3fc', label: 'Sky fill' },
-  { value: 'rgba(216,180,254,0.45)', swatch: '#d8b4fe', label: 'Lavender fill' },
-  { value: 'rgba(253,186,116,0.45)', swatch: '#fdba74', label: 'Orange fill' },
-];
+const toHsl = ({ h, s, l }, alpha = 1) =>
+  alpha < 1 ? `hsla(${h}, ${s}%, ${l}%, ${alpha})` : `hsl(${h}, ${s}%, ${l}%)`;
 
 /**
- * Compact rounded-corner SVG doodle pad with per-stroke color, width, and fill.
- * Changing color/width/fill only affects subsequent strokes so you can layer multi-color sketches.
+ * Compact rounded-corner SVG doodle pad with per-stroke color, width, and fill,
+ * powered by discrete 10-stop Hue / Saturation / Brightness swatch bars.
  */
 const DoodlePad = ({ initialDoodle, onSave, onCancel }) => {
   const [strokes, setStrokes] = useState(() => getDoodleStrokes(initialDoodle));
-  const [stroke, setStroke] = useState('#fde68a');
+  const [strokeHsl, setStrokeHsl] = useState({ h: 52, s: 92, l: 78 }); // warm gold default
+  const [fillHsl, setFillHsl] = useState({ h: 52, s: 92, l: 78 });
+  const [fillEnabled, setFillEnabled] = useState(false);
+  const [colorTarget, setColorTarget] = useState('stroke'); // 'stroke' | 'fill'
   const [strokeWidth, setStrokeWidth] = useState(7);
-  const [fill, setFill] = useState('none');
   const [livePath, setLivePath] = useState('');
 
   const svgRef = useRef(null);
@@ -49,6 +36,19 @@ const DoodlePad = ({ initialDoodle, onSave, onCancel }) => {
     setStrokes(getDoodleStrokes(initialDoodle));
     setLivePath('');
   }, [initialDoodle]);
+
+  const activeStrokeColor = toHsl(strokeHsl);
+  const activeFillColor = fillEnabled ? toHsl(fillHsl, 0.55) : 'none';
+  const activeHsl = colorTarget === 'fill' ? fillHsl : strokeHsl;
+
+  const updateActiveHsl = (patch) => {
+    if (colorTarget === 'fill') {
+      setFillEnabled(true);
+      setFillHsl((prev) => ({ ...prev, ...patch }));
+    } else {
+      setStrokeHsl((prev) => ({ ...prev, ...patch }));
+    }
+  };
 
   const toSvgPoint = (e) => {
     const rect = svgRef.current?.getBoundingClientRect();
@@ -84,8 +84,8 @@ const DoodlePad = ({ initialDoodle, onSave, onCancel }) => {
     setLivePath('');
     if (d) {
       setStrokes((prev) => [
-        ...prev.slice(-17),
-        { d, c: stroke, w: strokeWidth, f: fill },
+        ...prev.slice(-19),
+        { d, c: activeStrokeColor, w: strokeWidth, f: activeFillColor },
       ]);
     }
   };
@@ -134,8 +134,8 @@ const DoodlePad = ({ initialDoodle, onSave, onCancel }) => {
             {livePath && (
               <path
                 d={livePath}
-                fill={fill}
-                stroke={stroke}
+                fill={activeFillColor}
+                stroke={activeStrokeColor}
                 strokeWidth={strokeWidth}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -150,33 +150,68 @@ const DoodlePad = ({ initialDoodle, onSave, onCancel }) => {
         </div>
       </div>
 
-      {/* Stroke Color + Stroke Width (applies to next stroke) */}
+      {/* Stroke / Fill target switcher + Stroke Width */}
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 flex-wrap">
-          {STROKE_COLORS.map((c) => (
-            <button
-              key={c}
-              type="button"
-              onClick={() => setStroke(c)}
-              aria-label={`Stroke ${c}`}
-              className={`w-5 h-5 rounded-full border transition-transform ${
-                stroke === c
-                  ? 'border-amber-300 scale-115 ring-2 ring-amber-300/40'
-                  : 'border-white/25 hover:scale-110'
-              }`}
-              style={{ backgroundColor: c }}
+        <div className="inline-flex items-center gap-1 bg-white/5 border border-white/10 rounded-xl p-0.5 text-[11px] font-bold">
+          <button
+            type="button"
+            onClick={() => setColorTarget('stroke')}
+            className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg transition-colors ${
+              colorTarget === 'stroke'
+                ? 'bg-white/15 text-white'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <span
+              className="w-3 h-3 rounded-full border border-white/40 shrink-0"
+              style={{ backgroundColor: activeStrokeColor }}
             />
-          ))}
+            <span>Stroke</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setColorTarget('fill')}
+            className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg transition-colors ${
+              colorTarget === 'fill'
+                ? 'bg-white/15 text-white'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <span
+              className="w-3 h-3 rounded-full border border-white/40 shrink-0"
+              style={
+                fillEnabled
+                  ? { backgroundColor: toHsl(fillHsl) }
+                  : {
+                      background:
+                        'linear-gradient(135deg, transparent 43%, #f87171 43%, #f87171 57%, transparent 57%)',
+                    }
+              }
+            />
+            <span>Fill</span>
+          </button>
+
+          {fillEnabled && (
+            <button
+              type="button"
+              onClick={() => setFillEnabled(false)}
+              title="Turn off fill"
+              className="px-1.5 py-1 rounded-lg text-[10px] text-rose-300 hover:bg-rose-500/20 transition-colors"
+            >
+              Off
+            </button>
+          )}
         </div>
 
-        <div className="flex items-center gap-1 bg-white/5 border border-white/10 rounded-lg p-0.5 shrink-0">
+        <div className="flex items-center gap-1 bg-white/5 border border-white/10 rounded-xl p-0.5 shrink-0">
           {STROKE_WIDTHS.map((sw) => (
             <button
               key={sw.value}
               type="button"
               title={sw.label}
               onClick={() => setStrokeWidth(sw.value)}
-              className={`w-6 h-6 rounded-md flex items-center justify-center transition-colors ${
+              className={`w-6 h-6 rounded-lg flex items-center justify-center transition-colors ${
                 strokeWidth === sw.value
                   ? 'bg-amber-400/25 text-amber-200'
                   : 'text-slate-300 hover:bg-white/10'
@@ -188,30 +223,81 @@ const DoodlePad = ({ initialDoodle, onSave, onCancel }) => {
         </div>
       </div>
 
-      {/* Fill Color (applies to next stroke) */}
-      <div className="flex items-center gap-1.5 text-[10px] text-slate-400">
-        <span className="uppercase tracking-wider font-bold mr-0.5">Fill</span>
-        {FILL_COLORS.map((f) => (
-          <button
-            key={f.value}
-            type="button"
-            title={f.label}
-            onClick={() => setFill(f.value)}
-            className={`w-4 h-4 rounded-full border flex items-center justify-center transition-transform ${
-              fill === f.value
-                ? 'border-amber-300 scale-115 ring-1 ring-amber-300/50'
-                : 'border-white/25 hover:scale-110'
-            }`}
-            style={
-              f.value === 'none'
-                ? {
-                    background:
-                      'linear-gradient(135deg, transparent 45%, #f87171 45%, #f87171 55%, transparent 55%)',
+      {/* 10-Stop Hue / Saturation / Brightness Swatch Bars */}
+      <div className="space-y-1.5">
+        {/* Hue (10 stops) */}
+        <div className="flex items-center gap-1.5">
+          <span className="w-3 text-[10px] font-bold text-slate-400 text-center">H</span>
+          <div className="grid grid-cols-10 gap-1 flex-1">
+            {HUE_STOPS.map((h) => {
+              const selected = activeHsl.h === h && (colorTarget === 'stroke' || fillEnabled);
+              return (
+                <button
+                  key={h}
+                  type="button"
+                  onClick={() =>
+                    updateActiveHsl({ h, ...(activeHsl.s === 0 ? { s: 84 } : {}) })
                   }
-                : { backgroundColor: f.swatch }
-            }
-          />
-        ))}
+                  aria-label={`Hue ${h}`}
+                  className={`h-4 rounded-md border transition-transform ${
+                    selected
+                      ? 'border-white scale-110 ring-1 ring-amber-300 z-10'
+                      : 'border-white/15 hover:scale-105'
+                  }`}
+                  style={{ backgroundColor: `hsl(${h}, 85%, 60%)` }}
+                />
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Saturation (10 stops) */}
+        <div className="flex items-center gap-1.5">
+          <span className="w-3 text-[10px] font-bold text-slate-400 text-center">S</span>
+          <div className="grid grid-cols-10 gap-1 flex-1">
+            {SAT_STOPS.map((s) => {
+              const selected = activeHsl.s === s && (colorTarget === 'stroke' || fillEnabled);
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => updateActiveHsl({ s })}
+                  aria-label={`Saturation ${s}%`}
+                  className={`h-4 rounded-md border transition-transform ${
+                    selected
+                      ? 'border-white scale-110 ring-1 ring-amber-300 z-10'
+                      : 'border-white/15 hover:scale-105'
+                  }`}
+                  style={{ backgroundColor: `hsl(${activeHsl.h}, ${s}%, ${activeHsl.l}%)` }}
+                />
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Brightness / Lightness (10 stops) */}
+        <div className="flex items-center gap-1.5">
+          <span className="w-3 text-[10px] font-bold text-slate-400 text-center">B</span>
+          <div className="grid grid-cols-10 gap-1 flex-1">
+            {LIGHT_STOPS.map((l) => {
+              const selected = activeHsl.l === l && (colorTarget === 'stroke' || fillEnabled);
+              return (
+                <button
+                  key={l}
+                  type="button"
+                  onClick={() => updateActiveHsl({ l })}
+                  aria-label={`Brightness ${l}%`}
+                  className={`h-4 rounded-md border transition-transform ${
+                    selected
+                      ? 'border-white scale-110 ring-1 ring-amber-300 z-10'
+                      : 'border-white/15 hover:scale-105'
+                  }`}
+                  style={{ backgroundColor: `hsl(${activeHsl.h}, ${activeHsl.s}%, ${l}%)` }}
+                />
+              );
+            })}
+          </div>
+        </div>
       </div>
 
       {/* Undo / Clear / Save */}
