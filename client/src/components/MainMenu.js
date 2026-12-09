@@ -8,11 +8,11 @@ import { isWordMarked, isWordMastered, isWordDueForReview } from '../utils/srs';
 import {
   FaArrowRightArrowLeft,
   FaMagnifyingGlass,
-  FaCompass,
   FaFire,
   FaXmark,
   FaChevronDown,
 } from 'react-icons/fa6';
+import WordWandererLogo from './WordWandererLogo';
 
 const LANGUAGES = [
   { code: 'en', flag: '🇬🇧', short: 'EN' },
@@ -183,8 +183,8 @@ export const MainMenu = () => {
             to="/"
             className="inline-flex items-center gap-2 font-extrabold tracking-tight text-white text-base sm:text-lg"
           >
-            <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-[rgb(var(--ww-accent-bright))] via-[rgb(var(--ww-accent))] to-amber-500 flex items-center justify-center shadow-md shadow-[rgb(var(--ww-accent)/0.4)] border border-white/20">
-              <FaCompass className="text-white text-sm" />
+            <span className="w-7 h-7 rounded-lg overflow-hidden bg-gradient-to-br from-[rgb(var(--ww-accent-bright))] via-[rgb(var(--ww-accent))] to-amber-500 flex items-center justify-center shadow-md shadow-[rgb(var(--ww-accent)/0.4)] border border-white/20">
+              <WordWandererLogo className="w-full h-full" />
             </span>
             <span className="hidden sm:inline font-pacifico font-normal text-xl tracking-normal">
               Word Wanderer

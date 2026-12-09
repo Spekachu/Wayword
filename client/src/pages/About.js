@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { AppContext } from '../contexts/AppContext';
 import { useNotification } from '../contexts/NotificationContext';
 import {
-  FaCompass,
   FaArrowRight,
   FaRoute,
   FaStar,
@@ -19,6 +18,7 @@ import {
   FaLightbulb,
   FaCommentDots,
 } from 'react-icons/fa6';
+import WordWandererLogo from '../components/WordWandererLogo';
 
 const HIGHLIGHTS = [
   { icon: <FaRoute className="text-amber-300" />, titleKey: 'about.p1Title', bodyKey: 'about.p1Body' },
@@ -95,8 +95,8 @@ const About = () => {
         {/* Centered Editorial Field-Guide Hero (distinct from Atlas's left-aligned progress dashboard) */}
         <section className="text-center space-y-5 pt-2 sm:pt-4">
           <div className="inline-flex flex-col items-center gap-3">
-            <span className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[rgb(var(--ww-accent-bright))] via-[rgb(var(--ww-accent))] to-amber-500 flex items-center justify-center shadow-xl shadow-[rgb(var(--ww-accent)/0.45)] border border-white/25">
-              <FaCompass className="text-white text-2xl" />
+            <span className="w-14 h-14 rounded-2xl overflow-hidden bg-gradient-to-br from-[rgb(var(--ww-accent-bright))] via-[rgb(var(--ww-accent))] to-amber-500 flex items-center justify-center shadow-xl shadow-[rgb(var(--ww-accent)/0.45)] border border-white/25">
+              <WordWandererLogo className="w-full h-full" />
             </span>
             <span className="px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/35 text-[11px] font-bold uppercase tracking-[0.2em] text-amber-200">
               {t('about.badge')}
