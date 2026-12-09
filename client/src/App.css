@@ -107,3 +107,125 @@
 .celestial-backdrop {
   background: var(--ww-backdrop);
 }
+
+/* ============================================================================
+ * Sentence Stream — smooth expand/collapse, word fade-in & gentle river drift
+ * ========================================================================== */
+.stream-collapse {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 260ms ease;
+}
+
+.stream-collapse[data-open='false'] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stream-collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.stream-marquee-mask {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 4%,
+    black 96%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 4%,
+    black 96%,
+    transparent 100%
+  );
+}
+
+@keyframes stream-drift-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes stream-drift-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.stream-track-left {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: stream-drift-left var(--stream-duration, 42s) linear infinite;
+}
+
+.stream-track-right {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: stream-drift-right var(--stream-duration, 46s) linear infinite;
+}
+
+.stream-row-wrap:hover .stream-track-left,
+.stream-row-wrap:hover .stream-track-right,
+.stream-row-wrap:active .stream-track-left,
+.stream-row-wrap:active .stream-track-right,
+.stream-paused .stream-track-left,
+.stream-paused .stream-track-right {
+  animation-play-state: paused;
+}
+
+@keyframes stream-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.stream-fade-in {
+  animation: stream-fade-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes stream-token-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(5px) scale(0.92);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-1px) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.stream-token-pop {
+  animation: stream-token-pop 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stream-track-left,
+  .stream-track-right {
+    animation: none;
+  }
+}

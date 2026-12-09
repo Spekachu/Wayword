@@ -620,3 +620,31 @@ export const buildAnkiCsv = (wordIds, sourceLanguage = 'en', targetLanguage = 'd
   }
   return { csv: '\uFEFF' + lines.join('\n') + '\n', count };
 };
+
+/**
+ * Return lightweight word records for Sentence Stream building pools across
+ * the active source -> target language pair (plus English anchor gloss for
+ * semantic role filtering like transitive verbs & place nouns).
+ */
+export const getAllWordsForStream = (sourceLanguage = 'en', targetLanguage = 'de') => {
+  const effectiveTarget = getEffectiveTarget(sourceLanguage, targetLanguage);
+  const out = [];
+  for (const raw of normalizedCore) {
+    const src = getTranslation(raw.word_id, sourceLanguage);
+    const tgt = getTranslation(raw.word_id, effectiveTarget);
+    const en = getTranslation(raw.word_id, 'en');
+    if (!tgt?.translation) continue;
+    out.push({
+      id: raw.word_id,
+      level: raw.level,
+      pos: raw.part_of_speech,
+      themes: raw.themes || [],
+      targetText: tgt.translation,
+      targetReading: tgt.reading || '',
+      sourceText: src?.translation || en?.translation || '',
+      enText: en?.translation || '',
+    });
+  }
+  return out;
+};
+

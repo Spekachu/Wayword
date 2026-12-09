@@ -10,6 +10,7 @@ import NotificationDisplay from './components/NotificationDisplay';
 import Starfield from 'react-starfield';
 
 const Home = lazy(() => import(/* webpackChunkName: "page-atlas" */ './pages/Home'));
+const SentenceStream = lazy(() => import(/* webpackChunkName: "page-stream" */ './pages/SentenceStream'));
 const About = lazy(() => import(/* webpackChunkName: "page-about" */ './pages/About'));
 const SyncImport = lazy(() => import(/* webpackChunkName: "page-sync" */ './pages/SyncImport'));
 
@@ -37,7 +38,7 @@ const OfflineStatusWatcher = () => {
   const { addNotification } = useNotification();
   useEffect(() => {
     const onOffline = () =>
-      addNotification('Offline mode — all 2,578 words are still available', 'info', 4000);
+      addNotification('Offline mode — all 2,760 words are still available', 'info', 4000);
     const onOnline = () => addNotification('Back online', 'success', 2500);
     window.addEventListener('offline', onOffline);
     window.addEventListener('online', onOnline);
@@ -69,6 +70,7 @@ function App() {
                   <Routes>
                     <Route path="/" element={<AppWindow />} />
                     <Route path="/map" element={<AppWindow />} />
+                    <Route path="/stream" element={<SentenceStream />} />
                     <Route path="/atlas" element={<Home />} />
                     <Route path="/about" element={<About />} />
                     <Route path="/sync" element={<SyncImport />} />

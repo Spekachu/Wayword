@@ -204,6 +204,16 @@ export const MainMenu = () => {
               <span className="hidden sm:inline">{t('menu.map')}</span>
             </Link>
             <Link
+              to="/stream"
+              className={`px-2 sm:px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap ${
+                location.pathname === '/stream'
+                  ? 'bg-white text-slate-950 shadow-sm'
+                  : 'text-slate-200 hover:text-white'
+              }`}
+            >
+              {t('menu.stream', 'Stream')}
+            </Link>
+            <Link
               to="/atlas"
               className={`px-2 sm:px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap ${
                 location.pathname === '/atlas'
