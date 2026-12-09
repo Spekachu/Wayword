@@ -558,8 +558,14 @@ const ContentWindow = () => {
     setSelectedSticker2,
     onSelectEmoji: handleStickerSelected,
     doodle: assoc?.doodle || null,
-    onSaveDoodle: (nextDoodle) =>
-      updateWordDoodle(selectedWord.id, nextDoodle, userLearningLanguage),
+    doodle2: assoc?.doodle2 || null,
+    onSaveDoodle: (nextDoodle, slot = 1) => {
+      if (nextDoodle) {
+        if (slot === 2) setSelectedSticker2('');
+        else setSelectedSticker('');
+      }
+      updateWordDoodle(selectedWord.id, nextDoodle, userLearningLanguage, slot);
+    },
     onClose: closeStickerPicker,
     keyboardInset,
     isCenteredDesktop,
@@ -754,7 +760,10 @@ const ContentWindow = () => {
                       )}
                     </button>
 
-                    {(selectedSticker || selectedSticker2) && (
+                    {(selectedSticker ||
+                      selectedSticker2 ||
+                      hasDoodleContent(assoc?.doodle) ||
+                      hasDoodleContent(assoc?.doodle2)) && (
                       <button
                         type="button"
                         onClick={(e) => {
@@ -764,12 +773,16 @@ const ContentWindow = () => {
                         title={t('card.secondSticker')}
                         aria-label={t('card.secondSticker')}
                         className={`absolute -top-2 -right-2 min-w-[1.25rem] h-5 px-0.5 rounded-full border flex items-center justify-center transition-colors z-10 shadow ${
-                          selectedSticker2
+                          selectedSticker2 || hasDoodleContent(assoc?.doodle2)
                             ? 'bg-slate-900/95 border-amber-300/60 text-xs leading-none'
                             : 'bg-slate-900/95 border-white/30 text-slate-300 hover:text-amber-200 hover:border-amber-300/60'
                         }`}
                       >
-                        {selectedSticker2 || <FaPlus className="text-[8px]" />}
+                        {hasDoodleContent(assoc?.doodle2) ? (
+                          <DoodleSvg doodle={assoc.doodle2} className="w-3.5 h-3.5" />
+                        ) : (
+                          selectedSticker2 || <FaPlus className="text-[8px]" />
+                        )}
                       </button>
                     )}
                   </div>

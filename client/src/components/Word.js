@@ -57,6 +57,7 @@ const Word = memo(
       const sticker2 = assoc?.emoji2 || '';
       const note = assoc?.note || '';
       const doodle = hasDoodleContent(assoc?.doodle) ? assoc.doodle : null;
+      const doodle2 = hasDoodleContent(assoc?.doodle2) ? assoc.doodle2 : null;
       const highlight = assoc?.highlightColor || '#ffffff';
       const discoveredThisLanguage =
         assoc?.languageCodes?.includes(userLearningLanguage) || false;
@@ -64,7 +65,7 @@ const Word = memo(
         assoc?.masteredLanguages?.includes(userLearningLanguage) || false;
       const hasCustomHighlight = Boolean(highlight && highlight !== '#ffffff');
       const isPermanentlyMarked = Boolean(
-        sticker || sticker2 || doodle || hasCustomHighlight || note || isMastered
+        sticker || sticker2 || doodle || doodle2 || hasCustomHighlight || note || isMastered
       );
       const isExploredMarked = isPermanentlyMarked && discoveredThisLanguage;
       const isCarriedOver = isPermanentlyMarked && !discoveredThisLanguage;
@@ -113,8 +114,6 @@ const Word = memo(
         if (e.pointerType === 'touch') return;
         onHoverEndWord();
       };
-
-      const secondaryEmoji = doodle ? sticker || sticker2 : sticker2;
 
       return (
         <>
@@ -224,19 +223,33 @@ const Word = memo(
             )
           )}
 
-          {secondaryEmoji && (
+          {doodle2 ? (
             <div
-              className={`absolute pointer-events-none z-30 -translate-x-1/2 -translate-y-1/2 leading-none drop-shadow-[0_3px_7px_rgba(0,0,0,0.5)] transition-opacity duration-300 ${
+              className={`absolute pointer-events-none z-30 -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_3px_7px_rgba(0,0,0,0.5)] transition-opacity duration-300 ${
                 isCarriedOver && !isSelected ? 'opacity-75' : 'opacity-100'
               }`}
               style={{
                 top: `calc(50% + ${position.centerY - (dimensions.height || 52) / 2 - 2}px)`,
                 left: `calc(50% + ${position.centerX - (dimensions.width || 140) / 2 + 12}px)`,
-                fontSize: '1.65rem',
               }}
             >
-              {secondaryEmoji}
+              <DoodleSvg doodle={doodle2} className="w-7 h-7" />
             </div>
+          ) : (
+            sticker2 && (
+              <div
+                className={`absolute pointer-events-none z-30 -translate-x-1/2 -translate-y-1/2 leading-none drop-shadow-[0_3px_7px_rgba(0,0,0,0.5)] transition-opacity duration-300 ${
+                  isCarriedOver && !isSelected ? 'opacity-75' : 'opacity-100'
+                }`}
+                style={{
+                  top: `calc(50% + ${position.centerY - (dimensions.height || 52) / 2 - 2}px)`,
+                  left: `calc(50% + ${position.centerX - (dimensions.width || 140) / 2 + 12}px)`,
+                  fontSize: '1.65rem',
+                }}
+              >
+                {sticker2}
+              </div>
+            )
           )}
         </>
       );

@@ -17,7 +17,10 @@ export const isWordMarked = (assoc, languageCode) => {
   const hasColor = Boolean(assoc.highlightColor && assoc.highlightColor !== '#ffffff');
   const hasNote = Boolean(assoc.note && assoc.note.trim());
   const hasDoodle = Boolean(
-    assoc.doodle?.strokes?.length || assoc.doodle?.paths?.length
+    assoc.doodle?.strokes?.length ||
+      assoc.doodle?.paths?.length ||
+      assoc.doodle2?.strokes?.length ||
+      assoc.doodle2?.paths?.length
   );
   return hasSticker || hasColor || hasNote || hasDoodle || isWordMastered(assoc, languageCode);
 };

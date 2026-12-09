@@ -58,19 +58,22 @@ export const AuthProvider = ({ children }) => {
           // Assigning a mnemonic queues the word for spaced-repetition review
           nextSrsMap[languageCode] = computeNextSrs(null, 'good');
         }
+        const nextEntry = {
+          ...existing,
+          emoji: nextEmoji,
+          emoji2: nextEmoji2,
+          highlightColor: nextColor,
+          languageCodes: [
+            ...new Set([...(existing.languageCodes || []), languageCode]),
+          ],
+          masteredLanguages: existing.masteredLanguages || [],
+          ...(Object.keys(nextSrsMap).length ? { srs: nextSrsMap } : {}),
+        };
+        if (nextEmoji) delete nextEntry.doodle;
+        if (nextEmoji2) delete nextEntry.doodle2;
         const next = {
           ...prev,
-          [wordId]: {
-            ...existing,
-            emoji: nextEmoji,
-            emoji2: nextEmoji2,
-            highlightColor: nextColor,
-            languageCodes: [
-              ...new Set([...(existing.languageCodes || []), languageCode]),
-            ],
-            masteredLanguages: existing.masteredLanguages || [],
-            ...(Object.keys(nextSrsMap).length ? { srs: nextSrsMap } : {}),
-          },
+          [wordId]: nextEntry,
         };
         persistAssociations(next);
         return next;
@@ -115,7 +118,7 @@ export const AuthProvider = ({ children }) => {
     });
   }, []);
 
-  const updateWordDoodle = useCallback((wordId, doodle, languageCode) => {
+  const updateWordDoodle = useCallback((wordId, doodle, languageCode, slot = 1) => {
     if (!wordId) return;
     const valid =
       doodle &&
@@ -146,10 +149,20 @@ export const AuthProvider = ({ children }) => {
         masteredLanguages: existing.masteredLanguages || [],
         ...(Object.keys(nextSrsMap).length ? { srs: nextSrsMap } : {}),
       };
-      if (valid) {
-        nextEntry.doodle = valid;
+      if (slot === 2) {
+        if (valid) {
+          nextEntry.doodle2 = valid;
+          nextEntry.emoji2 = '';
+        } else {
+          delete nextEntry.doodle2;
+        }
       } else {
-        delete nextEntry.doodle;
+        if (valid) {
+          nextEntry.doodle = valid;
+          nextEntry.emoji = '';
+        } else {
+          delete nextEntry.doodle;
+        }
       }
       const next = { ...prev, [wordId]: nextEntry };
       persistAssociations(next);
@@ -372,6 +385,12 @@ export const AuthProvider = ({ children }) => {
             : inc.doodle?.strokes?.length || inc.doodle?.paths?.length
             ? inc.doodle
             : null;
+        const mergedDoodle2 =
+          cur.doodle2?.strokes?.length || cur.doodle2?.paths?.length
+            ? cur.doodle2
+            : inc.doodle2?.strokes?.length || inc.doodle2?.paths?.length
+            ? inc.doodle2
+            : null;
         next[wordId] = {
           ...cur,
           emoji: incEmoji || curEmoji || '',
@@ -379,6 +398,7 @@ export const AuthProvider = ({ children }) => {
           highlightColor: incColor ? inc.highlightColor : cur.highlightColor || '#ffffff',
           ...(incNote || curNote ? { note: curNote || incNote } : {}),
           ...(mergedDoodle ? { doodle: mergedDoodle } : {}),
+          ...(mergedDoodle2 ? { doodle2: mergedDoodle2 } : {}),
           languageCodes: [
             ...new Set([...(cur.languageCodes || []), ...(inc.languageCodes || [])]),
           ],

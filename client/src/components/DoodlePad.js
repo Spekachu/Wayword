@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FaRotateLeft, FaTrashCan, FaCheck } from 'react-icons/fa6';
-import { pointsToSmoothSvgPath, getDoodleStrokes } from './DoodleSvg';
+import DoodleSvg, { pointsToSmoothSvgPath, getDoodleStrokes, hasDoodleContent } from './DoodleSvg';
 
 const HUE_STOPS = [0, 28, 52, 95, 145, 185, 215, 255, 290, 330];
 const SAT_STOPS = [0, 12, 25, 38, 50, 62, 74, 84, 92, 100];
@@ -12,16 +13,27 @@ const STROKE_WIDTHS = [
   { value: 11, dot: 'w-3.5 h-3.5', label: 'Bold' },
 ];
 
-const toHsl = ({ h, s, l }, alpha = 1) =>
-  alpha < 1 ? `hsla(${h}, ${s}%, ${l}%, ${alpha})` : `hsl(${h}, ${s}%, ${l}%)`;
+const toHsl = ({ h, s, l }) => `hsl(${h}, ${s}%, ${l}%)`;
 
 /**
- * Compact rounded-corner SVG doodle pad with per-stroke color, width, and fill,
- * powered by discrete 10-stop Hue / Saturation / Brightness swatch bars.
+ * Compact rounded-corner SVG doodle pad with slot selector (Main / 2nd),
+ * per-stroke color, width, and opaque fill via 10-stop H/S/B swatch bars.
  */
-const DoodlePad = ({ initialDoodle, onSave, onCancel }) => {
-  const [strokes, setStrokes] = useState(() => getDoodleStrokes(initialDoodle));
-  const [strokeHsl, setStrokeHsl] = useState({ h: 52, s: 92, l: 78 }); // warm gold default
+const DoodlePad = ({
+  activeSlot = 1,
+  onSelectSlot,
+  doodle,
+  doodle2,
+  selectedSticker,
+  selectedSticker2,
+  onSave,
+  onCancel,
+}) => {
+  const { t } = useTranslation();
+  const slotDoodle = activeSlot === 2 ? doodle2 : doodle;
+
+  const [strokes, setStrokes] = useState(() => getDoodleStrokes(slotDoodle));
+  const [strokeHsl, setStrokeHsl] = useState({ h: 52, s: 92, l: 78 });
   const [fillHsl, setFillHsl] = useState({ h: 52, s: 92, l: 78 });
   const [fillEnabled, setFillEnabled] = useState(false);
   const [colorTarget, setColorTarget] = useState('stroke'); // 'stroke' | 'fill'
@@ -33,12 +45,12 @@ const DoodlePad = ({ initialDoodle, onSave, onCancel }) => {
   const pointsRef = useRef([]);
 
   useEffect(() => {
-    setStrokes(getDoodleStrokes(initialDoodle));
+    setStrokes(getDoodleStrokes(slotDoodle));
     setLivePath('');
-  }, [initialDoodle]);
+  }, [activeSlot, slotDoodle]);
 
   const activeStrokeColor = toHsl(strokeHsl);
-  const activeFillColor = fillEnabled ? toHsl(fillHsl, 0.55) : 'none';
+  const activeFillColor = fillEnabled ? toHsl(fillHsl) : 'none';
   const activeHsl = colorTarget === 'fill' ? fillHsl : strokeHsl;
 
   const updateActiveHsl = (patch) => {
@@ -92,15 +104,52 @@ const DoodlePad = ({ initialDoodle, onSave, onCancel }) => {
 
   const handleSave = () => {
     if (!strokes.length) {
-      onSave(null);
+      onSave(null, activeSlot);
     } else {
-      onSave({ strokes });
+      onSave({ strokes }, activeSlot);
     }
     onCancel?.();
   };
 
   return (
     <div className="p-3 space-y-2.5 select-none">
+      {/* Slot target selector right above the drawing canvas (Main | 2nd) */}
+      <div className="flex items-center justify-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => onSelectSlot?.(1)}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-colors ${
+            activeSlot === 1
+              ? 'bg-amber-400/20 border-amber-300/70 ring-1 ring-amber-300/35 text-amber-100'
+              : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'
+          }`}
+        >
+          {hasDoodleContent(doodle) ? (
+            <DoodleSvg doodle={doodle} className="w-4 h-4" />
+          ) : selectedSticker ? (
+            <span className="text-sm leading-none">{selectedSticker}</span>
+          ) : null}
+          <span>{t('card.mainSticker')}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onSelectSlot?.(2)}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-colors ${
+            activeSlot === 2
+              ? 'bg-amber-400/20 border-amber-300/70 ring-1 ring-amber-300/35 text-amber-100'
+              : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'
+          }`}
+        >
+          {hasDoodleContent(doodle2) ? (
+            <DoodleSvg doodle={doodle2} className="w-4 h-4" />
+          ) : selectedSticker2 ? (
+            <span className="text-sm leading-none">{selectedSticker2}</span>
+          ) : null}
+          <span>{t('card.secondSticker')}</span>
+        </button>
+      </div>
+
       {/* Rounded-corner SVG drawing canvas */}
       <div className="flex justify-center">
         <div
@@ -225,7 +274,6 @@ const DoodlePad = ({ initialDoodle, onSave, onCancel }) => {
 
       {/* 10-Stop Hue / Saturation / Brightness Swatch Bars */}
       <div className="space-y-1.5">
-        {/* Hue (10 stops) */}
         <div className="flex items-center gap-1.5">
           <span className="w-3 text-[10px] font-bold text-slate-400 text-center">H</span>
           <div className="grid grid-cols-10 gap-1 flex-1">
@@ -251,7 +299,6 @@ const DoodlePad = ({ initialDoodle, onSave, onCancel }) => {
           </div>
         </div>
 
-        {/* Saturation (10 stops) */}
         <div className="flex items-center gap-1.5">
           <span className="w-3 text-[10px] font-bold text-slate-400 text-center">S</span>
           <div className="grid grid-cols-10 gap-1 flex-1">
@@ -275,7 +322,6 @@ const DoodlePad = ({ initialDoodle, onSave, onCancel }) => {
           </div>
         </div>
 
-        {/* Brightness / Lightness (10 stops) */}
         <div className="flex items-center gap-1.5">
           <span className="w-3 text-[10px] font-bold text-slate-400 text-center">B</span>
           <div className="grid grid-cols-10 gap-1 flex-1">

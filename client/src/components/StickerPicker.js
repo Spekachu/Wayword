@@ -24,6 +24,7 @@ const StickerPicker = ({
   setSelectedSticker2,
   onSelectEmoji,
   doodle,
+  doodle2,
   onSaveDoodle,
   onClose,
   keyboardInset = 0,
@@ -35,9 +36,11 @@ const StickerPicker = ({
 
   useEffect(() => {
     if (showEmojiPicker) {
-      setActiveTab(hasDoodleContent(doodle) && !selectedSticker ? 'doodle' : 'emoji');
+      const slotHasDoodle =
+        activeStickerSlot === 2 ? hasDoodleContent(doodle2) : hasDoodleContent(doodle);
+      setActiveTab(slotHasDoodle ? 'doodle' : 'emoji');
     }
-  }, [showEmojiPicker, doodle, selectedSticker]);
+  }, [showEmojiPicker, activeStickerSlot, doodle, doodle2]);
 
   if (!showEmojiPicker) return null;
 
@@ -98,7 +101,16 @@ const StickerPicker = ({
       </div>
 
       {activeTab === 'doodle' ? (
-        <DoodlePad initialDoodle={doodle} onSave={onSaveDoodle} onCancel={onClose} />
+        <DoodlePad
+          activeSlot={activeStickerSlot}
+          onSelectSlot={onSelectSlot}
+          doodle={doodle}
+          doodle2={doodle2}
+          selectedSticker={selectedSticker}
+          selectedSticker2={selectedSticker2}
+          onSave={onSaveDoodle}
+          onCancel={onClose}
+        />
       ) : (
         <>
       {/* Dual-slot pill preview mirroring the exact Word Map layout */}
