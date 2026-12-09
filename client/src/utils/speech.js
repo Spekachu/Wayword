@@ -1,7 +1,7 @@
-// Studio Neural TTS audio playback (from static Word-Wanderer-Audio GitHub Pages CDN)
+// Studio Neural TTS audio playback (from static Wayword-Audio GitHub Pages CDN)
 // with automatic Web Speech API fallback and iOS Silent-Mode Playback session unlock.
 
-export const AUDIO_BASE_URL = 'https://spekachu.github.io/Word-Wanderer-Audio/audio';
+export const AUDIO_BASE_URL = 'https://spekachu.github.io/Wayword-Audio/audio';
 
 export const SPEECH_LOCALE = {
   en: 'en-US',

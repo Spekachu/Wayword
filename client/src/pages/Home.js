@@ -130,7 +130,7 @@ const Home = () => {
   const handleExportJson = () => {
     const payload = exportProgressJson();
     downloadTextFile(
-      `word-wanderer-progress-${todayStamp()}.json`,
+      `wayword-progress-${todayStamp()}.json`,
       JSON.stringify(payload, null, 2),
       'application/json;charset=utf-8'
     );
@@ -144,7 +144,7 @@ const Home = () => {
       return;
     }
     downloadTextFile(
-      `word-wanderer-flashcards-${userLanguage}-${userLearningLanguage}-${todayStamp()}.csv`,
+      `wayword-flashcards-${userLanguage}-${userLearningLanguage}-${todayStamp()}.csv`,
       csv,
       'text/csv;charset=utf-8'
     );

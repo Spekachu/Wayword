@@ -128,7 +128,7 @@ const About = () => {
               <span>{t('about.showTips')}</span>
             </button>
             <a
-              href="https://github.com/Spekachu/Word-Wanderer/issues"
+              href="https://github.com/Spekachu/Wayword/issues"
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs sm:text-sm font-semibold transition-colors"
@@ -273,7 +273,7 @@ const About = () => {
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <a
-              href="https://github.com/Spekachu/Word-Wanderer/issues"
+              href="https://github.com/Spekachu/Wayword/issues"
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-colors"
@@ -291,7 +291,7 @@ const About = () => {
               <span>{t('about.portfolio')}</span>
             </a>
             <a
-              href="https://github.com/Spekachu/Word-Wanderer"
+              href="https://github.com/Spekachu/Wayword"
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-colors"

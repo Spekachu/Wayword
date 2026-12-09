@@ -1,8 +1,8 @@
 {
-  "id": "/Word-Wanderer/",
+  "id": "/Wayword/",
   "short_name": "Wayword",
   "name": "Wayword — Multilingual Vocabulary Atlas",
-  "description": "Explore 2,578 curated words & expressions across 7 languages, CEFR levels A1–C2, and 20 situational themes with spaced repetition, Quiz Mode, and offline support.",
+  "description": "Explore 2,760 curated words & expressions across 7 languages, CEFR levels A1–C2, and 21 situational themes with spaced repetition, Quiz Mode, and offline support.",
   "icons": [
     {
       "src": "favicon.ico",

@@ -1,7 +1,7 @@
 {
-  "name": "word-wanderer-client",
+  "name": "wayword-client",
   "version": "0.2.0",
-  "homepage": "https://spekachu.github.io/Word-Wanderer",
+  "homepage": "https://spekachu.github.io/Wayword",
   "private": true,
   "dependencies": {
     "@emotion/react": "^11.13.3",

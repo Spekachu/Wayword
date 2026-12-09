@@ -1,21 +1,22 @@
 import React, { createContext, useState, useContext, useCallback } from 'react';
 import { computeNextSrs } from '../utils/srs';
 import { sanitizeSticker } from '../utils/emoji';
+import {
+  ASSOCIATIONS_KEY,
+  QUIZ_STATS_KEY,
+  PREFS_KEY,
+  migrateLegacyStorage,
+} from '../utils/storageMigration';
 
 const AuthContext = createContext();
 
-const ASSOCIATIONS_KEY = 'wordWanderer_associations_v2';
-const LEGACY_KEY = 'wordWanderer_associations';
-const QUIZ_STATS_KEY = 'wordWanderer_quizStats_v1';
-const PREFS_KEY = 'wordWanderer_preferences';
-
 export const AuthProvider = ({ children }) => {
+  migrateLegacyStorage();
+
   const [userWordAssociations, setUserWordAssociations] = useState(() => {
     try {
-      const savedV2 = localStorage.getItem(ASSOCIATIONS_KEY);
-      if (savedV2) return JSON.parse(savedV2);
-      const legacy = localStorage.getItem(LEGACY_KEY);
-      return legacy ? JSON.parse(legacy) : {};
+      const saved = localStorage.getItem(ASSOCIATIONS_KEY);
+      return saved ? JSON.parse(saved) : {};
     } catch {
       return {};
     }
@@ -340,7 +341,7 @@ export const AuthProvider = ({ children }) => {
       preferences = {};
     }
     return {
-      app: 'word-wanderer',
+      app: 'wayword',
       version: 1,
       exportedAt: new Date().toISOString(),
       userWordAssociations,
@@ -435,7 +436,6 @@ export const AuthProvider = ({ children }) => {
     setQuizStats({ streak: 0, bestStreak: 0, totalCorrect: 0 });
     try {
       localStorage.removeItem(ASSOCIATIONS_KEY);
-      localStorage.removeItem(LEGACY_KEY);
       localStorage.removeItem(QUIZ_STATS_KEY);
     } catch {
       // ignore storage error

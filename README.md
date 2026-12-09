@@ -1,6 +1,6 @@
 # Wayword
 
-**Live App:** [https://spekachu.github.io/Word-Wanderer/](https://spekachu.github.io/Word-Wanderer/)
+**Live App:** [https://spekachu.github.io/Wayword/](https://spekachu.github.io/Wayword/)
 
 **Wayword** is an interactive spatial vocabulary atlas and memory palace for exploring words, literal compound breakdowns, and semantic neighborhoods across **7 languages** (**English, German, French, Spanish, Italian, Portuguese, and Japanese**).
 
@@ -16,7 +16,7 @@ Instead of drilling flat flashcard tables, learners wander visually along a sway
   - **Archipelago Path:** 1–10-word semantic mini-islands chained by cluster & theme, with a hiking Trailhead signpost, animated Continue flag, and 3-column cartographic margin illustrations built from your chosen emojis and doodles.
   - **Compact View:** 1-tap bird's-eye summary layout packing the list around the centered signpost for reviewing or screenshotting progress.
 - **Personal Memory Palace:** Pastel highlighter swipes, **dual visual stickers** (emoji keyboard, built-in picker, or **multi-color hand-drawn SVG doodles**), **1-line Memory Hooks**, noun gender tints, carried-over vs. explored visual state across languages, and a **Quick Verb Conjugation** modal (including Japanese godan/ichidan/irregular verbs).
-- **Studio Neural TTS Audio (38,640 Clips):** Pre-generated Microsoft Neural TTS MP3s for every word and example sentence across all 7 languages hosted on [Word-Wanderer-Audio](https://github.com/Spekachu/Word-Wanderer-Audio), with `0.72×` slow playback, iPhone Silent-Mode bypass, offline Service Worker caching, and automatic Web Speech fallback.
+- **Studio Neural TTS Audio (38,640 Clips):** Pre-generated Microsoft Neural TTS MP3s for every word and example sentence across all 7 languages hosted on [Wayword-Audio](https://github.com/Spekachu/Wayword-Audio), with `0.72×` slow playback, iPhone Silent-Mode bypass, offline Service Worker caching, and automatic Web Speech fallback.
 - **Unified 3-Mode Practice & True Spaced Repetition:**
   - **Choice · Flip · Type Meaning** — automatically selects the best challenge per word based on SRS reps (with 1-tap switching anytime and forgiving article, accent, and kana/romaji grading).
   - **Review Due (`1d → 3d → 7d → 14d → 30d → 60d`)** — auto-launches active recall with post-recall **Again / Good / Easy** rating; early quizzing never inflates future review intervals.

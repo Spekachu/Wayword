@@ -85,7 +85,7 @@ export const buildSyncLink = (exportPayload, baseHref) => {
     baseHref ||
     (typeof window !== 'undefined'
       ? `${window.location.origin}${window.location.pathname}`
-      : 'https://spekachu.github.io/Word-Wanderer/');
+      : 'https://spekachu.github.io/Wayword/');
   const url = `${originAndPath}#/sync?d=${code}`;
 
   return {
@@ -177,7 +177,7 @@ export const decodeSyncCode = (rawInput) => {
     : { streak: 0, bestStreak: 0, totalCorrect: 0 };
 
   return {
-    app: 'word-wanderer',
+    app: 'wayword',
     version: 1,
     userWordAssociations,
     quizStats,

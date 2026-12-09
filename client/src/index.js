@@ -5,6 +5,9 @@ import App from './App';
 import reportWebVitals from './reportWebVitals';
 import './i18n';
 import { registerServiceWorker } from './serviceWorkerRegistration';
+import { migrateLegacyStorage } from './utils/storageMigration';
+
+migrateLegacyStorage();
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(

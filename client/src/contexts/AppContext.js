@@ -2,16 +2,23 @@ import React, { createContext, useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import { ensureLanguagesLoaded, getEffectiveTarget } from '../api/fetchWords';
+import {
+  ASSOCIATIONS_KEY,
+  PREFS_KEY,
+  ONBOARDING_TIPS_KEY,
+  migrateLegacyStorage,
+} from '../utils/storageMigration';
 
 export const AppContext = createContext();
 
 export const WordProvider = ({ children }) => {
+  migrateLegacyStorage();
   const { i18n } = useTranslation();
   const location = useLocation();
 
   const savedPrefs = (() => {
     try {
-      const raw = localStorage.getItem('wordWanderer_preferences');
+      const raw = localStorage.getItem(PREFS_KEY);
       return raw ? JSON.parse(raw) : {};
     } catch {
       return {};
@@ -59,10 +66,10 @@ export const WordProvider = ({ children }) => {
 
   const [onboardingTips, setOnboardingTips] = useState(() => {
     try {
-      const saved = localStorage.getItem('wordWanderer_onboardingTips');
+      const saved = localStorage.getItem(ONBOARDING_TIPS_KEY);
       if (saved) return JSON.parse(saved);
       // Returning users who already have saved progress start with tips off (can re-enable anytime on About)
-      const existingAssoc = localStorage.getItem('wordWanderer_associations');
+      const existingAssoc = localStorage.getItem(ASSOCIATIONS_KEY);
       const hasProgress = existingAssoc && Object.keys(JSON.parse(existingAssoc) || {}).length > 0;
       return {
         mapTipDismissed: Boolean(hasProgress),
@@ -75,7 +82,7 @@ export const WordProvider = ({ children }) => {
 
   const persistOnboardingTips = React.useCallback((next) => {
     try {
-      localStorage.setItem('wordWanderer_onboardingTips', JSON.stringify(next));
+      localStorage.setItem(ONBOARDING_TIPS_KEY, JSON.stringify(next));
     } catch {
       // ignore storage errors
     }
@@ -134,7 +141,7 @@ export const WordProvider = ({ children }) => {
   useEffect(() => {
     try {
       localStorage.setItem(
-        'wordWanderer_preferences',
+        PREFS_KEY,
         JSON.stringify({
           partOfSpeech,
           cefrLevel,

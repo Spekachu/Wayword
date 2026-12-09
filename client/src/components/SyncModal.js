@@ -251,7 +251,7 @@ const SyncModal = ({ isOpen, onClose }) => {
                     setPasteText(e.target.value);
                     setPasteError('');
                   }}
-                  placeholder="https://spekachu.github.io/Word-Wanderer/#/sync?d=..."
+                  placeholder="https://spekachu.github.io/Wayword/#/sync?d=..."
                   className="w-full rounded-2xl bg-slate-950/70 border border-white/15 focus:border-[rgb(var(--ww-border))] focus:outline-none p-3 text-xs text-white placeholder-slate-500 font-mono resize-none"
                 />
               </label>

@@ -598,7 +598,7 @@ export const buildAnkiCsv = (wordIds, sourceLanguage = 'en', targetLanguage = 'd
     const tgt = getTranslation(raw.word_id, effectiveTarget);
     if (!src?.translation || !tgt?.translation) continue;
     const tags = [
-      'word-wanderer',
+      'wayword',
       `${sourceLanguage}-${effectiveTarget}`,
       raw.level,
       raw.part_of_speech,
