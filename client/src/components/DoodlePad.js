@@ -39,15 +39,24 @@ const DoodlePad = ({
   const [colorTarget, setColorTarget] = useState('stroke'); // 'stroke' | 'fill'
   const [strokeWidth, setStrokeWidth] = useState(7);
   const [livePath, setLivePath] = useState('');
+  const [justSaved, setJustSaved] = useState(false);
 
   const svgRef = useRef(null);
   const drawingRef = useRef(false);
   const pointsRef = useRef([]);
+  const savedTimerRef = useRef(null);
 
   useEffect(() => {
     setStrokes(getDoodleStrokes(slotDoodle));
     setLivePath('');
+    setJustSaved(false);
   }, [activeSlot, slotDoodle]);
+
+  useEffect(() => {
+    return () => {
+      if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
+    };
+  }, []);
 
   const activeStrokeColor = toHsl(strokeHsl);
   const activeFillColor = fillEnabled ? toHsl(fillHsl) : 'none';
@@ -75,6 +84,7 @@ const DoodlePad = ({
     e.stopPropagation();
     svgRef.current?.setPointerCapture?.(e.pointerId);
     drawingRef.current = true;
+    setJustSaved(false);
     const pt = toSvgPoint(e);
     pointsRef.current = [pt];
     setLivePath(pointsToSmoothSvgPath(pointsRef.current));
@@ -107,8 +117,10 @@ const DoodlePad = ({
       onSave(null, activeSlot);
     } else {
       onSave({ strokes }, activeSlot);
+      setJustSaved(true);
+      if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
+      savedTimerRef.current = setTimeout(() => setJustSaved(false), 1200);
     }
-    onCancel?.();
   };
 
   return (
@@ -117,7 +129,7 @@ const DoodlePad = ({
       <div className="flex items-center justify-center gap-1.5">
         <button
           type="button"
-          onClick={() => onSelectSlot?.(1)}
+          onClick={() => onSelectSlot?.(1, { focusNative: false })}
           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-colors ${
             activeSlot === 1
               ? 'bg-amber-400/20 border-amber-300/70 ring-1 ring-amber-300/35 text-amber-100'
@@ -134,7 +146,7 @@ const DoodlePad = ({
 
         <button
           type="button"
-          onClick={() => onSelectSlot?.(2)}
+          onClick={() => onSelectSlot?.(2, { focusNative: false })}
           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-colors ${
             activeSlot === 2
               ? 'bg-amber-400/20 border-amber-300/70 ring-1 ring-amber-300/35 text-amber-100'
@@ -372,10 +384,14 @@ const DoodlePad = ({
         <button
           type="button"
           onClick={handleSave}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow transition-colors"
+          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-extrabold shadow transition-colors ${
+            justSaved
+              ? 'bg-emerald-400 text-slate-950'
+              : 'bg-amber-400 hover:bg-amber-300 text-slate-950'
+          }`}
         >
           <FaCheck className="text-[10px]" />
-          <span>{strokes.length ? 'Save' : 'Remove'}</span>
+          <span>{justSaved ? 'Saved' : strokes.length ? 'Save' : 'Remove'}</span>
         </button>
       </div>
     </div>

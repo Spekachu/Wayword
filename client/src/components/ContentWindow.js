@@ -124,9 +124,26 @@ const ContentWindow = () => {
   const [keyboardInset, setKeyboardInset] = useState(0);
   const sheetTouchStartY = useRef(null);
   const nativeEmojiInputRef = useRef(null);
+  const cardScrollRef = useRef(null);
   const isTouchDevice =
     typeof window !== 'undefined' &&
     Boolean(window.matchMedia?.('(pointer: coarse)').matches);
+
+  const scrollToEmbeddedSticker = useCallback(() => {
+    const scrollEl = cardScrollRef.current;
+    if (!scrollEl) return;
+    requestAnimationFrame(() => {
+      scrollEl.scrollTo({ top: scrollEl.scrollHeight, behavior: 'smooth' });
+      setTimeout(() => {
+        if (cardScrollRef.current) {
+          cardScrollRef.current.scrollTo({
+            top: cardScrollRef.current.scrollHeight,
+            behavior: 'smooth',
+          });
+        }
+      }, 90);
+    });
+  }, []);
 
   useEffect(() => {
     const onResize = () => {
@@ -137,7 +154,7 @@ const ContentWindow = () => {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  // Keep memory sticker popup lifted cleanly above the on-screen keyboard on iOS/iPadOS/Android
+  // Keep memory sticker panel lifted cleanly above the on-screen keyboard on iOS/iPadOS/Android
   useEffect(() => {
     if (!showEmojiPicker || typeof window === 'undefined' || !window.visualViewport) {
       setKeyboardInset(0);
@@ -156,6 +173,12 @@ const ContentWindow = () => {
       vv.removeEventListener('scroll', updateInset);
     };
   }, [showEmojiPicker]);
+
+  useEffect(() => {
+    if (isBottomSheet && showEmojiPicker && keyboardInset > 0) {
+      scrollToEmbeddedSticker();
+    }
+  }, [isBottomSheet, showEmojiPicker, keyboardInset, scrollToEmbeddedSticker]);
 
   useEffect(() => {
     if (!showPolyglot || areAllLanguagesLoaded()) {
@@ -503,14 +526,26 @@ const ContentWindow = () => {
     }
   };
 
-  const openStickerSlot = (slot) => {
+  const openStickerSlot = (slot, options = {}) => {
+    const { focusNative = true } = options;
+    const wasOpen = showEmojiPicker;
+    const slotHasDoodle =
+      slot === 2 ? hasDoodleContent(assoc?.doodle2) : hasDoodleContent(assoc?.doodle);
+
     dismissCardTip();
     setActiveStickerSlot(slot);
     setNativeEmojiInput('');
     setShowEmojiPicker(true);
-    setShowVisualEmojiGrid(!isTouchDevice && !isBottomSheet);
-    if (nativeEmojiInputRef.current) {
+    if (!wasOpen) {
+      setShowVisualEmojiGrid(!isTouchDevice && !isBottomSheet);
+    }
+    if (focusNative && !(slotHasDoodle && !wasOpen) && nativeEmojiInputRef.current) {
       nativeEmojiInputRef.current.focus();
+    } else if (!focusNative) {
+      nativeEmojiInputRef.current?.blur();
+    }
+    if (isBottomSheet) {
+      scrollToEmbeddedSticker();
     }
   };
 
@@ -520,11 +555,17 @@ const ContentWindow = () => {
     nativeEmojiInputRef.current?.blur();
   };
 
+  const blurNativeEmojiInput = () => {
+    nativeEmojiInputRef.current?.blur();
+  };
+
   const handleStickerSelected = (emoji) => {
     applyStickerToSlot(emoji, activeStickerSlot);
+    const hasSlot1 = Boolean(selectedSticker || hasDoodleContent(assoc?.doodle));
+    const hasSlot2 = Boolean(selectedSticker2 || hasDoodleContent(assoc?.doodle2));
     const willHaveBoth =
-      (activeStickerSlot === 1 && Boolean(selectedSticker2)) ||
-      (activeStickerSlot === 2 && Boolean(selectedSticker));
+      (activeStickerSlot === 1 && hasSlot2) ||
+      (activeStickerSlot === 2 && hasSlot1);
 
     if (willHaveBoth) {
       closeStickerPicker();
@@ -565,17 +606,26 @@ const ContentWindow = () => {
         else setSelectedSticker('');
       }
       updateWordDoodle(selectedWord.id, nextDoodle, userLearningLanguage, slot);
+
+      if (nextDoodle) {
+        const hasSlot2 = Boolean(selectedSticker2 || hasDoodleContent(assoc?.doodle2));
+        const hasSlot1 = Boolean(selectedSticker || hasDoodleContent(assoc?.doodle));
+        if (slot === 1 && !hasSlot2) {
+          setActiveStickerSlot(2);
+        } else if (slot === 2 && !hasSlot1) {
+          setActiveStickerSlot(1);
+        }
+      }
     },
     onClose: closeStickerPicker,
+    onBlurNativeInput: blurNativeEmojiInput,
+    onLayoutChange: scrollToEmbeddedSticker,
     keyboardInset,
     isCenteredDesktop,
   };
 
   return (
     <>
-      {/* Full-grid Emoji modal in bottom-sheet mode */}
-      <StickerPicker {...stickerPickerProps} placement="modal" />
-
       <aside
         aria-label="Word details"
         className={`fixed z-30 text-white animate-in fade-in transition-all duration-300 ${
@@ -586,7 +636,11 @@ const ContentWindow = () => {
             : 'bottom-4 right-4 w-[25.5rem]'
         }`}
         style={
-          !isBottomSheet && isCenteredDesktop
+          isBottomSheet
+            ? keyboardInset > 0
+              ? { bottom: `${keyboardInset}px` }
+              : undefined
+            : isCenteredDesktop
             ? { right: 'max(1.25rem, calc((100vw - 95rem) / 2))' }
             : undefined
         }
@@ -598,7 +652,7 @@ const ContentWindow = () => {
           onSelect={setSelectedHighlight}
         />
 
-        {/* Inline Sticker Picker (compact mobile bar above card or desktop popover left of card) */}
+        {/* Desktop Sticker Picker popover (left of card); mobile renders embedded inside the card */}
         <StickerPicker {...stickerPickerProps} placement="inline" />
 
         {/* Inner Glass Card */}
@@ -629,15 +683,23 @@ const ContentWindow = () => {
           )}
 
           <div
+            ref={cardScrollRef}
             className={`${
               isBottomSheet ? 'px-4 pb-2.5 pt-1 space-y-2.5' : 'p-5 pb-3.5 space-y-3'
             } overflow-y-auto touch-pan-y transition-all duration-300 ${
               isBottomSheet
-                ? 'max-h-[66dvh]'
+                ? showEmojiPicker
+                  ? 'max-h-[78dvh]'
+                  : 'max-h-[66dvh]'
                 : isCenteredDesktop
                 ? 'max-h-[calc(100dvh-11.5rem)]'
                 : 'max-h-[calc(100dvh-9.5rem)]'
             }`}
+            style={
+              isBottomSheet && showEmojiPicker && keyboardInset > 0
+                ? { maxHeight: `max(220px, calc(100dvh - ${keyboardInset + 104}px))` }
+                : undefined
+            }
           >
             {/* Header Row: Level/POS + Theme Tags + Conjugation + Mastered + Close */}
             <div
@@ -1126,6 +1188,13 @@ const ContentWindow = () => {
                     </div>
                   )}
                 </div>
+              </div>
+            )}
+
+            {/* Embedded mobile Emoji & Doodle panel (extends card downwards and auto-scrolls into view) */}
+            {isBottomSheet && showEmojiPicker && (
+              <div className="pt-1">
+                <StickerPicker {...stickerPickerProps} placement="embedded" />
               </div>
             )}
           </div>

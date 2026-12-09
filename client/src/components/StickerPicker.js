@@ -3,12 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { FaXmark } from 'react-icons/fa6';
 import { RiEmojiStickerLine } from 'react-icons/ri';
 import DoodlePad from './DoodlePad';
-import { hasDoodleContent } from './DoodleSvg';
+import DoodleSvg, { hasDoodleContent } from './DoodleSvg';
 
 const LazyEmojiPicker = lazy(() => import('emoji-picker-react'));
 
 /**
- * Memory Sticker popover & modal for assigning Main + optional 2nd emoji stickers or a custom SVG Doodle.
+ * Memory Sticker popover & embedded mobile panel for assigning Main + optional 2nd emoji stickers or custom SVG Doodles.
  * Supports native OS emoji keyboard focus, visual grid browsing, and visualViewport keyboard lift.
  */
 const StickerPicker = ({
@@ -27,9 +27,11 @@ const StickerPicker = ({
   doodle2,
   onSaveDoodle,
   onClose,
+  onBlurNativeInput,
+  onLayoutChange,
   keyboardInset = 0,
   isCenteredDesktop = false,
-  placement = 'inline', // 'modal' | 'inline'
+  placement = 'inline', // 'embedded' | 'inline'
 }) => {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState('emoji');
@@ -44,10 +46,26 @@ const StickerPicker = ({
     prevOpenRef.current = showEmojiPicker;
   }, [showEmojiPicker, activeStickerSlot, doodle, doodle2]);
 
+  useEffect(() => {
+    if (showEmojiPicker && placement === 'embedded') {
+      onLayoutChange?.();
+    }
+  }, [showEmojiPicker, placement, activeTab, showVisualEmojiGrid, onLayoutChange]);
+
   if (!showEmojiPicker) return null;
 
+  const isEmbedded = placement === 'embedded';
+  const hasDoodle1 = hasDoodleContent(doodle);
+  const hasDoodle2 = hasDoodleContent(doodle2);
+
   const popoverContent = (
-    <div className="bg-[rgb(var(--ww-card-bg)/0.95)] backdrop-blur-2xl border border-white/15 rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.75)] overflow-hidden">
+    <div
+      className={
+        isEmbedded
+          ? 'bg-white/[0.04] border border-white/15 rounded-2xl overflow-hidden'
+          : 'bg-[rgb(var(--ww-card-bg)/0.95)] backdrop-blur-2xl border border-white/15 rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.75)] overflow-hidden'
+      }
+    >
       <div className="flex items-center justify-between px-3 py-2 border-b border-white/10 gap-2">
         <div className="inline-flex items-center bg-white/5 border border-white/10 rounded-xl p-0.5 text-[11px] font-bold">
           <button
@@ -66,6 +84,7 @@ const StickerPicker = ({
             onClick={() => {
               setActiveTab('doodle');
               setShowVisualEmojiGrid(false);
+              onBlurNativeInput?.();
             }}
             className={`px-2.5 py-1 rounded-lg transition-colors ${
               activeTab === 'doodle'
@@ -81,7 +100,13 @@ const StickerPicker = ({
           {activeTab === 'emoji' && (
             <button
               type="button"
-              onClick={() => setShowVisualEmojiGrid((v) => !v)}
+              onClick={() => {
+                setShowVisualEmojiGrid((v) => {
+                  const next = !v;
+                  if (next) onBlurNativeInput?.();
+                  return next;
+                });
+              }}
               className={`px-2 py-0.5 rounded-lg text-[11px] font-semibold transition-colors ${
                 showVisualEmojiGrid
                   ? 'bg-amber-400/25 text-amber-200 border border-amber-300/40'
@@ -115,177 +140,156 @@ const StickerPicker = ({
         />
       ) : (
         <>
-      {/* Dual-slot pill preview mirroring the exact Word Map layout */}
-      <div className="px-3 py-2.5 border-b border-white/10 bg-white/[0.03] space-y-2">
-        <p className="text-[11px] text-slate-300 leading-snug">
-          {t('card.stickerExplain')}
-        </p>
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => onSelectSlot(1)}
-              className={`relative inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
-                activeStickerSlot === 1
-                  ? 'bg-amber-400/20 border-amber-300/70 ring-1 ring-amber-300/35 text-amber-100'
-                  : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'
-              }`}
-            >
-              <span className="inline-flex items-center gap-1">
-                {selectedSticker ? (
-                  <span className="text-lg leading-none">{selectedSticker}</span>
-                ) : (
-                  <RiEmojiStickerLine className="w-4 h-4 text-amber-200/85 shrink-0" />
-                )}
-                {activeStickerSlot === 1 && (
-                  <span
-                    aria-hidden="true"
-                    className="ww-blink-cursor inline-block w-[1.5px] h-3.5 bg-amber-300 rounded-full"
-                  />
-                )}
-              </span>
-              <span>{t('card.mainSticker')}</span>
-              {selectedSticker && (
-                <span
-                  role="button"
-                  tabIndex={0}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSelectedSticker('');
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.stopPropagation();
-                      setSelectedSticker('');
-                    }
-                  }}
-                  className="ml-0.5 p-0.5 rounded-full hover:bg-rose-500/40 text-slate-300 hover:text-white"
-                  aria-label="Clear main sticker"
+          {/* Dual-slot pill preview mirroring the exact Word Map layout */}
+          <div className="px-3 py-2.5 border-b border-white/10 bg-white/[0.03] space-y-2">
+            <p className="text-[11px] text-slate-300 leading-snug">
+              {t('card.stickerExplain')}
+            </p>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => onSelectSlot(1, { focusNative: !showVisualEmojiGrid })}
+                  className={`relative inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
+                    activeStickerSlot === 1
+                      ? 'bg-amber-400/20 border-amber-300/70 ring-1 ring-amber-300/35 text-amber-100'
+                      : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'
+                  }`}
                 >
-                  <FaXmark className="text-[9px]" />
-                </span>
-              )}
-            </button>
+                  <span className="inline-flex items-center gap-1">
+                    {hasDoodle1 ? (
+                      <DoodleSvg doodle={doodle} className="w-5 h-5 shrink-0" />
+                    ) : selectedSticker ? (
+                      <span className="text-lg leading-none">{selectedSticker}</span>
+                    ) : (
+                      <RiEmojiStickerLine className="w-4 h-4 text-amber-200/85 shrink-0" />
+                    )}
+                    {activeStickerSlot === 1 && (
+                      <span
+                        aria-hidden="true"
+                        className="ww-blink-cursor inline-block w-[1.5px] h-3.5 bg-amber-300 rounded-full"
+                      />
+                    )}
+                  </span>
+                  <span>{t('card.mainSticker')}</span>
+                  {(selectedSticker || hasDoodle1) && (
+                    <span
+                      role="button"
+                      tabIndex={0}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedSticker('');
+                        if (hasDoodle1) onSaveDoodle(null, 1);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.stopPropagation();
+                          setSelectedSticker('');
+                          if (hasDoodle1) onSaveDoodle(null, 1);
+                        }
+                      }}
+                      className="ml-0.5 p-0.5 rounded-full hover:bg-rose-500/40 text-slate-300 hover:text-white"
+                      aria-label="Clear main sticker"
+                    >
+                      <FaXmark className="text-[9px]" />
+                    </span>
+                  )}
+                </button>
 
-            <button
-              type="button"
-              onClick={() => onSelectSlot(2)}
-              className={`relative inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
-                activeStickerSlot === 2
-                  ? 'bg-amber-400/20 border-amber-300/70 ring-1 ring-amber-300/35 text-amber-100'
-                  : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'
-              }`}
-            >
-              <span className="inline-flex items-center gap-1">
-                {selectedSticker2 ? (
-                  <span className="text-base leading-none">{selectedSticker2}</span>
-                ) : (
-                  <RiEmojiStickerLine className="w-3.5 h-3.5 text-amber-200/80 shrink-0" />
-                )}
-                {activeStickerSlot === 2 && (
-                  <span
-                    aria-hidden="true"
-                    className="ww-blink-cursor inline-block w-[1.5px] h-3.5 bg-amber-300 rounded-full"
-                  />
-                )}
-              </span>
-              <span>{t('card.secondSticker')}</span>
-              {selectedSticker2 && (
-                <span
-                  role="button"
-                  tabIndex={0}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSelectedSticker2('');
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.stopPropagation();
-                      setSelectedSticker2('');
-                    }
-                  }}
-                  className="ml-0.5 p-0.5 rounded-full hover:bg-rose-500/40 text-slate-300 hover:text-white"
-                  aria-label="Clear secondary sticker"
+                <button
+                  type="button"
+                  onClick={() => onSelectSlot(2, { focusNative: !showVisualEmojiGrid })}
+                  className={`relative inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
+                    activeStickerSlot === 2
+                      ? 'bg-amber-400/20 border-amber-300/70 ring-1 ring-amber-300/35 text-amber-100'
+                      : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'
+                  }`}
                 >
-                  <FaXmark className="text-[9px]" />
-                </span>
-              )}
-            </button>
-          </div>
-        </div>
-
-        <p className="text-[10px] text-slate-400 leading-tight">
-          {t('card.nativeEmojiHint')}
-        </p>
-      </div>
-
-      {showVisualEmojiGrid && (
-        <Suspense
-          fallback={
-            <div
-              className="flex items-center justify-center text-xs text-slate-300"
-              style={{ height: isBottomSheet ? 400 : 380 }}
-            >
-              Loading emojis…
+                  <span className="inline-flex items-center gap-1">
+                    {hasDoodle2 ? (
+                      <DoodleSvg doodle={doodle2} className="w-4 h-4 shrink-0" />
+                    ) : selectedSticker2 ? (
+                      <span className="text-base leading-none">{selectedSticker2}</span>
+                    ) : (
+                      <RiEmojiStickerLine className="w-3.5 h-3.5 text-amber-200/80 shrink-0" />
+                    )}
+                    {activeStickerSlot === 2 && (
+                      <span
+                        aria-hidden="true"
+                        className="ww-blink-cursor inline-block w-[1.5px] h-3.5 bg-amber-300 rounded-full"
+                      />
+                    )}
+                  </span>
+                  <span>{t('card.secondSticker')}</span>
+                  {(selectedSticker2 || hasDoodle2) && (
+                    <span
+                      role="button"
+                      tabIndex={0}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedSticker2('');
+                        if (hasDoodle2) onSaveDoodle(null, 2);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.stopPropagation();
+                          setSelectedSticker2('');
+                          if (hasDoodle2) onSaveDoodle(null, 2);
+                        }
+                      }}
+                      className="ml-0.5 p-0.5 rounded-full hover:bg-rose-500/40 text-slate-300 hover:text-white"
+                      aria-label="Clear secondary sticker"
+                    >
+                      <FaXmark className="text-[9px]" />
+                    </span>
+                  )}
+                </button>
+              </div>
             </div>
-          }
-        >
-          <LazyEmojiPicker
-            onEmojiClick={(emojiData) => {
-              onSelectEmoji(emojiData.emoji);
-            }}
-            emojiStyle="native"
-            width="100%"
-            height={isBottomSheet ? 400 : 380}
-            theme="dark"
-            lazyLoadEmojis
-            autoFocusSearch={false}
-            previewConfig={{ showPreview: false }}
-          />
-        </Suspense>
-      )}
+
+            <p className="text-[10px] text-slate-400 leading-tight">
+              {t('card.nativeEmojiHint')}
+            </p>
+          </div>
+
+          {showVisualEmojiGrid && (
+            <Suspense
+              fallback={
+                <div
+                  className="flex items-center justify-center text-xs text-slate-300"
+                  style={{ height: isBottomSheet ? 320 : 380 }}
+                >
+                  Loading emojis…
+                </div>
+              }
+            >
+              <LazyEmojiPicker
+                onEmojiClick={(emojiData) => {
+                  onSelectEmoji(emojiData.emoji);
+                }}
+                emojiStyle="native"
+                width="100%"
+                height={isBottomSheet ? 320 : 380}
+                theme="dark"
+                lazyLoadEmojis
+                autoFocusSearch={false}
+                previewConfig={{ showPreview: false }}
+              />
+            </Suspense>
+          )}
         </>
       )}
     </div>
   );
 
-  // Bottom-sheet full-grid modal (rendered outside <aside>)
-  if (placement === 'modal') {
-    if (!isBottomSheet || !showVisualEmojiGrid) return null;
-    return (
-      <div
-        className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-end justify-center p-3"
-        style={{
-          paddingBottom:
-            keyboardInset > 0
-              ? `${keyboardInset + 12}px`
-              : 'calc(env(safe-area-inset-bottom) + 0.75rem)',
-        }}
-        onClick={onClose}
-      >
-        <div className="w-full max-w-md" onClick={(e) => e.stopPropagation()}>
-          {popoverContent}
-        </div>
-      </div>
-    );
+  // Embedded directly inside the mobile bottom-sheet card body
+  if (isEmbedded) {
+    if (!isBottomSheet) return null;
+    return popoverContent;
   }
 
-  // Inline inside <aside>: compact mobile bar above card OR desktop popover to the left
-  if (isBottomSheet) {
-    if (showVisualEmojiGrid) return null;
-    return (
-      <div
-        className={`${
-          keyboardInset > 0
-            ? 'fixed left-3 right-3'
-            : 'absolute bottom-[calc(100%+8px)] left-3 right-3'
-        } z-50 transition-[bottom,transform] duration-200`}
-        style={keyboardInset > 0 ? { bottom: `${keyboardInset + 10}px` } : undefined}
-      >
-        {popoverContent}
-      </div>
-    );
-  }
+  // Desktop popover positioned to the left of the word card
+  if (isBottomSheet) return null;
 
   return (
     <div
