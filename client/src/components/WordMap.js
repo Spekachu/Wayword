@@ -395,32 +395,39 @@ const WordMap = () => {
         setZoomLevel(liveZoomRef.current);
         setIsGestureActive(false);
       },
-      onDragStart: () => {
-        cancelAutoPan();
-        dragStartTimeRef.current = performance.now();
-        isGestureLiveRef.current = true;
-        cachedMapRectRef.current = mapRef.current?.getBoundingClientRect() || null;
-      },
-      onDrag: ({ delta: [dx, dy], movement: [mx, my], timeStamp, pinching }) => {
-        if (pinching) return;
-        const elapsed = dragStartTimeRef.current
-          ? timeStamp - dragStartTimeRef.current
-          : 0;
-        if (!isDragging && (elapsed > dragThreshold || Math.hypot(mx, my) > 5)) {
-          setIsDragging(true);
+      onDrag: ({ active, last, tap, delta: [dx, dy], movement: [mx, my], timeStamp, pinching }) => {
+        if (pinching || tap) return;
+        if (active) {
+          if (!isGestureLiveRef.current) {
+            cancelAutoPan();
+            dragStartTimeRef.current = timeStamp;
+            isGestureLiveRef.current = true;
+            cachedMapRectRef.current = mapRef.current?.getBoundingClientRect() || null;
+          }
+          const elapsed = dragStartTimeRef.current
+            ? timeStamp - dragStartTimeRef.current
+            : 0;
+          if (!isDragging && (elapsed > dragThreshold || Math.hypot(mx, my) > 5)) {
+            setIsDragging(true);
+          }
+          if (dx !== 0 || dy !== 0) {
+            applyLivePan(dx, dy);
+          }
         }
-        applyLivePan(dx, dy);
-      },
-      onDragEnd: () => {
-        isGestureLiveRef.current = false;
-        cachedMapRectRef.current = null;
-        if (mapRef.current) {
-          mapRef.current.style.transition =
-            'transform 1.05s cubic-bezier(0.45, 0, 0.2, 1)';
+        if (last) {
+          const wasLive = isGestureLiveRef.current;
+          isGestureLiveRef.current = false;
+          cachedMapRectRef.current = null;
+          if (mapRef.current) {
+            mapRef.current.style.transition =
+              'transform 1.05s cubic-bezier(0.45, 0, 0.2, 1)';
+          }
+          if (wasLive) {
+            setPanOffset(livePanRef.current);
+          }
+          setIsDragging(false);
+          dragStartTimeRef.current = null;
         }
-        setPanOffset(livePanRef.current);
-        setIsDragging(false);
-        dragStartTimeRef.current = null;
       },
     },
     {
