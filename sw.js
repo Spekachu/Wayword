@@ -1,7 +1,7 @@
-/* Word Wanderer Service Worker — offline-first PWA support */
-const APP_CACHE = 'word-wanderer-app-v4.60';
-const FONT_CACHE = 'word-wanderer-fonts-v1';
-const AUDIO_CACHE = 'word-wanderer-audio-v1';
+/* Wayword Service Worker — offline-first PWA support */
+const APP_CACHE = 'wayword-app-v4.61';
+const FONT_CACHE = 'wayword-fonts-v1';
+const AUDIO_CACHE = 'wayword-audio-v1';
 
 const PRECACHE_URLS = [
   './',
@@ -64,8 +64,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 1b. Pre-generated Neural TTS MP3 clips (Word-Wanderer-Audio): cache-first for instant offline replay
-  if (url.pathname.includes('/Word-Wanderer-Audio/audio/')) {
+  // 1b. Pre-generated Neural TTS MP3 clips (Wayword-Audio): cache-first for instant offline replay
+  if (url.pathname.includes('/Wayword-Audio/audio/') || url.pathname.includes('/Word-Wanderer-Audio/audio/')) {
     event.respondWith(
       caches.open(AUDIO_CACHE).then(async (cache) => {
         const cached = await cache.match(request);
