@@ -1164,28 +1164,30 @@ const WordMap = () => {
         </div>
       )}
 
-      {/* Step 1 Onboarding Tip (non-blocking banner/pill; auto-dismisses on first word tap or ×) */}
-      {!onboardingTips?.mapTipDismissed && !activeContent && !isLoading && wordList?.length > 0 && (
-        <div className="fixed inset-x-3 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 bottom-[calc(env(safe-area-inset-bottom)+4.25rem)] sm:bottom-16 z-20 sm:max-w-2xl animate-in fade-in duration-300">
-          <div className="flex items-center justify-between gap-2.5 px-3.5 sm:px-4 py-2 rounded-2xl sm:rounded-full bg-[rgb(var(--ww-card-bg)/0.95)] backdrop-blur-xl border border-amber-300/45 shadow-xl shadow-black/50 text-xs sm:text-[13px] text-amber-100">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="shrink-0">✨</span>
-              <span className="font-medium leading-snug">{t('tips.mapTip')}</span>
+      {/* Bottom Map HUD Stack: Step 1 Tip (naturally above HUD) + Zoom/Recenter/Compact/Pager/Review/Stats */}
+      <div className="fixed inset-x-3 sm:inset-x-auto sm:left-5 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:bottom-4 z-20 flex flex-col items-stretch sm:items-start gap-2 pointer-events-none">
+        {/* Step 1 Onboarding Tip (non-blocking banner/pill; auto-dismisses on first word tap or ×) */}
+        {!onboardingTips?.mapTipDismissed && !activeContent && !isLoading && wordList?.length > 0 && (
+          <div className="pointer-events-auto w-full sm:w-auto sm:max-w-2xl animate-in fade-in duration-300">
+            <div className="flex items-center justify-between gap-2.5 px-3.5 sm:px-4 py-2 rounded-2xl sm:rounded-full bg-[rgb(var(--ww-card-bg)/0.95)] backdrop-blur-xl border border-amber-300/45 shadow-xl shadow-black/50 text-xs sm:text-[13px] text-amber-100">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="shrink-0">✨</span>
+                <span className="font-medium leading-snug">{t('tips.mapTip')}</span>
+              </div>
+              <button
+                type="button"
+                onClick={dismissMapTip}
+                aria-label={t('tips.dismiss')}
+                className="px-1.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white text-[11px] font-bold transition-colors shrink-0"
+              >
+                ✕
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={dismissMapTip}
-              aria-label={t('tips.dismiss')}
-              className="px-1.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white text-[11px] font-bold transition-colors shrink-0"
-            >
-              ✕
-            </button>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Bottom-left Map HUD: Zoom/Recenter + Compact Bird's-Eye Toggle + Pager + Stats + Arrow Key Hint */}
-      <div className="fixed left-3 sm:left-5 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:bottom-4 z-20 flex flex-wrap items-center gap-2 pointer-events-auto">
+        {/* Bottom-left Map HUD: Zoom/Recenter + Compact Bird's-Eye Toggle + Pager + Stats + Arrow Key Hint */}
+        <div className="flex flex-wrap items-center gap-2 pointer-events-auto">
         <div className="flex items-center gap-0.5 bg-gradient-to-r from-[rgb(var(--ww-hud-from)/0.95)] via-[rgb(var(--ww-hud-via)/0.9)] to-[rgb(var(--ww-hud-to)/0.95)] backdrop-blur-xl border border-[rgb(var(--ww-border-soft)/0.45)] rounded-2xl p-1 shadow-xl shadow-black/45">
           <button
             type="button"
@@ -1308,6 +1310,7 @@ const WordMap = () => {
           <span className="text-slate-400 hidden lg:inline font-mono text-[11px]">
             ←↑↓→ {t('hud.hop')}
           </span>
+        </div>
         </div>
       </div>
     </>
