@@ -2,7 +2,7 @@ import { forwardRef, memo, useRef } from 'react';
 import { FaCheck } from 'react-icons/fa6';
 import { isWordDueForReview } from '../utils/srs';
 import { getNounGenderTextColor } from '../utils/nounGender';
-import DoodleSvg from './DoodleSvg';
+import DoodleSvg, { hasDoodleContent } from './DoodleSvg';
 
 export const TrailFlagIcon = ({ className = 'w-2.5 h-2.5 shrink-0' }) => (
   <svg
@@ -56,7 +56,7 @@ const Word = memo(
       const sticker = assoc?.emoji || '';
       const sticker2 = assoc?.emoji2 || '';
       const note = assoc?.note || '';
-      const doodle = assoc?.doodle?.paths?.length ? assoc.doodle : null;
+      const doodle = hasDoodleContent(assoc?.doodle) ? assoc.doodle : null;
       const highlight = assoc?.highlightColor || '#ffffff';
       const discoveredThisLanguage =
         assoc?.languageCodes?.includes(userLearningLanguage) || false;

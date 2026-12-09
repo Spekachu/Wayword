@@ -40,31 +40,44 @@ export function pointsToSmoothSvgPath(points) {
   return d;
 }
 
+/** Normalize both new per-stroke doodles (`strokes`) and legacy single-color (`paths`) doodles. */
+export function getDoodleStrokes(doodle) {
+  if (!doodle || typeof doodle !== 'object') return [];
+  if (Array.isArray(doodle.strokes) && doodle.strokes.length > 0) {
+    return doodle.strokes;
+  }
+  if (Array.isArray(doodle.paths) && doodle.paths.length > 0) {
+    const c = doodle.stroke || '#fde68a';
+    const w = doodle.strokeWidth || 7;
+    const f = doodle.fill && doodle.fill !== 'none' ? doodle.fill : 'none';
+    return doodle.paths.map((d) => ({ d, c, w, f }));
+  }
+  return [];
+}
+
+export const hasDoodleContent = (doodle) => getDoodleStrokes(doodle).length > 0;
+
 /**
- * Lightweight vector renderer for a user's saved hand-drawn SVG mnemonic doodle.
+ * Lightweight vector renderer for a user's saved multi-color hand-drawn SVG mnemonic doodle.
  */
 const DoodleSvg = ({ doodle, className = 'w-10 h-10' }) => {
-  if (!doodle?.paths?.length) return null;
-  const hasBg = Boolean(doodle.bg && doodle.bg !== 'none');
-  const fill = doodle.fill && doodle.fill !== 'none' ? doodle.fill : 'none';
-  const stroke = doodle.stroke || '#fde68a';
-  const strokeWidth = doodle.strokeWidth || 7;
+  const strokes = getDoodleStrokes(doodle);
+  if (!strokes.length) return null;
 
   return (
     <svg
       viewBox="0 0 100 100"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      className={`${className} ${hasBg ? 'rounded-xl shadow-md border border-white/20' : ''}`}
-      style={hasBg ? { backgroundColor: doodle.bg } : undefined}
+      className={className}
     >
-      {doodle.paths.map((d, i) => (
+      {strokes.map((s, i) => (
         <path
           key={i}
-          d={d}
-          fill={fill}
-          stroke={stroke}
-          strokeWidth={strokeWidth}
+          d={s.d}
+          fill={s.f && s.f !== 'none' ? s.f : 'none'}
+          stroke={s.c || '#fde68a'}
+          strokeWidth={s.w || 7}
           strokeLinecap="round"
           strokeLinejoin="round"
         />

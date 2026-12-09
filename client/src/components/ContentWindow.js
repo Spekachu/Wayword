@@ -37,7 +37,7 @@ import { getNounGenderTextColor } from '../utils/nounGender';
 import VerbConjugationModal from './VerbConjugationModal';
 import HighlightPicker from './HighlightPicker';
 import StickerPicker from './StickerPicker';
-import DoodleSvg from './DoodleSvg';
+import DoodleSvg, { hasDoodleContent } from './DoodleSvg';
 import PracticePanel from './quiz/PracticePanel';
 import { getDefaultQuizTypeForWord } from './quiz/quizUtils';
 import { speakText } from '../utils/speech';
@@ -738,14 +738,14 @@ const ContentWindow = () => {
                       }
                       aria-label={t('card.sticker')}
                       className={`w-11 h-10 rounded-tr-xl flex items-center justify-center transition-all ${
-                        assoc?.doodle?.paths?.length || selectedSticker
+                        hasDoodleContent(assoc?.doodle) || selectedSticker
                           ? 'bg-white/10 hover:bg-white/20 text-[1.65em] leading-none'
                           : showEmojiPicker && activeStickerSlot === 1
                           ? 'bg-amber-400/20 text-amber-200'
                           : 'bg-white/5 hover:bg-white/15 text-slate-300 hover:text-amber-200'
                       }`}
                     >
-                      {assoc?.doodle?.paths?.length ? (
+                      {hasDoodleContent(assoc?.doodle) ? (
                         <DoodleSvg doodle={assoc.doodle} className="w-7 h-7" />
                       ) : (
                         selectedSticker || (

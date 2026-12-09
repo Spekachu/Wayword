@@ -117,7 +117,12 @@ export const AuthProvider = ({ children }) => {
 
   const updateWordDoodle = useCallback((wordId, doodle, languageCode) => {
     if (!wordId) return;
-    const valid = doodle && Array.isArray(doodle.paths) && doodle.paths.length > 0 ? doodle : null;
+    const valid =
+      doodle &&
+      ((Array.isArray(doodle.strokes) && doodle.strokes.length > 0) ||
+        (Array.isArray(doodle.paths) && doodle.paths.length > 0))
+        ? doodle
+        : null;
     setUserWordAssociations((prev) => {
       const existing = prev[wordId] || {
         emoji: '',
@@ -361,11 +366,12 @@ export const AuthProvider = ({ children }) => {
         const curEmoji2 = sanitizeSticker(cur.emoji2);
         const incNote = typeof inc.note === 'string' ? inc.note.trim().slice(0, 120) : '';
         const curNote = typeof cur.note === 'string' ? cur.note.trim().slice(0, 120) : '';
-        const mergedDoodle = cur.doodle?.paths?.length
-          ? cur.doodle
-          : inc.doodle?.paths?.length
-          ? inc.doodle
-          : null;
+        const mergedDoodle =
+          cur.doodle?.strokes?.length || cur.doodle?.paths?.length
+            ? cur.doodle
+            : inc.doodle?.strokes?.length || inc.doodle?.paths?.length
+            ? inc.doodle
+            : null;
         next[wordId] = {
           ...cur,
           emoji: incEmoji || curEmoji || '',

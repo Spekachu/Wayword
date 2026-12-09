@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { FaXmark } from 'react-icons/fa6';
 import { RiEmojiStickerLine } from 'react-icons/ri';
 import DoodlePad from './DoodlePad';
+import { hasDoodleContent } from './DoodleSvg';
 
 const LazyEmojiPicker = lazy(() => import('emoji-picker-react'));
 
@@ -34,7 +35,7 @@ const StickerPicker = ({
 
   useEffect(() => {
     if (showEmojiPicker) {
-      setActiveTab(doodle?.paths?.length && !selectedSticker ? 'doodle' : 'emoji');
+      setActiveTab(hasDoodleContent(doodle) && !selectedSticker ? 'doodle' : 'emoji');
     }
   }, [showEmojiPicker, doodle, selectedSticker]);
 
