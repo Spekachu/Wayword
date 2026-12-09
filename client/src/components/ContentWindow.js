@@ -566,9 +566,14 @@ const ContentWindow = () => {
           isBottomSheet
             ? 'bottom-0 left-0 right-0'
             : isCenteredDesktop
-            ? 'top-[calc(50%+3.5rem)] -translate-y-1/2 right-5 w-[27rem]'
+            ? 'top-[calc(50%+3.5rem)] -translate-y-1/2 w-[27rem]'
             : 'bottom-4 right-4 w-[25.5rem]'
         }`}
+        style={
+          !isBottomSheet && isCenteredDesktop
+            ? { right: 'max(1.25rem, calc((100vw - 95rem) / 2))' }
+            : undefined
+        }
       >
         {/* Rising Highlighter Marker Palette */}
         <HighlightPicker

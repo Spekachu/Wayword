@@ -575,19 +575,21 @@ export function computePanForSelectedWord(
   }
 
   // Side-card mode (desktop, landscape tablets, and large portrait tablets like iPad Pro 13")
-  const cardFootprint = 452;
+  const isCenteredDesktop = !isBottomSheetViewport(vw, vh) && vw >= 1180 && vh >= 760;
+  const ultrawideInset = isCenteredDesktop ? Math.max(20, Math.round((vw - 1520) / 2)) : 20;
+  const cardWidth = isCenteredDesktop ? 432 : 408;
   const availTop = vw >= 1024 ? 124 : 84;
   const isPortraitSideCard = vh > vw;
 
   const screenX = vw / 2 + panOffset.x + pos.centerX * zoomLevel;
   const screenY = vh / 2 + panOffset.y + pos.centerY * zoomLevel;
 
-  // On landscape, the inspector card is vertically centered along the right edge,
-  // so reserve the card's footprint on the right so selected words always sit in the open left sky.
-  const availLeft = 64;
+  // On landscape, reserve the inspector card's footprint on the right (and mirror the
+  // centered ultrawide stage on the left) so the selected word sits comfortably beside the card.
+  const availLeft = isPortraitSideCard ? 64 : Math.max(64, ultrawideInset);
   const availRight = isPortraitSideCard
     ? vw - 64
-    : Math.max(240, vw - cardFootprint - 28);
+    : Math.max(240, vw - ultrawideInset - cardWidth - 28);
   const availBottom = isPortraitSideCard
     ? Math.max(availTop + 220, vh - Math.min(500, Math.round(vh * 0.42)) - 24)
     : vh - 84;
