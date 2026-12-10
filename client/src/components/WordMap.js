@@ -1636,11 +1636,6 @@ const WordMap = () => {
                   setBrowseMode('theme');
                   setSelectedTheme(next.id);
                   setThemeTier('all');
-                  addNotification(
-                    `🧭 ${next.icon} ${t(`themes.${next.id}`, next.id)}`,
-                    'info',
-                    2600
-                  );
                 }}
                 title="Wander into a random theme"
                 aria-label="Wander into a random theme"

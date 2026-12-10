@@ -101,6 +101,55 @@ export const MainMenu = () => {
     : [];
 
   const sheetRef = useRef(null);
+  const sheetScrollRef = useRef(null);
+  const sheetDragStartRef = useRef(null);
+  const [sheetDragY, setSheetDragY] = useState(0);
+
+  const handleFilterSheetTouchStart = (e) => {
+    const touch = e.touches?.[0];
+    if (!touch) return;
+    const inScroll =
+      sheetScrollRef.current && sheetScrollRef.current.contains(e.target);
+    const scrollTop = sheetScrollRef.current?.scrollTop || 0;
+    if (!inScroll || scrollTop <= 0) {
+      sheetDragStartRef.current = {
+        y: touch.clientY,
+        t: performance.now(),
+        inScroll,
+      };
+    } else {
+      sheetDragStartRef.current = null;
+    }
+  };
+
+  const handleFilterSheetTouchMove = (e) => {
+    const start = sheetDragStartRef.current;
+    const touch = e.touches?.[0];
+    if (!start || !touch) return;
+    const dy = touch.clientY - start.y;
+    if (dy <= 0) {
+      if (sheetDragY !== 0) setSheetDragY(0);
+      if (start.inScroll) sheetDragStartRef.current = null;
+      return;
+    }
+    if (start.inScroll && (sheetScrollRef.current?.scrollTop || 0) > 0) {
+      sheetDragStartRef.current = null;
+      return;
+    }
+    setSheetDragY(dy);
+  };
+
+  const handleFilterSheetTouchEnd = () => {
+    const start = sheetDragStartRef.current;
+    sheetDragStartRef.current = null;
+    if (!start) return;
+    const elapsed = Math.max(1, performance.now() - start.t);
+    const velocity = sheetDragY / elapsed;
+    if (sheetDragY > 65 || (sheetDragY > 24 && velocity > 0.32)) {
+      setMobilePanel(null);
+    }
+    setSheetDragY(0);
+  };
 
   useEffect(() => {
     const onClickOutside = (e) => {
@@ -761,53 +810,61 @@ export const MainMenu = () => {
         <div
           ref={sheetRef}
           onClick={(e) => e.stopPropagation()}
-          className={`w-full max-w-xl mx-auto bg-gradient-to-b from-[rgb(var(--ww-bar-from)/0.92)] via-[rgb(var(--ww-bar-via)/0.88)] to-[rgb(var(--ww-bar-to)/0.94)] backdrop-blur-2xl border-t border-[rgb(var(--ww-border)/0.4)] rounded-t-3xl shadow-2xl shadow-black/70 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-2.5 pb-[calc(env(safe-area-inset-bottom)+1rem)] space-y-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          onTouchStart={handleFilterSheetTouchStart}
+          onTouchMove={handleFilterSheetTouchMove}
+          onTouchEnd={handleFilterSheetTouchEnd}
+          style={
+            sheetDragY > 0
+              ? { transform: `translateY(${sheetDragY}px)`, transition: 'none' }
+              : undefined
+          }
+          className={`relative w-full max-w-xl mx-auto bg-gradient-to-b from-[rgb(var(--ww-bar-from)/0.92)] via-[rgb(var(--ww-bar-via)/0.88)] to-[rgb(var(--ww-bar-to)/0.94)] backdrop-blur-2xl border-t border-[rgb(var(--ww-border)/0.4)] rounded-t-3xl shadow-2xl shadow-black/70 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-2.5 pb-[calc(env(safe-area-inset-bottom)+1rem)] space-y-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             mobilePanel === 'filters' ? 'translate-y-0' : 'translate-y-full'
           }`}
         >
           {/* Native Sheet Grab Handle */}
           <div className="w-10 h-1 rounded-full bg-white/25 mx-auto" />
 
-          {/* Sheet Header: Language Pair + Explore/Quiz + Done */}
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center bg-white/[0.07] rounded-xl px-2 py-1.5 text-xs">
-              <select
-                aria-label="Native language"
-                value={userLanguage}
-                onChange={(e) => handleLanguageChange(e.target.value, true)}
-                className="bg-transparent text-white font-semibold focus:outline-none cursor-pointer pr-1"
-              >
-                {LANGUAGES.map((l) => (
-                  <option key={l.code} value={l.code} className="bg-slate-900 text-white">
-                    {l.flag} {l.short}
-                  </option>
-                ))}
-              </select>
+          {/* Sheet Header: Language Pair + Explore/Quiz + Top-Right Close X */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 flex-wrap min-w-0">
+              <div className="flex items-center bg-white/[0.07] rounded-xl px-2 py-1.5 text-xs">
+                <select
+                  aria-label="Native language"
+                  value={userLanguage}
+                  onChange={(e) => handleLanguageChange(e.target.value, true)}
+                  className="bg-transparent text-white font-semibold focus:outline-none cursor-pointer pr-1"
+                >
+                  {LANGUAGES.map((l) => (
+                    <option key={l.code} value={l.code} className="bg-slate-900 text-white">
+                      {l.flag} {l.short}
+                    </option>
+                  ))}
+                </select>
 
-              <button
-                type="button"
-                onClick={swapLanguages}
-                title="Swap languages"
-                className="mx-1 p-1 rounded-md text-amber-300/90 hover:text-white active:scale-95 transition-transform"
-              >
-                <FaArrowRightArrowLeft className="text-[11px]" />
-              </button>
+                <button
+                  type="button"
+                  onClick={swapLanguages}
+                  title="Swap languages"
+                  className="mx-1 p-1 rounded-md text-amber-300/90 hover:text-white active:scale-95 transition-transform"
+                >
+                  <FaArrowRightArrowLeft className="text-[11px]" />
+                </button>
 
-              <select
-                aria-label="Target language"
-                value={userLearningLanguage}
-                onChange={(e) => handleLanguageChange(e.target.value, false)}
-                className="bg-transparent text-amber-300 font-bold focus:outline-none cursor-pointer pl-0.5"
-              >
-                {LANGUAGES.map((l) => (
-                  <option key={l.code} value={l.code} className="bg-slate-900 text-white">
-                    {l.flag} {l.short}
-                  </option>
-                ))}
-              </select>
-            </div>
+                <select
+                  aria-label="Target language"
+                  value={userLearningLanguage}
+                  onChange={(e) => handleLanguageChange(e.target.value, false)}
+                  className="bg-transparent text-amber-300 font-bold focus:outline-none cursor-pointer pl-0.5"
+                >
+                  {LANGUAGES.map((l) => (
+                    <option key={l.code} value={l.code} className="bg-slate-900 text-white">
+                      {l.flag} {l.short}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <div className="flex items-center gap-2">
               <div className="flex items-center bg-white/[0.07] rounded-xl p-0.5 text-xs font-semibold">
                 <button
                   type="button"
@@ -822,10 +879,7 @@ export const MainMenu = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setInteractionMode('quiz');
-                    setMobilePanel(null);
-                  }}
+                  onClick={() => setInteractionMode('quiz')}
                   className={`px-2.5 py-1 rounded-lg transition-colors inline-flex items-center gap-1 ${
                     interactionMode === 'quiz'
                       ? 'bg-amber-400 text-slate-950 font-bold'
@@ -840,15 +894,17 @@ export const MainMenu = () => {
                   )}
                 </button>
               </div>
-
-              <button
-                type="button"
-                onClick={() => setMobilePanel(null)}
-                className="text-xs font-bold text-amber-300 hover:text-amber-200 px-1.5 py-1"
-              >
-                {t('menu.done')}
-              </button>
             </div>
+
+            <button
+              type="button"
+              onClick={() => setMobilePanel(null)}
+              aria-label="Close"
+              title="Close"
+              className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white inline-flex items-center justify-center shrink-0 active:scale-95 transition-all"
+            >
+              <FaXmark className="text-sm" />
+            </button>
           </div>
 
           {/* Full-Width Segmented Mode Switch: Themes | Levels | Saved */}
@@ -901,7 +957,7 @@ export const MainMenu = () => {
           </div>
 
           {/* Scrollable Sheet Content */}
-          <div className="max-h-[55dvh] overflow-y-auto touch-pan-y pr-0.5">
+          <div ref={sheetScrollRef} className="max-h-[55dvh] overflow-y-auto touch-pan-y pr-0.5">
             {browseMode === 'marked' ? (
               <div className="divide-y divide-white/[0.08] border-t border-white/10">
                 {MARKED_FILTERS.map((f) => {
@@ -916,7 +972,6 @@ export const MainMenu = () => {
                           setInteractionMode('quiz');
                         }
                         resetContentWindow();
-                        setMobilePanel(null);
                       }}
                       className={`w-full flex items-center justify-between py-3.5 px-2 text-sm transition-colors ${
                         active ? 'text-amber-300 font-bold' : 'text-slate-200 hover:bg-white/[0.04]'
@@ -975,7 +1030,6 @@ export const MainMenu = () => {
                           onClick={() => {
                             set_partOfSpeech(pos);
                             resetContentWindow();
-                            setMobilePanel(null);
                           }}
                           className={`w-full flex items-center justify-between py-3 px-2 text-sm transition-colors ${
                             active
@@ -1041,7 +1095,6 @@ export const MainMenu = () => {
                                 onClick={() => {
                                   setSelectedTheme(th.id);
                                   resetContentWindow();
-                                  setMobilePanel(null);
                                 }}
                                 className={`flex items-center justify-between gap-2 py-2.5 px-2 border-b border-white/[0.07] text-left text-xs transition-colors active:scale-95 ${
                                   active
