@@ -448,7 +448,24 @@ const WordMap = () => {
               (Math.abs(dy) % 120 === 0 || Math.abs(dy) % 100 === 0)));
 
         if (isDiscreteMouseWheel) {
-          handleZoom(-dy * 0.001);
+          cancelAutoPan();
+          isGestureLiveRef.current = true;
+          const nextZoom = calculateZoom(-dy * 0.001, liveZoomRef.current, zoomMin, zoomMax);
+          liveZoomRef.current = nextZoom;
+          if (mapRef.current) {
+            mapRef.current.style.transition = 'transform 110ms ease-out';
+            mapRef.current.style.transform = `translate3d(${livePanRef.current.x}px, ${livePanRef.current.y}px, 0) scale(${nextZoom})`;
+          }
+          if (wheelTimerRef.current) clearTimeout(wheelTimerRef.current);
+          wheelTimerRef.current = setTimeout(() => {
+            isGestureLiveRef.current = false;
+            if (mapRef.current) {
+              mapRef.current.style.transition =
+                'transform 1.05s cubic-bezier(0.45, 0, 0.2, 1)';
+            }
+            setZoomLevel(liveZoomRef.current);
+            setIsGestureActive(false);
+          }, 140);
         } else {
           cancelAutoPan();
           if (!isGestureLiveRef.current) {
