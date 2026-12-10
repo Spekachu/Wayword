@@ -1,4 +1,4 @@
-import React, { useState, useContext, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useContext, useMemo, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppContext } from '../contexts/AppContext';
 import { useAuth } from '../contexts/AuthContext';
@@ -14,6 +14,7 @@ import {
   getBlueprintsForLevel,
   getBlueprintSteps,
   assembleSentence,
+  reconcileDependentPicks,
 } from '../utils/sentenceStreamEngine';
 import { speakText } from '../utils/speech';
 import { isWordMarked } from '../utils/srs';
@@ -99,6 +100,15 @@ const StreamWordPill = React.memo(function StreamWordPill({
       <span className="flex flex-col leading-tight">
         <span className="text-sm sm:text-[15px] font-bold whitespace-nowrap">
           {option.text}
+          {option.sepPrefix && (
+            <span
+              className={`ml-1 text-[11px] font-bold ${
+                bg ? 'text-slate-700' : 'text-emerald-300/90'
+              }`}
+            >
+              …{option.sepPrefix}
+            </span>
+          )}
           {option.reading && option.reading !== option.text && (
             <span
               className={`ml-1.5 text-[11px] font-medium ${
@@ -252,26 +262,36 @@ const SentenceStream = () => {
     [activeBlueprint.id, effectiveTarget, picks]
   );
 
+  const stepRefs = useRef({});
+
+  // Smoothly keep the newly expanded river lane visible below the sticky Sentence Bar
+  useEffect(() => {
+    if (activeStepIdx < 0) return;
+    const stepId = steps[activeStepIdx]?.id;
+    const el = stepId ? stepRefs.current[stepId] : null;
+    if (el && Object.keys(picks).length > 0) {
+      const t = setTimeout(() => {
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 120);
+      return () => clearTimeout(t);
+    }
+  }, [activeStepIdx, steps, picks]);
+
   const handleSelectOption = useCallback(
     (step, option) => {
-      // Gentle pronunciation audio when tapping a stepping stone
-      speakText(option.text, effectiveTarget, 1.0, option.wordId ? { wordId: option.wordId } : null);
+      // Only use base dictionary MP3 when pill matches uninflected base word;
+      // otherwise speak the exact inflected text (e.g., "trinke", "einen Kaffee", "im Park")
+      const spokenText = option.sepPrefix ? `${option.text} ${option.sepPrefix}` : option.text;
+      speakText(
+        spokenText,
+        effectiveTarget,
+        1.0,
+        !option.isInflected && option.wordId ? { wordId: option.wordId } : null
+      );
 
-      setPicks((prev) => {
-        const next = { ...prev, [step.id]: option };
-        // If user changed subject or placeVerb, clear dependent verb/place picks so conjugation/case stays 100% accurate
-        if (step.id === 'subject') {
-          delete next.verb;
-          delete next.haveVerb;
-          delete next.modal;
-          delete next.placeVerb;
-          delete next.hyp;
-        }
-        if (step.id === 'placeVerb') {
-          delete next.place;
-        }
-        return next;
-      });
+      setPicks((prev) =>
+        reconcileDependentPicks({ ...prev, [step.id]: option }, step.id, effectiveTarget)
+      );
       setEditingStepIdx(null);
     },
     [effectiveTarget]
@@ -668,7 +688,10 @@ const SentenceStream = () => {
           return (
             <section
               key={`${activeBlueprint.id}_${step.id}`}
-              className={`rounded-3xl border transition-all duration-300 ${
+              ref={(el) => {
+                stepRefs.current[step.id] = el;
+              }}
+              className={`scroll-mt-44 rounded-3xl border transition-all duration-300 ${
                 isExpanded
                   ? 'bg-slate-950/65 border-amber-300/45 shadow-xl shadow-black/40'
                   : isCompleted
@@ -682,16 +705,18 @@ const SentenceStream = () => {
                 tabIndex={0}
                 onClick={() => {
                   if (isCompleted) setEditingStepIdx(idx);
+                  else if (isExpanded && chosen) setEditingStepIdx(null);
                   else if (isUpcoming && idx <= firstUnpickedIdx) setEditingStepIdx(idx);
                 }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
                     if (isCompleted) setEditingStepIdx(idx);
+                    else if (isExpanded && chosen) setEditingStepIdx(null);
                   }
                 }}
                 className={`px-4 py-3 flex items-center justify-between gap-2 ${
-                  isCompleted ? 'cursor-pointer' : ''
+                  isCompleted || (isExpanded && chosen) ? 'cursor-pointer' : ''
                 }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0 flex-wrap">

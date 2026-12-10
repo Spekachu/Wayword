@@ -180,8 +180,13 @@
   animation: stream-drift-right var(--stream-duration, 46s) linear infinite;
 }
 
-.stream-row-wrap:hover .stream-track-left,
-.stream-row-wrap:hover .stream-track-right,
+@media (hover: hover) {
+  .stream-row-wrap:hover .stream-track-left,
+  .stream-row-wrap:hover .stream-track-right {
+    animation-play-state: paused;
+  }
+}
+
 .stream-row-wrap:active .stream-track-left,
 .stream-row-wrap:active .stream-track-right,
 .stream-paused .stream-track-left,
