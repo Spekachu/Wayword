@@ -81,7 +81,7 @@ const StreamWordPill = React.memo(function StreamWordPill({
         animationDelay: `${fadeDelayMs}ms`,
       }}
       className={`stream-fade-in group relative shrink-0 inline-flex items-center ${
-        hasMain ? 'pl-5 pr-3.5 sm:pl-6 sm:pr-4' : 'px-3.5 sm:px-4'
+        hasMain ? 'ml-2 pl-4 pr-3.5 sm:pl-5 sm:pr-4' : 'px-3.5 sm:px-4'
       } py-2 sm:py-2.5 rounded-full border text-left transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer select-none ${
         bg
           ? 'text-slate-950 border-white/60 shadow-md shadow-black/25 hover:shadow-lg'
@@ -90,9 +90,9 @@ const StreamWordPill = React.memo(function StreamWordPill({
           : 'bg-slate-900/75 hover:bg-slate-800/90 border-white/15 hover:border-amber-300/50 text-white shadow-sm shadow-black/30'
       }`}
     >
-      {/* Main mnemonic sticker / doodle — left edge center (matching Word.js) */}
+      {/* Main mnemonic sticker / doodle — perched on outer left rim (matching Word.js) */}
       {hasMain && (
-        <span className="pointer-events-none absolute top-1/2 -left-2.5 -translate-y-1/2 z-20 drop-shadow-[0_3px_6px_rgba(0,0,0,0.55)]">
+        <span className="pointer-events-none absolute top-1/2 -left-1 -translate-x-1/2 -translate-y-1/2 z-20 drop-shadow-[0_3px_6px_rgba(0,0,0,0.55)]">
           {hasD1 ? (
             <DoodleSvg doodle={assoc.doodle} className="w-7 h-7" />
           ) : (
@@ -101,9 +101,9 @@ const StreamWordPill = React.memo(function StreamWordPill({
         </span>
       )}
 
-      {/* Secondary mnemonic sticker / doodle — top-left edge (matching Word.js) */}
+      {/* Secondary mnemonic sticker / doodle — perched top-left (matching Word.js) */}
       {hasSub && (
-        <span className="pointer-events-none absolute -top-2.5 left-2 z-20 drop-shadow-[0_2px_5px_rgba(0,0,0,0.5)]">
+        <span className="pointer-events-none absolute -top-0.5 left-2.5 -translate-x-1/2 -translate-y-1/2 z-20 drop-shadow-[0_2px_5px_rgba(0,0,0,0.5)]">
           {hasD2 ? (
             <DoodleSvg doodle={assoc.doodle2} className="w-5 h-5" />
           ) : (

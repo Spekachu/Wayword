@@ -289,31 +289,31 @@ const Home = () => {
 
   return (
     <div className="pwa-page celestial-backdrop min-h-dvh text-white pt-[calc(env(safe-area-inset-top)+4.5rem)] pb-16 relative z-10">
-      {/* Borderless, Titleless Drifting Memory Pill Pseudo-Header (slightly wider than page content, 3-5 alternating rows) */}
+      {/* Borderless, Titleless Drifting Memory Pill Pseudo-Header (wide, gradual edge fade, 3-5 alternating rows) */}
       {memoryBannerRows.length > 0 && (
-        <div className="w-full max-w-[82rem] mx-auto px-2 sm:px-4 mb-6 sm:mb-8 space-y-2 overflow-hidden">
+        <div className="w-full max-w-[96rem] mx-auto px-2 sm:px-4 mb-5 sm:mb-7 space-y-0.5 overflow-hidden">
           {memoryBannerRows.map((rowItems, rIdx) => {
             const driftRight = rIdx % 2 === 1;
-            // Repeat enough times so each half is wider than the 82rem container (zero end-of-list gaps!)
-            const minHalf = 16;
+            // Repeat enough times so each half is wider than the 96rem container (zero end-of-list gaps!)
+            const minHalf = 20;
             const repeatTimes = Math.max(1, Math.ceil(minHalf / rowItems.length));
             const half = [];
             for (let k = 0; k < repeatTimes; k += 1) {
               half.push(...rowItems);
             }
             const loopItems = [...half, ...half];
-            const durationSec = Math.max(38, half.length * 3.8 + rIdx * 5);
+            const durationSec = Math.max(42, half.length * 3.4 + rIdx * 5);
 
             return (
               <div
                 key={`mem_row_${rIdx}`}
-                className="stream-row-wrap stream-marquee-mask overflow-hidden pt-3 pb-2"
+                className="stream-row-wrap atlas-marquee-mask overflow-hidden pt-2.5 pb-1"
               >
                 <div
                   style={{ '--stream-duration': `${durationSec}s` }}
                   className={`${
                     driftRight ? 'stream-track-right' : 'stream-track-left'
-                  } gap-5 pr-5 items-center`}
+                  } gap-3.5 pr-3.5 items-center`}
                 >
                   {loopItems.map(({ word: w, isFiller }, idx) => {
                     const a = isFiller ? {} : userWordAssociations[w.word_id] || {};
@@ -341,9 +341,9 @@ const Home = () => {
                               }
                             : undefined
                         }
-                        className={`relative shrink-0 min-w-[4.75rem] ${
-                          hasMain ? 'pl-5 pr-4' : 'px-4'
-                        } py-2 rounded-full border text-sm sm:text-[15px] font-bold text-center whitespace-nowrap transition-all duration-150 hover:scale-105 active:scale-95 cursor-pointer ${
+                        className={`relative shrink-0 min-w-[4.5rem] ${
+                          hasMain ? 'ml-2 pl-4 pr-3.5' : 'px-3.5'
+                        } py-1.5 rounded-full border text-sm font-bold text-center whitespace-nowrap transition-all duration-150 hover:scale-105 active:scale-95 cursor-pointer ${
                           customBg
                             ? 'shadow-md shadow-black/35'
                             : isFiller
@@ -351,24 +351,24 @@ const Home = () => {
                             : 'bg-slate-900/80 border-white/20 text-white hover:border-amber-300/60 shadow-md shadow-black/35'
                         }`}
                       >
-                        {/* Main mnemonic sticker / doodle — left edge center (matching Word.js) */}
+                        {/* Main mnemonic sticker / doodle — perched on outer left rim (matching Word.js) */}
                         {hasMain && (
-                          <span className="pointer-events-none absolute top-1/2 -left-2.5 -translate-y-1/2 z-20 drop-shadow-[0_3px_6px_rgba(0,0,0,0.55)]">
+                          <span className="pointer-events-none absolute top-1/2 -left-1 -translate-x-1/2 -translate-y-1/2 z-20 drop-shadow-[0_3px_6px_rgba(0,0,0,0.55)]">
                             {hasD1 ? (
                               <DoodleSvg doodle={a.doodle} className="w-7 h-7" />
                             ) : (
-                              <span className="text-[1.5rem] leading-none block">{a.emoji}</span>
+                              <span className="text-[1.45rem] leading-none block">{a.emoji}</span>
                             )}
                           </span>
                         )}
 
-                        {/* Secondary mnemonic sticker / doodle — top-left edge (matching Word.js) */}
+                        {/* Secondary mnemonic sticker / doodle — perched top-left (matching Word.js) */}
                         {hasSub && (
-                          <span className="pointer-events-none absolute -top-2.5 left-2 z-20 drop-shadow-[0_2px_5px_rgba(0,0,0,0.5)]">
+                          <span className="pointer-events-none absolute -top-0.5 left-2.5 -translate-x-1/2 -translate-y-1/2 z-20 drop-shadow-[0_2px_5px_rgba(0,0,0,0.5)]">
                             {hasD2 ? (
                               <DoodleSvg doodle={a.doodle2} className="w-5 h-5" />
                             ) : (
-                              <span className="text-[1rem] leading-none block">{a.emoji2}</span>
+                              <span className="text-[0.95rem] leading-none block">{a.emoji2}</span>
                             )}
                           </span>
                         )}
