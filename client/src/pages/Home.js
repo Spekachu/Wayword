@@ -254,31 +254,52 @@ const Home = () => {
     }, 60);
   };
 
-  // Split personalized words into up to 5 alternating drifting rows for the top pseudo-header banner
+  // Build up to 5 alternating drifting rows for the top pseudo-header banner.
+  // When the user has fewer than 24 personalized words, blend in calm unexplored pills
+  // so there are no awkward repetitions and the banner visually blooms as they explore!
   const memoryBannerRows = useMemo(() => {
-    if (!personalizedWords.length) return [];
+    const MIN_BANNER_PILLS = 24;
+    const personalizedSet = new Set(personalizedWords.map((w) => w.word_id));
+    const entries = personalizedWords.map((w) => ({ word: w, isFiller: false }));
+
+    if (entries.length < MIN_BANNER_PILLS && allWords.length > 0) {
+      const needed = MIN_BANNER_PILLS - entries.length;
+      const unexploredPool = allWords.filter(
+        (w) =>
+          !personalizedSet.has(w.word_id) &&
+          (w.level === 'a1' || w.level === 'a2') &&
+          w.part_of_speech !== 'phrase'
+      );
+      const stride = Math.max(1, Math.floor(unexploredPool.length / Math.max(1, needed)));
+      for (let i = 0; i < unexploredPool.length && entries.length < MIN_BANNER_PILLS; i += stride) {
+        entries.push({ word: unexploredPool[i], isFiller: true });
+      }
+    }
+
+    if (!entries.length) return [];
     const n = personalizedWords.length;
-    const rowCount = n >= 45 ? 5 : n >= 27 ? 4 : n >= 15 ? 3 : n >= 6 ? 2 : 1;
+    const rowCount = n >= 45 ? 5 : n >= 30 ? 4 : 3;
     const rows = Array.from({ length: rowCount }, () => []);
-    personalizedWords.forEach((w, i) => {
-      rows[i % rowCount].push(w);
+    // Distribute personalized + filler evenly across rows
+    entries.forEach((item, i) => {
+      rows[i % rowCount].push(item);
     });
     return rows.filter((r) => r.length > 0);
-  }, [personalizedWords]);
+  }, [personalizedWords, allWords]);
 
   return (
     <div className="pwa-page celestial-backdrop min-h-dvh text-white pt-[calc(env(safe-area-inset-top)+4.5rem)] pb-16 relative z-10">
-      {/* Borderless, Titleless Drifting Memory Pill Pseudo-Header (slightly wider than page content, up to 5 alternating rows) */}
+      {/* Borderless, Titleless Drifting Memory Pill Pseudo-Header (slightly wider than page content, 3-5 alternating rows) */}
       {memoryBannerRows.length > 0 && (
         <div className="w-full max-w-[82rem] mx-auto px-2 sm:px-4 mb-6 sm:mb-8 space-y-2 overflow-hidden">
-          {memoryBannerRows.map((rowWords, rIdx) => {
+          {memoryBannerRows.map((rowItems, rIdx) => {
             const driftRight = rIdx % 2 === 1;
             // Repeat enough times so each half is wider than the 82rem container (zero end-of-list gaps!)
             const minHalf = 16;
-            const repeatTimes = Math.max(1, Math.ceil(minHalf / rowWords.length));
+            const repeatTimes = Math.max(1, Math.ceil(minHalf / rowItems.length));
             const half = [];
             for (let k = 0; k < repeatTimes; k += 1) {
-              half.push(...rowWords);
+              half.push(...rowItems);
             }
             const loopItems = [...half, ...half];
             const durationSec = Math.max(38, half.length * 3.8 + rIdx * 5);
@@ -294,8 +315,8 @@ const Home = () => {
                     driftRight ? 'stream-track-right' : 'stream-track-left'
                   } gap-5 pr-5 items-center`}
                 >
-                  {loopItems.map((w, idx) => {
-                    const a = userWordAssociations[w.word_id] || {};
+                  {loopItems.map(({ word: w, isFiller }, idx) => {
+                    const a = isFiller ? {} : userWordAssociations[w.word_id] || {};
                     const tgt = getTranslation(w.word_id, userLearningLanguage);
                     if (!tgt) return null;
                     const customBg = a.highlightColor && a.highlightColor !== '#ffffff';
@@ -303,7 +324,7 @@ const Home = () => {
                     const hasD2 = Boolean(a.doodle2?.strokes?.length || a.doodle2?.paths?.length);
                     const hasMain = hasD1 || Boolean(a.emoji);
                     const hasSub = hasD2 || Boolean(a.emoji2);
-                    const mastered = isWordMastered(a, userLearningLanguage);
+                    const mastered = !isFiller && isWordMastered(a, userLearningLanguage);
 
                     return (
                       <button
@@ -322,10 +343,12 @@ const Home = () => {
                         }
                         className={`relative shrink-0 min-w-[4.75rem] ${
                           hasMain ? 'pl-5 pr-4' : 'px-4'
-                        } py-2 rounded-full border text-sm sm:text-[15px] font-bold text-center whitespace-nowrap shadow-md shadow-black/35 transition-transform duration-150 hover:scale-105 active:scale-95 cursor-pointer ${
+                        } py-2 rounded-full border text-sm sm:text-[15px] font-bold text-center whitespace-nowrap transition-all duration-150 hover:scale-105 active:scale-95 cursor-pointer ${
                           customBg
-                            ? ''
-                            : 'bg-slate-900/80 border-white/20 text-white hover:border-amber-300/60'
+                            ? 'shadow-md shadow-black/35'
+                            : isFiller
+                            ? 'bg-slate-950/40 border-white/10 text-slate-400/70 hover:text-white hover:border-white/30'
+                            : 'bg-slate-900/80 border-white/20 text-white hover:border-amber-300/60 shadow-md shadow-black/35'
                         }`}
                       >
                         {/* Main mnemonic sticker / doodle — left edge center (matching Word.js) */}
@@ -359,7 +382,7 @@ const Home = () => {
 
                         <span
                           style={
-                            w.part_of_speech === 'noun' && tgt.gender
+                            !isFiller && w.part_of_speech === 'noun' && tgt.gender
                               ? { color: getNounGenderTextColor(tgt.gender, Boolean(customBg)) }
                               : undefined
                           }
