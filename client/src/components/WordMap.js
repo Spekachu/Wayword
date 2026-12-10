@@ -1525,9 +1525,9 @@ const WordMap = () => {
         </div>
       )}
 
-      {/* Bottom Map HUD Stack: Step 1 Tip (naturally above HUD) + Unified Horizontal Glass Dock */}
+      {/* Bottom Map HUD Stack: Vertical Bottom-Right Rail on Mobile, Horizontal Bottom-Left Dock on Desktop */}
       <div
-        className={`fixed left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] lg:left-5 lg:right-auto bottom-[calc(env(safe-area-inset-bottom)+4.35rem)] lg:bottom-4 z-20 flex flex-col items-center lg:items-start gap-2 pointer-events-none transition-all duration-200 ${
+        className={`fixed right-[max(0.75rem,env(safe-area-inset-right))] lg:right-auto lg:left-5 bottom-[calc(env(safe-area-inset-bottom)+4.35rem)] lg:bottom-4 z-20 flex flex-col items-end lg:items-start gap-2 pointer-events-none transition-all duration-200 ${
           activeContent
             ? 'opacity-0 translate-y-2 lg:opacity-100 lg:translate-y-0'
             : 'opacity-100 translate-y-0'
@@ -1535,7 +1535,7 @@ const WordMap = () => {
       >
         {/* Step 1 Onboarding Tip (non-blocking banner/pill; auto-dismisses on first word tap or ×) */}
         {!onboardingTips?.mapTipDismissed && !activeContent && !isLoading && wordList?.length > 0 && (
-          <div className="pointer-events-auto w-full lg:w-auto lg:max-w-2xl animate-in fade-in duration-300">
+          <div className="pointer-events-auto w-[calc(100vw-1.5rem)] lg:w-auto lg:max-w-2xl animate-in fade-in duration-300">
             <div className="flex items-center justify-between gap-2.5 px-3.5 sm:px-4 py-2 rounded-2xl sm:rounded-full bg-[rgb(var(--ww-card-bg)/0.95)] backdrop-blur-xl border border-amber-300/45 shadow-xl shadow-black/50 text-xs sm:text-[13px] text-amber-100">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="shrink-0">✨</span>
@@ -1553,13 +1553,13 @@ const WordMap = () => {
           </div>
         )}
 
-        {/* Unified Horizontal Glass Dock (single sleek capsule — no multi-pill wrapping on mobile) */}
+        {/* Unified Frosted Glass Rail (vertical bottom-right on mobile, horizontal bottom-left on desktop) */}
         <div
-          className={`flex items-center gap-2 max-w-full ${
+          className={`flex flex-col-reverse lg:flex-row items-end lg:items-center gap-2 ${
             activeContent ? 'pointer-events-none lg:pointer-events-auto' : 'pointer-events-auto'
           }`}
         >
-          <div className="inline-flex items-center bg-gradient-to-r from-[rgb(var(--ww-bar-from)/0.78)] via-[rgb(var(--ww-bar-via)/0.68)] to-[rgb(var(--ww-bar-to)/0.78)] backdrop-blur-xl border border-[rgb(var(--ww-border)/0.38)] rounded-2xl p-1 shadow-xl shadow-black/45">
+          <div className="inline-flex flex-col lg:flex-row items-center bg-gradient-to-b lg:bg-gradient-to-r from-[rgb(var(--ww-bar-from)/0.78)] via-[rgb(var(--ww-bar-via)/0.68)] to-[rgb(var(--ww-bar-to)/0.78)] backdrop-blur-xl border border-[rgb(var(--ww-border)/0.38)] rounded-2xl p-1 shadow-xl shadow-black/45">
             {/* Desktop-only Zoom Controls (mobile touch uses anchored two-finger pinch) */}
             <div className="hidden lg:flex items-center gap-0.5 pr-1">
               <button
@@ -1586,15 +1586,15 @@ const WordMap = () => {
             </div>
 
             {/* Primary Map Tools */}
-            <div className="flex items-center gap-0.5 lg:border-l lg:border-white/15 lg:pl-1">
+            <div className="flex flex-col lg:flex-row items-center gap-0.5 lg:border-l lg:border-white/15 lg:pl-1">
               <button
                 type="button"
                 onClick={frameConstellationStart}
                 title={t('hud.recenter')}
                 aria-label={t('hud.recenter')}
-                className="px-2.5 py-1.5 rounded-xl text-amber-200 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
+                className="w-9 h-9 lg:w-auto lg:h-auto lg:px-2.5 lg:py-1.5 rounded-xl inline-flex items-center justify-center text-amber-200 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
               >
-                <FaCrosshairs className="text-[13px]" />
+                <FaCrosshairs className="text-[14px] lg:text-[13px]" />
               </button>
 
               <button
@@ -1602,13 +1602,13 @@ const WordMap = () => {
                 onClick={toggleCompactMode}
                 title={compactMode ? t('hud.compactExitTitle') : t('hud.compactTitle')}
                 aria-label={compactMode ? t('hud.compactExitTitle') : t('hud.compactTitle')}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold active:scale-95 transition-all ${
+                className={`w-9 h-9 lg:w-auto lg:h-auto lg:px-2.5 lg:py-1.5 rounded-xl inline-flex items-center justify-center gap-1.5 text-xs font-bold active:scale-95 transition-all ${
                   compactMode
                     ? 'bg-amber-400 text-slate-950'
                     : 'text-white/90 hover:text-white hover:bg-white/10'
                 }`}
               >
-                <FaCompress className="text-[12px]" />
+                <FaCompress className="text-[13px] lg:text-[12px]" />
                 <span className="hidden lg:inline">{t('hud.compact')}</span>
               </button>
 
@@ -1617,7 +1617,7 @@ const WordMap = () => {
                 onClick={() => setShowAlphabetModal(true)}
                 title="Field Guide · Alphabet & Grammar"
                 aria-label="Field Guide: Alphabet and Grammar"
-                className="px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-amber-200 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
+                className="w-9 h-9 lg:w-auto lg:h-auto lg:px-2.5 lg:py-1.5 rounded-xl inline-flex items-center justify-center text-xs font-extrabold text-amber-200 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
               >
                 {userLearningLanguage === 'ja' ? 'あ' : 'Aa'}
               </button>
@@ -1639,9 +1639,9 @@ const WordMap = () => {
                 }}
                 title="Wander into a random theme"
                 aria-label="Wander into a random theme"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold text-white/90 hover:text-amber-200 hover:bg-white/10 active:scale-95 transition-all"
+                className="w-9 h-9 lg:w-auto lg:h-auto lg:px-2.5 lg:py-1.5 rounded-xl inline-flex items-center justify-center gap-1.5 text-xs font-bold text-white/90 hover:text-amber-200 hover:bg-white/10 active:scale-95 transition-all"
               >
-                <WanderIcon className="w-3.5 h-3.5" />
+                <WanderIcon className="w-4 h-4 lg:w-3.5 lg:h-3.5" />
                 <span className="hidden lg:inline">Wander</span>
               </button>
 
@@ -1652,10 +1652,10 @@ const WordMap = () => {
                   onClick={handleQuickBackup}
                   title={`Save backup (${unsavedSinceBackup} new words since last backup)`}
                   aria-label={`Save backup (${unsavedSinceBackup} new words)`}
-                  className="relative px-2.5 py-1.5 rounded-xl text-amber-200 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
+                  className="relative w-9 h-9 lg:w-auto lg:h-auto lg:px-2.5 lg:py-1.5 rounded-xl inline-flex items-center justify-center text-amber-200 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
                 >
-                  <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-300 animate-pulse" />
-                  <FaFloppyDisk className="text-[13px]" />
+                  <span className="absolute top-1.5 right-1.5 lg:top-1 lg:right-1 w-2 h-2 rounded-full bg-amber-300 animate-pulse" />
+                  <FaFloppyDisk className="text-[14px] lg:text-[13px]" />
                 </button>
               )}
             </div>
@@ -1664,7 +1664,7 @@ const WordMap = () => {
             {totalPages > 1 && (
               <div
                 title={`Page ${page} of ${totalPages} (${totalInBucket} words total)`}
-                className="flex items-center gap-0.5 border-l border-white/15 pl-1 ml-0.5"
+                className="flex flex-col lg:flex-row items-center gap-0.5 border-t lg:border-t-0 lg:border-l border-white/15 pt-1 mt-0.5 lg:pt-0 lg:mt-0 lg:pl-1 lg:ml-0.5"
               >
                 <button
                   type="button"
@@ -1682,9 +1682,9 @@ const WordMap = () => {
                       : 'text-white/90 hover:text-white hover:bg-white/15'
                   }`}
                 >
-                  <FaChevronLeft className="text-[11px]" />
+                  <FaChevronLeft className="text-[11px] rotate-90 lg:rotate-0" />
                 </button>
-                <span className="font-mono text-[11px] font-bold text-white px-1 whitespace-nowrap">
+                <span className="font-mono text-[10px] lg:text-[11px] font-bold text-white px-0.5 lg:px-1 whitespace-nowrap">
                   {page}/{totalPages}
                 </span>
                 <button
@@ -1703,13 +1703,13 @@ const WordMap = () => {
                       : 'text-white/90 hover:text-white hover:bg-white/15'
                   }`}
                 >
-                  <FaChevronRight className="text-[11px]" />
+                  <FaChevronRight className="text-[11px] rotate-90 lg:rotate-0" />
                 </button>
               </div>
             )}
           </div>
 
-          {/* Spaced Repetition quick-launch (compact chip on mobile, labeled on desktop) */}
+          {/* Spaced Repetition quick-launch (compact chip above rail on mobile, labeled on desktop) */}
           {dueCount > 0 && !(browseMode === 'marked' && markedFilter === 'due') && (
             <button
               type="button"
