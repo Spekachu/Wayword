@@ -407,11 +407,34 @@ const WordMap = () => {
     mapRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${z})`;
   }, []);
 
+  const computeAnchoredZoomPan = useCallback((currentPan, prevZoom, nextZoom, clientX, clientY) => {
+    if (!prevZoom || prevZoom === nextZoom) return currentPan;
+    const rect = mapContainerRef.current?.getBoundingClientRect();
+    const cx = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+    const cy = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
+    const fx = Number.isFinite(clientX) ? clientX : cx;
+    const fy = Number.isFinite(clientY) ? clientY : cy;
+    const dx = fx - cx;
+    const dy = fy - cy;
+    const ratio = nextZoom / prevZoom;
+    return {
+      x: currentPan.x * ratio + dx * (1 - ratio),
+      y: currentPan.y * ratio + dy * (1 - ratio),
+    };
+  }, []);
+
   const handleZoom = useCallback(
     (zoomDelta) => {
-      setZoomLevel((prev) => calculateZoom(zoomDelta, prev, zoomMin, zoomMax));
+      const prevZoom = liveZoomRef.current;
+      const nextZoom = calculateZoom(zoomDelta, prevZoom, zoomMin, zoomMax);
+      if (nextZoom === prevZoom) return;
+      const nextPan = computeAnchoredZoomPan(livePanRef.current, prevZoom, nextZoom);
+      liveZoomRef.current = nextZoom;
+      livePanRef.current = nextPan;
+      setZoomLevel(nextZoom);
+      setPanOffset(nextPan);
     },
-    [setZoomLevel, zoomMin]
+    [setZoomLevel, setPanOffset, zoomMin, computeAnchoredZoomPan]
   );
 
   const applyLivePan = useCallback(
@@ -453,11 +476,20 @@ const WordMap = () => {
           lastMouseWheelRef.current = now;
           cancelAutoPan();
           isGestureLiveRef.current = true;
+          const prevZoom = liveZoomRef.current;
           const zoomDelta = Math.max(-0.14, Math.min(0.14, -dy * 0.0008));
-          const nextZoom = calculateZoom(zoomDelta, liveZoomRef.current, zoomMin, zoomMax);
-          if (nextZoom !== liveZoomRef.current) {
+          const nextZoom = calculateZoom(zoomDelta, prevZoom, zoomMin, zoomMax);
+          if (nextZoom !== prevZoom) {
+            const nextPan = computeAnchoredZoomPan(
+              livePanRef.current,
+              prevZoom,
+              nextZoom,
+              event.clientX,
+              event.clientY
+            );
             liveZoomRef.current = nextZoom;
-            applyLiveTransform(livePanRef.current.x, livePanRef.current.y, nextZoom);
+            livePanRef.current = nextPan;
+            applyLiveTransform(nextPan.x, nextPan.y, nextZoom);
           }
           if (wheelTimerRef.current) clearTimeout(wheelTimerRef.current);
           wheelTimerRef.current = setTimeout(() => {
@@ -467,6 +499,7 @@ const WordMap = () => {
                 'transform 1.05s cubic-bezier(0.45, 0, 0.2, 1)';
             }
             setZoomLevel(liveZoomRef.current);
+            setPanOffset(livePanRef.current);
             setIsGestureActive(false);
           }, 140);
         } else {
@@ -495,11 +528,23 @@ const WordMap = () => {
         cachedMapRectRef.current = mapRef.current?.getBoundingClientRect() || null;
         setIsGestureActive(true);
       },
-      onPinch: ({ delta: [dScale], event }) => {
+      onPinch: ({ delta: [dScale], origin, event }) => {
         if (event?.cancelable) event.preventDefault();
-        const nextZoom = calculateZoom(dScale * 0.55, liveZoomRef.current, zoomMin, zoomMax);
+        const prevZoom = liveZoomRef.current;
+        const nextZoom = calculateZoom(dScale * 0.55, prevZoom, zoomMin, zoomMax);
+        if (nextZoom === prevZoom) return;
+        const focalX = Array.isArray(origin) && Number.isFinite(origin[0]) ? origin[0] : event?.clientX;
+        const focalY = Array.isArray(origin) && Number.isFinite(origin[1]) ? origin[1] : event?.clientY;
+        const nextPan = computeAnchoredZoomPan(
+          livePanRef.current,
+          prevZoom,
+          nextZoom,
+          focalX,
+          focalY
+        );
         liveZoomRef.current = nextZoom;
-        applyLiveTransform(livePanRef.current.x, livePanRef.current.y, nextZoom);
+        livePanRef.current = nextPan;
+        applyLiveTransform(nextPan.x, nextPan.y, nextZoom);
       },
       onPinchEnd: () => {
         isGestureLiveRef.current = false;
@@ -509,6 +554,7 @@ const WordMap = () => {
             'transform 1.05s cubic-bezier(0.45, 0, 0.2, 1)';
         }
         setZoomLevel(liveZoomRef.current);
+        setPanOffset(livePanRef.current);
         setIsGestureActive(false);
       },
       onDrag: ({ active, last, tap, delta: [dx, dy], movement: [mx, my], timeStamp, pinching }) => {
