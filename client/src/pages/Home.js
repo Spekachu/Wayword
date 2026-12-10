@@ -288,7 +288,7 @@ const Home = () => {
   }, [personalizedWords, allWords]);
 
   return (
-    <div className="pwa-page celestial-backdrop min-h-dvh text-white pt-[calc(env(safe-area-inset-top)+4.5rem)] pb-16 relative z-10">
+    <div className="pwa-page celestial-backdrop min-h-dvh text-white pt-[calc(env(safe-area-inset-top)+4.5rem)] pb-[calc(env(safe-area-inset-bottom)+5.5rem)] lg:pb-16 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] relative z-10">
       {/* Borderless, Titleless Drifting Memory Pill Pseudo-Header (wide, gradual edge fade, 3-5 alternating rows) */}
       {memoryBannerRows.length > 0 && (
         <div className="w-full max-w-[96rem] mx-auto px-2 sm:px-4 mb-5 sm:mb-7 space-y-0.5 overflow-hidden">

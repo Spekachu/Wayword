@@ -1525,11 +1525,17 @@ const WordMap = () => {
         </div>
       )}
 
-      {/* Bottom Map HUD Stack: Step 1 Tip (naturally above HUD) + Zoom/Recenter/Compact/Pager/Review/Stats */}
-      <div className="fixed inset-x-3 sm:inset-x-auto sm:left-5 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:bottom-4 z-20 flex flex-col items-stretch sm:items-start gap-2 pointer-events-none">
+      {/* Bottom Map HUD Stack: Step 1 Tip (naturally above HUD) + Unified Horizontal Glass Dock */}
+      <div
+        className={`fixed left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] lg:left-5 lg:right-auto bottom-[calc(env(safe-area-inset-bottom)+4.35rem)] lg:bottom-4 z-20 flex flex-col items-center lg:items-start gap-2 pointer-events-none transition-all duration-200 ${
+          activeContent
+            ? 'opacity-0 translate-y-2 lg:opacity-100 lg:translate-y-0'
+            : 'opacity-100 translate-y-0'
+        }`}
+      >
         {/* Step 1 Onboarding Tip (non-blocking banner/pill; auto-dismisses on first word tap or ×) */}
         {!onboardingTips?.mapTipDismissed && !activeContent && !isLoading && wordList?.length > 0 && (
-          <div className="pointer-events-auto w-full sm:w-auto sm:max-w-2xl animate-in fade-in duration-300">
+          <div className="pointer-events-auto w-full lg:w-auto lg:max-w-2xl animate-in fade-in duration-300">
             <div className="flex items-center justify-between gap-2.5 px-3.5 sm:px-4 py-2 rounded-2xl sm:rounded-full bg-[rgb(var(--ww-card-bg)/0.95)] backdrop-blur-xl border border-amber-300/45 shadow-xl shadow-black/50 text-xs sm:text-[13px] text-amber-100">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="shrink-0">✨</span>
@@ -1547,173 +1553,183 @@ const WordMap = () => {
           </div>
         )}
 
-        {/* Bottom-left Map HUD: Zoom/Recenter + Compact Bird's-Eye Toggle + Pager + Stats + Arrow Key Hint */}
-        <div className="flex flex-wrap items-center gap-2 pointer-events-auto">
-        <div className="flex items-center gap-0.5 bg-gradient-to-r from-[rgb(var(--ww-hud-from)/0.95)] via-[rgb(var(--ww-hud-via)/0.9)] to-[rgb(var(--ww-hud-to)/0.95)] backdrop-blur-xl border border-[rgb(var(--ww-border-soft)/0.45)] rounded-2xl p-1 shadow-xl shadow-black/45">
-          <button
-            type="button"
-            onClick={() => handleZoom(-0.12)}
-            aria-label={t('hud.zoomOut')}
-            title={t('hud.zoomOut')}
-            className="p-1.5 rounded-xl text-white/85 hover:text-white hover:bg-white/15 transition-colors"
-          >
-            <FaMinus className="text-xs" />
-          </button>
-          <span className="font-mono text-[11px] font-semibold text-white text-center">
-            {Math.round(zoomLevel * 100)}%
-          </span>
-          <button
-            type="button"
-            onClick={() => handleZoom(0.12)}
-            aria-label={t('hud.zoomIn')}
-            title={t('hud.zoomIn')}
-            className="p-1.5 rounded-xl text-white/85 hover:text-white hover:bg-white/15 transition-colors"
-          >
-            <FaPlus className="text-xs" />
-          </button>
-          <div className="w-px h-4 bg-white/20 mx-0.5" />
-          <button
-            type="button"
-            onClick={frameConstellationStart}
-            title={t('hud.recenter')}
-            aria-label={t('hud.recenter')}
-            className="p-1.5 rounded-xl text-amber-200 hover:text-white hover:bg-white/15 transition-colors"
-          >
-            <FaCrosshairs className="text-xs" />
-          </button>
-        </div>
-
-        {/* Compact Bird's-Eye Summary View Toggle */}
-        <button
-          type="button"
-          onClick={toggleCompactMode}
-          title={compactMode ? t('hud.compactExitTitle') : t('hud.compactTitle')}
-          className={`inline-flex items-center gap-1.5 rounded-2xl px-3 py-2 text-xs font-bold border shadow-xl transition-colors ${
-            compactMode
-              ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 border-amber-200 shadow-amber-500/25'
-              : 'bg-gradient-to-r from-[rgb(var(--ww-hud-from)/0.95)] via-[rgb(var(--ww-hud-via)/0.9)] to-[rgb(var(--ww-hud-to)/0.95)] backdrop-blur-xl text-white/90 hover:text-white border-[rgb(var(--ww-border-soft)/0.45)] shadow-black/45'
+        {/* Unified Horizontal Glass Dock (single sleek capsule — no multi-pill wrapping on mobile) */}
+        <div
+          className={`flex items-center gap-2 max-w-full ${
+            activeContent ? 'pointer-events-none lg:pointer-events-auto' : 'pointer-events-auto'
           }`}
         >
-          <FaCompress className="text-[11px]" />
-          <span className="hidden sm:inline">{t('hud.compact')}</span>
-        </button>
+          <div className="inline-flex items-center bg-slate-950/85 backdrop-blur-xl border border-white/15 rounded-2xl p-1 shadow-xl shadow-black/50 divide-x divide-white/10">
+            {/* Desktop-only Zoom Controls (mobile touch uses anchored two-finger pinch) */}
+            <div className="hidden lg:flex items-center gap-0.5 pr-1">
+              <button
+                type="button"
+                onClick={() => handleZoom(-0.12)}
+                aria-label={t('hud.zoomOut')}
+                title={t('hud.zoomOut')}
+                className="p-1.5 rounded-xl text-white/85 hover:text-white hover:bg-white/15 active:scale-95 transition-all"
+              >
+                <FaMinus className="text-xs" />
+              </button>
+              <span className="font-mono text-[11px] font-semibold text-white text-center min-w-[2.6rem]">
+                {Math.round(zoomLevel * 100)}%
+              </span>
+              <button
+                type="button"
+                onClick={() => handleZoom(0.12)}
+                aria-label={t('hud.zoomIn')}
+                title={t('hud.zoomIn')}
+                className="p-1.5 rounded-xl text-white/85 hover:text-white hover:bg-white/15 active:scale-95 transition-all"
+              >
+                <FaPlus className="text-xs" />
+              </button>
+            </div>
 
-        {/* Compact Field Guide (Alphabet & Grammar) Quick-Peek Button */}
-        <button
-          type="button"
-          onClick={() => setShowAlphabetModal(true)}
-          title="Field Guide · Alphabet & Grammar"
-          aria-label="Field Guide: Alphabet and Grammar"
-          className="inline-flex items-center justify-center rounded-2xl px-3 py-2 text-xs font-extrabold border shadow-xl transition-colors bg-gradient-to-r from-[rgb(var(--ww-hud-from)/0.95)] via-[rgb(var(--ww-hud-via)/0.9)] to-[rgb(var(--ww-hud-to)/0.95)] backdrop-blur-xl text-amber-200 hover:text-white border-[rgb(var(--ww-border-soft)/0.45)] shadow-black/45"
-        >
-          {userLearningLanguage === 'ja' ? 'あ' : 'Aa'}
-        </button>
+            {/* Primary Map Tools */}
+            <div className="flex items-center gap-0.5 lg:pl-1">
+              <button
+                type="button"
+                onClick={frameConstellationStart}
+                title={t('hud.recenter')}
+                aria-label={t('hud.recenter')}
+                className="px-2.5 py-1.5 rounded-xl text-amber-200 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
+              >
+                <FaCrosshairs className="text-[13px]" />
+              </button>
 
-        {/* 1-Tap Wander Button: drop into a random theme effortlessly */}
-        <button
-          type="button"
-          onClick={() => {
-            const pool = THEMES.filter(
-              (th) => !(browseMode === 'theme' && th.id === selectedTheme)
-            );
-            const next = pool[Math.floor(Math.random() * pool.length)] || THEMES[0];
-            setActiveContent(false);
-            setSelectedWord(null);
-            setPinPosition(null);
-            setPage(1);
-            setBrowseMode('theme');
-            setSelectedTheme(next.id);
-            setThemeTier('all');
-            addNotification(
-              `🧭 ${next.icon} ${t(`themes.${next.id}`, next.id)}`,
-              'info',
-              2600
-            );
-          }}
-          title="Wander into a random theme"
-          aria-label="Wander into a random theme"
-          className="inline-flex items-center gap-1.5 rounded-2xl px-3 py-2 text-xs font-bold border shadow-xl transition-colors bg-gradient-to-r from-[rgb(var(--ww-hud-from)/0.95)] via-[rgb(var(--ww-hud-via)/0.9)] to-[rgb(var(--ww-hud-to)/0.95)] backdrop-blur-xl text-white/90 hover:text-amber-200 border-[rgb(var(--ww-border-soft)/0.45)] shadow-black/45"
-        >
-          <WanderIcon className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">Wander</span>
-        </button>
+              <button
+                type="button"
+                onClick={toggleCompactMode}
+                title={compactMode ? t('hud.compactExitTitle') : t('hud.compactTitle')}
+                aria-label={compactMode ? t('hud.compactExitTitle') : t('hud.compactTitle')}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold active:scale-95 transition-all ${
+                  compactMode
+                    ? 'bg-amber-400 text-slate-950'
+                    : 'text-white/90 hover:text-white hover:bg-white/10'
+                }`}
+              >
+                <FaCompress className="text-[12px]" />
+                <span className="hidden lg:inline">{t('hud.compact')}</span>
+              </button>
 
-        {/* Smart Backup Nudge HUD Icon (appears when >= 10 new personalized words since last backup) */}
-        {unsavedSinceBackup >= 10 && (
-          <button
-            type="button"
-            onClick={handleQuickBackup}
-            title={`Save backup (${unsavedSinceBackup} new words since last backup)`}
-            aria-label={`Save backup (${unsavedSinceBackup} new words)`}
-            className="relative inline-flex items-center justify-center rounded-2xl px-3 py-2 text-xs font-bold border shadow-xl transition-colors bg-gradient-to-r from-[rgb(var(--ww-hud-from)/0.95)] via-[rgb(var(--ww-hud-via)/0.9)] to-[rgb(var(--ww-hud-to)/0.95)] backdrop-blur-xl text-amber-200 hover:text-white border-amber-300/55 shadow-black/45"
-          >
-            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-300 animate-pulse" />
-            <FaFloppyDisk className="text-[12px]" />
-          </button>
-        )}
+              <button
+                type="button"
+                onClick={() => setShowAlphabetModal(true)}
+                title="Field Guide · Alphabet & Grammar"
+                aria-label="Field Guide: Alphabet and Grammar"
+                className="px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-amber-200 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
+              >
+                {userLearningLanguage === 'ja' ? 'あ' : 'Aa'}
+              </button>
 
-        {/* Constellation Page Switcher (only shown for large buckets/themes > 120 words) */}
-        {totalPages > 1 && (
-          <div
-            title={`Page ${page} of ${totalPages} (${totalInBucket} words total)`}
-            className="flex items-center gap-0.5 bg-gradient-to-r from-[rgb(var(--ww-hud-from)/0.95)] via-[rgb(var(--ww-hud-via)/0.9)] to-[rgb(var(--ww-hud-to)/0.95)] backdrop-blur-xl border border-[rgb(var(--ww-border-soft)/0.45)] rounded-2xl p-1 shadow-xl shadow-black/45"
-          >
-            <button
-              type="button"
-              disabled={page <= 1}
-              onClick={() => {
-                setActiveContent(false);
-                setSelectedWord(null);
-                setPinPosition(null);
-                setPage((p) => Math.max(1, p - 1));
-              }}
-              aria-label="Previous page"
-              className={`p-1.5 rounded-xl transition-colors ${
-                page <= 1
-                  ? 'text-white/35 cursor-not-allowed'
-                  : 'text-white/90 hover:text-white hover:bg-white/15'
-              }`}
-            >
-              <FaChevronLeft className="text-[11px]" />
-            </button>
-            <span className="font-mono text-[11px] font-bold text-white px-1.5 whitespace-nowrap">
-              {page}/{totalPages}
-            </span>
-            <button
-              type="button"
-              disabled={page >= totalPages}
-              onClick={() => {
-                setActiveContent(false);
-                setSelectedWord(null);
-                setPinPosition(null);
-                setPage((p) => Math.min(totalPages, p + 1));
-              }}
-              aria-label="Next page"
-              className={`p-1.5 rounded-xl transition-colors ${
-                page >= totalPages
-                  ? 'text-white/35 cursor-not-allowed'
-                  : 'text-white/90 hover:text-white hover:bg-white/15'
-              }`}
-            >
-              <FaChevronRight className="text-[11px]" />
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const pool = THEMES.filter(
+                    (th) => !(browseMode === 'theme' && th.id === selectedTheme)
+                  );
+                  const next = pool[Math.floor(Math.random() * pool.length)] || THEMES[0];
+                  setActiveContent(false);
+                  setSelectedWord(null);
+                  setPinPosition(null);
+                  setPage(1);
+                  setBrowseMode('theme');
+                  setSelectedTheme(next.id);
+                  setThemeTier('all');
+                  addNotification(
+                    `🧭 ${next.icon} ${t(`themes.${next.id}`, next.id)}`,
+                    'info',
+                    2600
+                  );
+                }}
+                title="Wander into a random theme"
+                aria-label="Wander into a random theme"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold text-white/90 hover:text-amber-200 hover:bg-white/10 active:scale-95 transition-all"
+              >
+                <WanderIcon className="w-3.5 h-3.5" />
+                <span className="hidden lg:inline">Wander</span>
+              </button>
+
+              {/* Smart Backup Nudge Icon (appears when >= 10 new personalized words since last backup) */}
+              {unsavedSinceBackup >= 10 && (
+                <button
+                  type="button"
+                  onClick={handleQuickBackup}
+                  title={`Save backup (${unsavedSinceBackup} new words since last backup)`}
+                  aria-label={`Save backup (${unsavedSinceBackup} new words)`}
+                  className="relative px-2.5 py-1.5 rounded-xl text-amber-200 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
+                >
+                  <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-300 animate-pulse" />
+                  <FaFloppyDisk className="text-[13px]" />
+                </button>
+              )}
+            </div>
+
+            {/* Constellation Page Switcher (only shown for large buckets/themes > 120 words) */}
+            {totalPages > 1 && (
+              <div
+                title={`Page ${page} of ${totalPages} (${totalInBucket} words total)`}
+                className="flex items-center gap-0.5 pl-1"
+              >
+                <button
+                  type="button"
+                  disabled={page <= 1}
+                  onClick={() => {
+                    setActiveContent(false);
+                    setSelectedWord(null);
+                    setPinPosition(null);
+                    setPage((p) => Math.max(1, p - 1));
+                  }}
+                  aria-label="Previous page"
+                  className={`p-1.5 rounded-xl active:scale-95 transition-all ${
+                    page <= 1
+                      ? 'text-white/30 cursor-not-allowed'
+                      : 'text-white/90 hover:text-white hover:bg-white/15'
+                  }`}
+                >
+                  <FaChevronLeft className="text-[11px]" />
+                </button>
+                <span className="font-mono text-[11px] font-bold text-white px-1 whitespace-nowrap">
+                  {page}/{totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={page >= totalPages}
+                  onClick={() => {
+                    setActiveContent(false);
+                    setSelectedWord(null);
+                    setPinPosition(null);
+                    setPage((p) => Math.min(totalPages, p + 1));
+                  }}
+                  aria-label="Next page"
+                  className={`p-1.5 rounded-xl active:scale-95 transition-all ${
+                    page >= totalPages
+                      ? 'text-white/30 cursor-not-allowed'
+                      : 'text-white/90 hover:text-white hover:bg-white/15'
+                  }`}
+                >
+                  <FaChevronRight className="text-[11px]" />
+                </button>
+              </div>
+            )}
           </div>
-        )}
 
-        {/* Spaced Repetition quick-launch */}
-        {dueCount > 0 && !(browseMode === 'marked' && markedFilter === 'due') && (
-          <button
-            type="button"
-            onClick={startReview}
-            title={t('saved.reviewHint')}
-            className="relative inline-flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-2xl px-3 py-2 text-xs font-extrabold shadow-xl shadow-amber-500/25 transition-colors"
-          >
-            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-200 animate-ping" />
-            ⏰ {t('saved.reviewDue')} ({dueCount})
-          </button>
-        )}
+          {/* Spaced Repetition quick-launch (compact chip on mobile, labeled on desktop) */}
+          {dueCount > 0 && !(browseMode === 'marked' && markedFilter === 'due') && (
+            <button
+              type="button"
+              onClick={startReview}
+              title={t('saved.reviewHint')}
+              className="relative inline-flex items-center gap-1 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-2xl px-2.5 lg:px-3 py-2 text-xs font-extrabold shadow-xl shadow-amber-500/25 active:scale-95 transition-all shrink-0"
+            >
+              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-100 animate-ping" />
+              <span>⏰</span>
+              <span className="hidden lg:inline">{t('saved.reviewDue')}</span>
+              <span className="font-mono">{dueCount}</span>
+            </button>
+          )}
 
-        <div className="hidden md:flex items-center gap-2.5 bg-gradient-to-r from-[rgb(var(--ww-hud-from)/0.95)] via-[rgb(var(--ww-hud-via)/0.9)] to-[rgb(var(--ww-hud-to)/0.95)] backdrop-blur-xl border border-[rgb(var(--ww-border-soft)/0.45)] rounded-2xl px-3.5 py-2 text-xs text-white/90 shadow-xl shadow-black/45">
+        <div className="hidden lg:flex items-center gap-2.5 bg-slate-950/85 backdrop-blur-xl border border-white/15 rounded-2xl px-3.5 py-2 text-xs text-white/90 shadow-xl shadow-black/45">
           <span>
             <strong className="text-white">{discoveredCount}</strong>/{totalCount} {t('hud.explored')}
           </span>

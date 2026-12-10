@@ -90,7 +90,7 @@ const About = () => {
   };
 
   return (
-    <div className="pwa-page celestial-backdrop min-h-dvh text-white pt-[calc(env(safe-area-inset-top)+5.5rem)] pb-20 px-4 sm:px-6 relative z-10">
+    <div className="pwa-page celestial-backdrop min-h-dvh text-white pt-[calc(env(safe-area-inset-top)+5.5rem)] pb-[calc(env(safe-area-inset-bottom)+5.5rem)] lg:pb-20 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-6 relative z-10">
       <div className="max-w-4xl mx-auto space-y-14">
         {/* Centered Editorial Field-Guide Hero */}
         <section className="text-center space-y-5 pt-2 sm:pt-6">

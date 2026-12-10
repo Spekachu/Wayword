@@ -367,7 +367,7 @@ const SentenceStream = () => {
     activeBlueprint.grammarNote?.[effectiveTarget] || activeBlueprint.grammarNote?.en || '';
 
   return (
-    <div className="min-h-dvh pt-16 sm:pt-24 pb-24 px-3 sm:px-6 max-w-5xl mx-auto">
+    <div className="min-h-dvh pt-[calc(env(safe-area-inset-top)+4.25rem)] sm:pt-24 pb-[calc(env(safe-area-inset-bottom)+5.5rem)] lg:pb-24 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:px-6 max-w-5xl mx-auto">
       {/* Editorial Stream Header & Unboxed Controls */}
       <div className="mb-5 flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-4">

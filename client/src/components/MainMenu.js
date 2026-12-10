@@ -11,6 +11,11 @@ import {
   FaFire,
   FaXmark,
   FaChevronDown,
+  FaMap,
+  FaWater,
+  FaCompass,
+  FaCircleInfo,
+  FaCheck,
 } from 'react-icons/fa6';
 import WordWandererLogo from './WordWandererLogo';
 
@@ -95,12 +100,18 @@ export const MainMenu = () => {
     ? searchAllWords(query, userLanguage, userLearningLanguage, 10)
     : [];
 
+  const sheetRef = useRef(null);
+
   useEffect(() => {
     const onClickOutside = (e) => {
       if (searchRef.current && !searchRef.current.contains(e.target)) {
         setSearchOpen(false);
       }
-      if (headerRef.current && !headerRef.current.contains(e.target)) {
+      if (
+        headerRef.current &&
+        !headerRef.current.contains(e.target) &&
+        (!sheetRef.current || !sheetRef.current.contains(e.target))
+      ) {
         setMobilePanel(null);
       }
     };
@@ -171,41 +182,46 @@ export const MainMenu = () => {
   const targetLangObj = LANGUAGES.find((l) => l.code === userLearningLanguage) || LANGUAGES[1];
 
   return (
+    <>
     <header
       ref={headerRef}
-      className="pwa-header fixed top-0 left-0 right-0 z-30 bg-gradient-to-r from-[rgb(var(--ww-bar-from)/0.9)] via-[rgb(var(--ww-bar-via)/0.8)] to-[rgb(var(--ww-bar-to)/0.9)] backdrop-blur-xl border-b border-[rgb(var(--ww-border)/0.3)] shadow-lg shadow-black/25 pt-[env(safe-area-inset-top)]"
+      className="pwa-header fixed top-0 left-0 right-0 z-30 bg-gradient-to-r from-[rgb(var(--ww-bar-from)/0.92)] via-[rgb(var(--ww-bar-via)/0.86)] to-[rgb(var(--ww-bar-to)/0.92)] backdrop-blur-xl border-b border-[rgb(var(--ww-border)/0.3)] shadow-lg shadow-black/25 pt-[env(safe-area-inset-top)]"
     >
-      {/* Top Bar: Single sleek row on mobile, full controls on desktop */}
-      <div className="max-w-7xl mx-auto px-2.5 sm:px-5 h-13 sm:h-14 py-2 flex items-center justify-between gap-2">
-        {/* Brand + Route Switcher */}
+      {/* Top Bar: Clean native app bar on mobile (with landscape safe-area sides), full bar on desktop */}
+      <div className="max-w-7xl mx-auto pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] lg:px-5 h-13 sm:h-14 py-2 flex items-center justify-between gap-2">
+        {/* Brand + Desktop Route Switcher */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 font-extrabold tracking-tight text-white text-base sm:text-lg"
+            className="inline-flex items-center gap-2 font-extrabold tracking-tight text-white text-base sm:text-lg active:scale-95 transition-transform"
           >
-            <span className="w-7 h-7 rounded-lg overflow-hidden bg-gradient-to-br from-[#5a243d] via-[#3a1d28] to-[#1e1226] flex items-center justify-center shadow-md shadow-black/45 border border-amber-300/35">
+            <span className="w-7 h-7 rounded-lg overflow-hidden bg-gradient-to-br from-[#5a243d] via-[#3a1d28] to-[#1e1226] flex items-center justify-center shadow-md shadow-black/45 border border-amber-300/35 shrink-0">
               <WordWandererLogo className="w-full h-full" />
             </span>
-            <span className="hidden sm:inline font-pacifico font-normal text-xl tracking-normal">
+            <span
+              className={`${
+                isMapRoute ? 'hidden lg:inline' : 'inline'
+              } font-pacifico font-normal text-xl tracking-normal`}
+            >
               Wayword
             </span>
           </Link>
 
-          <nav className="flex items-center bg-white/5 border border-white/10 rounded-xl p-0.5 text-[11px] sm:text-xs font-semibold">
+          {/* Desktop-only top navigation (mobile uses the native Bottom Tab Bar) */}
+          <nav className="hidden lg:flex items-center bg-white/5 border border-white/10 rounded-xl p-0.5 text-xs font-semibold">
             <Link
               to="/"
-              className={`px-2 sm:px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap ${
+              className={`px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap ${
                 isMapRoute
                   ? 'bg-white text-slate-950 shadow-sm'
                   : 'text-slate-200 hover:text-white'
               }`}
             >
-              <span className="sm:hidden">{t('menu.mapShort')}</span>
-              <span className="hidden sm:inline">{t('menu.map')}</span>
+              {t('menu.map')}
             </Link>
             <Link
               to="/stream"
-              className={`px-2 sm:px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap ${
+              className={`px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap ${
                 location.pathname === '/stream'
                   ? 'bg-white text-slate-950 shadow-sm'
                   : 'text-slate-200 hover:text-white'
@@ -215,18 +231,17 @@ export const MainMenu = () => {
             </Link>
             <Link
               to="/atlas"
-              className={`px-2 sm:px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap ${
+              className={`px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap ${
                 location.pathname === '/atlas'
                   ? 'bg-white text-slate-950 shadow-sm'
                   : 'text-slate-200 hover:text-white'
               }`}
             >
-              <span className="sm:hidden">{t('menu.atlasShort')}</span>
-              <span className="hidden sm:inline">{t('menu.atlas')}</span>
+              {t('menu.atlas')}
             </Link>
             <Link
               to="/about"
-              className={`px-2 sm:px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap ${
+              className={`px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap ${
                 location.pathname === '/about'
                   ? 'bg-white text-slate-950 shadow-sm'
                   : 'text-slate-200 hover:text-white'
@@ -236,6 +251,31 @@ export const MainMenu = () => {
             </Link>
           </nav>
         </div>
+
+        {/* Mobile / Tablet Center-Aligned Active Constellation Trigger (Map only) */}
+        {isMapRoute && (
+          <button
+            type="button"
+            onClick={() =>
+              setMobilePanel((p) => (p === 'filters' ? null : 'filters'))
+            }
+            aria-label="Open word filters"
+            className={`lg:hidden flex-1 max-w-[15rem] mx-auto inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition-all active:scale-95 ${
+              mobilePanel === 'filters'
+                ? 'bg-white text-slate-950 border-white shadow-sm'
+                : 'bg-white/10 text-white border-white/15 hover:bg-white/15'
+            }`}
+          >
+            <span className="shrink-0">{targetLangObj.flag}</span>
+            <span className="truncate">{activeSummaryLabel}</span>
+            {interactionMode === 'quiz' && <span className="text-[11px] shrink-0">🎯</span>}
+            <FaChevronDown
+              className={`text-[10px] shrink-0 transition-transform ${
+                mobilePanel === 'filters' ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+        )}
 
         {/* Desktop Search Input */}
         <div ref={searchRef} className="relative flex-1 max-w-xs hidden lg:block">
@@ -298,34 +338,9 @@ export const MainMenu = () => {
           )}
         </div>
 
-        {/* Right Controls: Compact Mobile Triggers OR Full Desktop Controls */}
+        {/* Right Controls: Language Switcher + Mobile 1-Tap Search + Desktop Explore/Quiz */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Mobile / Tablet Compact Active Constellation Pill (opens clean drawer) */}
-          {isMapRoute && (
-            <button
-              type="button"
-              onClick={() =>
-                setMobilePanel((p) => (p === 'filters' ? null : 'filters'))
-              }
-              aria-label="Open word filters"
-              className={`lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-all ${
-                mobilePanel === 'filters'
-                  ? 'bg-white text-slate-950 border-white shadow-sm'
-                  : 'bg-white/10 text-white border-white/20 hover:bg-white/15'
-              }`}
-            >
-              <span>{targetLangObj.flag}</span>
-              <span className="max-w-[7.5rem] truncate">{activeSummaryLabel}</span>
-              {interactionMode === 'quiz' && <span className="text-[11px]">🎯</span>}
-              <FaChevronDown
-                className={`text-[10px] transition-transform ${
-                  mobilePanel === 'filters' ? 'rotate-180' : ''
-                }`}
-              />
-            </button>
-          )}
-
-          {/* Desktop Language Pair (also shown on Atlas/Stream mobile) */}
+          {/* Desktop Language Pair (also shown on Atlas/Stream/About mobile) */}
           <div
             className={`${
               isMapRoute ? 'hidden lg:flex' : 'flex'
@@ -367,6 +382,27 @@ export const MainMenu = () => {
             </select>
           </div>
 
+          {/* Mobile 1-Tap Search Button (available on every page!) */}
+          <button
+            type="button"
+            onClick={() =>
+              setMobilePanel((p) => (p === 'search' ? null : 'search'))
+            }
+            aria-label="Search words"
+            title="Search words"
+            className={`lg:hidden w-8 h-8 rounded-full inline-flex items-center justify-center border transition-all active:scale-95 ${
+              mobilePanel === 'search'
+                ? 'bg-white text-slate-950 border-white shadow-sm'
+                : 'bg-white/10 text-white/90 border-white/15 hover:bg-white/15'
+            }`}
+          >
+            {mobilePanel === 'search' ? (
+              <FaXmark className="text-xs" />
+            ) : (
+              <FaMagnifyingGlass className="text-xs" />
+            )}
+          </button>
+
           {/* Desktop Explore/Quiz toggle */}
           {isMapRoute && (
             <div className="hidden lg:flex items-center bg-white/10 border border-white/15 rounded-xl p-0.5 text-xs font-semibold">
@@ -403,337 +439,57 @@ export const MainMenu = () => {
         </div>
       </div>
 
-      {/* MOBILE / TABLET COLLAPSIBLE FILTERS & SEARCH DRAWER */}
-      {isMapRoute && mobilePanel === 'filters' && (
-        <div className="lg:hidden border-t border-white/10 bg-[rgb(var(--ww-drawer-bg)/0.95)] backdrop-blur-2xl px-3.5 py-3 space-y-3 max-h-[75dvh] overflow-y-auto touch-pan-y">
-          {/* Quick Search inside dropdown */}
-          <div className="space-y-1.5">
-            <div className="relative flex items-center">
-              <FaMagnifyingGlass className="absolute left-3 text-slate-400 text-xs pointer-events-none" />
-              <input
-                type="text"
-                value={query}
-                onKeyDown={handleSearchKeyDown}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setSearchOpen(true);
-                }}
-                placeholder={t('menu.searchPlaceholder')}
-                className="w-full pl-8 pr-8 py-2 rounded-xl bg-white/10 border border-white/15 text-base sm:text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-300/70"
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery('')}
-                  className="absolute right-2.5 text-slate-300 hover:text-white"
-                >
-                  <FaXmark className="text-xs" />
-                </button>
-              )}
-            </div>
-
-            {searchResults.length > 0 && query && (
-              <div className="bg-[rgb(var(--ww-search-box))] border border-white/15 rounded-xl overflow-hidden max-h-52 overflow-y-auto touch-pan-y">
-                {searchResults.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handleSelectSearchResult(item)}
-                    className="w-full px-3 py-2.5 text-left hover:bg-white/10 flex items-center justify-between text-xs border-b border-white/5 last:border-0"
-                  >
-                    <span className="truncate text-white font-semibold">
-                      {item.targetText}
-                      {item.targetReading && (
-                        <span className="ml-1 font-normal text-amber-200/85">
-                          {item.targetReading}
-                        </span>
-                      )}{' '}
-                      <span className="text-slate-400 font-normal">· {item.sourceText}</span>
-                    </span>
-                    <span className="text-[10px] uppercase text-rose-200 ml-2 shrink-0">
-                      {item.level} · {item.partOfSpeech}
-                    </span>
-                  </button>
-                ))}
-              </div>
+      {/* MOBILE / TABLET DEDICATED SEARCH BAR (works from any page) */}
+      {mobilePanel === 'search' && (
+        <div className="lg:hidden border-t border-white/10 bg-slate-950/95 backdrop-blur-2xl pl-[max(0.875rem,env(safe-area-inset-left))] pr-[max(0.875rem,env(safe-area-inset-right))] py-3 space-y-2">
+          <div className="relative flex items-center">
+            <FaMagnifyingGlass className="absolute left-3 text-slate-400 text-xs pointer-events-none" />
+            <input
+              type="text"
+              autoFocus
+              value={query}
+              onKeyDown={handleSearchKeyDown}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setSearchOpen(true);
+              }}
+              placeholder={t('menu.searchPlaceholder')}
+              className="w-full pl-8 pr-8 py-2 rounded-xl bg-white/10 border border-white/15 text-base sm:text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-300/70"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                className="absolute right-2.5 text-slate-300 hover:text-white"
+              >
+                <FaXmark className="text-xs" />
+              </button>
             )}
           </div>
 
-          {/* Languages + Explore/Quiz Mode */}
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center bg-white/10 border border-white/15 rounded-xl px-2 py-1 text-xs">
-              <select
-                aria-label="Native language"
-                value={userLanguage}
-                onChange={(e) => handleLanguageChange(e.target.value, true)}
-                className="bg-transparent text-white font-semibold focus:outline-none cursor-pointer pr-1"
-              >
-                {LANGUAGES.map((l) => (
-                  <option key={l.code} value={l.code} className="bg-slate-900 text-white">
-                    {l.flag} {l.short}
-                  </option>
-                ))}
-              </select>
-
-              <button
-                type="button"
-                onClick={swapLanguages}
-                title="Swap languages"
-                className="mx-1 p-1 rounded-md text-indigo-300 hover:text-white"
-              >
-                <FaArrowRightArrowLeft className="text-[11px]" />
-              </button>
-
-              <select
-                aria-label="Target language"
-                value={userLearningLanguage}
-                onChange={(e) => handleLanguageChange(e.target.value, false)}
-                className="bg-transparent text-amber-300 font-bold focus:outline-none cursor-pointer pl-0.5"
-              >
-                {LANGUAGES.map((l) => (
-                  <option key={l.code} value={l.code} className="bg-slate-900 text-white">
-                    {l.flag} {l.short}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="flex items-center bg-white/10 border border-white/15 rounded-xl p-0.5 text-xs font-semibold">
-              <button
-                type="button"
-                onClick={() => setInteractionMode('explore')}
-                className={`px-2.5 py-1 rounded-lg transition-colors ${
-                  interactionMode === 'explore'
-                    ? 'bg-[rgb(var(--ww-accent))] text-white'
-                    : 'text-slate-200'
-                }`}
-              >
-                {t('menu.explore')}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setInteractionMode('quiz');
-                  setMobilePanel(null);
-                }}
-                className={`px-2.5 py-1 rounded-lg transition-colors inline-flex items-center gap-1 ${
-                  interactionMode === 'quiz'
-                    ? 'bg-amber-400 text-slate-950 font-bold'
-                    : 'text-slate-200'
-                }`}
-              >
-                🎯 {t('menu.quiz')}
-                {quizStats.streak > 0 && (
-                  <span className="text-[10px] font-extrabold text-orange-600 bg-white/90 px-1 rounded-full">
-                    {quizStats.streak}
+          {searchResults.length > 0 && query && (
+            <div className="divide-y divide-white/[0.08] max-h-60 overflow-y-auto touch-pan-y">
+              {searchResults.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleSelectSearchResult(item)}
+                  className="w-full px-1 py-2.5 text-left hover:bg-white/[0.05] flex items-center justify-between text-xs"
+                >
+                  <span className="truncate text-white font-semibold">
+                    {item.targetText}
+                    {item.targetReading && (
+                      <span className="ml-1 font-normal text-amber-200/85">
+                        {item.targetReading}
+                      </span>
+                    )}{' '}
+                    <span className="text-slate-400 font-normal">· {item.sourceText}</span>
                   </span>
-                )}
-              </button>
-            </div>
-          </div>
-
-          {/* CEFR vs Situational Themes Switch */}
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center bg-black/30 border border-white/15 rounded-lg p-0.5 text-xs font-bold">
-              <button
-                type="button"
-                onClick={() => {
-                  setBrowseMode('grammar');
-                  resetContentWindow();
-                }}
-                className={`px-3 py-1 rounded-md transition-colors ${
-                  browseMode === 'grammar'
-                    ? 'bg-[rgb(var(--ww-accent))] text-white'
-                    : 'text-rose-200/80'
-                }`}
-              >
-                {t('menu.levelsMode')}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setBrowseMode('theme');
-                  resetContentWindow();
-                }}
-                className={`px-3 py-1 rounded-md transition-colors ${
-                  browseMode === 'theme'
-                    ? 'bg-amber-400 text-slate-950'
-                    : 'text-rose-200/80'
-                }`}
-              >
-                🏷️ {t('menu.themesMode')}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setBrowseMode('marked');
-                  resetContentWindow();
-                }}
-                className={`relative px-3 py-1 rounded-md transition-colors ${
-                  browseMode === 'marked'
-                    ? 'bg-white text-slate-950'
-                    : 'text-rose-200/80'
-                }`}
-              >
-                ⭐ {t('menu.savedMode')}
-                {markedCounts.due > 0 && browseMode !== 'marked' && (
-                  <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-amber-400" />
-                )}
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setMobilePanel(null)}
-              className="px-3 py-1 rounded-lg bg-white/10 text-xs font-semibold text-slate-200 hover:text-white"
-            >
-              {t('menu.done')}
-            </button>
-          </div>
-
-          {browseMode === 'marked' ? (
-            <div className="flex items-center gap-1.5 flex-wrap">
-              {MARKED_FILTERS.map((f) => {
-                const active = markedFilter === f.id;
-                return (
-                  <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => {
-                      setMarkedFilter(f.id);
-                      if (f.id === 'due') {
-                        setInteractionMode('quiz');
-                        setMobilePanel(null);
-                      }
-                      resetContentWindow();
-                    }}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
-                      active
-                        ? 'bg-white text-slate-950 shadow-sm font-bold'
-                        : 'bg-white/5 text-slate-200 hover:bg-white/15'
-                    }`}
-                  >
-                    {f.label} <span className="opacity-60">({f.count})</span>
-                  </button>
-                );
-              })}
-            </div>
-          ) : browseMode === 'grammar' ? (
-            <div className="space-y-2.5">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                {LEVELS.map((lvl) => {
-                  const active = cefrLevel === lvl;
-                  return (
-                    <button
-                      key={lvl}
-                      type="button"
-                      onClick={() => {
-                        set_cefrLevel(lvl);
-                        resetContentWindow();
-                      }}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold uppercase transition-all ${
-                        active
-                          ? 'bg-gradient-to-r from-[rgb(var(--ww-accent-grad-from))] to-[rgb(var(--ww-accent))] text-white border border-rose-200/40'
-                          : 'bg-white/5 text-slate-200 hover:bg-white/15'
-                      }`}
-                    >
-                      {lvl}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex items-center gap-1.5 flex-wrap">
-                {POS_LIST.map((pos) => {
-                  const active = partOfSpeech === pos;
-                  return (
-                    <button
-                      key={pos}
-                      type="button"
-                      onClick={() => {
-                        set_partOfSpeech(pos);
-                        resetContentWindow();
-                      }}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
-                        active
-                          ? 'bg-white text-slate-950 shadow-sm'
-                          : 'bg-white/5 text-slate-200 hover:bg-white/15'
-                      }`}
-                    >
-                      {t(`partOfSpeech.${pos}`)}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {/* CEFR Tier filter pinned at top so it's always 1 tap away */}
-              <div className="flex items-center justify-between gap-2 pb-1 border-b border-white/10">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-rose-200/70">
-                  Level
-                </span>
-                <div className="flex items-center gap-1 flex-wrap">
-                  {THEME_TIERS.map((tier) => {
-                    const active = themeTier === tier.id;
-                    return (
-                      <button
-                        key={tier.id}
-                        type="button"
-                        onClick={() => {
-                          setThemeTier(tier.id);
-                          resetContentWindow();
-                        }}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${
-                          active
-                            ? 'bg-gradient-to-r from-[rgb(var(--ww-accent-grad-from))] to-[rgb(var(--ww-accent))] text-white border border-rose-200/40'
-                            : 'bg-white/5 text-slate-200 hover:bg-white/15'
-                        }`}
-                      >
-                        {tier.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* 20 themes organized into 4 scannable categories */}
-              <div className="space-y-2.5">
-                {THEME_GROUPS.map((grp) => {
-                  const groupThemes = THEMES.filter((th) => th.group === grp.id);
-                  return (
-                    <div key={grp.id} className="space-y-1.5">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-rose-200/65 px-0.5">
-                        {grp.label}
-                      </div>
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        {groupThemes.map((th) => {
-                          const active = selectedTheme === th.id;
-                          return (
-                            <button
-                              key={th.id}
-                              type="button"
-                              onClick={() => {
-                                setSelectedTheme(th.id);
-                                resetContentWindow();
-                                setMobilePanel(null);
-                              }}
-                              className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all inline-flex items-center gap-1 ${
-                                active
-                                  ? 'bg-white text-slate-950 shadow-sm font-bold'
-                                  : 'bg-white/5 text-slate-200 hover:bg-white/15'
-                              }`}
-                            >
-                              <span>{th.icon}</span>
-                              <span>{t(`themes.${th.id}`)}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+                  <span className="font-mono text-[10px] uppercase text-amber-200/80 ml-2 shrink-0">
+                    {item.level} · {item.partOfSpeech}
+                  </span>
+                </button>
+              ))}
             </div>
           )}
         </div>
@@ -931,5 +687,380 @@ export const MainMenu = () => {
         </div>
       )}
     </header>
+
+    {/* NATIVE MOBILE BOTTOM TAB BAR (< lg) */}
+    <nav
+      aria-label="Primary navigation"
+      className="fixed bottom-0 left-0 right-0 z-[25] lg:hidden bg-slate-950/90 backdrop-blur-2xl border-t border-white/10 pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
+    >
+      <div className="grid grid-cols-4 h-14 max-w-lg mx-auto">
+        <Link
+          to="/"
+          className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-all active:scale-95 ${
+            isMapRoute ? 'text-amber-300' : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          <FaMap className="text-[17px]" />
+          <span>{t('menu.mapShort')}</span>
+        </Link>
+
+        <Link
+          to="/stream"
+          className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-all active:scale-95 ${
+            location.pathname === '/stream'
+              ? 'text-amber-300'
+              : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          <FaWater className="text-[17px]" />
+          <span>{t('menu.stream', 'Stream')}</span>
+        </Link>
+
+        <Link
+          to="/atlas"
+          className={`relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-all active:scale-95 ${
+            location.pathname === '/atlas'
+              ? 'text-amber-300'
+              : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          <span className="relative">
+            <FaCompass className="text-[17px]" />
+            {markedCounts.due > 0 && (
+              <span className="absolute -top-0.5 -right-1.5 w-2 h-2 rounded-full bg-amber-300 ring-2 ring-slate-950" />
+            )}
+          </span>
+          <span>{t('menu.atlasShort')}</span>
+        </Link>
+
+        <Link
+          to="/about"
+          className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-all active:scale-95 ${
+            location.pathname === '/about'
+              ? 'text-amber-300'
+              : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          <FaCircleInfo className="text-[17px]" />
+          <span>{t('menu.about')}</span>
+        </Link>
+      </div>
+    </nav>
+
+    {/* NATIVE MOBILE FILTER BOTTOM SHEET (< lg, Map route) */}
+    {isMapRoute && mobilePanel === 'filters' && (
+      <div
+        className="fixed inset-0 z-50 lg:hidden flex flex-col justify-end bg-black/55 backdrop-blur-sm animate-in fade-in duration-150"
+        onClick={() => setMobilePanel(null)}
+      >
+        <div
+          ref={sheetRef}
+          onClick={(e) => e.stopPropagation()}
+          className="w-full max-w-xl mx-auto bg-slate-950/96 backdrop-blur-2xl border-t border-white/15 rounded-t-3xl shadow-2xl shadow-black/70 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-2.5 pb-[calc(env(safe-area-inset-bottom)+1rem)] space-y-4"
+        >
+          {/* Native Sheet Grab Handle */}
+          <div className="w-10 h-1 rounded-full bg-white/25 mx-auto" />
+
+          {/* Sheet Header: Language Pair + Explore/Quiz + Done */}
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center bg-white/[0.07] rounded-xl px-2 py-1.5 text-xs">
+              <select
+                aria-label="Native language"
+                value={userLanguage}
+                onChange={(e) => handleLanguageChange(e.target.value, true)}
+                className="bg-transparent text-white font-semibold focus:outline-none cursor-pointer pr-1"
+              >
+                {LANGUAGES.map((l) => (
+                  <option key={l.code} value={l.code} className="bg-slate-900 text-white">
+                    {l.flag} {l.short}
+                  </option>
+                ))}
+              </select>
+
+              <button
+                type="button"
+                onClick={swapLanguages}
+                title="Swap languages"
+                className="mx-1 p-1 rounded-md text-amber-300/90 hover:text-white active:scale-95 transition-transform"
+              >
+                <FaArrowRightArrowLeft className="text-[11px]" />
+              </button>
+
+              <select
+                aria-label="Target language"
+                value={userLearningLanguage}
+                onChange={(e) => handleLanguageChange(e.target.value, false)}
+                className="bg-transparent text-amber-300 font-bold focus:outline-none cursor-pointer pl-0.5"
+              >
+                {LANGUAGES.map((l) => (
+                  <option key={l.code} value={l.code} className="bg-slate-900 text-white">
+                    {l.flag} {l.short}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <div className="flex items-center bg-white/[0.07] rounded-xl p-0.5 text-xs font-semibold">
+                <button
+                  type="button"
+                  onClick={() => setInteractionMode('explore')}
+                  className={`px-2.5 py-1 rounded-lg transition-colors ${
+                    interactionMode === 'explore'
+                      ? 'bg-[rgb(var(--ww-accent))] text-white'
+                      : 'text-slate-300'
+                  }`}
+                >
+                  {t('menu.explore')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInteractionMode('quiz');
+                    setMobilePanel(null);
+                  }}
+                  className={`px-2.5 py-1 rounded-lg transition-colors inline-flex items-center gap-1 ${
+                    interactionMode === 'quiz'
+                      ? 'bg-amber-400 text-slate-950 font-bold'
+                      : 'text-slate-300'
+                  }`}
+                >
+                  🎯 {t('menu.quiz')}
+                  {quizStats.streak > 0 && (
+                    <span className="text-[10px] font-extrabold text-orange-600 bg-white/90 px-1 rounded-full">
+                      {quizStats.streak}
+                    </span>
+                  )}
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setMobilePanel(null)}
+                className="text-xs font-bold text-amber-300 hover:text-amber-200 px-1.5 py-1"
+              >
+                {t('menu.done')}
+              </button>
+            </div>
+          </div>
+
+          {/* Full-Width Segmented Mode Switch: Themes | Levels | Saved */}
+          <div className="grid grid-cols-3 bg-white/[0.06] rounded-xl p-1 text-xs font-bold">
+            <button
+              type="button"
+              onClick={() => {
+                setBrowseMode('theme');
+                resetContentWindow();
+              }}
+              className={`py-1.5 rounded-lg transition-all ${
+                browseMode === 'theme'
+                  ? 'bg-amber-400 text-slate-950 shadow-sm'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              🏷️ {t('menu.themesMode')}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setBrowseMode('grammar');
+                resetContentWindow();
+              }}
+              className={`py-1.5 rounded-lg transition-all ${
+                browseMode === 'grammar'
+                  ? 'bg-[rgb(var(--ww-accent))] text-white shadow-sm'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              {t('menu.levelsMode')}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setBrowseMode('marked');
+                resetContentWindow();
+              }}
+              className={`relative py-1.5 rounded-lg transition-all ${
+                browseMode === 'marked'
+                  ? 'bg-white text-slate-950 shadow-sm'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              ⭐ {t('menu.savedMode')}
+              {markedCounts.due > 0 && browseMode !== 'marked' && (
+                <span className="absolute top-1 right-2 w-2 h-2 rounded-full bg-amber-400" />
+              )}
+            </button>
+          </div>
+
+          {/* Scrollable Sheet Content */}
+          <div className="max-h-[55dvh] overflow-y-auto touch-pan-y pr-0.5">
+            {browseMode === 'marked' ? (
+              <div className="divide-y divide-white/[0.08] border-t border-white/10">
+                {MARKED_FILTERS.map((f) => {
+                  const active = markedFilter === f.id;
+                  return (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => {
+                        setMarkedFilter(f.id);
+                        if (f.id === 'due') {
+                          setInteractionMode('quiz');
+                        }
+                        resetContentWindow();
+                        setMobilePanel(null);
+                      }}
+                      className={`w-full flex items-center justify-between py-3.5 px-2 text-sm transition-colors ${
+                        active ? 'text-amber-300 font-bold' : 'text-slate-200 hover:bg-white/[0.04]'
+                      }`}
+                    >
+                      <span>{f.label}</span>
+                      <span className="flex items-center gap-2 font-mono text-xs text-slate-400">
+                        <span>{f.count}</span>
+                        {active && <FaCheck className="text-amber-300 text-xs" />}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : browseMode === 'grammar' ? (
+              <div className="space-y-4">
+                <div className="space-y-1.5">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400">
+                    CEFR Level
+                  </p>
+                  <div className="grid grid-cols-6 gap-1.5">
+                    {LEVELS.map((lvl) => {
+                      const active = cefrLevel === lvl;
+                      return (
+                        <button
+                          key={lvl}
+                          type="button"
+                          onClick={() => {
+                            set_cefrLevel(lvl);
+                            resetContentWindow();
+                          }}
+                          className={`py-2 rounded-xl text-xs font-bold uppercase transition-all active:scale-95 ${
+                            active
+                              ? 'bg-gradient-to-r from-[rgb(var(--ww-accent-grad-from))] to-[rgb(var(--ww-accent))] text-white shadow-sm'
+                              : 'bg-white/[0.06] text-slate-200 hover:bg-white/12'
+                          }`}
+                        >
+                          {lvl}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400">
+                    Part of Speech
+                  </p>
+                  <div className="divide-y divide-white/[0.08] border-t border-white/10">
+                    {POS_LIST.map((pos) => {
+                      const active = partOfSpeech === pos;
+                      return (
+                        <button
+                          key={pos}
+                          type="button"
+                          onClick={() => {
+                            set_partOfSpeech(pos);
+                            resetContentWindow();
+                            setMobilePanel(null);
+                          }}
+                          className={`w-full flex items-center justify-between py-3 px-2 text-sm transition-colors ${
+                            active
+                              ? 'text-amber-300 font-bold'
+                              : 'text-slate-200 hover:bg-white/[0.04]'
+                          }`}
+                        >
+                          <span>{t(`partOfSpeech.${pos}`)}</span>
+                          {active && <FaCheck className="text-amber-300 text-xs" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {/* Inline Level Filter Bar */}
+                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/10">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">
+                    Level
+                  </span>
+                  <div className="flex items-center gap-1">
+                    {THEME_TIERS.map((tier) => {
+                      const active = themeTier === tier.id;
+                      return (
+                        <button
+                          key={tier.id}
+                          type="button"
+                          onClick={() => {
+                            setThemeTier(tier.id);
+                            resetContentWindow();
+                          }}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${
+                            active
+                              ? 'bg-amber-300 text-slate-950'
+                              : 'bg-white/[0.06] text-slate-300 hover:text-white'
+                          }`}
+                        >
+                          {tier.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Grouped 2-Column Ruled Theme Ledger */}
+                <div className="space-y-4">
+                  {THEME_GROUPS.map((grp) => {
+                    const groupThemes = THEMES.filter((th) => th.group === grp.id);
+                    return (
+                      <div key={grp.id} className="space-y-1.5">
+                        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-amber-300/75">
+                          {grp.label}
+                        </p>
+                        <div className="grid grid-cols-2 border-t border-white/10">
+                          {groupThemes.map((th) => {
+                            const active = selectedTheme === th.id;
+                            return (
+                              <button
+                                key={th.id}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedTheme(th.id);
+                                  resetContentWindow();
+                                  setMobilePanel(null);
+                                }}
+                                className={`flex items-center justify-between gap-2 py-2.5 px-2 border-b border-white/[0.07] text-left text-xs transition-colors active:scale-95 ${
+                                  active
+                                    ? 'text-amber-300 font-bold bg-amber-300/[0.08]'
+                                    : 'text-slate-200 hover:bg-white/[0.04]'
+                                }`}
+                              >
+                                <span className="inline-flex items-center gap-2 min-w-0">
+                                  <span className="text-sm shrink-0">{th.icon}</span>
+                                  <span className="truncate">{t(`themes.${th.id}`)}</span>
+                                </span>
+                                {active && <FaCheck className="text-[10px] text-amber-300 shrink-0" />}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    )}
+    </>
   );
 };
