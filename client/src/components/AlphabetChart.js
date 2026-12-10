@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ALPHABET_DATA } from '../data/alphabetReference';
 import { GRAMMAR_CHEAT_SHEETS } from '../data/grammarCheatSheets';
@@ -512,10 +512,30 @@ export const AlphabetChart = ({ initialLang = 'ja', initialTab = null, compact =
 };
 
 /**
- * Quick-peek modal wrapper used from the Map HUD compact button.
+ * Quick-peek Field Guide drawer: native bottom sheet with swipe-down on mobile,
+ * centered frosted modal on desktop.
  */
 export const AlphabetModal = ({ isOpen, onClose, initialLang }) => {
   const { t } = useTranslation();
+  const scrollRef = useRef(null);
+  const dragStartRef = useRef(null);
+  const [dragY, setDragY] = useState(0);
+  const [mounted, setMounted] = useState(isOpen);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      setMounted(true);
+      setDragY(0);
+      const raf = requestAnimationFrame(() => setVisible(true));
+      return () => cancelAnimationFrame(raf);
+    }
+    setVisible(false);
+    setDragY(0);
+    const timer = setTimeout(() => setMounted(false), 280);
+    return () => clearTimeout(timer);
+  }, [isOpen]);
+
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e) => {
@@ -525,32 +545,93 @@ export const AlphabetModal = ({ isOpen, onClose, initialLang }) => {
     return () => window.removeEventListener('keydown', onKey);
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  const handleTouchStart = (e) => {
+    const touch = e.touches?.[0];
+    if (!touch) return;
+    const inScroll = scrollRef.current && scrollRef.current.contains(e.target);
+    const scrollTop = scrollRef.current?.scrollTop || 0;
+    if (!inScroll || scrollTop <= 0) {
+      dragStartRef.current = { y: touch.clientY, t: performance.now(), inScroll };
+    } else {
+      dragStartRef.current = null;
+    }
+  };
+
+  const handleTouchMove = (e) => {
+    const start = dragStartRef.current;
+    const touch = e.touches?.[0];
+    if (!start || !touch) return;
+    const dy = touch.clientY - start.y;
+    if (dy <= 0) {
+      if (dragY !== 0) setDragY(0);
+      if (start.inScroll) dragStartRef.current = null;
+      return;
+    }
+    if (start.inScroll && (scrollRef.current?.scrollTop || 0) > 0) {
+      dragStartRef.current = null;
+      return;
+    }
+    setDragY(dy);
+  };
+
+  const handleTouchEnd = () => {
+    const start = dragStartRef.current;
+    dragStartRef.current = null;
+    if (!start) return;
+    const elapsed = Math.max(1, performance.now() - start.t);
+    const velocity = dragY / elapsed;
+    if (dragY > 65 || (dragY > 24 && velocity > 0.32)) {
+      onClose();
+    }
+    setDragY(0);
+  };
+
+  if (!mounted) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/75 backdrop-blur-md"
+      className={`fixed inset-0 z-50 flex items-end lg:items-center justify-center lg:p-6 bg-black/55 backdrop-blur-[2px] transition-opacity duration-250 ${
+        visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+      }`}
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-2xl max-h-[85dvh] overflow-y-auto rounded-3xl bg-gradient-to-b from-[#231428] via-[#151226] to-[#0f1324] border border-amber-200/25 shadow-2xl shadow-black/70 p-4 sm:p-6"
         onClick={(e) => e.stopPropagation()}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        style={
+          dragY > 0
+            ? { transform: `translateY(${dragY}px)`, transition: 'none' }
+            : undefined
+        }
+        className={`relative w-full max-w-2xl bg-gradient-to-b from-[rgb(var(--ww-bar-from)/0.94)] via-[rgb(var(--ww-bar-via)/0.9)] to-[rgb(var(--ww-bar-to)/0.95)] backdrop-blur-2xl border-t lg:border border-[rgb(var(--ww-border)/0.4)] rounded-t-3xl lg:rounded-3xl shadow-2xl shadow-black/70 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] lg:px-6 pt-2.5 lg:pt-5 pb-[calc(env(safe-area-inset-bottom)+1rem)] lg:pb-6 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          visible ? 'translate-y-0 lg:scale-100' : 'translate-y-full lg:translate-y-4 lg:scale-95'
+        }`}
       >
+        {/* Mobile Grab Handle */}
+        <div className="lg:hidden w-10 h-1 rounded-full bg-white/25 mx-auto mb-3" />
+
         <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-white/10">
-          <span className="text-xs font-extrabold uppercase tracking-wider text-amber-200">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-amber-200">
             {t('fieldGuide.modalTitle', '📖 Field Guide · Alphabet & Grammar')}
           </span>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close field guide"
-            className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"
+            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white inline-flex items-center justify-center active:scale-95 transition-all"
           >
             <FaXmark className="text-sm" />
           </button>
         </div>
 
-        <AlphabetChart initialLang={initialLang} compact />
+        <div
+          ref={scrollRef}
+          className="max-h-[72dvh] lg:max-h-[75dvh] overflow-y-auto touch-pan-y pr-0.5"
+        >
+          <AlphabetChart initialLang={initialLang} compact />
+        </div>
       </div>
     </div>
   );

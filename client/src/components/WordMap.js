@@ -149,6 +149,8 @@ const WordMap = () => {
   }
   const [compactMode, setCompactMode] = useState(false);
   const [showAlphabetModal, setShowAlphabetModal] = useState(false);
+  const alphabetLoadedRef = useRef(false);
+  if (showAlphabetModal) alphabetLoadedRef.current = true;
   const [backupMeta, setBackupMeta] = useState(() => {
     try {
       const raw = localStorage.getItem(BACKUP_META_KEY);
@@ -1740,7 +1742,7 @@ const WordMap = () => {
         </div>
       </div>
 
-      {showAlphabetModal && (
+      {(showAlphabetModal || alphabetLoadedRef.current) && (
         <Suspense fallback={null}>
           <AlphabetModal
             isOpen={showAlphabetModal}

@@ -272,7 +272,13 @@ const DoodlePad = ({
 
           <button
             type="button"
-            onClick={() => setColorTarget('fill')}
+            onClick={() => {
+              if (!fillEnabled) {
+                setFillHsl({ ...strokeHsl });
+                setFillEnabled(true);
+              }
+              setColorTarget('fill');
+            }}
             className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg transition-colors ${
               colorTarget === 'fill'
                 ? 'bg-white/15 text-white'
