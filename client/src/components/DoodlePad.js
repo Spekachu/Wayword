@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FaRotateLeft, FaTrashCan, FaCheck } from 'react-icons/fa6';
+import { FaRotateLeft, FaTrashCan, FaCheck, FaXmark } from 'react-icons/fa6';
 import DoodleSvg, { pointsToSmoothSvgPath, getDoodleStrokes, hasDoodleContent } from './DoodleSvg';
 
 const HUE_STOPS = [0, 28, 52, 95, 145, 185, 215, 255, 290, 330];
@@ -22,6 +22,7 @@ const toHsl = ({ h, s, l }) => `hsl(${h}, ${s}%, ${l}%)`;
 const DoodlePad = ({
   activeSlot = 1,
   onSelectSlot,
+  onClearSlot,
   doodle,
   doodle2,
   selectedSticker,
@@ -31,6 +32,8 @@ const DoodlePad = ({
 }) => {
   const { t } = useTranslation();
   const slotDoodle = activeSlot === 2 ? doodle2 : doodle;
+  const hasDoodle1 = hasDoodleContent(doodle);
+  const hasDoodle2 = hasDoodleContent(doodle2);
 
   const [strokes, setStrokes] = useState(() => getDoodleStrokes(slotDoodle));
   const [strokeHsl, setStrokeHsl] = useState({ h: 52, s: 92, l: 78 });
@@ -123,6 +126,15 @@ const DoodlePad = ({
     }
   };
 
+  const handleClearSlot = (e, slot) => {
+    e.stopPropagation();
+    onClearSlot?.(slot);
+    if (slot === activeSlot) {
+      setStrokes([]);
+      setLivePath('');
+    }
+  };
+
   return (
     <div className="p-3 space-y-2.5 select-none">
       {/* Slot target selector right above the drawing canvas (Main | 2nd) */}
@@ -136,12 +148,26 @@ const DoodlePad = ({
               : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'
           }`}
         >
-          {hasDoodleContent(doodle) ? (
+          {hasDoodle1 ? (
             <DoodleSvg doodle={doodle} className="w-4 h-4" />
           ) : selectedSticker ? (
             <span className="text-sm leading-none">{selectedSticker}</span>
           ) : null}
           <span>{t('card.mainSticker')}</span>
+          {(selectedSticker || hasDoodle1) && (
+            <span
+              role="button"
+              tabIndex={0}
+              onClick={(e) => handleClearSlot(e, 1)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') handleClearSlot(e, 1);
+              }}
+              className="ml-0.5 p-0.5 rounded-full hover:bg-rose-500/40 text-slate-300 hover:text-white"
+              aria-label="Clear main sticker"
+            >
+              <FaXmark className="text-[9px]" />
+            </span>
+          )}
         </button>
 
         <button
@@ -153,12 +179,26 @@ const DoodlePad = ({
               : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'
           }`}
         >
-          {hasDoodleContent(doodle2) ? (
+          {hasDoodle2 ? (
             <DoodleSvg doodle={doodle2} className="w-4 h-4" />
           ) : selectedSticker2 ? (
             <span className="text-sm leading-none">{selectedSticker2}</span>
           ) : null}
           <span>{t('card.secondSticker')}</span>
+          {(selectedSticker2 || hasDoodle2) && (
+            <span
+              role="button"
+              tabIndex={0}
+              onClick={(e) => handleClearSlot(e, 2)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') handleClearSlot(e, 2);
+              }}
+              className="ml-0.5 p-0.5 rounded-full hover:bg-rose-500/40 text-slate-300 hover:text-white"
+              aria-label="Clear secondary sticker"
+            >
+              <FaXmark className="text-[9px]" />
+            </span>
+          )}
         </button>
       </div>
 
@@ -381,28 +421,19 @@ const DoodlePad = ({
           </button>
         </div>
 
-        {(() => {
-          const hasSavedDoodle = hasDoodleContent(slotDoodle);
-          const isRemoving = !strokes.length && hasSavedDoodle;
-          const saveDisabled = !strokes.length && !hasSavedDoodle;
-          return (
-            <button
-              type="button"
-              disabled={saveDisabled}
-              onClick={handleSave}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-extrabold shadow transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
-                justSaved
-                  ? 'bg-emerald-400 text-slate-950'
-                  : isRemoving
-                  ? 'bg-rose-400 hover:bg-rose-300 text-slate-950'
-                  : 'bg-amber-400 hover:bg-amber-300 text-slate-950'
-              }`}
-            >
-              <FaCheck className="text-[10px]" />
-              <span>{justSaved ? 'Saved' : isRemoving ? 'Remove' : 'Save'}</span>
-            </button>
-          );
-        })()}
+        <button
+          type="button"
+          disabled={!strokes.length && !hasDoodleContent(slotDoodle)}
+          onClick={handleSave}
+          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-extrabold shadow transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+            justSaved
+              ? 'bg-emerald-400 text-slate-950'
+              : 'bg-amber-400 hover:bg-amber-300 text-slate-950'
+          }`}
+        >
+          <FaCheck className="text-[10px]" />
+          <span>{justSaved ? 'Saved' : 'Save'}</span>
+        </button>
       </div>
     </div>
   );

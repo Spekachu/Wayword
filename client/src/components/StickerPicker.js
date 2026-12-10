@@ -131,6 +131,15 @@ const StickerPicker = ({
         <DoodlePad
           activeSlot={activeStickerSlot}
           onSelectSlot={onSelectSlot}
+          onClearSlot={(slot) => {
+            if (slot === 2) {
+              setSelectedSticker2('');
+              if (hasDoodle2) onSaveDoodle(null, 2);
+            } else {
+              setSelectedSticker('');
+              if (hasDoodle1) onSaveDoodle(null, 1);
+            }
+          }}
           doodle={doodle}
           doodle2={doodle2}
           selectedSticker={selectedSticker}
