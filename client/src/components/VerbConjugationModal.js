@@ -166,15 +166,6 @@ const VerbConjugationModal = ({
         </div>
 
         <div ref={scrollRef} className="max-h-[70dvh] lg:max-h-[75dvh] overflow-y-auto touch-pan-y">
-          {/* Principal Parts Strip */}
-          {chart.principalParts && (
-            <div className="px-5 pt-3">
-              <div className="px-3 py-1.5 rounded-xl bg-white/[0.06] text-[11px] text-slate-300">
-                <span className="font-mono block truncate">{chart.principalParts}</span>
-              </div>
-            </div>
-          )}
-
           {/* Tense Tabs */}
           <div className="px-5 pt-3">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 rounded-2xl bg-white/[0.06]">

@@ -20,8 +20,8 @@ import { speakText } from '../utils/speech';
 import { isWordMarked } from '../utils/srs';
 import DoodleSvg from '../components/DoodleSvg';
 import AudioIcon, { useSpeechStatus } from '../components/AudioIcon';
+import DraftIcon from '../components/DraftIcon';
 import {
-  FaWind,
   FaSpinner,
   FaShuffle,
   FaPause,
@@ -252,59 +252,101 @@ const HERO_SENTENCES = {
 };
 
 const StreamHeroRiver = React.memo(function StreamHeroRiver({ triples }) {
-  const [step, setStep] = useState(0); // 0..12 (12 wraps silently to 0)
-  const [phase, setPhase] = useState('arrive'); // 'instant' | 'arrive' | 'drift'
-  const [offsets, setOffsets] = useState([0, 0, 0]);
+  const [step, setStep] = useState(0); // 0..11
   const wrapRefs = useRef([null, null, null]);
+  const trackRefs = useRef([null, null, null]);
   const itemRefs = useRef([[], [], []]);
+  const motionRef = useRef({
+    initialized: false,
+    x: [0, 0, 0],
+    baseTarget: [0, 0, 0],
+    stepStartMs: 0,
+    prevStep: 0,
+  });
 
+  // Cycle active sentence every 3.4s without ever stopping row motion
   useEffect(() => {
     const id = setInterval(() => {
-      setPhase('arrive');
-      setStep((s) => s + 1);
-    }, 3200);
+      setStep((s) => (s + 1) % 12);
+    }, 3400);
     return () => clearInterval(id);
   }, []);
 
-  // Measure center target for current step, glide into view, then continue gentle linear drift
+  // Re-measure anchor targets when step or language changes (with invisible modular wrap on 11 -> 0)
   useEffect(() => {
     const anchors = [0.43, 0.5, 0.57];
-    const measureBase = () =>
-      [0, 1, 2].map((colIdx) => {
-        const wrap = wrapRefs.current[colIdx];
-        const slot = colIdx === 1 ? 35 - step : 12 + step;
-        const el = itemRefs.current[colIdx]?.[slot];
-        if (!wrap || !el) return 0;
-        const targetX = wrap.clientWidth * anchors[colIdx];
-        const elCenter = el.offsetLeft + el.offsetWidth / 2;
-        return Math.round(targetX - elCenter);
+    const m = motionRef.current;
+
+    const measureSlot = (colIdx, slotIdx) => {
+      const wrap = wrapRefs.current[colIdx];
+      const el = itemRefs.current[colIdx]?.[slotIdx];
+      if (!wrap || !el) return 0;
+      const targetX = wrap.clientWidth * anchors[colIdx];
+      const elCenter = el.offsetLeft + el.offsetWidth / 2;
+      return targetX - elCenter;
+    };
+
+    const nextBase = [0, 1, 2].map((colIdx) => {
+      const slot = colIdx === 1 ? 35 - step : 12 + step;
+      return measureSlot(colIdx, slot);
+    });
+
+    if (!m.initialized) {
+      m.initialized = true;
+      // Start slightly upstream so even on first paint the breeze is already gliding in
+      m.x = [nextBase[0] + 18, nextBase[1] - 18, nextBase[2] + 18];
+    } else if (m.prevStep === 11 && step === 0) {
+      // Seamless infinite wrap: shift current x by one exact 12-item period so flow never jumps
+      [0, 1, 2].forEach((colIdx) => {
+        const slot12 = colIdx === 1 ? 23 : 24;
+        const slot0 = colIdx === 1 ? 35 : 12;
+        const periodDelta = measureSlot(colIdx, slot0) - measureSlot(colIdx, slot12);
+        m.x[colIdx] += periodDelta;
       });
-
-    const base = measureBase();
-    setOffsets(base);
-
-    // After arriving (~850ms), seamlessly continue drifting in each row's flow direction
-    if (step === 12) {
-      const wrapTimer = setTimeout(() => {
-        setPhase('instant');
-        setStep(0);
-      }, 900);
-      return () => clearTimeout(wrapTimer);
     }
 
-    const driftTimer = setTimeout(() => {
-      setPhase('drift');
-      setOffsets([base[0] - 28, base[1] + 28, base[2] - 28]);
-    }, 880);
-    return () => clearTimeout(driftTimer);
+    m.baseTarget = nextBase;
+    m.stepStartMs = performance.now();
+    m.prevStep = step;
   }, [step, triples]);
 
-  const transitionStyle =
-    phase === 'instant'
-      ? 'none'
-      : phase === 'drift'
-      ? 'transform 2.35s linear'
-      : 'transform 0.85s cubic-bezier(0.22, 1, 0.36, 1)';
+  // Continuous 60/120fps breeze loop: smoothly chases a steadily drifting moving target
+  // so velocity gently accelerates into a gust for the next word and settles into constant cruise
+  // without EVER decelerating to zero.
+  useEffect(() => {
+    let rafId = 0;
+    let lastMs = performance.now();
+    const CRUISE_SPEED = 15; // px/sec constant gentle breeze
+    const CHASE_RATE = 2.6; // smooth exponential convergence into cruise
+
+    const tick = (now) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastMs) / 1000));
+      lastMs = now;
+      const m = motionRef.current;
+
+      if (m.initialized) {
+        const elapsed = (now - m.stepStartMs) / 1000;
+        const alpha = 1 - Math.exp(-CHASE_RATE * dt);
+
+        for (let colIdx = 0; colIdx < 3; colIdx += 1) {
+          const dir = colIdx === 1 ? 1 : -1;
+          // Target passes cleanly through center at ~1.1s and keeps drifting at CRUISE_SPEED
+          const movingTarget = m.baseTarget[colIdx] + dir * CRUISE_SPEED * (elapsed - 1.1);
+          m.x[colIdx] += (movingTarget - m.x[colIdx]) * alpha;
+
+          const track = trackRefs.current[colIdx];
+          if (track) {
+            track.style.transform = `translate3d(${m.x[colIdx].toFixed(2)}px, 0, 0)`;
+          }
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, []);
 
   return (
     <div
@@ -327,9 +369,8 @@ const StreamHeroRiver = React.memo(function StreamHeroRiver({ triples }) {
             className="atlas-marquee-mask overflow-hidden py-0.5"
           >
             <div
-              style={{
-                transform: `translate3d(${offsets[colIdx]}px, 0, 0)`,
-                transition: transitionStyle,
+              ref={(el) => {
+                trackRefs.current[colIdx] = el;
               }}
               className="flex items-center gap-1.5 w-max will-change-transform"
             >
@@ -597,7 +638,7 @@ const SentenceStream = () => {
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-baseline gap-2 min-w-0">
             <h1 className="text-lg sm:text-3xl font-extrabold tracking-tight text-white truncate flex items-center gap-2">
-              <FaWind className="text-sky-300/90 text-base sm:text-2xl shrink-0" />
+              <DraftIcon className="w-5 h-5 sm:w-7 sm:h-7 text-sky-300/90 shrink-0" />
               <span className="truncate">{t('stream.title', 'Draft')}</span>
             </h1>
             <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-amber-300/80 shrink-0">

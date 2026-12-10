@@ -12,12 +12,12 @@ import {
   FaXmark,
   FaChevronDown,
   FaMap,
-  FaWind,
   FaCompass,
   FaCircleInfo,
   FaCheck,
 } from 'react-icons/fa6';
 import WordWandererLogo from './WordWandererLogo';
+import DraftIcon from './DraftIcon';
 
 const LANGUAGES = [
   { code: 'en', flag: '🇬🇧', short: 'EN' },
@@ -763,7 +763,7 @@ export const MainMenu = () => {
               : 'text-slate-200/80 hover:text-white'
           }`}
         >
-          <FaWind className="text-[15px]" />
+          <DraftIcon className="w-[17px] h-[17px]" />
           <span className="leading-none">{t('menu.stream', 'Draft')}</span>
         </Link>
 
