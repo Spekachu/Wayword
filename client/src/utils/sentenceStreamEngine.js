@@ -103,6 +103,14 @@ function getNounDomains(nounWord) {
   return domains;
 }
 
+function isAnimateSubjectNoun(nounWord) {
+  const base = cleanEnBase(nounWord?.enText);
+  if (!base) return false;
+  return Boolean(
+    NOUN_DOMAIN_KEYWORDS.person?.has(base) || NOUN_DOMAIN_KEYWORDS.animal?.has(base)
+  );
+}
+
 function nounMatchesVerb(nounWord, verbWord) {
   const verbBase = cleanEnBase(verbWord?.enText);
   const allowed = VERB_TO_DOMAINS[verbBase];
@@ -544,6 +552,35 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
         isInflected: isJa,
         meta: p,
       })),
+    getDriftOptions: (picks, ctx) => {
+      if (!ctx?.allWords?.length) return [];
+      const words = samplePool(ctx.allWords, {
+        pos: 'noun',
+        cefrLevel: ctx.cefrLevel,
+        selectedThemes: ctx.selectedThemes,
+        savedWordIds: ctx.savedWordIds,
+        preferSaved: ctx.preferSaved,
+        predicate: isAnimateSubjectNoun,
+        limit: 18,
+        seed: ctx.seed + 19,
+        laneTurn: ctx.laneSeeds?.[id] || 0,
+        targetLang: lang,
+      });
+      return words.map((w) => {
+        const inf = inflectNoun(w.targetText, lang, 'nominative');
+        const gender = detectNounGender(w.targetText, lang);
+        return {
+          key: `subj_${w.id}`,
+          wordId: w.id,
+          text: inf.text,
+          reading: w.targetReading ? `${w.targetReading}${isJa ? 'は' : ''}` : '',
+          gloss: stripWordNote(w.sourceText),
+          grammarNote: inf.note || (isJa ? 'は (topic)' : ''),
+          isInflected: inf.isInflected,
+          meta: { ...w, key: gender === 'f' ? '3sf' : '3sm', gender, isNounSubject: true },
+        };
+      });
+    },
   });
 
   const makeObjectNounStep = (
