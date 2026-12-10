@@ -1,10 +1,10 @@
 {
   "files": {
-    "main.css": "/Wayword/static/css/main.94b19335.css",
-    "main.js": "/Wayword/static/js/main.a2210ee7.js",
-    "page-atlas.js": "/Wayword/static/js/page-atlas.11ffabbf.chunk.js",
-    "page-stream.js": "/Wayword/static/js/page-stream.713e1795.chunk.js",
-    "page-about.js": "/Wayword/static/js/page-about.3652150a.chunk.js",
+    "main.css": "/Wayword/static/css/main.a7fcb1df.css",
+    "main.js": "/Wayword/static/js/main.5e4054c9.js",
+    "page-atlas.js": "/Wayword/static/js/page-atlas.79db4161.chunk.js",
+    "page-stream.js": "/Wayword/static/js/page-stream.be87441b.chunk.js",
+    "page-about.js": "/Wayword/static/js/page-about.c6c1ec20.chunk.js",
     "page-sync.js": "/Wayword/static/js/page-sync.53809e5e.chunk.js",
     "lang-en.js": "/Wayword/static/js/lang-en.05c35442.chunk.js",
     "lang-de.js": "/Wayword/static/js/lang-de.20a78779.chunk.js",
@@ -18,11 +18,11 @@
     "static/js/453.cd76afd0.chunk.js": "/Wayword/static/js/453.cd76afd0.chunk.js",
     "static/js/550.7da20346.chunk.js": "/Wayword/static/js/550.7da20346.chunk.js",
     "index.html": "/Wayword/index.html",
-    "main.94b19335.css.map": "/Wayword/static/css/main.94b19335.css.map",
-    "main.a2210ee7.js.map": "/Wayword/static/js/main.a2210ee7.js.map",
-    "page-atlas.11ffabbf.chunk.js.map": "/Wayword/static/js/page-atlas.11ffabbf.chunk.js.map",
-    "page-stream.713e1795.chunk.js.map": "/Wayword/static/js/page-stream.713e1795.chunk.js.map",
-    "page-about.3652150a.chunk.js.map": "/Wayword/static/js/page-about.3652150a.chunk.js.map",
+    "main.a7fcb1df.css.map": "/Wayword/static/css/main.a7fcb1df.css.map",
+    "main.5e4054c9.js.map": "/Wayword/static/js/main.5e4054c9.js.map",
+    "page-atlas.79db4161.chunk.js.map": "/Wayword/static/js/page-atlas.79db4161.chunk.js.map",
+    "page-stream.be87441b.chunk.js.map": "/Wayword/static/js/page-stream.be87441b.chunk.js.map",
+    "page-about.c6c1ec20.chunk.js.map": "/Wayword/static/js/page-about.c6c1ec20.chunk.js.map",
     "page-sync.53809e5e.chunk.js.map": "/Wayword/static/js/page-sync.53809e5e.chunk.js.map",
     "alphabet-chart.a016d02f.chunk.js.map": "/Wayword/static/js/alphabet-chart.a016d02f.chunk.js.map",
     "258.92968b16.chunk.js.map": "/Wayword/static/js/258.92968b16.chunk.js.map",
@@ -30,7 +30,7 @@
     "550.7da20346.chunk.js.map": "/Wayword/static/js/550.7da20346.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.94b19335.css",
-    "static/js/main.a2210ee7.js"
+    "static/css/main.a7fcb1df.css",
+    "static/js/main.5e4054c9.js"
   ]
 }
