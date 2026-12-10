@@ -21,6 +21,8 @@ import {
   HYPOTHETICAL_AUX,
   JA_NA_ADJ_I_EXCEPTIONS,
   FR_FEM_ADJ_IRREG,
+  VERB_TO_DOMAINS,
+  NOUN_DOMAIN_KEYWORDS,
 } from './streamGrammarData';
 
 export { CEFR_ORDER, BLUEPRINTS };
@@ -58,6 +60,61 @@ export const stripWordNote = (raw = '') =>
 
 const isTransitiveWord = (w) => TRANSITIVE_VERBS_EN.has(cleanEnBase(w.enText));
 const isPlaceWord = (w) => PLACE_NOUNS_EN.has(cleanEnBase(w.enText));
+
+const THEME_TO_DOMAINS = {
+  kitchen: ['food', 'drink'],
+  food: ['food', 'drink'],
+  clothing: ['clothing', 'shop'],
+  gardening: ['plant'],
+  farming: ['plant', 'animal', 'food'],
+  animals: ['animal'],
+  travel: ['place', 'vehicle'],
+  city: ['place'],
+  nature: ['place', 'plant'],
+  family: ['person'],
+  shopping: ['shop', 'clothing'],
+  arts: ['audio', 'text'],
+  home: ['openable', 'tangible'],
+};
+
+const UNIVERSAL_TANGIBLE_VERBS = new Set([
+  'see', 'find', 'buy', 'like', 'love', 'need', 'want', 'have', 'choose',
+  'remember', 'describe', 'draw', 'photograph', 'bring', 'take', 'carry',
+  'keep', 'use', 'enjoy', 'prefer', 'admire', 'discover',
+]);
+
+function getNounDomains(nounWord) {
+  const domains = new Set();
+  const base = cleanEnBase(nounWord?.enText);
+  if (base) {
+    for (const [domain, kwSet] of Object.entries(NOUN_DOMAIN_KEYWORDS)) {
+      if (kwSet.has(base)) domains.add(domain);
+    }
+    if (PLACE_NOUNS_EN.has(base)) domains.add('place');
+  }
+  for (const th of nounWord?.themes || []) {
+    for (const d of THEME_TO_DOMAINS[th] || []) domains.add(d);
+  }
+  if (domains.size === 0) domains.add('tangible');
+  return domains;
+}
+
+function nounMatchesVerb(nounWord, verbWord) {
+  const verbBase = cleanEnBase(verbWord?.enText);
+  const allowed = VERB_TO_DOMAINS[verbBase];
+  if (!allowed || allowed.length === 0) return true;
+  const nounDomains = getNounDomains(nounWord);
+  return allowed.some((d) => nounDomains.has(d));
+}
+
+function verbMatchesNoun(verbWord, nounWord) {
+  const verbBase = cleanEnBase(verbWord?.enText);
+  if (UNIVERSAL_TANGIBLE_VERBS.has(verbBase)) return true;
+  const allowed = VERB_TO_DOMAINS[verbBase];
+  if (!allowed || allowed.length === 0) return false;
+  const nounDomains = getNounDomains(nounWord);
+  return allowed.some((d) => nounDomains.has(d));
+}
 
 /* ============================================================================
  * GENDER, ADJECTIVE AGREEMENT & JAPANESE NA-ADJ HELPERS
@@ -363,6 +420,7 @@ export function samplePool(
     savedWordIds = null,
     preferSaved = true,
     filterFn = null,
+    semanticMatchFn = null,
     limit = 27,
     seed = 1,
     laneTurn = 0,
@@ -396,15 +454,32 @@ export function samplePool(
     deduped.push(w);
   }
 
-  // Partition into Theme-matching vs General, and Saved vs Unsaved
-  const primaryPool =
-    themeSet.size > 0
-      ? deduped.filter((w) => w.themes.some((th) => themeSet.has(th)))
-      : deduped;
-  const fallbackPool =
-    themeSet.size > 0
-      ? deduped.filter((w) => !w.themes.some((th) => themeSet.has(th)))
-      : [];
+  // If a semantic compatibility predicate is provided (e.g., verb <-> object match),
+  // heavily prioritize compatible words so sentences naturally make sense!
+  let primaryPool = deduped;
+  let fallbackPool = [];
+
+  if (themeSet.size > 0) {
+    primaryPool = deduped.filter((w) => w.themes.some((th) => themeSet.has(th)));
+    fallbackPool = deduped.filter((w) => !w.themes.some((th) => themeSet.has(th)));
+  }
+
+  if (semanticMatchFn) {
+    const semMatched = primaryPool.filter(semanticMatchFn);
+    const semFallbackMatched = fallbackPool.filter(semanticMatchFn);
+    const semOther = [...primaryPool.filter((w) => !semanticMatchFn(w)), ...fallbackPool.filter((w) => !semanticMatchFn(w))];
+    // If theme + semantic match has >= 6 words, use it as primary and fall back to general semantic matches, then other words
+    if (semMatched.length >= 6) {
+      primaryPool = semMatched;
+      fallbackPool = [...semFallbackMatched, ...semOther];
+    } else if (semMatched.length + semFallbackMatched.length >= 6) {
+      primaryPool = [...semMatched, ...semFallbackMatched];
+      fallbackPool = semOther;
+    } else if (semMatched.length > 0) {
+      primaryPool = [...semMatched, ...semFallbackMatched];
+      fallbackPool = semOther;
+    }
+  }
 
   const savedPrimary = [];
   const freshPrimary = [];
@@ -429,7 +504,7 @@ export function samplePool(
 
   let combined = [...pickedSaved, ...pickedFresh];
 
-  // If theme filter was tight, top up from remaining saved or general fallback
+  // Top up from remaining saved or fallback pool if needed
   if (combined.length < limit) {
     const usedIds = new Set(combined.map((w) => w.id));
     const extras = [...shufSaved, ...shufFallback].filter((w) => !usedIds.has(w.id));
@@ -483,6 +558,7 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
         selectedThemes: ctx.selectedThemes,
         savedWordIds: ctx.savedWordIds,
         preferSaved: ctx.preferSaved,
+        semanticMatchFn: picks.verb?.meta ? (w) => nounMatchesVerb(w, picks.verb.meta) : null,
         limit: 27,
         seed: ctx.seed + 1,
         laneTurn: ctx.laneSeeds[id] || 0,
@@ -598,6 +674,7 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
         savedWordIds: ctx.savedWordIds,
         preferSaved: ctx.preferSaved,
         filterFn: isTransitiveWord,
+        semanticMatchFn: picks.object?.meta ? (w) => verbMatchesNoun(w, picks.object.meta) : null,
         limit: 27,
         seed: ctx.seed + 4,
         laneTurn: ctx.laneSeeds[id] || 0,

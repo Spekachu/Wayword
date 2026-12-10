@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ALPHABET_DATA } from '../data/alphabetReference';
 import { GRAMMAR_CHEAT_SHEETS } from '../data/grammarCheatSheets';
 import { speakText } from '../utils/speech';
@@ -23,6 +24,7 @@ const LANG_PILLS = [
  * Renders cleanly both inline inside Atlas (/atlas) and inside the Map HUD quick-peek modal.
  */
 export const AlphabetChart = ({ initialLang = 'ja', initialTab = null, compact = false }) => {
+  const { t } = useTranslation();
   const safeInitLang = ALPHABET_DATA[initialLang] ? initialLang : 'ja';
   const [lang, setLang] = useState(safeInitLang);
   const [guideTab, setGuideTab] = useState(
@@ -67,7 +69,9 @@ export const AlphabetChart = ({ initialLang = 'ja', initialTab = null, compact =
                 : 'text-slate-300 hover:text-white'
             }`}
           >
-            {lang === 'ja' ? 'あ Kana & Sounds' : '🔤 Alphabet & Sounds'}
+            {lang === 'ja'
+              ? t('fieldGuide.tabKana', 'あ Kana & Sounds')
+              : t('fieldGuide.tabAlphabet', '🔤 Alphabet & Sounds')}
           </button>
           <button
             type="button"
@@ -78,7 +82,9 @@ export const AlphabetChart = ({ initialLang = 'ja', initialTab = null, compact =
                 : 'text-slate-300 hover:text-white'
             }`}
           >
-            {lang === 'de' ? '📐 Cases & Declensions' : '📐 Grammar Cheat Sheet'}
+            {lang === 'de'
+              ? t('fieldGuide.tabCases', '📐 Cases & Declensions')
+              : t('fieldGuide.tabGrammar', '📐 Grammar Cheat Sheet')}
           </button>
         </div>
 
@@ -288,9 +294,9 @@ export const AlphabetChart = ({ initialLang = 'ja', initialTab = null, compact =
 
                 <div className="inline-flex items-center bg-white/5 border border-white/10 rounded-xl p-0.5 text-[11px] font-bold">
                   {[
-                    { id: 'basic', label: 'Basic (46)' },
-                    { id: 'dakuten', label: 'Dakuten (25)' },
-                    { id: 'yoon', label: 'Combos (33)' },
+                    { id: 'basic', label: t('fieldGuide.basic', 'Basic (46)') },
+                    { id: 'dakuten', label: t('fieldGuide.dakuten', 'Dakuten (25)') },
+                    { id: 'yoon', label: t('fieldGuide.combos', 'Combos (33)') },
                   ].map((tb) => (
                     <button
                       key={tb.id}
@@ -425,7 +431,7 @@ export const AlphabetChart = ({ initialLang = 'ja', initialTab = null, compact =
             <div className="space-y-4">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-wider text-amber-200/85 mb-2">
-                  Key Sounds &amp; Special Letters (tap to hear)
+                  {t('fieldGuide.keySounds', 'Key Sounds & Special Letters (tap to hear)')}
                 </p>
                 <div
                   className={`grid gap-2 ${
@@ -509,6 +515,7 @@ export const AlphabetChart = ({ initialLang = 'ja', initialTab = null, compact =
  * Quick-peek modal wrapper used from the Map HUD compact button.
  */
 export const AlphabetModal = ({ isOpen, onClose, initialLang }) => {
+  const { t } = useTranslation();
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e) => {
@@ -531,7 +538,7 @@ export const AlphabetModal = ({ isOpen, onClose, initialLang }) => {
       >
         <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-white/10">
           <span className="text-xs font-extrabold uppercase tracking-wider text-amber-200">
-            📖 Field Guide · Alphabet &amp; Grammar
+            {t('fieldGuide.modalTitle', '📖 Field Guide · Alphabet & Grammar')}
           </span>
           <button
             type="button"

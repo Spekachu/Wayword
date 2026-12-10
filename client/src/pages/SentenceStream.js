@@ -419,7 +419,9 @@ const SentenceStream = () => {
               }`}
             >
               {isPaused ? <FaPlay className="text-[10px]" /> : <FaPause className="text-[10px]" />}
-              <span className="hidden sm:inline">{isPaused ? 'Resume' : 'Pause'}</span>
+              <span className="hidden sm:inline">
+                {isPaused ? t('stream.resume', 'Resume') : t('stream.pause', 'Pause')}
+              </span>
             </button>
           </div>
         </div>
@@ -434,13 +436,17 @@ const SentenceStream = () => {
             className="bg-slate-900/90 border border-white/15 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-semibold text-white focus:outline-none focus:border-amber-300/60 max-w-full sm:max-w-[260px]"
           >
             <option value="auto">
-              🎲 Mix for {streamLevel.toUpperCase()} ({availableBlueprints.length} patterns)
+              {t('stream.mixForLevel', {
+                level: streamLevel.toUpperCase(),
+                count: availableBlueprints.length,
+                defaultValue: `🎲 Mix for ${streamLevel.toUpperCase()} (${availableBlueprints.length} patterns)`,
+              })}
             </option>
             {LEVEL_GROUPS.map((grp) => (
               <optgroup key={grp.id} label={grp.label}>
                 {BLUEPRINTS.filter((b) => b.minLevel === grp.id).map((bp) => (
                   <option key={bp.id} value={bp.id}>
-                    {bp.icon} {bp.title}
+                    {bp.icon} {t(`stream.blueprints.${bp.id}`, bp.title)}
                   </option>
                 ))}
               </optgroup>
@@ -478,8 +484,8 @@ const SentenceStream = () => {
             <FaSliders className="text-[11px]" />
             <span>
               {selectedThemes.length > 0
-                ? `${selectedThemes.length} ${selectedThemes.length === 1 ? 'Theme' : 'Themes'}`
-                : 'Themes'}
+                ? t('stream.themeCount', { count: selectedThemes.length })
+                : t('stream.themes', 'Themes')}
             </span>
           </button>
         </div>
@@ -490,7 +496,7 @@ const SentenceStream = () => {
             <div className="bg-slate-950/65 border border-white/10 rounded-2xl p-3 backdrop-blur-md">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
-                  Optional Theme Focus (essentials stay mixed in)
+                  {t('stream.themeDrawerHint', 'Optional Theme Focus (essentials stay mixed in)')}
                 </span>
                 {selectedThemes.length > 0 && (
                   <button
@@ -498,7 +504,7 @@ const SentenceStream = () => {
                     onClick={() => setSelectedThemes([])}
                     className="text-[11px] text-amber-200 hover:text-white inline-flex items-center gap-1"
                   >
-                    <FaXmark /> Clear all
+                    <FaXmark /> {t('stream.clearAll', 'Clear all')}
                   </button>
                 )}
               </div>
@@ -533,7 +539,7 @@ const SentenceStream = () => {
           <div className="flex items-center gap-2 min-w-0">
             <span className="text-lg">{activeBlueprint.icon}</span>
             <span className="text-xs sm:text-sm font-bold text-amber-200 truncate">
-              {activeBlueprint.title}
+              {t(`stream.blueprints.${activeBlueprint.id}`, activeBlueprint.title)}
             </span>
             <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-md bg-white/10 text-slate-200">
               {activeBlueprint.minLevel}
@@ -558,11 +564,11 @@ const SentenceStream = () => {
               type="button"
               disabled={!assembled.fullText}
               onClick={() => speakText(assembled.fullText, effectiveTarget, 1.0)}
-              title="Listen to sentence"
+              title={t('stream.listen', 'Listen')}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-35 border border-white/15 text-xs font-bold text-white transition-colors"
             >
               <FaVolumeHigh className="text-xs text-amber-300" />
-              <span className="hidden sm:inline">Listen</span>
+              <span className="hidden sm:inline">{t('stream.listen', 'Listen')}</span>
             </button>
             <button
               type="button"
@@ -592,7 +598,7 @@ const SentenceStream = () => {
                   onClick={() => handleNextSentence(true)}
                   className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 text-slate-950 text-xs font-extrabold shadow-md shadow-amber-500/20 transition-all active:scale-95"
                 >
-                  <span>Next</span>
+                  <span>{t('stream.next', 'Next')}</span>
                   <FaArrowRight className="text-[11px]" />
                 </button>
               </>
@@ -771,7 +777,7 @@ const SentenceStream = () => {
                 <div className="flex items-center gap-1.5 shrink-0">
                   {isCompleted && (
                     <span className="text-[11px] font-semibold text-slate-400 hover:text-white">
-                      Change
+                      {t('stream.change', 'Change')}
                     </span>
                   )}
                   {isExpanded && !step.closedClass && (
@@ -784,7 +790,7 @@ const SentenceStream = () => {
                       className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-colors"
                     >
                       <FaShuffle className="text-[11px] text-amber-300" />
-                      <span>Fresh words</span>
+                      <span>{t('stream.freshWords', 'Fresh words')}</span>
                     </button>
                   )}
                 </div>
@@ -860,10 +866,13 @@ const SentenceStream = () => {
         <div className="stream-fade-in mt-5 rounded-3xl bg-gradient-to-r from-emerald-500/15 via-amber-400/15 to-fuchsia-500/15 border border-amber-300/35 p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm font-extrabold text-amber-200">
-              ✨ Sentence complete!
+              {t('stream.completeTitle', '✨ Sentence complete!')}
             </p>
             <p className="text-xs text-slate-300">
-              Tap any collapsed step above to swap a word, or hop into the next sentence.
+              {t(
+                'stream.completeSubtitle',
+                'Tap any collapsed step above to swap a word, or hop into the next sentence.'
+              )}
             </p>
           </div>
           <button
@@ -871,7 +880,7 @@ const SentenceStream = () => {
             onClick={() => handleNextSentence(true)}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-gradient-to-r from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-amber-500/20 transition-all active:scale-95"
           >
-            <span>Next Sentence</span>
+            <span>{t('stream.nextSentence', 'Next Sentence')}</span>
             <FaArrowRight />
           </button>
         </div>
@@ -882,7 +891,10 @@ const SentenceStream = () => {
         <div className="mt-8 rounded-3xl bg-slate-950/55 border border-white/10 p-4 sm:p-5 backdrop-blur-md">
           <div className="flex items-center justify-between gap-2 mb-3">
             <h2 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-200">
-              📖 Session Story ({storyLog.length})
+              {t('stream.sessionStory', {
+                count: storyLog.length,
+                defaultValue: `📖 Session Story (${storyLog.length})`,
+              })}
             </h2>
             <div className="flex items-center gap-2">
               <button
@@ -900,14 +912,14 @@ const SentenceStream = () => {
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition-colors"
               >
                 {copiedId === 'story' ? <FaCheck className="text-emerald-300" /> : <FaCopy />}
-                <span>Copy Story</span>
+                <span>{t('stream.copyStory', 'Copy Story')}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setStoryLog([])}
                 className="text-xs text-slate-400 hover:text-white"
               >
-                Clear
+                {t('stream.clear', 'Clear')}
               </button>
             </div>
           </div>

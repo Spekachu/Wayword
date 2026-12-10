@@ -300,17 +300,17 @@ const Home = () => {
               </span>
               <div className="min-w-0">
                 <p className="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
-                  <span>Field Guide · Alphabet &amp; Grammar</span>
+                  <span>{t('fieldGuide.title', 'Field Guide · Alphabet & Grammar')}</span>
                   <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-200 border border-amber-300/30">
-                    Reference
+                    {t('fieldGuide.badge', 'Reference')}
                   </span>
                 </p>
                 <p className="text-xs text-slate-400 truncate">
                   {userLearningLanguage === 'ja'
-                    ? 'Hiragana · Katakana · Dakuten · Yōon & Japanese particles'
+                    ? t('fieldGuide.subtitleJa', 'Hiragana · Katakana · Dakuten · Yōon & Japanese particles')
                     : userLearningLanguage === 'de'
-                    ? 'der/die/das declensions · adjective endings · prepositions · alphabet'
-                    : 'Special letters, sound combos, articles & grammar cheat sheet'}
+                    ? t('fieldGuide.subtitleDe', 'der/die/das declensions · adjective endings · prepositions · alphabet')
+                    : t('fieldGuide.subtitleDefault', 'Special letters, sound combos, articles & grammar cheat sheet')}
                 </p>
               </div>
             </div>
