@@ -1,5 +1,5 @@
 /* Wayword Service Worker — offline-first PWA support */
-const APP_CACHE = 'wayword-app-v4.99';
+const APP_CACHE = 'wayword-app-v5.00';
 const FONT_CACHE = 'wayword-fonts-v1';
 const AUDIO_CACHE = 'wayword-audio-v1';
 

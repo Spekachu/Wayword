@@ -161,13 +161,6 @@ const Word = memo(
               {word.translations.target?.translation}
             </span>
 
-            {isDueForReview && !isSelected && (
-              <span
-                aria-hidden="true"
-                className="absolute -inset-1.5 rounded-full ring-2 ring-amber-300/80 shadow-[0_0_20px_rgba(251,191,36,0.55)] animate-pulse pointer-events-none"
-              />
-            )}
-
             {isDueForReview ? (
               <span
                 title={dueLabel}
