@@ -268,31 +268,31 @@ const Home = () => {
 
   return (
     <div className="pwa-page celestial-backdrop min-h-dvh text-white pt-[calc(env(safe-area-inset-top)+4.5rem)] pb-16 relative z-10">
-      {/* Borderless, Titleless Drifting Memory Pill Pseudo-Header (up to 5 alternating rows) */}
+      {/* Borderless, Titleless Drifting Memory Pill Pseudo-Header (slightly wider than page content, up to 5 alternating rows) */}
       {memoryBannerRows.length > 0 && (
-        <div className="w-full mb-6 sm:mb-8 space-y-2.5 overflow-hidden">
+        <div className="w-full max-w-[82rem] mx-auto px-2 sm:px-4 mb-6 sm:mb-8 space-y-2 overflow-hidden">
           {memoryBannerRows.map((rowWords, rIdx) => {
             const driftRight = rIdx % 2 === 1;
-            // Ensure each half of the marquee has enough pills to span wide screens seamlessly
-            const minHalf = 8;
+            // Repeat enough times so each half is wider than the 82rem container (zero end-of-list gaps!)
+            const minHalf = 16;
             const repeatTimes = Math.max(1, Math.ceil(minHalf / rowWords.length));
             const half = [];
             for (let k = 0; k < repeatTimes; k += 1) {
               half.push(...rowWords);
             }
             const loopItems = [...half, ...half];
-            const durationSec = Math.max(32, half.length * 4.5 + rIdx * 5);
+            const durationSec = Math.max(38, half.length * 3.8 + rIdx * 5);
 
             return (
               <div
                 key={`mem_row_${rIdx}`}
-                className="stream-row-wrap stream-marquee-mask overflow-hidden pt-3.5 pb-1.5"
+                className="stream-row-wrap stream-marquee-mask overflow-hidden pt-3 pb-2"
               >
                 <div
                   style={{ '--stream-duration': `${durationSec}s` }}
                   className={`${
                     driftRight ? 'stream-track-right' : 'stream-track-left'
-                  } gap-3.5 px-2 items-center`}
+                  } gap-5 pr-5 items-center`}
                 >
                   {loopItems.map((w, idx) => {
                     const a = userWordAssociations[w.word_id] || {};
@@ -301,6 +301,8 @@ const Home = () => {
                     const customBg = a.highlightColor && a.highlightColor !== '#ffffff';
                     const hasD1 = Boolean(a.doodle?.strokes?.length || a.doodle?.paths?.length);
                     const hasD2 = Boolean(a.doodle2?.strokes?.length || a.doodle2?.paths?.length);
+                    const hasMain = hasD1 || Boolean(a.emoji);
+                    const hasSub = hasD2 || Boolean(a.emoji2);
                     const mastered = isWordMastered(a, userLearningLanguage);
 
                     return (
@@ -318,37 +320,39 @@ const Home = () => {
                               }
                             : undefined
                         }
-                        className={`relative shrink-0 min-w-[4.75rem] px-4 py-2 rounded-full border text-sm sm:text-[15px] font-bold text-center whitespace-nowrap shadow-md shadow-black/35 transition-transform duration-150 hover:scale-105 active:scale-95 cursor-pointer ${
+                        className={`relative shrink-0 min-w-[4.75rem] ${
+                          hasMain ? 'pl-5 pr-4' : 'px-4'
+                        } py-2 rounded-full border text-sm sm:text-[15px] font-bold text-center whitespace-nowrap shadow-md shadow-black/35 transition-transform duration-150 hover:scale-105 active:scale-95 cursor-pointer ${
                           customBg
                             ? ''
                             : 'bg-slate-900/80 border-white/20 text-white hover:border-amber-300/60'
                         }`}
                       >
-                        {/* Main floating mnemonic sticker / doodle (Map pill style) */}
-                        {(hasD1 || a.emoji) && (
-                          <span className="pointer-events-none absolute -top-3.5 -left-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.45)]">
+                        {/* Main mnemonic sticker / doodle — left edge center (matching Word.js) */}
+                        {hasMain && (
+                          <span className="pointer-events-none absolute top-1/2 -left-2.5 -translate-y-1/2 z-20 drop-shadow-[0_3px_6px_rgba(0,0,0,0.55)]">
                             {hasD1 ? (
-                              <DoodleSvg doodle={a.doodle} size={28} />
+                              <DoodleSvg doodle={a.doodle} className="w-7 h-7" />
                             ) : (
-                              <span className="text-xl leading-none">{a.emoji}</span>
+                              <span className="text-[1.5rem] leading-none block">{a.emoji}</span>
                             )}
                           </span>
                         )}
 
-                        {/* Secondary floating mnemonic sticker / doodle */}
-                        {(hasD2 || a.emoji2) && (
-                          <span className="pointer-events-none absolute -top-2.5 -right-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.45)]">
+                        {/* Secondary mnemonic sticker / doodle — top-left edge (matching Word.js) */}
+                        {hasSub && (
+                          <span className="pointer-events-none absolute -top-2.5 left-2 z-20 drop-shadow-[0_2px_5px_rgba(0,0,0,0.5)]">
                             {hasD2 ? (
-                              <DoodleSvg doodle={a.doodle2} size={20} />
+                              <DoodleSvg doodle={a.doodle2} className="w-5 h-5" />
                             ) : (
-                              <span className="text-sm leading-none">{a.emoji2}</span>
+                              <span className="text-[1rem] leading-none block">{a.emoji2}</span>
                             )}
                           </span>
                         )}
 
-                        {/* Mastered dot */}
+                        {/* Mastered badge — top-right (matching Word.js) */}
                         {mastered && (
-                          <span className="pointer-events-none absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 text-white text-[9px] font-extrabold flex items-center justify-center shadow-sm">
+                          <span className="pointer-events-none absolute -top-1.5 -right-1.5 z-20 w-4 h-4 rounded-full bg-emerald-500 text-white border border-white text-[9px] font-extrabold flex items-center justify-center shadow-sm">
                             ✓
                           </span>
                         )}

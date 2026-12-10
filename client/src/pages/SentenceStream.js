@@ -55,7 +55,7 @@ function splitIntoRows(items, rowCount) {
   return rows.filter((r) => r.length > 0);
 }
 
-/** Single word pill inside a drifting or closed-class lane */
+/** Single word pill inside a drifting or closed-class lane (matching Map pill mnemonic placement) */
 const StreamWordPill = React.memo(function StreamWordPill({
   option,
   assoc,
@@ -69,6 +69,8 @@ const StreamWordPill = React.memo(function StreamWordPill({
   const hasD2 = hasDoodle(assoc?.doodle2);
   const emoji1 = !hasD1 ? assoc?.emoji : '';
   const emoji2 = !hasD2 ? assoc?.emoji2 : '';
+  const hasMain = hasD1 || Boolean(emoji1);
+  const hasSub = hasD2 || Boolean(emoji2);
 
   return (
     <button
@@ -78,7 +80,9 @@ const StreamWordPill = React.memo(function StreamWordPill({
         ...(bg ? { backgroundColor: bg } : {}),
         animationDelay: `${fadeDelayMs}ms`,
       }}
-      className={`stream-fade-in group relative shrink-0 inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl border text-left transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer select-none ${
+      className={`stream-fade-in group relative shrink-0 inline-flex items-center ${
+        hasMain ? 'pl-5 pr-3.5 sm:pl-6 sm:pr-4' : 'px-3.5 sm:px-4'
+      } py-2 sm:py-2.5 rounded-full border text-left transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer select-none ${
         bg
           ? 'text-slate-950 border-white/60 shadow-md shadow-black/25 hover:shadow-lg'
           : isSelected
@@ -86,13 +90,24 @@ const StreamWordPill = React.memo(function StreamWordPill({
           : 'bg-slate-900/75 hover:bg-slate-800/90 border-white/15 hover:border-amber-300/50 text-white shadow-sm shadow-black/30'
       }`}
     >
-      {/* Mnemonic slot 1 (doodle or emoji) */}
-      {(hasD1 || emoji1) && (
-        <span className="shrink-0 inline-flex items-center justify-center">
+      {/* Main mnemonic sticker / doodle — left edge center (matching Word.js) */}
+      {hasMain && (
+        <span className="pointer-events-none absolute top-1/2 -left-2.5 -translate-y-1/2 z-20 drop-shadow-[0_3px_6px_rgba(0,0,0,0.55)]">
           {hasD1 ? (
-            <DoodleSvg doodle={assoc.doodle} size={22} />
+            <DoodleSvg doodle={assoc.doodle} className="w-7 h-7" />
           ) : (
-            <span className="text-base leading-none">{emoji1}</span>
+            <span className="text-[1.45rem] leading-none block">{emoji1}</span>
+          )}
+        </span>
+      )}
+
+      {/* Secondary mnemonic sticker / doodle — top-left edge (matching Word.js) */}
+      {hasSub && (
+        <span className="pointer-events-none absolute -top-2.5 left-2 z-20 drop-shadow-[0_2px_5px_rgba(0,0,0,0.5)]">
+          {hasD2 ? (
+            <DoodleSvg doodle={assoc.doodle2} className="w-5 h-5" />
+          ) : (
+            <span className="text-[0.95rem] leading-none block">{emoji2}</span>
           )}
         </span>
       )}
@@ -129,17 +144,6 @@ const StreamWordPill = React.memo(function StreamWordPill({
           </span>
         )}
       </span>
-
-      {/* Mnemonic slot 2 */}
-      {(hasD2 || emoji2) && (
-        <span className="shrink-0 inline-flex items-center justify-center opacity-90">
-          {hasD2 ? (
-            <DoodleSvg doodle={assoc.doodle2} size={18} />
-          ) : (
-            <span className="text-sm leading-none">{emoji2}</span>
-          )}
-        </span>
-      )}
     </button>
   );
 });
@@ -778,7 +782,7 @@ const SentenceStream = () => {
                       }`}
                     >
                       {hasDoodle(chosenAssoc?.doodle) ? (
-                        <DoodleSvg doodle={chosenAssoc.doodle} size={18} />
+                        <DoodleSvg doodle={chosenAssoc.doodle} className="w-5 h-5" />
                       ) : chosenAssoc?.emoji ? (
                         <span>{chosenAssoc.emoji}</span>
                       ) : null}
@@ -845,19 +849,24 @@ const SentenceStream = () => {
                       >
                         {rows.map((rowItems, rIdx) => {
                           const driftRight = rIdx % 2 === 1;
-                          const durationSec = Math.max(28, rowItems.length * 4.8 + rIdx * 4);
-                          // Duplicate items once for seamless infinite -50% marquee loop
-                          const loopItems = [...rowItems, ...rowItems];
+                          const minHalf = 14;
+                          const repeatTimes = Math.max(1, Math.ceil(minHalf / rowItems.length));
+                          const half = [];
+                          for (let k = 0; k < repeatTimes; k += 1) {
+                            half.push(...rowItems);
+                          }
+                          const loopItems = [...half, ...half];
+                          const durationSec = Math.max(36, half.length * 4.2 + rIdx * 4);
                           return (
                             <div
                               key={`${step.id}_row_${rIdx}_${laneSeeds[step.id] || 0}`}
-                              className="stream-row-wrap stream-marquee-mask overflow-x-auto no-scrollbar py-1"
+                              className="stream-row-wrap stream-marquee-mask overflow-x-auto no-scrollbar pt-3 pb-1.5"
                             >
                               <div
                                 style={{ '--stream-duration': `${durationSec}s` }}
                                 className={`${
                                   driftRight ? 'stream-track-right' : 'stream-track-left'
-                                } gap-2.5 px-1`}
+                                } gap-4 pr-4 items-center`}
                               >
                                 {loopItems.map((opt, i) => (
                                   <StreamWordPill
