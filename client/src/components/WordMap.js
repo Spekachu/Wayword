@@ -3,6 +3,7 @@ import Word, { TrailFlagIcon } from './Word';
 import { AppContext } from '../contexts/AppContext';
 import { WordMapContext } from '../contexts/WordMapContext';
 import { useAuth } from '../contexts/AuthContext';
+import { useNotification } from '../contexts/NotificationContext';
 import { fetchWords, getConstellationPageInfo, PAGE_SIZE, THEMES } from '../api/fetchWords';
 import { useGesture } from '@use-gesture/react';
 import useWordListCache from '../utils/useWordListCache';
@@ -42,6 +43,7 @@ const AlphabetModal = lazy(() =>
 const WordMap = () => {
   const { t } = useTranslation();
   const { userWordAssociations, updateUserWordAssociation } = useAuth();
+  const { addNotification } = useNotification();
   const {
     isDragging,
     setIsDragging,
@@ -50,7 +52,9 @@ const WordMap = () => {
     browseMode,
     setBrowseMode,
     selectedTheme,
+    setSelectedTheme,
     themeTier,
+    setThemeTier,
     markedFilter,
     setMarkedFilter,
     colorScheme,
@@ -1452,6 +1456,35 @@ const WordMap = () => {
           className="inline-flex items-center justify-center rounded-2xl px-3 py-2 text-xs font-extrabold border shadow-xl transition-colors bg-gradient-to-r from-[rgb(var(--ww-hud-from)/0.95)] via-[rgb(var(--ww-hud-via)/0.9)] to-[rgb(var(--ww-hud-to)/0.95)] backdrop-blur-xl text-amber-200 hover:text-white border-[rgb(var(--ww-border-soft)/0.45)] shadow-black/45"
         >
           {userLearningLanguage === 'ja' ? 'あ' : 'Aa'}
+        </button>
+
+        {/* 1-Tap Wander Button: drop into a random theme effortlessly */}
+        <button
+          type="button"
+          onClick={() => {
+            const pool = THEMES.filter(
+              (th) => !(browseMode === 'theme' && th.id === selectedTheme)
+            );
+            const next = pool[Math.floor(Math.random() * pool.length)] || THEMES[0];
+            setActiveContent(false);
+            setSelectedWord(null);
+            setPinPosition(null);
+            setPage(1);
+            setBrowseMode('theme');
+            setSelectedTheme(next.id);
+            setThemeTier('all');
+            addNotification(
+              `🧭 ${next.icon} ${t(`themes.${next.id}`, next.id)}`,
+              'info',
+              2600
+            );
+          }}
+          title="Wander into a random theme"
+          aria-label="Wander into a random theme"
+          className="inline-flex items-center gap-1.5 rounded-2xl px-3 py-2 text-xs font-bold border shadow-xl transition-colors bg-gradient-to-r from-[rgb(var(--ww-hud-from)/0.95)] via-[rgb(var(--ww-hud-via)/0.9)] to-[rgb(var(--ww-hud-to)/0.95)] backdrop-blur-xl text-white/90 hover:text-amber-200 border-[rgb(var(--ww-border-soft)/0.45)] shadow-black/45"
+        >
+          <span>🎲</span>
+          <span className="hidden sm:inline">Wander</span>
         </button>
 
         {/* Constellation Page Switcher (only shown for large buckets/themes > 120 words) */}

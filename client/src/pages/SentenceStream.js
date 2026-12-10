@@ -146,16 +146,21 @@ const StreamWordPill = React.memo(function StreamWordPill({
 
 const SentenceStream = () => {
   const { t } = useTranslation();
-  const { userLanguage, userLearningLanguage, cefrLevel: appCefrLevel } = useContext(AppContext);
+  const {
+    userLanguage,
+    userLearningLanguage,
+    browseMode: mapBrowseMode,
+    selectedTheme: mapSelectedTheme,
+  } = useContext(AppContext);
   const { userWordAssociations } = useAuth();
 
   const effectiveTarget = getEffectiveTarget(userLanguage, userLearningLanguage);
 
   // Practice-only state (intentionally zero localStorage writes)
-  const [streamLevel, setStreamLevel] = useState(appCefrLevel || 'a2');
+  const [streamLevel, setStreamLevel] = useState('all');
   const [blueprintMode, setBlueprintMode] = useState('auto'); // 'auto' | blueprint.id
   const [activeBlueprintId, setActiveBlueprintId] = useState(() => {
-    const avail = getBlueprintsForLevel(appCefrLevel || 'a2');
+    const avail = getBlueprintsForLevel('all');
     return avail[Math.floor(Math.random() * avail.length)]?.id || 'simple_action';
   });
   const [selectedThemes, setSelectedThemes] = useState([]);
@@ -453,9 +458,9 @@ const SentenceStream = () => {
             ))}
           </select>
 
-          {/* CEFR Level Pills */}
+          {/* CEFR Level Pills (All + A1–C2) */}
           <div className="flex items-center bg-white/5 border border-white/10 rounded-xl p-0.5">
-            {CEFR_ORDER.map((lvl) => (
+            {['all', ...CEFR_ORDER].map((lvl) => (
               <button
                 key={lvl}
                 type="button"
@@ -466,10 +471,28 @@ const SentenceStream = () => {
                     : 'text-slate-300 hover:text-white'
                 }`}
               >
-                {lvl}
+                {lvl === 'all' ? 'All' : lvl}
               </button>
             ))}
           </div>
+
+          {/* 1-tap Map Theme Bridge when user was wandering a Theme on the Map */}
+          {mapBrowseMode === 'theme' &&
+            mapSelectedTheme &&
+            !selectedThemes.includes(mapSelectedTheme) && (() => {
+              const mapTh = THEMES.find((th) => th.id === mapSelectedTheme);
+              if (!mapTh) return null;
+              return (
+                <button
+                  type="button"
+                  onClick={() => setSelectedThemes([mapSelectedTheme])}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-300/15 hover:bg-amber-300/25 border border-amber-300/35 text-xs font-semibold text-amber-100 transition-colors"
+                >
+                  <span>{mapTh.icon}</span>
+                  <span>{t(`themes.${mapTh.id}`, mapTh.id)}</span>
+                </button>
+              );
+            })()}
 
           {/* Theme Filter Button */}
           <button

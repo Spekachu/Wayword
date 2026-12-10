@@ -6,10 +6,12 @@ import { getDatasetStats, THEMES, buildAnkiCsv, getTranslation } from '../api/fe
 import { useNotification } from '../contexts/NotificationContext';
 import SyncModal from '../components/SyncModal';
 import AlphabetChart from '../components/AlphabetChart';
-import { FaChevronDown } from 'react-icons/fa6';
+import DoodleSvg from '../components/DoodleSvg';
+import { FaChevronDown, FaArrowsRotate } from 'react-icons/fa6';
 import {
   isWordMarked,
   isWordDueForReview,
+  isWordMastered,
   getSrs,
   downloadTextFile,
   todayStamp,
@@ -130,14 +132,70 @@ const Home = () => {
     }
   };
 
-  const handleExportJson = () => {
+  const BACKUP_META_KEY = 'wayword_lastBackupMeta';
+  const [backupMeta, setBackupMeta] = useState(() => {
+    try {
+      const raw = localStorage.getItem(BACKUP_META_KEY);
+      return raw ? JSON.parse(raw) : { count: 0, at: 0 };
+    } catch {
+      return { count: 0, at: 0 };
+    }
+  });
+  const [backupBannerDismissed, setBackupBannerDismissed] = useState(false);
+
+  const unsavedSinceBackup = Math.max(0, markedIds.length - (backupMeta.count || 0));
+
+  const handleExportJson = async () => {
     const payload = exportProgressJson();
-    downloadTextFile(
-      `wayword-progress-${todayStamp()}.json`,
-      JSON.stringify(payload, null, 2),
-      'application/json;charset=utf-8'
-    );
+    const jsonStr = JSON.stringify(payload, null, 2);
+    const filename = `wayword-progress-${todayStamp()}.json`;
+
+    // On iOS/mobile PWAs, offer native Share Sheet (Save to Files / iCloud Drive) when supported
+    let shared = false;
+    try {
+      const file = new File([jsonStr], filename, { type: 'application/json' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: 'Wayword Backup',
+        });
+        shared = true;
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+
+    if (!shared) {
+      downloadTextFile(filename, jsonStr, 'application/json;charset=utf-8');
+    }
+
+    const nextMeta = { count: markedIds.length, at: Date.now() };
+    setBackupMeta(nextMeta);
+    try {
+      localStorage.setItem(BACKUP_META_KEY, JSON.stringify(nextMeta));
+    } catch {
+      // ignore storage errors
+    }
     addNotification(t('saved.exported'), 'success', 3500);
+  };
+
+  const handleCheckForUpdates = async () => {
+    addNotification('Checking for updates (your saved progress stays safe)…', 'info', 2500);
+    try {
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg) await reg.update();
+      }
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(
+          keys.filter((k) => k.startsWith('wayword-app-')).map((k) => caches.delete(k))
+        );
+      }
+    } catch {
+      // ignore cache errors
+    }
+    window.location.reload();
   };
 
   const handleExportAnki = () => {
@@ -330,6 +388,36 @@ const Home = () => {
           </div>
         </section>
 
+        {/* Smart Backup Nudge when >= 10 new personalized words since last backup */}
+        {unsavedSinceBackup >= 10 && !backupBannerDismissed && (
+          <div className="rounded-2xl bg-gradient-to-r from-amber-400/15 via-rose-400/15 to-indigo-400/15 border border-amber-300/35 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs sm:text-sm font-extrabold text-amber-200">
+                💾 Protect your memory palace ({unsavedSinceBackup} new words since last backup)
+              </p>
+              <p className="text-[11px] text-slate-300">
+                Save a quick backup file to your device or iCloud Drive — takes 1 tap.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={handleExportJson}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-slate-950 text-xs font-extrabold transition-colors"
+              >
+                <FaDownload className="text-[10px]" /> Save Backup
+              </button>
+              <button
+                type="button"
+                onClick={() => setBackupBannerDismissed(true)}
+                className="text-xs text-slate-400 hover:text-white px-2 py-1"
+              >
+                Later
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Review, My Words & Backup Toolkit */}
         <section className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <button
@@ -368,7 +456,17 @@ const Home = () => {
           </button>
 
           <div className="p-5 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
-            <p className="text-sm font-bold text-white">💾 {t('saved.backupTitle')}</p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-bold text-white">💾 {t('saved.backupTitle')}</p>
+              <button
+                type="button"
+                onClick={handleCheckForUpdates}
+                title="Refresh app to latest version without losing progress"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-200/90 hover:text-amber-100 transition-colors"
+              >
+                <FaArrowsRotate className="text-[10px]" /> Update App
+              </button>
+            </div>
             <div className="flex flex-wrap gap-1.5">
               <button
                 type="button"
@@ -410,6 +508,106 @@ const Home = () => {
             <p className="text-[11px] text-slate-400 leading-snug">{t('saved.backupBody')}</p>
           </div>
         </section>
+
+        {/* Visual Memory Quilt / Doodle Wall (rewarding every highlight, emoji, doodle & hook) */}
+        {personalizedWords.length > 0 && (
+          <section className="space-y-3.5">
+            <div className="flex items-baseline justify-between gap-2 flex-wrap">
+              <h2 className="text-xl sm:text-2xl font-bold text-white">
+                ✨ {t('atlas.personalizedHeading')}
+              </h2>
+              <span className="text-xs font-semibold text-slate-400">
+                {personalizedWords.length} {t('sync.wordsLabel').toLowerCase()}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
+              {personalizedWords.map((w) => {
+                const a = userWordAssociations[w.word_id] || {};
+                const tgt = getTranslation(w.word_id, userLearningLanguage);
+                const src = getTranslation(w.word_id, userLanguage);
+                if (!tgt) return null;
+                const customBg = a.highlightColor && a.highlightColor !== '#ffffff';
+                const hasD1 = Boolean(a.doodle?.strokes?.length || a.doodle?.paths?.length);
+                const hasD2 = Boolean(a.doodle2?.strokes?.length || a.doodle2?.paths?.length);
+                const mastered = isWordMastered(a, userLearningLanguage);
+
+                return (
+                  <button
+                    key={w.word_id}
+                    type="button"
+                    onClick={() => jumpToWord(w)}
+                    className="group relative p-3 rounded-2xl border border-white/15 bg-white/8 hover:bg-white/15 hover:-translate-y-0.5 transition-all text-left flex flex-col justify-between gap-1.5 shadow-md shadow-black/20"
+                    style={
+                      customBg
+                        ? {
+                            backgroundColor: a.highlightColor,
+                            color: '#0f172a',
+                            borderColor: 'rgba(255,255,255,0.55)',
+                          }
+                        : undefined
+                    }
+                  >
+                    {mastered && (
+                      <span
+                        title={t('card.mastered')}
+                        className="absolute top-2 right-2 w-4 h-4 rounded-full bg-emerald-500 text-white text-[9px] font-bold flex items-center justify-center shadow-sm"
+                      >
+                        ✓
+                      </span>
+                    )}
+
+                    {/* Visual Stickers (Doodles or Emojis) */}
+                    {(hasD1 || hasD2 || a.emoji || a.emoji2) && (
+                      <div className="flex items-center gap-1.5 min-h-[1.75rem]">
+                        {hasD1 ? (
+                          <DoodleSvg doodle={a.doodle} size={30} />
+                        ) : a.emoji ? (
+                          <span className="text-2xl leading-none">{a.emoji}</span>
+                        ) : null}
+                        {hasD2 ? (
+                          <DoodleSvg doodle={a.doodle2} size={22} />
+                        ) : a.emoji2 ? (
+                          <span className="text-lg leading-none opacity-90">{a.emoji2}</span>
+                        ) : null}
+                      </div>
+                    )}
+
+                    <div className="min-w-0">
+                      <p
+                        className="text-sm font-extrabold leading-tight truncate"
+                        style={
+                          w.part_of_speech === 'noun' && tgt.gender
+                            ? { color: getNounGenderTextColor(tgt.gender, Boolean(customBg)) }
+                            : undefined
+                        }
+                      >
+                        {tgt.translation}
+                      </p>
+                      {src && (
+                        <p
+                          className={`text-[11px] font-medium truncate mt-0.5 ${
+                            customBg ? 'text-slate-700' : 'text-slate-400'
+                          }`}
+                        >
+                          {src.translation}
+                        </p>
+                      )}
+                      {a.note && (
+                        <p
+                          className={`text-[10px] italic truncate mt-1 ${
+                            customBg ? 'text-slate-800/85' : 'text-amber-200/85'
+                          }`}
+                        >
+                          💭 {a.note}
+                        </p>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         {/* 10 Situational Themes Grid */}
         <section className="space-y-4">
@@ -470,9 +668,14 @@ const Home = () => {
 
         {/* 24 Constellations Grid (A1–C2 × 4 Categories) */}
         <section className="space-y-4">
-          <h2 className="text-xl sm:text-2xl font-bold text-white">
-            ✦ {t('atlas.cefrHeading')}
-          </h2>
+          <div className="space-y-1">
+            <h2 className="text-xl sm:text-2xl font-bold text-white">
+              ✦ {t('atlas.cefrHeading')}
+            </h2>
+            <p className="text-xs text-slate-400">
+              Every word you explore in any Theme automatically counts toward your CEFR levels.
+            </p>
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {LEVELS.map((lvl) => (
@@ -526,68 +729,6 @@ const Home = () => {
             ))}
           </div>
         </section>
-
-        {/* Personal Saved Wordbook */}
-        {personalizedWords.length > 0 && (
-          <section className="space-y-4">
-            <h2 className="text-xl sm:text-2xl font-bold text-white">
-              {t('atlas.personalizedHeading')}
-            </h2>
-            <div className="flex flex-wrap gap-2.5">
-              {personalizedWords.map((w) => {
-                const a = userWordAssociations[w.word_id] || {};
-                const tgt = getTranslation(w.word_id, userLearningLanguage);
-                const src = getTranslation(w.word_id, userLanguage);
-                if (!tgt) return null;
-                const customBg = a.highlightColor && a.highlightColor !== '#ffffff';
-
-                return (
-                  <button
-                    key={w.word_id}
-                    type="button"
-                    onClick={() => jumpToWord(w)}
-                    className="px-3.5 py-2 rounded-2xl border border-white/15 bg-white/10 hover:bg-white/15 transition-all inline-flex items-center gap-2 text-sm"
-                    style={
-                      customBg
-                        ? {
-                            backgroundColor: a.highlightColor,
-                            color: '#0f172a',
-                            borderColor: a.highlightColor,
-                          }
-                        : undefined
-                    }
-                  >
-                    {(a.emoji || a.emoji2) && (
-                      <span className="inline-flex items-center gap-0.5">
-                        {a.emoji && <span className="text-base leading-none">{a.emoji}</span>}
-                        {a.emoji2 && <span className="text-xs leading-none opacity-90">{a.emoji2}</span>}
-                      </span>
-                    )}
-                    <span
-                      className="font-bold"
-                      style={
-                        w.part_of_speech === 'noun' && tgt.gender
-                          ? { color: getNounGenderTextColor(tgt.gender, Boolean(customBg)) }
-                          : undefined
-                      }
-                    >
-                      {tgt.translation}
-                    </span>
-                    {src && (
-                      <span
-                        className={`text-xs ${
-                          customBg ? 'text-slate-700' : 'text-slate-400'
-                        }`}
-                      >
-                        · {src.translation}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        )}
       </div>
       <SyncModal isOpen={isSyncOpen} onClose={() => setIsSyncOpen(false)} />
     </div>

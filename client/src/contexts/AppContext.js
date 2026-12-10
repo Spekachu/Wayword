@@ -48,7 +48,7 @@ export const WordProvider = ({ children }) => {
   const [interactionMode, setInteractionMode] = useState('explore'); // 'explore' | 'quiz'
   const [focusWordId, setFocusWordId] = useState(null);
 
-  const [browseMode, setBrowseMode] = useState(savedPrefs.browseMode || 'grammar'); // 'grammar' | 'theme' | 'marked'
+  const [browseMode, setBrowseMode] = useState(savedPrefs.browseMode || 'theme'); // 'grammar' | 'theme' | 'marked'
   const [selectedTheme, setSelectedTheme] = useState(savedPrefs.selectedTheme || 'kitchen');
   const [themeTier, setThemeTier] = useState(savedPrefs.themeTier || 'all'); // 'all' | 'starter' | 'mid' | 'advanced'
   const [markedFilter, setMarkedFilter] = useState(savedPrefs.markedFilter || 'all'); // 'all' | 'due' | 'mastered'

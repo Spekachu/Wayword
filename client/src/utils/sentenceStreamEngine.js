@@ -39,7 +39,8 @@ export { CEFR_ORDER, BLUEPRINTS };
  * - Japanese i-adj vs na-adj だ-insertion before から / と
  */
 
-export function getBlueprintsForLevel(cefrLevel = 'a2') {
+export function getBlueprintsForLevel(cefrLevel = 'all') {
+  if (cefrLevel === 'all') return BLUEPRINTS;
   const maxIdx = Math.max(0, CEFR_ORDER.indexOf(cefrLevel));
   return BLUEPRINTS.filter((bp) => CEFR_ORDER.indexOf(bp.minLevel) <= maxIdx);
 }
@@ -430,7 +431,8 @@ export function samplePool(
     targetLang = 'de',
   }
 ) {
-  const maxLevelIdx = Math.max(0, CEFR_ORDER.indexOf(cefrLevel));
+  const maxLevelIdx =
+    cefrLevel === 'all' ? CEFR_ORDER.length - 1 : Math.max(0, CEFR_ORDER.indexOf(cefrLevel));
   const themeSet = new Set(selectedThemes || []);
 
   const isEligible = (w) => {
