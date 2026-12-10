@@ -808,7 +808,7 @@ const ContentWindow = () => {
 
             {/* Center: Pull Handle for Mobile Bottom-Sheet Mode */}
             {isBottomSheet && (
-              <div className="flex-1 flex items-center justify-center touch-none py-2">
+              <div className="flex-1 self-stretch flex items-start justify-center touch-none pt-0.5">
                 <span className="w-10 h-1.5 rounded-full bg-white/30" />
               </div>
             )}
