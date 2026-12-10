@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ALPHABET_DATA } from '../data/alphabetReference';
+import { GRAMMAR_CHEAT_SHEETS } from '../data/grammarCheatSheets';
 import { speakText } from '../utils/speech';
 import { FaVolumeHigh, FaXmark } from 'react-icons/fa6';
 
@@ -14,11 +15,19 @@ const LANG_PILLS = [
 ];
 
 /**
- * Interactive Alphabet, Kana & Pronunciation Field Guide.
+ * Interactive Field Guide:
+ * - Tab 1: Alphabet, Kana & Pronunciation (tap-to-hear across all 7 languages)
+ * - Tab 2: Grammar & Declension Cheat Sheets (flagship German der/die/das/den/dem/des,
+ *          adjective endings, prepositions, word order + essentials for all 7 languages)
+ *
  * Renders cleanly both inline inside Atlas (/atlas) and inside the Map HUD quick-peek modal.
  */
-export const AlphabetChart = ({ initialLang = 'ja', compact = false }) => {
-  const [lang, setLang] = useState(ALPHABET_DATA[initialLang] ? initialLang : 'ja');
+export const AlphabetChart = ({ initialLang = 'ja', initialTab = null, compact = false }) => {
+  const safeInitLang = ALPHABET_DATA[initialLang] ? initialLang : 'ja';
+  const [lang, setLang] = useState(safeInitLang);
+  const [guideTab, setGuideTab] = useState(
+    initialTab || (safeInitLang === 'de' ? 'grammar' : 'alphabet')
+  ); // 'alphabet' | 'grammar'
   const [kanaScript, setKanaScript] = useState('hira'); // 'hira' | 'kata'
   const [kanaTab, setKanaTab] = useState('basic'); // 'basic' | 'dakuten' | 'yoon'
   const [activeKey, setActiveKey] = useState(null);
@@ -26,10 +35,14 @@ export const AlphabetChart = ({ initialLang = 'ja', compact = false }) => {
   useEffect(() => {
     if (ALPHABET_DATA[initialLang]) {
       setLang(initialLang);
+      if (!initialTab) {
+        setGuideTab(initialLang === 'de' ? 'grammar' : 'alphabet');
+      }
     }
-  }, [initialLang]);
+  }, [initialLang, initialTab]);
 
   const data = ALPHABET_DATA[lang] || ALPHABET_DATA.ja;
+  const grammar = GRAMMAR_CHEAT_SHEETS[lang] || GRAMMAR_CHEAT_SHEETS.de;
 
   const handleSpeak = (text, key) => {
     if (!text) return;
@@ -42,16 +55,34 @@ export const AlphabetChart = ({ initialLang = 'ja', compact = false }) => {
 
   return (
     <div className="space-y-4">
-      {/* Header + Language Switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h3 className="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
-            <span>{data.title}</span>
-          </h3>
-          <p className="text-xs text-slate-300/85 mt-0.5">{data.subtitle}</p>
+      {/* Top Bar: Field Guide Tab Switcher + Language Switcher */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+        <div className="inline-flex items-center bg-white/5 border border-white/10 rounded-xl p-0.5 self-start">
+          <button
+            type="button"
+            onClick={() => setGuideTab('alphabet')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+              guideTab === 'alphabet'
+                ? 'bg-amber-300 text-slate-950 shadow-sm'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            {lang === 'ja' ? 'あ Kana & Sounds' : '🔤 Alphabet & Sounds'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setGuideTab('grammar')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+              guideTab === 'grammar'
+                ? 'bg-amber-300 text-slate-950 shadow-sm'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            {lang === 'de' ? '📐 Cases & Declensions' : '📐 Grammar Cheat Sheet'}
+          </button>
         </div>
 
-        <div className="flex items-center gap-1 flex-wrap bg-white/5 border border-white/10 rounded-xl p-1 shrink-0">
+        <div className="flex items-center gap-1 flex-wrap bg-white/5 border border-white/10 rounded-xl p-1 shrink-0 self-start md:self-auto">
           {LANG_PILLS.map((l) => (
             <button
               key={l.code}
@@ -70,252 +101,404 @@ export const AlphabetChart = ({ initialLang = 'ja', compact = false }) => {
         </div>
       </div>
 
-      {/* JAPANESE KANA VIEW */}
-      {data.type === 'kana' ? (
-        <div className="space-y-3.5">
-          {/* Hiragana / Katakana + Basic / Dakuten / Combos Switchers */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex items-center bg-white/5 border border-white/10 rounded-xl p-0.5">
-              <button
-                type="button"
-                onClick={() => setKanaScript('hira')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                  kanaScript === 'hira'
-                    ? 'bg-amber-300 text-slate-950 shadow-sm'
-                    : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                ひらがな Hiragana
-              </button>
-              <button
-                type="button"
-                onClick={() => setKanaScript('kata')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                  kanaScript === 'kata'
-                    ? 'bg-amber-300 text-slate-950 shadow-sm'
-                    : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                カタカナ Katakana
-              </button>
-            </div>
-
-            <div className="inline-flex items-center bg-white/5 border border-white/10 rounded-xl p-0.5 text-[11px] font-bold">
-              {[
-                { id: 'basic', label: 'Basic (46)' },
-                { id: 'dakuten', label: 'Dakuten (25)' },
-                { id: 'yoon', label: 'Combos (33)' },
-              ].map((tb) => (
-                <button
-                  key={tb.id}
-                  type="button"
-                  onClick={() => setKanaTab(tb.id)}
-                  className={`px-2.5 py-1.5 rounded-lg transition-colors ${
-                    kanaTab === tb.id
-                      ? 'bg-white/20 text-white'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {tb.label}
-                </button>
-              ))}
-            </div>
+      {/* ====================================================================
+          TAB 2: GRAMMAR & DECLENSION CHEAT SHEET
+         ==================================================================== */}
+      {guideTab === 'grammar' ? (
+        <div className="space-y-4">
+          <div>
+            <h3 className="text-base sm:text-lg font-extrabold text-white">{grammar.title}</h3>
+            <p className="text-xs text-slate-300/85 mt-0.5">{grammar.subtitle}</p>
           </div>
 
-          {/* 5-Vowel or 3-Vowel Column Headers + Gojūon Grid */}
-          {kanaTab !== 'yoon' ? (
-            <div className="space-y-1.5">
-              <div className="grid grid-cols-[2rem_repeat(5,minmax(0,1fr))] gap-1.5 text-center text-[11px] font-bold uppercase tracking-wider text-amber-200/80 px-1">
-                <span />
-                <span>a</span>
-                <span>i</span>
-                <span>u</span>
-                <span>e</span>
-                <span>o</span>
-              </div>
-
-              {(kanaTab === 'basic' ? data.basicRows : data.dakutenRows).map((r, rIdx) => {
-                const chars = kanaScript === 'hira' ? r.hira : r.kata;
-                return (
-                  <div
-                    key={`${kanaTab}_${r.row}_${rIdx}`}
-                    className="grid grid-cols-[2rem_repeat(5,minmax(0,1fr))] gap-1.5 items-center"
-                  >
-                    <span className="text-[11px] font-mono font-bold text-slate-400 text-center">
-                      {r.row}
+          <div className="space-y-4">
+            {grammar.sections.map((sec) => (
+              <div
+                key={sec.id}
+                className="rounded-2xl bg-slate-900/65 border border-white/10 p-3.5 sm:p-4 space-y-3"
+              >
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <h4 className="text-xs sm:text-sm font-extrabold text-amber-200">{sec.title}</h4>
+                  {sec.badge && (
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/8 text-slate-300 border border-white/10">
+                      {sec.badge}
                     </span>
-                    {chars.map((ch, cIdx) => {
-                      const rom = r.romaji[cIdx];
-                      const hint = r.hints?.[cIdx];
-                      if (!ch) {
-                        return (
-                          <div
-                            key={cIdx}
-                            className="h-12 sm:h-14 rounded-xl bg-white/[0.02] border border-white/[0.04]"
-                          />
-                        );
-                      }
-                      const key = `${kanaScript}_${ch}`;
+                  )}
+                </div>
+
+                {/* Declension / Grammar Table */}
+                {sec.type === 'table' && (
+                  <div className="overflow-x-auto -mx-1 px-1">
+                    <table className="w-full text-left border-collapse text-xs sm:text-[13px]">
+                      <thead>
+                        <tr className="border-b border-white/10">
+                          {sec.columns.map((col, cIdx) => (
+                            <th
+                              key={col}
+                              className={`py-2 px-2 font-bold whitespace-nowrap ${
+                                sec.colAccents?.[cIdx] || 'text-slate-400'
+                              }`}
+                            >
+                              {col}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-white/[0.06]">
+                        {sec.rows.map((row) => (
+                          <tr key={row.label} className="hover:bg-white/[0.02]">
+                            <td className="py-2 px-2 align-top whitespace-nowrap">
+                              <span className="font-bold text-white">{row.label}</span>
+                              {row.hint && (
+                                <span className="block text-[10px] text-slate-400 font-normal">
+                                  {row.hint}
+                                </span>
+                              )}
+                            </td>
+                            {row.cells.map((cell, cIdx) => (
+                              <td key={cIdx} className="py-2 px-2 align-top whitespace-nowrap">
+                                <span
+                                  className={`inline-block px-2 py-0.5 rounded-lg font-bold ${
+                                    cell.changed
+                                      ? 'bg-amber-300/20 text-amber-100 border border-amber-300/40'
+                                      : 'text-slate-200'
+                                  }`}
+                                >
+                                  {cell.text}
+                                </span>
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+                {/* Preposition Case Chip Groups */}
+                {sec.type === 'chips' && (
+                  <div className="space-y-3">
+                    {sec.groups.map((grp) => (
+                      <div key={grp.label} className="space-y-1.5">
+                        <p className="text-[11px] font-bold text-slate-300">{grp.label}</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {grp.items.map((item) => {
+                            const key = `${sec.id}_${item}`;
+                            return (
+                              <button
+                                key={key}
+                                type="button"
+                                onClick={() => handleSpeak(item, key)}
+                                className={`px-2.5 py-1 rounded-xl border text-xs font-extrabold transition-transform active:scale-95 ${
+                                  grp.accent
+                                } ${activeKey === key ? 'ring-2 ring-amber-300' : ''}`}
+                              >
+                                {item}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Rule Cards (tap to hear example!) */}
+                {sec.type === 'rules' && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {sec.rules.map((rule) => {
+                      const key = `${sec.id}_${rule.title}`;
                       const isActive = activeKey === key;
                       return (
                         <button
                           key={key}
                           type="button"
-                          onClick={() => handleSpeak(ch, key)}
-                          className={`group h-12 sm:h-14 rounded-xl border flex flex-col items-center justify-center transition-all active:scale-95 ${
+                          onClick={() => handleSpeak(rule.example, key)}
+                          className={`text-left rounded-xl border p-2.5 transition-all active:scale-[0.99] ${
                             isActive
-                              ? 'bg-amber-300/25 border-amber-300 text-white scale-[1.03]'
-                              : 'bg-slate-900/75 hover:bg-slate-800/90 border-white/10 hover:border-amber-300/50 text-white'
+                              ? 'bg-amber-300/20 border-amber-300'
+                              : 'bg-white/[0.03] hover:bg-white/[0.06] border-white/10 hover:border-amber-300/40'
                           }`}
                         >
-                          <span className="text-lg sm:text-xl font-bold leading-none">{ch}</span>
-                          <span className="text-[10px] sm:text-[11px] font-semibold text-amber-200/90 mt-0.5 leading-none">
-                            {rom}
-                            {hint && <span className="hidden sm:inline text-slate-400"> · {hint}</span>}
-                          </span>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-extrabold text-white">{rule.title}</span>
+                            <FaVolumeHigh
+                              className={`text-[10px] shrink-0 ${
+                                isActive ? 'text-amber-300' : 'text-slate-400'
+                              }`}
+                            />
+                          </div>
+                          <p className="text-xs font-bold text-amber-200 mt-1">{rule.example}</p>
+                          <p className="text-[11px] text-slate-300/85 mt-0.5 leading-snug">
+                            {rule.note}
+                          </p>
                         </button>
                       );
                     })}
                   </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="space-y-1.5">
-              <div className="grid grid-cols-[2.4rem_repeat(3,minmax(0,1fr))] gap-1.5 text-center text-[11px] font-bold uppercase tracking-wider text-amber-200/80 px-1">
-                <span />
-                <span>ya</span>
-                <span>yu</span>
-                <span>yo</span>
-              </div>
-              {data.yoonRows.map((r) => {
-                const chars = kanaScript === 'hira' ? r.hira : r.kata;
-                return (
-                  <div
-                    key={r.row}
-                    className="grid grid-cols-[2.4rem_repeat(3,minmax(0,1fr))] gap-1.5 items-center"
-                  >
-                    <span className="text-[11px] font-mono font-bold text-slate-400 text-center">
-                      {r.row}
-                    </span>
-                    {chars.map((ch, cIdx) => {
-                      const rom = r.romaji[cIdx];
-                      const key = `${kanaScript}_${ch}`;
-                      const isActive = activeKey === key;
-                      return (
-                        <button
-                          key={key}
-                          type="button"
-                          onClick={() => handleSpeak(ch, key)}
-                          className={`h-12 sm:h-13 rounded-xl border flex flex-col items-center justify-center transition-all active:scale-95 ${
-                            isActive
-                              ? 'bg-amber-300/25 border-amber-300 text-white scale-[1.03]'
-                              : 'bg-slate-900/75 hover:bg-slate-800/90 border-white/10 hover:border-amber-300/50 text-white'
-                          }`}
-                        >
-                          <span className="text-base sm:text-lg font-bold leading-none">{ch}</span>
-                          <span className="text-[11px] font-semibold text-amber-200/90 mt-0.5 leading-none">
-                            {rom}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                );
-              })}
-            </div>
-          )}
+                )}
 
-          {/* Quick Japanese Tips */}
-          {data.tips?.length > 0 && (
-            <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3 space-y-1">
-              {data.tips.map((tip) => (
-                <p key={tip} className="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
-                  💡 {tip}
-                </p>
-              ))}
-            </div>
-          )}
+                {sec.tip && (
+                  <p className="text-[11px] sm:text-xs text-slate-300/90 pt-1 border-t border-white/[0.06]">
+                    💡 {sec.tip}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
       ) : (
-        /* LATIN-SCRIPT LANGUAGES VIEW (DE / FR / ES / IT / PT / EN) */
+        /* ====================================================================
+           TAB 1: ALPHABET, KANA & PRONUNCIATION
+           ==================================================================== */
         <div className="space-y-4">
-          {/* Special Letters & Key Sound Combos */}
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-amber-200/85 mb-2">
-              Key Sounds &amp; Special Letters (tap to hear)
-            </p>
-            <div
-              className={`grid gap-2 ${
-                compact ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4'
-              }`}
-            >
-              {data.specials.map((sp) => {
-                const key = `${lang}_sp_${sp.symbol}`;
-                const isActive = activeKey === key;
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => handleSpeak(sp.speak || sp.example, key)}
-                    className={`text-left rounded-2xl border p-2.5 sm:p-3 transition-all active:scale-[0.98] ${
-                      isActive
-                        ? 'bg-amber-300/20 border-amber-300'
-                        : 'bg-slate-900/75 hover:bg-slate-800/90 border-white/10 hover:border-amber-300/45'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="text-base sm:text-lg font-extrabold text-white">
-                        {sp.symbol}
-                      </span>
-                      <FaVolumeHigh
-                        className={`text-[11px] ${
-                          isActive ? 'text-amber-300' : 'text-slate-400'
-                        }`}
-                      />
-                    </div>
-                    <p className="text-xs font-bold text-amber-200 mt-0.5">“{sp.sound}”</p>
-                    <p className="text-[11px] text-slate-200 font-semibold mt-0.5">{sp.example}</p>
-                    {sp.note && (
-                      <p className="text-[10px] text-slate-400 mt-0.5 leading-snug">{sp.note}</p>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+            <h3 className="text-base sm:text-lg font-extrabold text-white">{data.title}</h3>
+            <p className="text-xs text-slate-300/85 mt-0.5">{data.subtitle}</p>
           </div>
 
-          {/* Full A-Z Alphabet Grid */}
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
-              Alphabet &amp; Letter Names
-            </p>
-            <div className="grid grid-cols-5 sm:grid-cols-7 md:grid-cols-10 gap-1.5">
-              {data.letters.map((item) => {
-                const key = `${lang}_let_${item.char}`;
-                const isActive = activeKey === key;
-                return (
+          {data.type === 'kana' ? (
+            <div className="space-y-3.5">
+              {/* Hiragana / Katakana + Basic / Dakuten / Combos Switchers */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="inline-flex items-center bg-white/5 border border-white/10 rounded-xl p-0.5">
                   <button
-                    key={key}
                     type="button"
-                    onClick={() => handleSpeak(item.char, key)}
-                    className={`rounded-xl border py-2 px-1 flex flex-col items-center justify-center transition-all active:scale-95 ${
-                      isActive
-                        ? 'bg-amber-300/25 border-amber-300 text-white'
-                        : 'bg-slate-900/65 hover:bg-slate-800/90 border-white/10 hover:border-amber-300/45 text-white'
+                    onClick={() => setKanaScript('hira')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                      kanaScript === 'hira'
+                        ? 'bg-amber-300 text-slate-950 shadow-sm'
+                        : 'text-slate-300 hover:text-white'
                     }`}
                   >
-                    <span className="text-sm sm:text-base font-extrabold leading-none">
-                      {item.char}
-                    </span>
-                    <span className="text-[10px] text-slate-400 mt-1 truncate max-w-full">
-                      {item.phonetic}
-                    </span>
+                    ひらがな Hiragana
                   </button>
-                );
-              })}
+                  <button
+                    type="button"
+                    onClick={() => setKanaScript('kata')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                      kanaScript === 'kata'
+                        ? 'bg-amber-300 text-slate-950 shadow-sm'
+                        : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    カタカナ Katakana
+                  </button>
+                </div>
+
+                <div className="inline-flex items-center bg-white/5 border border-white/10 rounded-xl p-0.5 text-[11px] font-bold">
+                  {[
+                    { id: 'basic', label: 'Basic (46)' },
+                    { id: 'dakuten', label: 'Dakuten (25)' },
+                    { id: 'yoon', label: 'Combos (33)' },
+                  ].map((tb) => (
+                    <button
+                      key={tb.id}
+                      type="button"
+                      onClick={() => setKanaTab(tb.id)}
+                      className={`px-2.5 py-1.5 rounded-lg transition-colors ${
+                        kanaTab === tb.id
+                          ? 'bg-white/20 text-white'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      {tb.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {kanaTab !== 'yoon' ? (
+                <div className="space-y-1.5">
+                  <div className="grid grid-cols-[2rem_repeat(5,minmax(0,1fr))] gap-1.5 text-center text-[11px] font-bold uppercase tracking-wider text-amber-200/80 px-1">
+                    <span />
+                    <span>a</span>
+                    <span>i</span>
+                    <span>u</span>
+                    <span>e</span>
+                    <span>o</span>
+                  </div>
+
+                  {(kanaTab === 'basic' ? data.basicRows : data.dakutenRows).map((r, rIdx) => {
+                    const chars = kanaScript === 'hira' ? r.hira : r.kata;
+                    return (
+                      <div
+                        key={`${kanaTab}_${r.row}_${rIdx}`}
+                        className="grid grid-cols-[2rem_repeat(5,minmax(0,1fr))] gap-1.5 items-center"
+                      >
+                        <span className="text-[11px] font-mono font-bold text-slate-400 text-center">
+                          {r.row}
+                        </span>
+                        {chars.map((ch, cIdx) => {
+                          const rom = r.romaji[cIdx];
+                          const hint = r.hints?.[cIdx];
+                          if (!ch) {
+                            return (
+                              <div
+                                key={cIdx}
+                                className="h-12 sm:h-14 rounded-xl bg-white/[0.02] border border-white/[0.04]"
+                              />
+                            );
+                          }
+                          const key = `${kanaScript}_${ch}`;
+                          const isActive = activeKey === key;
+                          return (
+                            <button
+                              key={key}
+                              type="button"
+                              onClick={() => handleSpeak(ch, key)}
+                              className={`group h-12 sm:h-14 rounded-xl border flex flex-col items-center justify-center transition-all active:scale-95 ${
+                                isActive
+                                  ? 'bg-amber-300/25 border-amber-300 text-white scale-[1.03]'
+                                  : 'bg-slate-900/75 hover:bg-slate-800/90 border-white/10 hover:border-amber-300/50 text-white'
+                              }`}
+                            >
+                              <span className="text-lg sm:text-xl font-bold leading-none">{ch}</span>
+                              <span className="text-[10px] sm:text-[11px] font-semibold text-amber-200/90 mt-0.5 leading-none">
+                                {rom}
+                                {hint && <span className="hidden sm:inline text-slate-400"> · {hint}</span>}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="space-y-1.5">
+                  <div className="grid grid-cols-[2.4rem_repeat(3,minmax(0,1fr))] gap-1.5 text-center text-[11px] font-bold uppercase tracking-wider text-amber-200/80 px-1">
+                    <span />
+                    <span>ya</span>
+                    <span>yu</span>
+                    <span>yo</span>
+                  </div>
+                  {data.yoonRows.map((r) => {
+                    const chars = kanaScript === 'hira' ? r.hira : r.kata;
+                    return (
+                      <div
+                        key={r.row}
+                        className="grid grid-cols-[2.4rem_repeat(3,minmax(0,1fr))] gap-1.5 items-center"
+                      >
+                        <span className="text-[11px] font-mono font-bold text-slate-400 text-center">
+                          {r.row}
+                        </span>
+                        {chars.map((ch, cIdx) => {
+                          const rom = r.romaji[cIdx];
+                          const key = `${kanaScript}_${ch}`;
+                          const isActive = activeKey === key;
+                          return (
+                            <button
+                              key={key}
+                              type="button"
+                              onClick={() => handleSpeak(ch, key)}
+                              className={`h-12 sm:h-13 rounded-xl border flex flex-col items-center justify-center transition-all active:scale-95 ${
+                                isActive
+                                  ? 'bg-amber-300/25 border-amber-300 text-white scale-[1.03]'
+                                  : 'bg-slate-900/75 hover:bg-slate-800/90 border-white/10 hover:border-amber-300/50 text-white'
+                              }`}
+                            >
+                              <span className="text-base sm:text-lg font-bold leading-none">{ch}</span>
+                              <span className="text-[11px] font-semibold text-amber-200/90 mt-0.5 leading-none">
+                                {rom}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {data.tips?.length > 0 && (
+                <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3 space-y-1">
+                  {data.tips.map((tip) => (
+                    <p key={tip} className="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
+                      💡 {tip}
+                    </p>
+                  ))}
+                </div>
+              )}
             </div>
-          </div>
+          ) : (
+            <div className="space-y-4">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-amber-200/85 mb-2">
+                  Key Sounds &amp; Special Letters (tap to hear)
+                </p>
+                <div
+                  className={`grid gap-2 ${
+                    compact ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4'
+                  }`}
+                >
+                  {data.specials.map((sp) => {
+                    const key = `${lang}_sp_${sp.symbol}`;
+                    const isActive = activeKey === key;
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => handleSpeak(sp.speak || sp.example, key)}
+                        className={`text-left rounded-2xl border p-2.5 sm:p-3 transition-all active:scale-[0.98] ${
+                          isActive
+                            ? 'bg-amber-300/20 border-amber-300'
+                            : 'bg-slate-900/75 hover:bg-slate-800/90 border-white/10 hover:border-amber-300/45'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-base sm:text-lg font-extrabold text-white">
+                            {sp.symbol}
+                          </span>
+                          <FaVolumeHigh
+                            className={`text-[11px] ${
+                              isActive ? 'text-amber-300' : 'text-slate-400'
+                            }`}
+                          />
+                        </div>
+                        <p className="text-xs font-bold text-amber-200 mt-0.5">“{sp.sound}”</p>
+                        <p className="text-[11px] text-slate-200 font-semibold mt-0.5">{sp.example}</p>
+                        {sp.note && (
+                          <p className="text-[10px] text-slate-400 mt-0.5 leading-snug">{sp.note}</p>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                  Alphabet &amp; Letter Names
+                </p>
+                <div className="grid grid-cols-5 sm:grid-cols-7 md:grid-cols-10 gap-1.5">
+                  {data.letters.map((item) => {
+                    const key = `${lang}_let_${item.char}`;
+                    const isActive = activeKey === key;
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => handleSpeak(item.char, key)}
+                        className={`rounded-xl border py-2 px-1 flex flex-col items-center justify-center transition-all active:scale-95 ${
+                          isActive
+                            ? 'bg-amber-300/25 border-amber-300 text-white'
+                            : 'bg-slate-900/65 hover:bg-slate-800/90 border-white/10 hover:border-amber-300/45 text-white'
+                        }`}
+                      >
+                        <span className="text-sm sm:text-base font-extrabold leading-none">
+                          {item.char}
+                        </span>
+                        <span className="text-[10px] text-slate-400 mt-1 truncate max-w-full">
+                          {item.phonetic}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -348,12 +531,12 @@ export const AlphabetModal = ({ isOpen, onClose, initialLang }) => {
       >
         <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-white/10">
           <span className="text-xs font-extrabold uppercase tracking-wider text-amber-200">
-            🔤 Field Guide · Alphabet &amp; Sounds
+            📖 Field Guide · Alphabet &amp; Grammar
           </span>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close alphabet reference"
+            aria-label="Close field guide"
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"
           >
             <FaXmark className="text-sm" />

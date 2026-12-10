@@ -300,15 +300,17 @@ const Home = () => {
               </span>
               <div className="min-w-0">
                 <p className="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
-                  <span>Field Guide · Alphabet &amp; Sounds</span>
+                  <span>Field Guide · Alphabet &amp; Grammar</span>
                   <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-200 border border-amber-300/30">
-                    Tap to Hear
+                    Reference
                   </span>
                 </p>
                 <p className="text-xs text-slate-400 truncate">
                   {userLearningLanguage === 'ja'
-                    ? 'Hiragana · Katakana · Dakuten · Yōon combos with phonetic audio'
-                    : 'Special letters, sound combos & full alphabet pronunciation chart'}
+                    ? 'Hiragana · Katakana · Dakuten · Yōon & Japanese particles'
+                    : userLearningLanguage === 'de'
+                    ? 'der/die/das declensions · adjective endings · prepositions · alphabet'
+                    : 'Special letters, sound combos, articles & grammar cheat sheet'}
                 </p>
               </div>
             </div>

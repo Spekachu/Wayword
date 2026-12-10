@@ -1443,12 +1443,12 @@ const WordMap = () => {
           <span>{t('hud.compact')}</span>
         </button>
 
-        {/* Compact Alphabet / Kana Field Guide Quick-Peek Button */}
+        {/* Compact Field Guide (Alphabet & Grammar) Quick-Peek Button */}
         <button
           type="button"
           onClick={() => setShowAlphabetModal(true)}
-          title="Alphabet & Sounds Reference"
-          aria-label="Alphabet & Sounds Reference"
+          title="Field Guide · Alphabet & Grammar"
+          aria-label="Field Guide: Alphabet and Grammar"
           className="inline-flex items-center justify-center rounded-2xl px-3 py-2 text-xs font-extrabold border shadow-xl transition-colors bg-gradient-to-r from-[rgb(var(--ww-hud-from)/0.95)] via-[rgb(var(--ww-hud-via)/0.9)] to-[rgb(var(--ww-hud-to)/0.95)] backdrop-blur-xl text-amber-200 hover:text-white border-[rgb(var(--ww-border-soft)/0.45)] shadow-black/45"
         >
           {userLearningLanguage === 'ja' ? 'あ' : 'Aa'}
