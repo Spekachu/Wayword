@@ -1,9 +1,9 @@
 {
   "files": {
     "main.css": "/Wayword/static/css/main.68584bc0.css",
-    "main.js": "/Wayword/static/js/main.320b0e4e.js",
+    "main.js": "/Wayword/static/js/main.1b934c9c.js",
     "page-atlas.js": "/Wayword/static/js/page-atlas.036c6ef3.chunk.js",
-    "page-stream.js": "/Wayword/static/js/page-stream.50527414.chunk.js",
+    "page-stream.js": "/Wayword/static/js/page-stream.2a1749ef.chunk.js",
     "page-about.js": "/Wayword/static/js/page-about.1105f27e.chunk.js",
     "page-sync.js": "/Wayword/static/js/page-sync.53809e5e.chunk.js",
     "lang-en.js": "/Wayword/static/js/lang-en.05c35442.chunk.js",
@@ -19,9 +19,9 @@
     "static/js/550.7da20346.chunk.js": "/Wayword/static/js/550.7da20346.chunk.js",
     "index.html": "/Wayword/index.html",
     "main.68584bc0.css.map": "/Wayword/static/css/main.68584bc0.css.map",
-    "main.320b0e4e.js.map": "/Wayword/static/js/main.320b0e4e.js.map",
+    "main.1b934c9c.js.map": "/Wayword/static/js/main.1b934c9c.js.map",
     "page-atlas.036c6ef3.chunk.js.map": "/Wayword/static/js/page-atlas.036c6ef3.chunk.js.map",
-    "page-stream.50527414.chunk.js.map": "/Wayword/static/js/page-stream.50527414.chunk.js.map",
+    "page-stream.2a1749ef.chunk.js.map": "/Wayword/static/js/page-stream.2a1749ef.chunk.js.map",
     "page-about.1105f27e.chunk.js.map": "/Wayword/static/js/page-about.1105f27e.chunk.js.map",
     "page-sync.53809e5e.chunk.js.map": "/Wayword/static/js/page-sync.53809e5e.chunk.js.map",
     "alphabet-chart.a016d02f.chunk.js.map": "/Wayword/static/js/alphabet-chart.a016d02f.chunk.js.map",
@@ -31,6 +31,6 @@
   },
   "entrypoints": [
     "static/css/main.68584bc0.css",
-    "static/js/main.320b0e4e.js"
+    "static/js/main.1b934c9c.js"
   ]
 }
