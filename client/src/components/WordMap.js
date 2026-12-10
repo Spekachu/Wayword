@@ -45,6 +45,43 @@ const AlphabetModal = lazy(() =>
   }))
 );
 
+const WanderIcon = ({ className = 'w-3.5 h-3.5' }) => (
+  <svg
+    viewBox="0 0 20 20"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    className={className}
+    aria-hidden="true"
+  >
+    {/* Crossing shuffle-wander arrow path */}
+    <path
+      d="M2.5 14.5 C6.5 14.5, 8 5.5, 13.5 5.5 H17"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M14.2 2.8 L17.2 5.5 L14.2 8.2"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    {/* Secondary soft crossing trail */}
+    <path
+      d="M2.5 5.5 C5 5.5, 6.2 7.2, 7.4 9.1"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      opacity="0.55"
+    />
+    {/* Two tiny wandering footsteps stepping along the lower-right trail */}
+    <ellipse cx="12" cy="14.2" rx="1.35" ry="2.05" transform="rotate(-24 12 14.2)" fill="currentColor" />
+    <ellipse cx="16.1" cy="15.3" rx="1.35" ry="2.05" transform="rotate(14 16.1 15.3)" fill="currentColor" />
+  </svg>
+);
+
 const WordMap = () => {
   const { t } = useTranslation();
   const { userWordAssociations, updateUserWordAssociation, exportProgressJson } = useAuth();
@@ -1531,7 +1568,7 @@ const WordMap = () => {
           aria-label="Wander into a random theme"
           className="inline-flex items-center gap-1.5 rounded-2xl px-3 py-2 text-xs font-bold border shadow-xl transition-colors bg-gradient-to-r from-[rgb(var(--ww-hud-from)/0.95)] via-[rgb(var(--ww-hud-via)/0.9)] to-[rgb(var(--ww-hud-to)/0.95)] backdrop-blur-xl text-white/90 hover:text-amber-200 border-[rgb(var(--ww-border-soft)/0.45)] shadow-black/45"
         >
-          <span>🎲</span>
+          <WanderIcon className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">Wander</span>
         </button>
 
