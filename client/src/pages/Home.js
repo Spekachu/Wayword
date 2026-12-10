@@ -399,20 +399,22 @@ const Home = () => {
         </div>
       )}
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
-        {/* Personal Learning Dashboard Header (distinct from About's editorial layout) */}
-        <section className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-6 pb-6 border-b border-white/10">
-          <div className="space-y-3 max-w-2xl w-full">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/35 text-[11px] font-bold uppercase tracking-wider text-indigo-200">
-                <FaCompass /> {t('menu.atlas')}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
+        {/* Editorial Atlas Header + Unboxed Typographic KPI Strip */}
+        <section className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-8 pb-8 border-b border-white/10">
+          <div className="space-y-3.5 max-w-2xl w-full">
+            <div className="flex items-center gap-2.5 flex-wrap font-mono text-[11px] uppercase tracking-[0.2em] text-amber-300/85">
+              <span className="inline-flex items-center gap-1.5">
+                <FaCompass className="text-[11px]" /> {t('menu.atlas')}
               </span>
-              <span className="text-xs font-semibold text-slate-400">
+              <span className="text-white/25">·</span>
+              <span className="text-slate-400">
                 {t('atlas.statsLine', { words: totalWords.toLocaleString() })}
               </span>
             </div>
-            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white flex items-center gap-2.5">
-              <span>
+
+            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white flex items-center gap-3 leading-[1.08]">
+              <span className="text-2xl sm:text-4xl">
                 {{
                   en: '🇬🇧',
                   de: '🇦🇹',
@@ -431,7 +433,7 @@ const Home = () => {
             </h1>
 
             {/* Overall Language Mastery Bar */}
-            <div className="space-y-1.5 pt-0.5 max-w-md">
+            <div className="space-y-2 pt-1 max-w-md">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-slate-300 font-medium">
                   {t('atlas.pctExplored', {
@@ -446,17 +448,17 @@ const Home = () => {
                     </span>
                   )}
                 </span>
-                <span className="font-mono text-[11px] text-slate-400">
+                <span className="font-mono text-[11px] tabular-nums text-slate-400">
                   {totalExplored} / {totalWords}
                 </span>
               </div>
-              <div className="h-2 rounded-full bg-white/10 overflow-hidden flex">
+              <div className="h-1.5 rounded-full bg-white/10 overflow-hidden flex">
                 <div
                   className="h-full bg-emerald-400 transition-all duration-500"
                   style={{ width: `${(totalMastered / Math.max(1, totalWords)) * 100}%` }}
                 />
                 <div
-                  className="h-full bg-indigo-400 transition-all duration-500"
+                  className="h-full bg-amber-300/90 transition-all duration-500"
                   style={{
                     width: `${(Math.max(0, totalExplored - totalMastered) / Math.max(1, totalWords)) * 100}%`,
                   }}
@@ -465,95 +467,60 @@ const Home = () => {
             </div>
           </div>
 
-          {/* KPI Metric Tiles */}
-          <div className="grid grid-cols-3 gap-2.5 w-full lg:w-auto shrink-0">
-            <div className="bg-slate-950/65 border border-white/10 border-t-2 border-t-indigo-400 rounded-2xl px-4 py-3 text-center min-w-[6.2rem]">
-              <p className="text-2xl font-extrabold text-white">{totalExplored}</p>
-              <p className="text-[11px] text-slate-400 mt-0.5">{t('atlas.explored')}</p>
-            </div>
-            <div className="bg-slate-950/65 border border-white/10 border-t-2 border-t-emerald-400 rounded-2xl px-4 py-3 text-center min-w-[6.2rem]">
-              <p className="text-2xl font-extrabold text-emerald-300 flex items-center justify-center gap-1">
-                <FaCheck className="text-base" />
-                {totalMastered}
+          {/* Unboxed Hairline KPI Strip */}
+          <div className="grid grid-cols-3 divide-x divide-white/10 w-full lg:w-auto shrink-0 pt-2 lg:pt-0">
+            <div className="pr-5 sm:pr-7">
+              <p className="text-3xl sm:text-4xl font-light tabular-nums tracking-tight text-white">
+                {totalExplored}
               </p>
-              <p className="text-[11px] text-slate-400 mt-0.5">{t('card.mastered')}</p>
-            </div>
-            <div className="bg-slate-950/65 border border-white/10 border-t-2 border-t-amber-400 rounded-2xl px-4 py-3 text-center min-w-[6.2rem]">
-              <p className="text-2xl font-extrabold text-amber-300 flex items-center justify-center gap-1">
-                <FaFire className="text-base text-orange-400" />
-                {quizStats.bestStreak || 0}
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400 mt-1">
+                {t('atlas.explored')}
               </p>
-              <p className="text-[11px] text-slate-400 mt-0.5">{t('atlas.bestStreak')}</p>
+            </div>
+            <div className="px-5 sm:px-7">
+              <p className="text-3xl sm:text-4xl font-light tabular-nums tracking-tight text-emerald-300 flex items-center gap-1.5">
+                <FaCheck className="text-sm opacity-80" />
+                <span>{totalMastered}</span>
+              </p>
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400 mt-1">
+                {t('card.mastered')}
+              </p>
+            </div>
+            <div className="pl-5 sm:pl-7">
+              <p className="text-3xl sm:text-4xl font-light tabular-nums tracking-tight text-amber-300 flex items-center gap-1.5">
+                <FaFire className="text-sm text-orange-400 opacity-90" />
+                <span>{quizStats.bestStreak || 0}</span>
+              </p>
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400 mt-1">
+                {t('atlas.bestStreak')}
+              </p>
             </div>
           </div>
         </section>
 
-        {/* Field Guide: Alphabet, Kana & Pronunciation Reference (future home for grammar references too) */}
-        <section className="rounded-3xl bg-slate-950/60 border border-amber-200/20 backdrop-blur-md overflow-hidden">
-          <button
-            type="button"
-            onClick={() => setShowFieldGuide((v) => !v)}
-            className="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-white/[0.03] transition-colors"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <span className="w-9 h-9 rounded-2xl bg-amber-400/15 border border-amber-300/35 flex items-center justify-center text-base font-extrabold text-amber-200 shrink-0">
-                {userLearningLanguage === 'ja' ? 'あ' : 'Aa'}
-              </span>
-              <div className="min-w-0">
-                <p className="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
-                  <span>{t('fieldGuide.title', 'Field Guide · Alphabet & Grammar')}</span>
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-200 border border-amber-300/30">
-                    {t('fieldGuide.badge', 'Reference')}
-                  </span>
-                </p>
-                <p className="text-xs text-slate-400 truncate">
-                  {userLearningLanguage === 'ja'
-                    ? t('fieldGuide.subtitleJa', 'Hiragana · Katakana · Dakuten · Yōon & Japanese particles')
-                    : userLearningLanguage === 'de'
-                    ? t('fieldGuide.subtitleDe', 'der/die/das declensions · adjective endings · prepositions · alphabet')
-                    : t('fieldGuide.subtitleDefault', 'Special letters, sound combos, articles & grammar cheat sheet')}
-                </p>
-              </div>
-            </div>
-            <FaChevronDown
-              className={`text-xs text-slate-400 shrink-0 transition-transform duration-300 ${
-                showFieldGuide ? 'rotate-180 text-amber-200' : ''
-              }`}
-            />
-          </button>
-
-          <div className="stream-collapse" data-open={showFieldGuide ? 'true' : 'false'}>
-            <div className="stream-collapse-inner">
-              <div className="px-4 sm:px-5 pb-5 pt-1 border-t border-white/10">
-                <AlphabetChart initialLang={userLearningLanguage} />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Smart Backup Nudge when >= 10 new personalized words since last backup */}
+        {/* Smart Backup Nudge — clean editorial left-rule callout */}
         {unsavedSinceBackup >= 10 && !backupBannerDismissed && (
-          <div className="rounded-2xl bg-gradient-to-r from-amber-400/15 via-rose-400/15 to-indigo-400/15 border border-amber-300/35 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="border-l-2 border-amber-300 bg-amber-300/[0.06] pl-4 pr-3 py-3 flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-xs sm:text-sm font-extrabold text-amber-200">
-                💾 Protect your memory palace ({unsavedSinceBackup} new words since last backup)
+              <p className="text-xs sm:text-sm font-bold text-amber-200">
+                Protect your memory palace · {unsavedSinceBackup} new words since last backup
               </p>
-              <p className="text-[11px] text-slate-300">
+              <p className="text-xs text-slate-300/90 mt-0.5">
                 Save a quick backup file to your device or iCloud Drive — takes 1 tap.
               </p>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-3 shrink-0">
               <button
                 type="button"
                 onClick={handleExportJson}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-slate-950 text-xs font-extrabold transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-300 hover:bg-amber-200 text-slate-950 text-xs font-extrabold transition-colors"
               >
                 <FaDownload className="text-[10px]" /> Save Backup
               </button>
               <button
                 type="button"
                 onClick={() => setBackupBannerDismissed(true)}
-                className="text-xs text-slate-400 hover:text-white px-2 py-1"
+                className="text-xs text-slate-400 hover:text-white"
               >
                 Later
               </button>
@@ -561,25 +528,25 @@ const Home = () => {
           </div>
         )}
 
-        {/* Review, My Words & Backup Toolkit */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        {/* Review, My Words & Backup — Ruled 3-Column Utility Band */}
+        <section className="grid grid-cols-1 md:grid-cols-3 border-b border-white/10 divide-y md:divide-y-0 md:divide-x divide-white/10 pb-8 md:pb-8">
           <button
             type="button"
             onClick={() => openMarkedMap('due')}
             disabled={!dueIds.length}
-            className={`group p-5 rounded-2xl border text-left transition-all space-y-1.5 ${
+            className={`group py-4 md:py-2 md:pr-7 text-left transition-colors space-y-2 ${
               dueIds.length
-                ? 'bg-amber-400/15 hover:bg-amber-400/25 border-amber-300/45'
-                : 'bg-white/5 border-white/10 opacity-80 cursor-default'
+                ? 'hover:bg-white/[0.025] cursor-pointer'
+                : 'opacity-70 cursor-default'
             }`}
           >
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-2 text-sm font-bold text-amber-200">
-                <FaClock /> {t('saved.reviewDueStars')}
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-amber-300/90">
+                <FaClock className="text-[11px]" /> {t('saved.reviewDueStars')}
               </span>
-              <span className="text-2xl font-extrabold text-white">{dueIds.length}</span>
+              <span className="text-2xl font-light tabular-nums text-white">{dueIds.length}</span>
             </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
+            <p className="text-xs sm:text-[13px] text-slate-300/85 leading-relaxed">
               {dueIds.length ? t('saved.reviewCardBody') : t('saved.caughtUpBody')}
             </p>
           </button>
@@ -587,20 +554,24 @@ const Home = () => {
           <button
             type="button"
             onClick={() => openMarkedMap('all')}
-            className="group p-5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[rgb(var(--ww-border)/0.5)] text-left transition-all space-y-1.5"
+            className="group py-4 md:py-2 md:px-7 hover:bg-white/[0.025] text-left transition-colors space-y-2"
           >
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-2 text-sm font-bold text-rose-100">
-                <FaStar className="text-amber-300" /> {t('saved.openMyWords')}
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-rose-200/90">
+                <FaStar className="text-[11px] text-amber-300" /> {t('saved.openMyWords')}
               </span>
-              <span className="text-2xl font-extrabold text-white">{markedIds.length}</span>
+              <span className="text-2xl font-light tabular-nums text-white">{markedIds.length}</span>
             </div>
-            <p className="text-xs text-slate-300 leading-relaxed">{t('saved.myWordsBody')}</p>
+            <p className="text-xs sm:text-[13px] text-slate-300/85 leading-relaxed">
+              {t('saved.myWordsBody')}
+            </p>
           </button>
 
-          <div className="p-5 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
+          <div className="py-4 md:py-2 md:pl-7 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-bold text-white">💾 {t('saved.backupTitle')}</p>
+              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-300">
+                {t('saved.backupTitle')}
+              </span>
               <button
                 type="button"
                 onClick={handleCheckForUpdates}
@@ -614,21 +585,21 @@ const Home = () => {
               <button
                 type="button"
                 onClick={() => setIsSyncOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[rgb(var(--ww-accent))] hover:bg-[rgb(var(--ww-accent-hover))] text-xs font-bold text-white transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[rgb(var(--ww-accent))] hover:bg-[rgb(var(--ww-accent-hover))] text-[11px] font-bold text-white transition-colors"
               >
-                <FaQrcode className="text-[11px]" /> {t('sync.button')}
+                <FaQrcode className="text-[10px]" /> {t('sync.button')}
               </button>
               <button
                 type="button"
                 onClick={handleExportJson}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.07] hover:bg-white/15 text-[11px] font-semibold text-white transition-colors"
               >
                 <FaDownload className="text-[10px]" /> {t('saved.exportJson')}
               </button>
               <button
                 type="button"
                 onClick={() => importInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.07] hover:bg-white/15 text-[11px] font-semibold text-white transition-colors"
               >
                 <FaUpload className="text-[10px]" /> {t('saved.importJson')}
               </button>
@@ -636,7 +607,7 @@ const Home = () => {
                 type="button"
                 onClick={handleExportAnki}
                 title="Compatible with Anki, Quizlet, Excel & Google Sheets"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[rgb(var(--ww-accent))] hover:bg-[rgb(var(--ww-accent-hover))] text-xs font-bold text-white transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.07] hover:bg-white/15 text-[11px] font-semibold text-amber-200 transition-colors"
               >
                 <FaDownload className="text-[10px]" /> {t('saved.exportAnki')}
               </button>
@@ -652,12 +623,63 @@ const Home = () => {
           </div>
         </section>
 
-        {/* 10 Situational Themes Grid */}
-        <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl sm:text-2xl font-bold text-white">
-              🏷️ {t('atlas.themesHeading')} ({t(`languages.${userLearningLanguage}`)})
-            </h2>
+        {/* 01 · Field Guide — Unboxed Collapsible Editorial Section */}
+        <section className="border-b border-white/10 pb-6">
+          <button
+            type="button"
+            onClick={() => setShowFieldGuide((v) => !v)}
+            className="w-full py-2 flex items-center justify-between gap-4 text-left group"
+          >
+            <div className="space-y-1 min-w-0">
+              <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-amber-300/80">
+                <span>01</span>
+                <span className="text-white/25">·</span>
+                <span>{t('fieldGuide.badge', 'Reference')}</span>
+              </div>
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white group-hover:text-amber-100 transition-colors flex items-center gap-2.5">
+                <span className="font-mono text-base sm:text-lg text-amber-300/90">
+                  {userLearningLanguage === 'ja' ? 'あ' : 'Aa'}
+                </span>
+                <span>{t('fieldGuide.title', 'Field Guide · Alphabet & Grammar')}</span>
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-400 max-w-prose">
+                {userLearningLanguage === 'ja'
+                  ? t('fieldGuide.subtitleJa', 'Hiragana · Katakana · Dakuten · Yōon & Japanese particles')
+                  : userLearningLanguage === 'de'
+                  ? t('fieldGuide.subtitleDe', 'der/die/das declensions · adjective endings · prepositions · alphabet')
+                  : t('fieldGuide.subtitleDefault', 'Special letters, sound combos, articles & grammar cheat sheet')}
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-slate-400 group-hover:text-amber-200 transition-colors shrink-0">
+              <span className="hidden sm:inline">{showFieldGuide ? 'Close' : 'Open'}</span>
+              <FaChevronDown
+                className={`text-xs transition-transform duration-300 ${
+                  showFieldGuide ? 'rotate-180 text-amber-200' : ''
+                }`}
+              />
+            </span>
+          </button>
+
+          <div className="stream-collapse" data-open={showFieldGuide ? 'true' : 'false'}>
+            <div className="stream-collapse-inner">
+              <div className="pt-5">
+                <AlphabetChart initialLang={userLearningLanguage} />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 02 · Themes — Crisp Ruled Index Ledger */}
+        <section className="space-y-5">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="space-y-1">
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-amber-300/80">
+                02 · {t(`languages.${userLearningLanguage}`)} · {THEMES.length}
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                {t('atlas.themesHeading')}
+              </h2>
+            </div>
             {(totalExplored > 0 || totalMastered > 0) && (
               <button
                 type="button"
@@ -674,7 +696,7 @@ const Home = () => {
             )}
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-t border-white/10">
             {THEMES.map((th) => {
               const ids = themeIds[th.id] || [];
               const explored = ids.filter((id) =>
@@ -687,21 +709,28 @@ const Home = () => {
                   key={th.id}
                   type="button"
                   onClick={() => openThemeConstellation(th.id)}
-                  className="group p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[rgb(var(--ww-border)/0.5)] text-left transition-all space-y-2"
+                  className="group flex items-center justify-between gap-3 py-3.5 px-2.5 sm:px-3.5 border-b border-white/[0.08] hover:bg-white/[0.035] text-left transition-colors"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xl">{th.icon}</span>
-                    <FaArrowRight className="text-xs text-slate-400 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="text-lg shrink-0 opacity-90 group-hover:scale-110 transition-transform">
+                      {th.icon}
+                    </span>
+                    <span className="text-sm font-semibold text-slate-100 group-hover:text-white truncate">
+                      {t(`themes.${th.id}`)}
+                    </span>
                   </div>
-                  <p className="text-sm font-bold text-white">{t(`themes.${th.id}`)}</p>
-                  <p className="text-[11px] text-slate-400">
-                    {explored} / {ids.length} {t('sync.wordsLabel').toLowerCase()}
-                  </p>
-                  <div className="h-1 w-full rounded-full bg-white/10 overflow-hidden">
-                    <div
-                      className={`h-full bg-gradient-to-r ${th.accent}`}
-                      style={{ width: `${pct}%` }}
-                    />
+
+                  <div className="flex items-center gap-3 shrink-0">
+                    <div className="w-14 h-1 rounded-full bg-white/10 overflow-hidden">
+                      <div
+                        className={`h-full bg-gradient-to-r ${th.accent}`}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                    <span className="font-mono text-[11px] tabular-nums text-slate-400 w-12 text-right">
+                      {explored}/{ids.length}
+                    </span>
+                    <FaArrowRight className="text-[10px] text-slate-500 group-hover:text-amber-200 group-hover:translate-x-0.5 transition-all" />
                   </div>
                 </button>
               );
@@ -709,32 +738,36 @@ const Home = () => {
           </div>
         </section>
 
-        {/* 24 Constellations Grid (A1–C2 × 4 Categories) */}
-        <section className="space-y-4">
+        {/* 03 · CEFR Levels — Unboxed Hairline Matrix */}
+        <section className="space-y-5 pt-2">
           <div className="space-y-1">
-            <h2 className="text-xl sm:text-2xl font-bold text-white">
-              ✦ {t('atlas.cefrHeading')}
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-amber-300/80">
+              03 · CEFR
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+              {t('atlas.cefrHeading')}
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs sm:text-sm text-slate-400 max-w-prose">
               Every word you explore in any Theme automatically counts toward your CEFR levels.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="border-t border-white/10 divide-y divide-white/[0.08]">
             {LEVELS.map((lvl) => (
               <div
                 key={lvl.code}
-                className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 space-y-3.5"
+                className="py-4 grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-4 items-center"
               >
-                <div className="flex items-center justify-between">
+                <div className="lg:col-span-3 flex items-center gap-2.5">
                   <span
-                    className={`inline-block px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-gradient-to-r ${lvl.accent} text-slate-950`}
-                  >
+                    className={`w-2 h-2 rounded-full bg-gradient-to-r ${lvl.accent} shrink-0`}
+                  />
+                  <span className="text-sm font-bold tracking-tight text-white">
                     {t(`atlas.level_${lvl.code}`)}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
+                <div className="lg:col-span-9 grid grid-cols-2 sm:grid-cols-5 gap-1.5 sm:gap-2">
                   {POS_LIST.map((pos) => {
                     const ids = bucketIds[`${lvl.code}-${pos}`] || [];
                     const explored = ids.filter((id) =>
@@ -749,16 +782,15 @@ const Home = () => {
                         key={pos}
                         type="button"
                         onClick={() => openConstellation(lvl.code, pos)}
-                        className="group p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-indigo-400/50 text-left transition-all"
+                        className="group px-2.5 py-2 rounded-lg hover:bg-white/[0.045] text-left transition-colors"
                       >
-                        <div className="flex items-center justify-between text-xs font-bold text-white">
-                          <span>{t(`partOfSpeech.${pos}`)}</span>
-                          <FaArrowRight className="text-[10px] text-slate-400 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+                        <div className="flex items-center justify-between gap-1 text-xs font-semibold text-slate-200 group-hover:text-white">
+                          <span className="truncate">{t(`partOfSpeech.${pos}`)}</span>
+                          <span className="font-mono text-[10px] tabular-nums text-slate-400 shrink-0">
+                            {explored}/{ids.length}
+                          </span>
                         </div>
-                        <p className="text-[11px] text-slate-400 mt-1">
-                          {explored} / {ids.length} {t('sync.wordsLabel').toLowerCase()}
-                        </p>
-                        <div className="mt-2 h-1 w-full rounded-full bg-white/10 overflow-hidden">
+                        <div className="mt-1.5 h-[3px] w-full rounded-full bg-white/10 overflow-hidden">
                           <div
                             className={`h-full bg-gradient-to-r ${lvl.accent}`}
                             style={{ width: `${pct}%` }}

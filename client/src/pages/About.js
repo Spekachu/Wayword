@@ -90,31 +90,31 @@ const About = () => {
   };
 
   return (
-    <div className="pwa-page celestial-backdrop min-h-dvh text-white pt-[calc(env(safe-area-inset-top)+5.25rem)] pb-16 px-4 sm:px-6 relative z-10">
-      <div className="max-w-4xl mx-auto space-y-10">
-        {/* Centered Editorial Field-Guide Hero (distinct from Atlas's left-aligned progress dashboard) */}
-        <section className="text-center space-y-5 pt-2 sm:pt-4">
-          <div className="inline-flex flex-col items-center gap-3">
+    <div className="pwa-page celestial-backdrop min-h-dvh text-white pt-[calc(env(safe-area-inset-top)+5.5rem)] pb-20 px-4 sm:px-6 relative z-10">
+      <div className="max-w-4xl mx-auto space-y-14">
+        {/* Centered Editorial Field-Guide Hero */}
+        <section className="text-center space-y-5 pt-2 sm:pt-6">
+          <div className="inline-flex flex-col items-center gap-3.5">
             <span className="w-14 h-14 rounded-2xl overflow-hidden bg-gradient-to-br from-[#5a243d] via-[#3a1d28] to-[#1e1226] flex items-center justify-center shadow-xl shadow-black/50 border border-amber-300/35">
               <WordWandererLogo className="w-full h-full" />
             </span>
-            <span className="px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/35 text-[11px] font-bold uppercase tracking-[0.2em] text-amber-200">
+            <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-amber-300/85">
               {t('about.badge')}
             </span>
           </div>
 
-          <h1 className="font-pacifico text-4xl sm:text-5xl text-white drop-shadow">
+          <h1 className="font-pacifico text-5xl sm:text-6xl text-white drop-shadow leading-tight">
             Wayword
           </h1>
 
-          <p className="text-sm sm:text-base text-slate-200/95 leading-relaxed max-w-2xl mx-auto">
+          <p className="text-sm sm:text-base text-slate-300/95 leading-relaxed max-w-xl mx-auto">
             {t('about.intro')}
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
             <Link
               to="/"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[rgb(var(--ww-accent-grad-from))] to-[rgb(var(--ww-accent))] hover:brightness-110 text-white text-xs sm:text-sm font-bold shadow-md transition-all"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[rgb(var(--ww-accent-grad-from))] to-[rgb(var(--ww-accent))] hover:brightness-110 text-white text-xs sm:text-sm font-bold shadow-md transition-all"
             >
               <span>{t('about.startWandering')}</span>
               <FaArrowRight className="text-xs" />
@@ -122,7 +122,7 @@ const About = () => {
             <button
               type="button"
               onClick={handleReplayTips}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/40 text-amber-100 text-xs sm:text-sm font-semibold transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-amber-200 text-xs sm:text-sm font-semibold transition-colors"
             >
               <FaLightbulb className="text-amber-300 text-xs" />
               <span>{t('about.showTips')}</span>
@@ -131,13 +131,13 @@ const About = () => {
               href="https://github.com/Spekachu/Wayword/issues"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs sm:text-sm font-semibold transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 hover:text-white text-xs sm:text-sm font-semibold transition-colors"
             >
               <FaCommentDots className="text-sky-300 text-xs" />
               <span>{t('about.sendFeedback')}</span>
             </a>
             {isStandalone ? (
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 text-xs font-semibold">
+              <span className="inline-flex items-center gap-1.5 px-3 py-2 text-emerald-300 font-mono text-[11px] uppercase tracking-wider">
                 <FaCheck className="text-[11px]" />
                 {t('about.installedBadge')}
               </span>
@@ -145,7 +145,7 @@ const About = () => {
               <button
                 type="button"
                 onClick={handleInstall}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold shadow-md transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-slate-950 text-xs sm:text-sm font-extrabold shadow-md transition-colors"
               >
                 <FaMobileScreenButton />
                 <span>{t('about.installApp')}</span>
@@ -154,7 +154,7 @@ const About = () => {
           </div>
 
           {!isStandalone && isIos && (
-            <p className="text-xs text-slate-300 bg-white/5 border border-white/10 rounded-xl px-3.5 py-2 inline-block">
+            <p className="text-xs text-slate-400 pt-1">
               📱 {t('about.iosInstallPrefix')}{' '}
               <strong className="text-white">{t('about.iosShare')}</strong> →{' '}
               <strong className="text-white">{t('about.iosAddHome')}</strong>{' '}
@@ -170,55 +170,43 @@ const About = () => {
           <span className="h-px flex-1 bg-gradient-to-l from-transparent to-amber-300/30" />
         </div>
 
-        {/* Cross-Language Mnemonic Superpower */}
-        <section
-          className="backdrop-blur-xl border-l-4 border-l-amber-300 border border-amber-300/25 rounded-2xl p-5 sm:p-6 flex items-start gap-4"
-          style={{ background: 'var(--ww-callout-grad)' }}
-        >
-          <div className="w-11 h-11 rounded-2xl bg-amber-400/15 border border-amber-300/35 flex items-center justify-center text-2xl shrink-0">
-            ✨
-          </div>
-          <div className="space-y-1.5">
-            <h2 className="text-base sm:text-lg font-extrabold text-amber-200">
-              {t('about.crossLangTitle')}
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-              {t('about.crossLangBody1')}{' '}
-              <strong className="text-white">{t('about.crossLangConcept')}</strong>{' '}
-              {t('about.crossLangBody2')}
-            </p>
-          </div>
+        {/* Cross-Language Mnemonic Superpower — Unboxed Editorial Pull-Quote */}
+        <section className="max-w-2xl mx-auto border-l-2 border-amber-300/75 pl-5 sm:pl-7 py-1 space-y-2">
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-amber-300/85">
+            ✨ {t('about.crossLangTitle')}
+          </p>
+          <p className="text-sm sm:text-base text-slate-200/95 leading-relaxed">
+            {t('about.crossLangBody1')}{' '}
+            <strong className="text-white font-bold">{t('about.crossLangConcept')}</strong>{' '}
+            {t('about.crossLangBody2')}
+          </p>
         </section>
 
-        {/* Editorial 2-Column Numbered Feature Guide */}
-        <section className="space-y-4">
-          <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
-            <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
-              {t('about.howItWorks')}
-            </h2>
-            <span className="text-[11px] font-mono uppercase tracking-widest text-amber-200/75">
-              {t('about.sixPillars')}
-            </span>
+        {/* 01 · How It Works — Open 2-Column Numbered Editorial Guide */}
+        <section className="space-y-7 pt-2">
+          <div className="flex flex-wrap items-end justify-between gap-2 border-b border-white/10 pb-3.5">
+            <div className="space-y-1">
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-amber-300/80">
+                01 · {t('about.sixPillars')}
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                {t('about.howItWorks')}
+              </h2>
+            </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
             {HIGHLIGHTS.map((item, idx) => (
-              <div
-                key={item.titleKey}
-                className="bg-slate-950/40 backdrop-blur-xl border border-white/10 rounded-2xl p-5 flex items-start gap-4"
-              >
-                <div className="flex flex-col items-center gap-1 shrink-0">
-                  <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center text-base">
-                    {item.icon}
-                  </div>
-                  <span className="font-mono text-[10px] font-bold text-slate-500">
-                    0{idx + 1}
-                  </span>
-                </div>
-                <div className="space-y-1 min-w-0">
-                  <h3 className="text-sm sm:text-base font-bold text-white">
-                    {t(item.titleKey)}
+              <div key={item.titleKey} className="flex items-start gap-4">
+                <span className="font-mono text-2xl font-light text-amber-300/45 leading-none pt-0.5 tabular-nums shrink-0">
+                  0{idx + 1}
+                </span>
+                <div className="space-y-1.5 min-w-0">
+                  <h3 className="text-base font-bold text-white flex items-center gap-2">
+                    <span className="text-sm opacity-90">{item.icon}</span>
+                    <span>{t(item.titleKey)}</span>
                   </h3>
-                  <p className="text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-slate-300/85 leading-relaxed">
                     {t(item.bodyKey)}
                   </p>
                 </div>
@@ -227,32 +215,35 @@ const About = () => {
           </div>
         </section>
 
-        {/* Shortcuts & Tips */}
-        <section className="bg-slate-950/45 backdrop-blur-xl border border-white/10 rounded-2xl p-6 space-y-4">
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-2">
-              <FaKeyboard className="text-amber-300 text-lg" />
-              <h2 className="text-lg sm:text-xl font-bold text-white">
+        {/* 02 · Shortcuts & Tips — Clean Ruled Two-Column Index */}
+        <section className="space-y-5 pt-2">
+          <div className="flex flex-wrap items-end justify-between gap-2 border-b border-white/10 pb-3.5">
+            <div className="space-y-1">
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-amber-300/80 flex items-center gap-1.5">
+                <FaKeyboard className="text-xs" /> 02 · Controls
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
                 {t('about.shortcutsTitle')}
               </h2>
             </div>
             <button
               type="button"
               onClick={handleReplayTips}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-200 hover:text-amber-100 transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-200/90 hover:text-amber-100 transition-colors"
             >
               <FaLightbulb className="text-[11px]" />
               <span>{t('about.replayTips')}</span>
             </button>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10">
             {SHORTCUTS.map((sc) => (
               <div
                 key={sc.descKey}
-                className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10"
+                className="flex items-center justify-between gap-4 py-3 border-b border-white/[0.08]"
               >
-                <span className="text-xs text-slate-300">{t(sc.descKey)}</span>
-                <kbd className="shrink-0 px-2 py-1 rounded-lg bg-white/10 border border-white/15 font-mono text-[11px] font-bold text-amber-200">
+                <span className="text-xs sm:text-sm text-slate-300/90">{t(sc.descKey)}</span>
+                <kbd className="shrink-0 px-2 py-0.5 rounded bg-white/[0.07] font-mono text-[11px] font-semibold text-amber-200">
                   {sc.keysKey ? t(sc.keysKey) : sc.keys}
                 </kbd>
               </div>
@@ -260,23 +251,21 @@ const About = () => {
           </div>
         </section>
 
-        {/* Creator & Links */}
-        <section className="border-t border-white/10 pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        {/* Creator & Links — Open Editorial Colophon */}
+        <section className="border-t border-white/10 pt-8 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6">
           <div className="space-y-1">
-            <p className="text-xs font-bold uppercase tracking-wider text-rose-200">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-amber-300/80">
               {t('about.builtWithCare')}
             </p>
-            <p className="text-sm sm:text-base font-semibold text-white">
-              {t('about.createdBy')}
-            </p>
-            <p className="text-xs text-slate-400">{t('about.footerNote')}</p>
+            <p className="text-base font-bold text-white">{t('about.createdBy')}</p>
+            <p className="text-xs text-slate-400 max-w-md">{t('about.footerNote')}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-5 shrink-0 text-xs font-semibold">
             <a
               href="https://github.com/Spekachu/Wayword/issues"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-colors"
+              className="inline-flex items-center gap-1.5 text-slate-300 hover:text-white transition-colors"
             >
               <FaCommentDots className="text-xs text-sky-300" />
               <span>{t('about.feedback')}</span>
@@ -285,7 +274,7 @@ const About = () => {
               href="https://spekachu.github.io/"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-colors"
+              className="inline-flex items-center gap-1.5 text-slate-300 hover:text-white transition-colors"
             >
               <FaGlobe className="text-xs text-amber-300" />
               <span>{t('about.portfolio')}</span>
@@ -294,7 +283,7 @@ const About = () => {
               href="https://github.com/Spekachu/Wayword"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-colors"
+              className="inline-flex items-center gap-1.5 text-slate-300 hover:text-white transition-colors"
             >
               <FaGithub className="text-sm" />
               <span>{t('about.sourceOnGithub')}</span>

@@ -367,19 +367,18 @@ const SentenceStream = () => {
     activeBlueprint.grammarNote?.[effectiveTarget] || activeBlueprint.grammarNote?.en || '';
 
   return (
-    <div className="min-h-dvh pt-16 sm:pt-20 pb-20 px-3 sm:px-6 max-w-5xl mx-auto">
-      {/* Compact Header & Controls */}
-      <div className="mb-4 flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white flex items-center gap-2">
-              <span>🌊</span>
-              <span>{t('stream.title', 'Sentence Stream')}</span>
-              <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-200 border border-amber-300/30">
-                {effectiveTarget.toUpperCase()}
-              </span>
+    <div className="min-h-dvh pt-16 sm:pt-24 pb-24 px-3 sm:px-6 max-w-5xl mx-auto">
+      {/* Editorial Stream Header & Unboxed Controls */}
+      <div className="mb-5 flex flex-col gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-1">
+            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-amber-300/85">
+              🌊 {t('menu.stream', 'Stream')} · {effectiveTarget.toUpperCase()}
+            </p>
+            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+              {t('stream.title', 'Sentence Stream')}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300/85 mt-0.5">
+            <p className="text-xs sm:text-sm text-slate-400 max-w-prose">
               {t(
                 'stream.subtitle',
                 'Hop across drifting word currents to build real sentences and absorb grammar naturally.'
@@ -393,10 +392,10 @@ const SentenceStream = () => {
               type="button"
               onClick={() => setPreferSaved((v) => !v)}
               title="Prioritize your highlighted & doodled words"
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                 preferSaved
-                  ? 'bg-amber-400/20 border-amber-300/45 text-amber-100'
-                  : 'bg-white/5 border-white/10 text-slate-300 hover:text-white'
+                  ? 'bg-amber-400/20 text-amber-100'
+                  : 'bg-white/[0.06] text-slate-300 hover:text-white hover:bg-white/10'
               }`}
             >
               <FaStar className="text-[11px]" />
@@ -407,10 +406,10 @@ const SentenceStream = () => {
               type="button"
               onClick={() => setShowGlosses((v) => !v)}
               title="Show or hide native translations"
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                 showGlosses
-                  ? 'bg-white/10 border-white/20 text-white'
-                  : 'bg-indigo-500/25 border-indigo-400/45 text-indigo-100'
+                  ? 'bg-white/[0.08] text-white'
+                  : 'bg-indigo-500/25 text-indigo-100'
               }`}
             >
               {showGlosses ? <FaEye className="text-[11px]" /> : <FaEyeSlash className="text-[11px]" />}
@@ -421,10 +420,10 @@ const SentenceStream = () => {
               type="button"
               onClick={() => setIsPaused((v) => !v)}
               title="Pause or resume river drift"
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                 isPaused
-                  ? 'bg-rose-500/25 border-rose-400/45 text-rose-100'
-                  : 'bg-white/5 border-white/10 text-slate-300 hover:text-white'
+                  ? 'bg-rose-500/25 text-rose-100'
+                  : 'bg-white/[0.06] text-slate-300 hover:text-white hover:bg-white/10'
               }`}
             >
               {isPaused ? <FaPlay className="text-[10px]" /> : <FaPause className="text-[10px]" />}
@@ -435,16 +434,16 @@ const SentenceStream = () => {
           </div>
         </div>
 
-        {/* Filter Bar: Blueprint Dropdown + CEFR Pills + Theme Drawer Toggle */}
-        <div className="flex flex-wrap items-center gap-2 bg-slate-950/55 border border-white/10 rounded-2xl p-2 sm:p-2.5 backdrop-blur-md">
+        {/* Unboxed Filter Strip: Blueprint Dropdown + CEFR Pills + Theme Toggle */}
+        <div className="flex flex-wrap items-center gap-2.5 pt-3 border-t border-white/10">
           {/* Blueprint Dropdown */}
           <select
             value={blueprintMode}
             onChange={(e) => setBlueprintMode(e.target.value)}
             aria-label="Sentence structure blueprint"
-            className="bg-slate-900/90 border border-white/15 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-semibold text-white focus:outline-none focus:border-amber-300/60 max-w-full sm:max-w-[260px]"
+            className="bg-white/[0.06] border border-white/10 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-semibold text-white focus:outline-none focus:border-amber-300/60 max-w-full sm:max-w-[260px]"
           >
-            <option value="auto">
+            <option value="auto" className="bg-slate-950 text-white">
               {t('stream.mixForLevel', {
                 level: streamLevel.toUpperCase(),
                 count: availableBlueprints.length,
@@ -452,9 +451,9 @@ const SentenceStream = () => {
               })}
             </option>
             {LEVEL_GROUPS.map((grp) => (
-              <optgroup key={grp.id} label={grp.label}>
+              <optgroup key={grp.id} label={grp.label} className="bg-slate-950 text-slate-300">
                 {BLUEPRINTS.filter((b) => b.minLevel === grp.id).map((bp) => (
-                  <option key={bp.id} value={bp.id}>
+                  <option key={bp.id} value={bp.id} className="bg-slate-950 text-white">
                     {bp.icon} {t(`stream.blueprints.${bp.id}`, bp.title)}
                   </option>
                 ))}
@@ -462,14 +461,14 @@ const SentenceStream = () => {
             ))}
           </select>
 
-          {/* CEFR Level Pills (All + A1–C2) */}
-          <div className="flex items-center bg-white/5 border border-white/10 rounded-xl p-0.5">
+          {/* CEFR Level Selector (All + A1–C2) */}
+          <div className="flex items-center gap-0.5 bg-white/[0.05] rounded-lg p-0.5">
             {['all', ...CEFR_ORDER].map((lvl) => (
               <button
                 key={lvl}
                 type="button"
                 onClick={() => setStreamLevel(lvl)}
-                className={`px-2 py-1 rounded-lg text-[11px] font-bold uppercase transition-colors ${
+                className={`px-2 py-1 rounded-md text-[11px] font-bold uppercase transition-colors ${
                   streamLevel === lvl
                     ? 'bg-white text-slate-950 shadow-sm'
                     : 'text-slate-300 hover:text-white'
@@ -490,7 +489,7 @@ const SentenceStream = () => {
                 <button
                   type="button"
                   onClick={() => setSelectedThemes([mapSelectedTheme])}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-300/15 hover:bg-amber-300/25 border border-amber-300/35 text-xs font-semibold text-amber-100 transition-colors"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-300/15 hover:bg-amber-300/25 text-xs font-semibold text-amber-100 transition-colors"
                 >
                   <span>{mapTh.icon}</span>
                   <span>{t(`themes.${mapTh.id}`, mapTh.id)}</span>
@@ -502,10 +501,10 @@ const SentenceStream = () => {
           <button
             type="button"
             onClick={() => setShowThemeDrawer((v) => !v)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ml-auto ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ml-auto ${
               selectedThemes.length > 0 || showThemeDrawer
-                ? 'bg-fuchsia-500/20 border-fuchsia-300/45 text-fuchsia-100'
-                : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'
+                ? 'bg-fuchsia-500/20 text-fuchsia-100'
+                : 'bg-white/[0.06] text-slate-200 hover:bg-white/10'
             }`}
           >
             <FaSliders className="text-[11px]" />
@@ -517,19 +516,19 @@ const SentenceStream = () => {
           </button>
         </div>
 
-        {/* Smoothly Collapsible Multi-Theme Picker */}
+        {/* Smoothly Collapsible Multi-Theme Picker (unboxed subtle band) */}
         <div className="stream-collapse" data-open={showThemeDrawer ? 'true' : 'false'}>
           <div className="stream-collapse-inner">
-            <div className="bg-slate-950/65 border border-white/10 rounded-2xl p-3 backdrop-blur-md">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
+            <div className="pt-2 pb-3 border-t border-white/10">
+              <div className="flex items-center justify-between mb-2.5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">
                   {t('stream.themeDrawerHint', 'Optional Theme Focus (essentials stay mixed in)')}
                 </span>
                 {selectedThemes.length > 0 && (
                   <button
                     type="button"
                     onClick={() => setSelectedThemes([])}
-                    className="text-[11px] text-amber-200 hover:text-white inline-flex items-center gap-1"
+                    className="text-xs text-amber-200 hover:text-white inline-flex items-center gap-1"
                   >
                     <FaXmark /> {t('stream.clearAll', 'Clear all')}
                   </button>
@@ -543,10 +542,10 @@ const SentenceStream = () => {
                       key={th.id}
                       type="button"
                       onClick={() => toggleTheme(th.id)}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border transition-all ${
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold transition-all ${
                         active
-                          ? 'bg-amber-300 text-slate-950 border-amber-200 shadow-sm'
-                          : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'
+                          ? 'bg-amber-300 text-slate-950 shadow-sm'
+                          : 'bg-white/[0.06] text-slate-200 hover:bg-white/12'
                       }`}
                     >
                       <span>{th.icon}</span>
@@ -560,16 +559,16 @@ const SentenceStream = () => {
         </div>
       </div>
 
-      {/* Sticky Live Sentence Composer Bar */}
-      <div className="sticky top-[56px] sm:top-[64px] z-20 mb-5 rounded-3xl bg-gradient-to-br from-[#2a1529]/95 via-[#18132c]/95 to-[#121629]/95 border border-amber-200/25 shadow-2xl shadow-black/50 backdrop-blur-xl p-4 sm:p-5">
+      {/* Sticky Live Sentence Composer — The Single Elevated Stage */}
+      <div className="sticky top-[56px] sm:top-[64px] z-20 mb-6 -mx-3 sm:-mx-6 px-4 sm:px-6 py-4 bg-slate-950/85 border-y border-amber-200/20 shadow-2xl shadow-black/45 backdrop-blur-xl">
         <div className="flex items-center justify-between gap-2 mb-2.5">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="text-lg">{activeBlueprint.icon}</span>
-            <span className="text-xs sm:text-sm font-bold text-amber-200 truncate">
+            <span className="text-base">{activeBlueprint.icon}</span>
+            <span className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.14em] font-semibold text-amber-200/90 truncate">
               {t(`stream.blueprints.${activeBlueprint.id}`, activeBlueprint.title)}
             </span>
-            <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-md bg-white/10 text-slate-200">
-              {activeBlueprint.minLevel}
+            <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+              · {activeBlueprint.minLevel}
             </span>
           </div>
 
@@ -582,7 +581,7 @@ const SentenceStream = () => {
                   setEditingStepIdx(null);
                 }}
                 title="Reset sentence"
-                className="p-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white transition-colors"
+                className="p-2 rounded-lg bg-white/[0.06] hover:bg-white/15 text-slate-300 hover:text-white transition-colors"
               >
                 <FaRotateLeft className="text-xs" />
               </button>
@@ -592,7 +591,7 @@ const SentenceStream = () => {
               disabled={!assembled.fullText}
               onClick={() => speakText(assembled.fullText, effectiveTarget, 1.0)}
               title={t('stream.listen', 'Listen')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-35 border border-white/15 text-xs font-bold text-white transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-35 text-xs font-bold text-white transition-colors"
             >
               <FaVolumeHigh className="text-xs text-amber-300" />
               <span className="hidden sm:inline">{t('stream.listen', 'Listen')}</span>
@@ -602,7 +601,7 @@ const SentenceStream = () => {
               disabled={!assembled.fullText}
               onClick={() => speakText(assembled.fullText, effectiveTarget, 0.72)}
               title="Slow playback"
-              className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-35 border border-white/15 text-xs font-bold text-white transition-colors"
+              className="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-35 text-xs font-bold text-white transition-colors"
             >
               🐢
             </button>
@@ -612,7 +611,7 @@ const SentenceStream = () => {
                   type="button"
                   onClick={() => handleCopy(assembled.fullText, 'current')}
                   title="Copy sentence"
-                  className="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs text-white transition-colors"
+                  className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white transition-colors"
                 >
                   {copiedId === 'current' ? (
                     <FaCheck className="text-emerald-300" />
@@ -623,7 +622,7 @@ const SentenceStream = () => {
                 <button
                   type="button"
                   onClick={() => handleNextSentence(true)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 text-slate-950 text-xs font-extrabold shadow-md shadow-amber-500/20 transition-all active:scale-95"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 text-slate-950 text-xs font-extrabold shadow-md shadow-amber-500/20 transition-all active:scale-95"
                 >
                   <span>{t('stream.next', 'Next')}</span>
                   <FaArrowRight className="text-[11px]" />
@@ -634,7 +633,7 @@ const SentenceStream = () => {
         </div>
 
         {/* Live Sentence Tokens */}
-        <div className="flex flex-wrap items-baseline gap-1.5 sm:gap-2 min-h-[2.5rem] py-1">
+        <div className="flex flex-wrap items-baseline gap-1.5 sm:gap-2 min-h-[2.75rem] py-1">
           {assembled.tokens.map((tok, idx) => {
             if (tok.placeholder) {
               const stepIdx = steps.findIndex((s) => s.id === tok.id);
@@ -644,10 +643,10 @@ const SentenceStream = () => {
                   key={`${tok.id}_${idx}`}
                   type="button"
                   onClick={() => stepIdx >= 0 && setEditingStepIdx(stepIdx)}
-                  className={`px-2.5 py-1 rounded-xl border border-dashed text-xs sm:text-sm font-semibold transition-all ${
+                  className={`px-2.5 py-1 rounded-lg border-b-2 border-dashed text-xs sm:text-sm font-semibold transition-all ${
                     isCurrent
-                      ? 'border-amber-300/80 bg-amber-300/15 text-amber-200 animate-pulse'
-                      : 'border-white/20 bg-white/5 text-slate-400 hover:border-white/40'
+                      ? 'border-amber-300 bg-amber-300/10 text-amber-200 animate-pulse'
+                      : 'border-white/20 text-slate-400 hover:border-white/40'
                   }`}
                 >
                   {tok.placeholder}
@@ -667,12 +666,12 @@ const SentenceStream = () => {
                 type="button"
                 disabled={tok.fixed}
                 onClick={() => stepIdx >= 0 && setEditingStepIdx(stepIdx)}
-                className={`stream-token-pop px-2.5 py-1 rounded-xl text-base sm:text-xl font-extrabold tracking-tight transition-colors ${
+                className={`stream-token-pop px-2 py-0.5 rounded-lg text-lg sm:text-2xl font-extrabold tracking-tight transition-colors ${
                   tok.fixed
                     ? 'text-amber-200/95 bg-transparent px-1 cursor-default'
                     : tok.highlight
-                    ? 'bg-amber-300/20 text-amber-100 border border-amber-300/45 hover:bg-amber-300/30'
-                    : 'bg-white/10 text-white border border-white/15 hover:bg-white/20'
+                    ? 'bg-amber-300/15 text-amber-100 hover:bg-amber-300/25'
+                    : 'bg-white/[0.08] text-white hover:bg-white/15'
                 }`}
               >
                 {display}
@@ -680,7 +679,7 @@ const SentenceStream = () => {
             );
           })}
           {assembled.isComplete && (
-            <span className="text-xl font-extrabold text-amber-200">{assembled.punct}</span>
+            <span className="text-2xl font-extrabold text-amber-200">{assembled.punct}</span>
           )}
         </div>
 
@@ -689,14 +688,14 @@ const SentenceStream = () => {
           <p className="text-xs sm:text-sm text-slate-300/90 mt-1">{assembled.fullGloss}</p>
         )}
 
-        <div className="mt-2.5 pt-2.5 border-t border-white/10 flex flex-wrap items-center gap-2">
-          <span className="text-[11px] sm:text-xs text-amber-100/85 leading-snug">
+        <div className="mt-2.5 pt-2.5 border-t border-white/10 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <span className="text-[11px] sm:text-xs text-amber-100/80 leading-snug">
             💡 {grammarNote}
           </span>
           {assembled.grammarNotes.map((note) => (
             <span
               key={note}
-              className="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/15 text-emerald-200 border border-emerald-300/30"
+              className="font-mono text-[10px] sm:text-[11px] font-semibold text-emerald-300/95"
             >
               ✓ {note}
             </span>
@@ -704,8 +703,8 @@ const SentenceStream = () => {
         </div>
       </div>
 
-      {/* The River: Stepping-Stone Steps (Expanded Multi-Row Active vs Collapsed Frozen Pick) */}
-      <div className="flex flex-col gap-3">
+      {/* The River: Open-Canvas Stepping-Stone Steps (No Rounded Step Boxes!) */}
+      <div className="divide-y divide-white/10">
         {steps.map((step, idx) => {
           const chosen = picks[step.id];
           const isExpanded = idx === activeStepIdx;
@@ -724,12 +723,8 @@ const SentenceStream = () => {
               ref={(el) => {
                 stepRefs.current[step.id] = el;
               }}
-              className={`scroll-mt-44 rounded-3xl border transition-all duration-300 ${
-                isExpanded
-                  ? 'bg-slate-950/65 border-amber-300/45 shadow-xl shadow-black/40'
-                  : isCompleted
-                  ? 'bg-slate-900/55 border-emerald-400/25 hover:border-emerald-300/45'
-                  : 'bg-slate-950/35 border-white/10 opacity-65'
+              className={`scroll-mt-44 py-3.5 transition-opacity duration-300 ${
+                isUpcoming ? 'opacity-45' : 'opacity-100'
               }`}
             >
               {/* Step Header / Collapsed Frozen Row */}
@@ -748,37 +743,43 @@ const SentenceStream = () => {
                     else if (isExpanded && chosen) setEditingStepIdx(null);
                   }
                 }}
-                className={`px-4 py-3 flex items-center justify-between gap-2 ${
-                  isCompleted || (isExpanded && chosen) ? 'cursor-pointer' : ''
+                className={`py-1 flex items-center justify-between gap-3 ${
+                  isCompleted || (isExpanded && chosen) ? 'cursor-pointer group' : ''
                 }`}
               >
-                <div className="flex items-center gap-2.5 min-w-0 flex-wrap">
+                <div className="flex items-center gap-3 min-w-0 flex-wrap">
                   <span
-                    className={`w-6 h-6 rounded-full text-xs font-extrabold inline-flex items-center justify-center shrink-0 ${
+                    className={`font-mono text-sm font-semibold tabular-nums w-6 shrink-0 ${
                       isCompleted
-                        ? 'bg-emerald-400/25 text-emerald-200 border border-emerald-300/40'
+                        ? 'text-emerald-300'
                         : isExpanded
-                        ? 'bg-amber-300 text-slate-950'
-                        : 'bg-white/10 text-slate-400'
+                        ? 'text-amber-300'
+                        : 'text-slate-500'
                     }`}
                   >
-                    {isCompleted ? '✓' : idx + 1}
+                    {isCompleted ? '✓' : `0${idx + 1}`}
                   </span>
 
-                  <span className="text-xs sm:text-sm font-bold text-white">{step.label}</span>
+                  <span
+                    className={`text-sm sm:text-base font-bold tracking-tight ${
+                      isExpanded ? 'text-white' : 'text-slate-200'
+                    }`}
+                  >
+                    {step.label}
+                  </span>
 
-                  <span className="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/8 text-slate-300 border border-white/10">
-                    {step.grammarTag}
+                  <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-slate-400">
+                    · {step.grammarTag}
                   </span>
 
                   {/* Frozen Chosen Stepping Stone Pill (when collapsed) */}
                   {isCompleted && chosen && (
                     <span
                       style={chosenBg ? { backgroundColor: chosenBg } : undefined}
-                      className={`stream-token-pop inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold border ${
+                      className={`stream-token-pop inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold border ${
                         chosenBg
                           ? 'text-slate-950 border-white/60'
-                          : 'bg-amber-300/20 text-amber-100 border-amber-300/40'
+                          : 'bg-amber-300/15 text-amber-100 border-amber-300/35'
                       }`}
                     >
                       {hasDoodle(chosenAssoc?.doodle) ? (
@@ -801,9 +802,9 @@ const SentenceStream = () => {
                 </div>
 
                 {/* Right-side Lane Actions */}
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex items-center gap-2 shrink-0">
                   {isCompleted && (
-                    <span className="text-[11px] font-semibold text-slate-400 hover:text-white">
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-slate-400 group-hover:text-amber-200 transition-colors">
                       {t('stream.change', 'Change')}
                     </span>
                   )}
@@ -814,22 +815,22 @@ const SentenceStream = () => {
                         e.stopPropagation();
                         handleShuffleLane(step.id);
                       }}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-colors"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.07] hover:bg-white/15 text-xs font-semibold text-amber-200 hover:text-white transition-colors"
                     >
-                      <FaShuffle className="text-[11px] text-amber-300" />
+                      <FaShuffle className="text-[11px]" />
                       <span>{t('stream.freshWords', 'Fresh words')}</span>
                     </button>
                   )}
                 </div>
               </div>
 
-              {/* Smoothly Expanding / Collapsing Multi-Row Drifting River */}
+              {/* Smoothly Expanding / Collapsing Multi-Row Drifting River Directly on Canvas */}
               <div className="stream-collapse" data-open={isExpanded ? 'true' : 'false'}>
                 <div className="stream-collapse-inner">
-                  <div className="px-2 sm:px-3 pb-4 pt-1">
+                  <div className="pt-2.5 pb-3 -mx-2 sm:-mx-4">
                     {step.closedClass ? (
                       /* Closed-class options (Pronouns, Modals, Question Words): clean centered wrap */
-                      <div className="flex flex-wrap items-center justify-center gap-2 px-2 py-1">
+                      <div className="flex flex-wrap items-center justify-center gap-2 px-2 py-2">
                         {options.map((opt, optIdx) => (
                           <StreamWordPill
                             key={`${step.id}_${opt.key}`}
@@ -845,7 +846,7 @@ const SentenceStream = () => {
                     ) : (
                       /* Open-class options (Nouns, Verbs, Adjectives): 2-3 gently drifting alternating river rows! */
                       <div
-                        className={`flex flex-col gap-2.5 ${isPaused ? 'stream-paused' : ''}`}
+                        className={`flex flex-col gap-2 ${isPaused ? 'stream-paused' : ''}`}
                       >
                         {rows.map((rowItems, rIdx) => {
                           const driftRight = rIdx % 2 === 1;
@@ -893,14 +894,14 @@ const SentenceStream = () => {
         })}
       </div>
 
-      {/* Completion Banner when all steps picked */}
+      {/* Completion Strip — Clean Left-Accented Callout */}
       {assembled.isComplete && (
-        <div className="stream-fade-in mt-5 rounded-3xl bg-gradient-to-r from-emerald-500/15 via-amber-400/15 to-fuchsia-500/15 border border-amber-300/35 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="stream-fade-in mt-6 border-l-2 border-amber-300 bg-amber-300/[0.06] pl-4 pr-3 py-3.5 flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-sm font-extrabold text-amber-200">
               {t('stream.completeTitle', '✨ Sentence complete!')}
             </p>
-            <p className="text-xs text-slate-300">
+            <p className="text-xs text-slate-300/90 mt-0.5">
               {t(
                 'stream.completeSubtitle',
                 'Tap any collapsed step above to swap a word, or hop into the next sentence.'
@@ -910,7 +911,7 @@ const SentenceStream = () => {
           <button
             type="button"
             onClick={() => handleNextSentence(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-gradient-to-r from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-amber-500/20 transition-all active:scale-95"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-amber-500/20 transition-all active:scale-95"
           >
             <span>{t('stream.nextSentence', 'Next Sentence')}</span>
             <FaArrowRight />
@@ -918,17 +919,22 @@ const SentenceStream = () => {
         </div>
       )}
 
-      {/* Session Story Log (ephemeral — zero localStorage) */}
+      {/* Session Story Log — Ruled Editorial Journal (ephemeral — zero localStorage) */}
       {storyLog.length > 0 && (
-        <div className="mt-8 rounded-3xl bg-slate-950/55 border border-white/10 p-4 sm:p-5 backdrop-blur-md">
-          <div className="flex items-center justify-between gap-2 mb-3">
-            <h2 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-200">
-              {t('stream.sessionStory', {
-                count: storyLog.length,
-                defaultValue: `📖 Session Story (${storyLog.length})`,
-              })}
-            </h2>
-            <div className="flex items-center gap-2">
+        <section className="mt-12 pt-6 border-t border-white/10">
+          <div className="flex items-end justify-between gap-3 mb-4">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-amber-300/80">
+                📖 Journal · {storyLog.length}
+              </p>
+              <h2 className="text-lg sm:text-xl font-bold tracking-tight text-white mt-0.5">
+                {t('stream.sessionStory', {
+                  count: storyLog.length,
+                  defaultValue: `Session Story (${storyLog.length})`,
+                })}
+              </h2>
+            </div>
+            <div className="flex items-center gap-3 text-xs">
               <button
                 type="button"
                 onClick={() =>
@@ -941,7 +947,7 @@ const SentenceStream = () => {
                     'story'
                   )
                 }
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition-colors"
+                className="inline-flex items-center gap-1.5 font-semibold text-amber-200 hover:text-white transition-colors"
               >
                 {copiedId === 'story' ? <FaCheck className="text-emerald-300" /> : <FaCopy />}
                 <span>{t('stream.copyStory', 'Copy Story')}</span>
@@ -949,32 +955,32 @@ const SentenceStream = () => {
               <button
                 type="button"
                 onClick={() => setStoryLog([])}
-                className="text-xs text-slate-400 hover:text-white"
+                className="text-slate-400 hover:text-white transition-colors"
               >
                 {t('stream.clear', 'Clear')}
               </button>
             </div>
           </div>
 
-          <div className="space-y-2">
+          <div className="border-t border-white/10 divide-y divide-white/[0.08]">
             {storyLog.map((entry) => (
               <div
                 key={entry.id}
-                className="stream-fade-in flex items-center justify-between gap-3 rounded-2xl bg-white/5 border border-white/8 px-3.5 py-2.5"
+                className="stream-fade-in flex items-center justify-between gap-4 py-3.5"
               >
                 <div className="min-w-0">
-                  <p className="text-sm sm:text-base font-bold text-white">
-                    <span className="mr-1.5">{entry.icon}</span>
+                  <p className="text-sm sm:text-base font-bold text-white leading-snug">
+                    <span className="mr-2 opacity-90">{entry.icon}</span>
                     {entry.text}
                   </p>
                   {showGlosses && entry.gloss && (
-                    <p className="text-xs text-slate-400 truncate">{entry.gloss}</p>
+                    <p className="text-xs text-slate-400 mt-0.5 truncate">{entry.gloss}</p>
                   )}
                 </div>
                 <button
                   type="button"
                   onClick={() => speakText(entry.text, entry.lang, 1.0)}
-                  className="p-2 rounded-xl bg-white/8 hover:bg-white/15 text-amber-200 shrink-0 transition-colors"
+                  className="p-2 rounded-lg text-amber-200/85 hover:text-amber-200 hover:bg-white/[0.07] shrink-0 transition-colors"
                   title="Read aloud"
                 >
                   <FaVolumeHigh className="text-xs" />
@@ -982,7 +988,7 @@ const SentenceStream = () => {
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
     </div>
   );
