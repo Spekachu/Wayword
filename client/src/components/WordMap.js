@@ -197,6 +197,7 @@ const WordMap = () => {
   const zoomMax = 1.25;
   const dragStartTimeRef = useRef(null);
   const lastTrackpadWheelRef = useRef(0);
+  const lastMouseWheelRef = useRef(0);
   const wheelTimerRef = useRef(null);
   const [isGestureActive, setIsGestureActive] = useState(false);
   const dragThreshold = 90;
@@ -431,30 +432,32 @@ const WordMap = () => {
       onWheel: ({ delta: [dx, dy], event, pinching }) => {
         if (pinching || event.ctrlKey || event.metaKey) return;
         if (event.cancelable) event.preventDefault();
+        if (dx === 0 && dy === 0) return;
 
         const now = performance.now();
+        const inMouseWheelStream = now - lastMouseWheelRef.current < 320;
         const isClearlyTrackpad =
-          dx !== 0 ||
-          (event.deltaMode === 0 && (!Number.isInteger(dy) || Math.abs(dy) < 48));
+          !inMouseWheelStream &&
+          (dx !== 0 ||
+            (event.deltaMode === 0 && (!Number.isInteger(dy) || Math.abs(dy) < 40)));
         if (isClearlyTrackpad) {
           lastTrackpadWheelRef.current = now;
         }
         const inTrackpadStream = now - lastTrackpadWheelRef.current < 280;
-        const isDiscreteMouseWheel =
+        const isMouseWheel =
           !inTrackpadStream &&
           dx === 0 &&
-          (event.deltaMode !== 0 ||
-            (Math.abs(dy) >= 50 &&
-              (Math.abs(dy) % 120 === 0 || Math.abs(dy) % 100 === 0)));
+          (inMouseWheelStream || event.deltaMode !== 0 || Math.abs(dy) >= 40);
 
-        if (isDiscreteMouseWheel) {
+        if (isMouseWheel) {
+          lastMouseWheelRef.current = now;
           cancelAutoPan();
           isGestureLiveRef.current = true;
-          const nextZoom = calculateZoom(-dy * 0.001, liveZoomRef.current, zoomMin, zoomMax);
-          liveZoomRef.current = nextZoom;
-          if (mapRef.current) {
-            mapRef.current.style.transition = 'transform 110ms ease-out';
-            mapRef.current.style.transform = `translate3d(${livePanRef.current.x}px, ${livePanRef.current.y}px, 0) scale(${nextZoom})`;
+          const zoomDelta = Math.max(-0.14, Math.min(0.14, -dy * 0.0008));
+          const nextZoom = calculateZoom(zoomDelta, liveZoomRef.current, zoomMin, zoomMax);
+          if (nextZoom !== liveZoomRef.current) {
+            liveZoomRef.current = nextZoom;
+            applyLiveTransform(livePanRef.current.x, livePanRef.current.y, nextZoom);
           }
           if (wheelTimerRef.current) clearTimeout(wheelTimerRef.current);
           wheelTimerRef.current = setTimeout(() => {
