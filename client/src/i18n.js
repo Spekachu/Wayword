@@ -323,6 +323,7 @@ const resources = {
         "blueprints": {
           "describe": "Describing Something",
           "simple_action": "Simple Action",
+          "daily_habit": "Everyday Action (Intransitive)",
           "have_need": "Have / Need / Want",
           "question": "Asking a Question",
           "modal_bracket": "Want / Can / Must",
@@ -674,6 +675,7 @@ const resources = {
         "blueprints": {
           "describe": "Etwas beschreiben",
           "simple_action": "Einfache Handlung",
+          "daily_habit": "Alltagshandlung (Intransitiv)",
           "have_need": "Haben / Brauchen / Wollen",
           "question": "Eine Frage stellen",
           "modal_bracket": "Wollen / Können / Müssen",
@@ -1025,6 +1027,7 @@ const resources = {
         "blueprints": {
           "describe": "Décrire quelque chose",
           "simple_action": "Action simple",
+          "daily_habit": "Action quotidienne (Intransitif)",
           "have_need": "Avoir / Besoin / Vouloir",
           "question": "Poser une question",
           "modal_bracket": "Vouloir / Pouvoir / Devoir",
@@ -1376,6 +1379,7 @@ const resources = {
         "blueprints": {
           "describe": "Describir algo",
           "simple_action": "Acción simple",
+          "daily_habit": "Acción diaria (Intransitivo)",
           "have_need": "Tener / Necesitar / Querer",
           "question": "Hacer una pregunta",
           "modal_bracket": "Querer / Poder / Deber",
@@ -1727,6 +1731,7 @@ const resources = {
         "blueprints": {
           "describe": "Descrivere qualcosa",
           "simple_action": "Azione semplice",
+          "daily_habit": "Azione quotidiana (Intransitivo)",
           "have_need": "Avere / Bisogno / Volere",
           "question": "Fare una domanda",
           "modal_bracket": "Volere / Potere / Dovere",
@@ -2078,6 +2083,7 @@ const resources = {
         "blueprints": {
           "describe": "Descrever algo",
           "simple_action": "Ação simples",
+          "daily_habit": "Ação diária (Intransitivo)",
           "have_need": "Ter / Precisar / Querer",
           "question": "Fazer uma pergunta",
           "modal_bracket": "Querer / Poder / Dever",
@@ -2429,6 +2435,7 @@ const resources = {
         "blueprints": {
           "describe": "物事を説明する",
           "simple_action": "基本の動作",
+          "daily_habit": "日常の動作（自動詞）",
           "have_need": "持つ・必要・欲しい",
           "question": "質問する",
           "modal_bracket": "したい・できる・すべき",

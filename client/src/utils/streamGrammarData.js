@@ -39,6 +39,22 @@ export const BLUEPRINTS = [
     },
   },
   {
+    id: 'daily_habit',
+    minLevel: 'a1',
+    icon: '🏃',
+    title: 'Everyday Action (Intransitive)',
+    shortTitle: 'Daily Action',
+    grammarNote: {
+      de: 'Intransitive verbs need no object! German puts Time BEFORE Manner (TeKaMoLo) — and separable prefixes (auf, ein, an) jump to the very end.',
+      ja: 'Time + Manner adverb sit naturally before the intransitive polite verb (〜ます).',
+      fr: 'Intransitive verb + manner adverb (bien, vite, ensemble) + time.',
+      es: 'Intransitive verb + manner adverb (bien, despacio, juntos) + time.',
+      it: 'Intransitive verb + manner adverb (bene, piano, insieme) + time.',
+      pt: 'Intransitive verb + manner adverb (bem, devagar, juntos) + time.',
+      en: 'Subject + intransitive verb (no object needed) + manner + time.',
+    },
+  },
+  {
     id: 'have_need',
     minLevel: 'a1',
     icon: '🎒',
@@ -989,4 +1005,78 @@ export const NOUN_DOMAIN_KEYWORDS = {
     'girl', 'boy', 'grandmother', 'grandfather', 'aunt', 'uncle', 'cousin', 'person',
   ]),
 };
+
+export const INTRANSITIVE_VERBS_EN = new Set([
+  'sleep', 'wake', 'wake up', 'get up', 'stand', 'sit', 'lie', 'rest', 'relax',
+  'walk', 'run', 'jog', 'hike', 'swim', 'fly', 'jump', 'climb', 'crawl', 'dance',
+  'sing', 'laugh', 'smile', 'cry', 'weep', 'whisper', 'shout', 'yell', 'talk',
+  'speak', 'chat', 'listen', 'wait', 'stay', 'remain', 'live', 'work', 'travel',
+  'arrive', 'depart', 'come', 'go', 'return', 'fall', 'rise', 'grow', 'bloom',
+  'shine', 'glow', 'dream', 'think', 'wonder', 'breathe', 'cough', 'sneeze',
+  'sweat', 'shiver', 'exercise', 'train', 'compete', 'succeed', 'fail', 'hurry',
+  'pause', 'stop', 'continue', 'move', 'turn', 'wander', 'stroll', 'camp', 'sail',
+]);
+
+export const MANNER_ADVERBS = {
+  en: [
+    { key: 'well', text: 'well', gloss: 'well' },
+    { key: 'gladly', text: 'happily', gloss: 'happily' },
+    { key: 'quietly', text: 'quietly', gloss: 'quietly' },
+    { key: 'slowly', text: 'slowly', gloss: 'slowly' },
+    { key: 'quickly', text: 'quickly', gloss: 'quickly' },
+    { key: 'together', text: 'together', gloss: 'together' },
+    { key: 'alone', text: 'alone', gloss: 'alone' },
+  ],
+  de: [
+    { key: 'gladly', text: 'gern', gloss: 'gladly / like to' },
+    { key: 'well', text: 'gut', gloss: 'well' },
+    { key: 'long', text: 'lange', gloss: 'for a long time' },
+    { key: 'quietly', text: 'ruhig', gloss: 'calmly / quietly' },
+    { key: 'slowly', text: 'langsam', gloss: 'slowly' },
+    { key: 'quickly', text: 'schnell', gloss: 'quickly' },
+    { key: 'together', text: 'zusammen', gloss: 'together' },
+    { key: 'alone', text: 'allein', gloss: 'alone' },
+  ],
+  fr: [
+    { key: 'well', text: 'bien', gloss: 'well' },
+    { key: 'quietly', text: 'calmement', gloss: 'calmly' },
+    { key: 'slowly', text: 'lentement', gloss: 'slowly' },
+    { key: 'quickly', text: 'vite', gloss: 'quickly' },
+    { key: 'together', text: 'ensemble', gloss: 'together' },
+    { key: 'alone', text: 'seul', gloss: 'alone' },
+  ],
+  es: [
+    { key: 'well', text: 'bien', gloss: 'well' },
+    { key: 'quietly', text: 'tranquilamente', gloss: 'calmly' },
+    { key: 'slowly', text: 'despacio', gloss: 'slowly' },
+    { key: 'quickly', text: 'rápido', gloss: 'quickly' },
+    { key: 'together', text: 'juntos', gloss: 'together' },
+    { key: 'alone', text: 'solo', gloss: 'alone' },
+  ],
+  it: [
+    { key: 'well', text: 'bene', gloss: 'well' },
+    { key: 'quietly', text: 'tranquillamente', gloss: 'calmly' },
+    { key: 'slowly', text: 'piano', gloss: 'slowly' },
+    { key: 'quickly', text: 'velocemente', gloss: 'quickly' },
+    { key: 'together', text: 'insieme', gloss: 'together' },
+    { key: 'alone', text: 'da solo', gloss: 'alone' },
+  ],
+  pt: [
+    { key: 'well', text: 'bem', gloss: 'well' },
+    { key: 'quietly', text: 'calmamente', gloss: 'calmly' },
+    { key: 'slowly', text: 'devagar', gloss: 'slowly' },
+    { key: 'quickly', text: 'rápido', gloss: 'quickly' },
+    { key: 'together', text: 'juntos', gloss: 'together' },
+    { key: 'alone', text: 'sozinho', gloss: 'alone' },
+  ],
+  ja: [
+    { key: 'well', text: 'よく', reading: 'よく', gloss: 'well / often' },
+    { key: 'slowly', text: 'ゆっくり', reading: 'ゆっくり', gloss: 'slowly / leisurely' },
+    { key: 'quietly', text: '静かに', reading: 'しずかに', gloss: 'quietly' },
+    { key: 'quickly', text: '早く', reading: 'はやく', gloss: 'early / quickly' },
+    { key: 'together', text: '一緒に', reading: 'いっしょに', gloss: 'together' },
+    { key: 'alone', text: '一人で', reading: 'ひとりで', gloss: 'alone' },
+  ],
+};
+
 

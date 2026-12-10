@@ -23,6 +23,8 @@ import {
   FR_FEM_ADJ_IRREG,
   VERB_TO_DOMAINS,
   NOUN_DOMAIN_KEYWORDS,
+  INTRANSITIVE_VERBS_EN,
+  MANNER_ADVERBS,
 } from './streamGrammarData';
 
 export { CEFR_ORDER, BLUEPRINTS };
@@ -59,6 +61,7 @@ export const stripWordNote = (raw = '') =>
     .trim();
 
 const isTransitiveWord = (w) => TRANSITIVE_VERBS_EN.has(cleanEnBase(w.enText));
+const isIntransitiveWord = (w) => INTRANSITIVE_VERBS_EN.has(cleanEnBase(w.enText));
 const isPlaceWord = (w) => PLACE_NOUNS_EN.has(cleanEnBase(w.enText));
 
 const THEME_TO_DOMAINS = {
@@ -730,6 +733,88 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
         makeObjectNounStep('object', 'Object', 'accusative_indef'),
       ];
 
+    /* 2b. A1 — Everyday Action (Intransitive Verbs + Time & Manner!) */
+    case 'daily_habit': {
+      const makeIntransitiveVerbStep = (grammarTag) => ({
+        id: 'verb',
+        label: 'Action',
+        grammarTag,
+        closedClass: false,
+        verbMode: 'present',
+        getOptions: (picks, ctx) => {
+          const personKey = picks.subject?.meta?.key || '1s';
+          const words = samplePool(ctx.allWords, {
+            pos: 'verb',
+            cefrLevel: ctx.cefrLevel,
+            selectedThemes: ctx.selectedThemes,
+            savedWordIds: ctx.savedWordIds,
+            preferSaved: ctx.preferSaved,
+            filterFn: isIntransitiveWord,
+            limit: 27,
+            seed: ctx.seed + 6,
+            laneTurn: ctx.laneSeeds.verb || 0,
+            targetLang: lang,
+          });
+          return words.map((w) => {
+            const conj = conjugateVerbForPerson(w.targetText, lang, personKey, 'present');
+            return {
+              key: `w_${w.id}`,
+              wordId: w.id,
+              text: conj.text,
+              sepPrefix: conj.sepPrefix || '',
+              reading: w.targetReading || '',
+              gloss: stripWordNote(w.sourceText),
+              grammarNote: conj.note,
+              isInflected: conj.isInflected,
+              verbMode: 'present',
+              meta: w,
+            };
+          });
+        },
+      });
+      const timeStep = {
+        id: 'time',
+        label: 'When?',
+        grammarTag: isDe ? 'Time (before Manner!)' : 'When?',
+        closedClass: true,
+        getOptions: () =>
+          (TIME_EXPRESSIONS[lang] || TIME_EXPRESSIONS.en).map((tItem) => ({
+            ...tItem,
+            text: isJa ? tItem.text : tItem.text.toLowerCase(),
+          })),
+      };
+      const mannerStep = {
+        id: 'manner',
+        label: 'How?',
+        grammarTag: 'Manner',
+        closedClass: true,
+        getOptions: () => MANNER_ADVERBS[lang] || MANNER_ADVERBS.en,
+      };
+
+      if (isJa) {
+        return [
+          makePronounStep('subject', 'Subject', 'Topic + は'),
+          timeStep,
+          mannerStep,
+          makeIntransitiveVerbStep('Verb at end (ます)'),
+        ];
+      }
+      if (isDe) {
+        return [
+          makePronounStep('subject', 'Subject'),
+          makeIntransitiveVerbStep('Intransitive (Pos. 2)'),
+          timeStep,
+          mannerStep,
+        ];
+      }
+      return [
+        makePronounStep('subject', 'Subject'),
+        makeIntransitiveVerbStep('Intransitive Verb'),
+        mannerStep,
+        timeStep,
+      ];
+    }
+
     /* 3. A1 — Have / Need */
     case 'have_need':
       if (isJa) {
@@ -1234,6 +1319,16 @@ export function assembleSentence(blueprintId, lang, picks = {}) {
         tokens = [tok('subject', 'Whoは'), tok('object', 'Objectを'), tok('verb', 'Verbます')];
       } else {
         tokens = [tok('subject', 'Subject'), tok('verb', 'Verb'), tok('object', 'Object'), ...maybeSepPrefix()];
+      }
+      break;
+
+    case 'daily_habit':
+      if (isJa) {
+        tokens = [tok('subject', 'Whoは'), tok('time', '今日'), tok('manner', 'ゆっくり'), tok('verb', 'Verbます')];
+      } else if (isDe) {
+        tokens = [tok('subject', 'Subject'), tok('verb', 'Verb'), tok('time', 'heute'), tok('manner', 'gern'), ...maybeSepPrefix()];
+      } else {
+        tokens = [tok('subject', 'Subject'), tok('verb', 'Verb'), tok('manner', 'well'), tok('time', 'today')];
       }
       break;
 
