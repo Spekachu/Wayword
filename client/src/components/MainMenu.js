@@ -325,25 +325,7 @@ export const MainMenu = () => {
             </button>
           )}
 
-          {/* Mobile / Tablet Search Button */}
-          {isMapRoute && (
-            <button
-              type="button"
-              onClick={() =>
-                setMobilePanel((p) => (p === 'search' ? null : 'search'))
-              }
-              aria-label="Search words"
-              className={`lg:hidden p-2 rounded-xl border text-xs transition-colors ${
-                mobilePanel === 'search'
-                  ? 'bg-white text-slate-950 border-white'
-                  : 'bg-white/10 text-white border-white/15'
-              }`}
-            >
-              {mobilePanel === 'search' ? <FaXmark /> : <FaMagnifyingGlass />}
-            </button>
-          )}
-
-          {/* Desktop Language Pair (also shown on Atlas mobile) */}
+          {/* Desktop Language Pair (also shown on Atlas/Stream mobile) */}
           <div
             className={`${
               isMapRoute ? 'hidden lg:flex' : 'flex'
@@ -421,65 +403,62 @@ export const MainMenu = () => {
         </div>
       </div>
 
-      {/* MOBILE / TABLET COLLAPSIBLE SEARCH PANEL */}
-      {isMapRoute && mobilePanel === 'search' && (
-        <div className="lg:hidden border-t border-white/10 bg-[rgb(var(--ww-drawer-search)/0.95)] px-3 py-2.5 space-y-2">
-          <div className="relative flex items-center">
-            <FaMagnifyingGlass className="absolute left-3 text-slate-400 text-xs pointer-events-none" />
-            <input
-              type="text"
-              autoFocus
-              value={query}
-              onKeyDown={handleSearchKeyDown}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setSearchOpen(true);
-              }}
-              placeholder={t('menu.searchPlaceholder')}
-              className="w-full pl-8 pr-8 py-2 rounded-xl bg-white/10 border border-white/15 text-base sm:text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-300/70"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery('')}
-                className="absolute right-2.5 text-slate-300 hover:text-white"
-              >
-                <FaXmark className="text-xs" />
-              </button>
+      {/* MOBILE / TABLET COLLAPSIBLE FILTERS & SEARCH DRAWER */}
+      {isMapRoute && mobilePanel === 'filters' && (
+        <div className="lg:hidden border-t border-white/10 bg-[rgb(var(--ww-drawer-bg)/0.95)] backdrop-blur-2xl px-3.5 py-3 space-y-3 max-h-[75dvh] overflow-y-auto touch-pan-y">
+          {/* Quick Search inside dropdown */}
+          <div className="space-y-1.5">
+            <div className="relative flex items-center">
+              <FaMagnifyingGlass className="absolute left-3 text-slate-400 text-xs pointer-events-none" />
+              <input
+                type="text"
+                value={query}
+                onKeyDown={handleSearchKeyDown}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setSearchOpen(true);
+                }}
+                placeholder={t('menu.searchPlaceholder')}
+                className="w-full pl-8 pr-8 py-2 rounded-xl bg-white/10 border border-white/15 text-base sm:text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-300/70"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  className="absolute right-2.5 text-slate-300 hover:text-white"
+                >
+                  <FaXmark className="text-xs" />
+                </button>
+              )}
+            </div>
+
+            {searchResults.length > 0 && query && (
+              <div className="bg-[rgb(var(--ww-search-box))] border border-white/15 rounded-xl overflow-hidden max-h-52 overflow-y-auto touch-pan-y">
+                {searchResults.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleSelectSearchResult(item)}
+                    className="w-full px-3 py-2.5 text-left hover:bg-white/10 flex items-center justify-between text-xs border-b border-white/5 last:border-0"
+                  >
+                    <span className="truncate text-white font-semibold">
+                      {item.targetText}
+                      {item.targetReading && (
+                        <span className="ml-1 font-normal text-amber-200/85">
+                          {item.targetReading}
+                        </span>
+                      )}{' '}
+                      <span className="text-slate-400 font-normal">· {item.sourceText}</span>
+                    </span>
+                    <span className="text-[10px] uppercase text-rose-200 ml-2 shrink-0">
+                      {item.level} · {item.partOfSpeech}
+                    </span>
+                  </button>
+                ))}
+              </div>
             )}
           </div>
 
-          {searchResults.length > 0 && query && (
-            <div className="bg-[rgb(var(--ww-search-box))] border border-white/15 rounded-xl overflow-hidden max-h-56 overflow-y-auto touch-pan-y">
-              {searchResults.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleSelectSearchResult(item)}
-                  className="w-full px-3 py-2.5 text-left hover:bg-white/10 flex items-center justify-between text-xs border-b border-white/5 last:border-0"
-                >
-                  <span className="truncate text-white font-semibold">
-                    {item.targetText}
-                    {item.targetReading && (
-                      <span className="ml-1 font-normal text-amber-200/85">
-                        {item.targetReading}
-                      </span>
-                    )}{' '}
-                    <span className="text-slate-400 font-normal">· {item.sourceText}</span>
-                  </span>
-                  <span className="text-[10px] uppercase text-rose-200 ml-2 shrink-0">
-                    {item.level} · {item.partOfSpeech}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* MOBILE / TABLET COLLAPSIBLE FILTERS DRAWER */}
-      {isMapRoute && mobilePanel === 'filters' && (
-        <div className="lg:hidden border-t border-white/10 bg-[rgb(var(--ww-drawer-bg)/0.95)] backdrop-blur-2xl px-3.5 py-3 space-y-3 max-h-[75dvh] overflow-y-auto touch-pan-y">
           {/* Languages + Explore/Quiz Mode */}
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center bg-white/10 border border-white/15 rounded-xl px-2 py-1 text-xs">
