@@ -105,14 +105,17 @@ const ContentWindow = () => {
   const isCardOpen = Boolean(activeContent && liveSelectedWord);
   const [renderedWord, setRenderedWord] = useState(liveSelectedWord || null);
   const [sheetVisible, setSheetVisible] = useState(false);
+  const [sheetDragY, setSheetDragY] = useState(0);
 
   useEffect(() => {
     if (isCardOpen) {
       setRenderedWord(liveSelectedWord);
+      setSheetDragY(0);
       const raf = requestAnimationFrame(() => setSheetVisible(true));
       return () => cancelAnimationFrame(raf);
     }
     setSheetVisible(false);
+    setSheetDragY(0);
     const timer = setTimeout(() => setRenderedWord(null), 280);
     return () => clearTimeout(timer);
   }, [isCardOpen, liveSelectedWord]);
@@ -521,16 +524,52 @@ const ContentWindow = () => {
 
   const handleSheetTouchStart = (e) => {
     if (!isBottomSheet) return;
-    sheetTouchStartY.current = e.touches?.[0]?.clientY ?? null;
+    if (embeddedStickerRef.current && embeddedStickerRef.current.contains(e.target)) {
+      sheetTouchStartY.current = null;
+      return;
+    }
+    const touch = e.touches?.[0];
+    if (!touch) return;
+    const inScroll = cardScrollRef.current && cardScrollRef.current.contains(e.target);
+    const scrollTop = cardScrollRef.current?.scrollTop || 0;
+    if (!inScroll || scrollTop <= 0) {
+      sheetTouchStartY.current = {
+        y: touch.clientY,
+        t: performance.now(),
+        inScroll,
+      };
+    } else {
+      sheetTouchStartY.current = null;
+    }
   };
 
-  const handleSheetTouchEnd = (e) => {
-    if (!isBottomSheet || sheetTouchStartY.current === null) return;
-    const endY = e.changedTouches?.[0]?.clientY ?? sheetTouchStartY.current;
-    if (endY - sheetTouchStartY.current > 65) {
+  const handleSheetTouchMove = (e) => {
+    const start = sheetTouchStartY.current;
+    const touch = e.touches?.[0];
+    if (!isBottomSheet || !start || !touch) return;
+    const dy = touch.clientY - start.y;
+    if (dy <= 0) {
+      if (sheetDragY !== 0) setSheetDragY(0);
+      if (start.inScroll) sheetTouchStartY.current = null;
+      return;
+    }
+    if (start.inScroll && (cardScrollRef.current?.scrollTop || 0) > 0) {
+      sheetTouchStartY.current = null;
+      return;
+    }
+    setSheetDragY(dy);
+  };
+
+  const handleSheetTouchEnd = () => {
+    const start = sheetTouchStartY.current;
+    sheetTouchStartY.current = null;
+    if (!isBottomSheet || !start) return;
+    const elapsed = Math.max(1, performance.now() - start.t);
+    const velocity = sheetDragY / elapsed;
+    if (sheetDragY > 65 || (sheetDragY > 24 && velocity > 0.32)) {
       closeCard();
     }
-    sheetTouchStartY.current = null;
+    setSheetDragY(0);
   };
 
   const isVerb = selectedWord.partOfSpeech === 'verb';
@@ -652,6 +691,9 @@ const ContentWindow = () => {
     <>
       <aside
         aria-label="Word details"
+        onTouchStart={handleSheetTouchStart}
+        onTouchMove={handleSheetTouchMove}
+        onTouchEnd={handleSheetTouchEnd}
         className={`fixed z-30 text-white transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isBottomSheet
             ? `bottom-0 left-0 right-0 ${
@@ -673,9 +715,12 @@ const ContentWindow = () => {
         }`}
         style={
           isBottomSheet
-            ? keyboardInset > 0
-              ? { bottom: `${keyboardInset}px` }
-              : undefined
+            ? {
+                ...(keyboardInset > 0 ? { bottom: `${keyboardInset}px` } : {}),
+                ...(sheetDragY > 0
+                  ? { transform: `translateY(${sheetDragY}px)`, transition: 'none' }
+                  : {}),
+              }
             : isCenteredDesktop
             ? { right: 'max(1.25rem, calc((100vw - 95rem) / 2))' }
             : undefined
