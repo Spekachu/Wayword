@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { FaXmark, FaVolumeHigh, FaTableList } from 'react-icons/fa6';
@@ -14,17 +14,30 @@ const VerbConjugationModal = ({
 }) => {
   const { t } = useTranslation();
   const [activeTense, setActiveTense] = useState('present');
+  const [mounted, setMounted] = useState(isOpen);
+  const [visible, setVisible] = useState(false);
+  const [dragY, setDragY] = useState(0);
+  const scrollRef = useRef(null);
+  const dragStartRef = useRef(null);
 
   const chart = useMemo(
-    () => (isOpen && verbText ? getVerbConjugation(verbText, languageCode) : null),
-    [isOpen, verbText, languageCode]
+    () => (verbText ? getVerbConjugation(verbText, languageCode) : null),
+    [verbText, languageCode]
   );
 
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && chart) {
+      setMounted(true);
       setActiveTense('present');
+      setDragY(0);
+      const raf = requestAnimationFrame(() => setVisible(true));
+      return () => cancelAnimationFrame(raf);
     }
-  }, [isOpen, verbText, languageCode]);
+    setVisible(false);
+    setDragY(0);
+    const timer = setTimeout(() => setMounted(false), 280);
+    return () => clearTimeout(timer);
+  }, [isOpen, chart]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -38,7 +51,48 @@ const VerbConjugationModal = ({
     return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [isOpen, onClose]);
 
-  if (!isOpen || !chart) return null;
+  const handleTouchStart = (e) => {
+    const touch = e.touches?.[0];
+    if (!touch) return;
+    const inScroll = scrollRef.current && scrollRef.current.contains(e.target);
+    const scrollTop = scrollRef.current?.scrollTop || 0;
+    if (!inScroll || scrollTop <= 0) {
+      dragStartRef.current = { y: touch.clientY, t: performance.now(), inScroll };
+    } else {
+      dragStartRef.current = null;
+    }
+  };
+
+  const handleTouchMove = (e) => {
+    const start = dragStartRef.current;
+    const touch = e.touches?.[0];
+    if (!start || !touch) return;
+    const dy = touch.clientY - start.y;
+    if (dy <= 0) {
+      if (dragY !== 0) setDragY(0);
+      if (start.inScroll) dragStartRef.current = null;
+      return;
+    }
+    if (start.inScroll && (scrollRef.current?.scrollTop || 0) > 0) {
+      dragStartRef.current = null;
+      return;
+    }
+    setDragY(dy);
+  };
+
+  const handleTouchEnd = () => {
+    const start = dragStartRef.current;
+    dragStartRef.current = null;
+    if (!start) return;
+    const elapsed = Math.max(1, performance.now() - start.t);
+    const velocity = dragY / elapsed;
+    if (dragY > 65 || (dragY > 24 && velocity > 0.32)) {
+      onClose();
+    }
+    setDragY(0);
+  };
+
+  if (!mounted || !chart) return null;
 
   const currentTense =
     chart.tenses.find((ten) => ten.id === activeTense) || chart.tenses[0];
@@ -57,26 +111,37 @@ const VerbConjugationModal = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md"
+      className={`fixed inset-0 z-[100] flex items-end lg:items-center justify-center lg:p-4 bg-black/55 backdrop-blur-[2px] transition-opacity duration-250 ${
+        visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+      }`}
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={t('conjugation.title')}
     >
       <div
-        className="w-full max-w-md rounded-3xl bg-[rgb(var(--ww-modal-bg)/0.95)] border border-[rgb(var(--ww-border)/0.35)] shadow-2xl overflow-hidden text-white"
         onClick={(e) => e.stopPropagation()}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        style={
+          dragY > 0
+            ? { transform: `translateY(${dragY}px)`, transition: 'none' }
+            : undefined
+        }
+        className={`w-full max-w-md rounded-t-3xl lg:rounded-3xl bg-gradient-to-b from-[rgb(var(--ww-bar-from)/0.94)] via-[rgb(var(--ww-bar-via)/0.9)] to-[rgb(var(--ww-bar-to)/0.95)] backdrop-blur-2xl border-t lg:border border-[rgb(var(--ww-border)/0.4)] shadow-2xl shadow-black/70 overflow-hidden text-white pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] lg:pb-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          visible ? 'translate-y-0 lg:scale-100' : 'translate-y-full lg:translate-y-4 lg:scale-95'
+        }`}
       >
+        {/* Mobile Grab Handle */}
+        <div className="lg:hidden pt-2.5 pb-1 flex justify-center">
+          <div className="w-10 h-1 rounded-full bg-white/25" />
+        </div>
+
         {/* Header */}
-        <div
-          className="px-5 py-4 flex items-center justify-between border-b border-white/10"
-          style={{
-            background:
-              'linear-gradient(135deg, rgba(58, 29, 40, 0.92), rgba(96, 51, 66, 0.72))',
-          }}
-        >
+        <div className="px-5 py-3.5 flex items-center justify-between border-b border-white/10">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center text-amber-200 shrink-0">
+            <span className="w-8 h-8 rounded-xl bg-white/12 flex items-center justify-center text-amber-200 shrink-0">
               <FaTableList />
             </span>
             <div className="min-w-0">
@@ -93,70 +158,72 @@ const VerbConjugationModal = ({
             type="button"
             onClick={onClose}
             aria-label={t('conjugation.close')}
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors shrink-0"
+            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white active:scale-95 transition-all shrink-0"
           >
             <FaXmark />
           </button>
         </div>
 
-        {/* Principal Parts Strip */}
-        <div className="px-5 pt-3">
-          <div className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-[11px] text-slate-300 flex items-center justify-between gap-2">
-            <span className="font-mono truncate">{chart.principalParts}</span>
-            <span className="text-[10px] uppercase tracking-wider text-amber-200/80 shrink-0">
-              {t('conjugation.tapToListen')}
-            </span>
+        <div ref={scrollRef} className="max-h-[70dvh] lg:max-h-[75dvh] overflow-y-auto touch-pan-y">
+          {/* Principal Parts Strip */}
+          <div className="px-5 pt-3">
+            <div className="px-3 py-1.5 rounded-xl bg-white/[0.06] text-[11px] text-slate-300 flex items-center justify-between gap-2">
+              <span className="font-mono truncate">{chart.principalParts}</span>
+              <span className="text-[10px] uppercase tracking-wider text-amber-200/80 shrink-0">
+                {t('conjugation.tapToListen')}
+              </span>
+            </div>
           </div>
-        </div>
 
-        {/* Tense Tabs */}
-        <div className="px-5 pt-3">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 rounded-2xl bg-white/5 border border-white/10">
-            {chart.tenses.map((tense) => {
-              const active = tense.id === currentTense.id;
+          {/* Tense Tabs */}
+          <div className="px-5 pt-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 rounded-2xl bg-white/[0.06]">
+              {chart.tenses.map((tense) => {
+                const active = tense.id === currentTense.id;
+                return (
+                  <button
+                    key={tense.id}
+                    type="button"
+                    onClick={() => setActiveTense(tense.id)}
+                    className={`py-1.5 px-2 rounded-xl text-[11px] font-bold transition-all truncate ${
+                      active
+                        ? 'bg-[rgb(var(--ww-accent))] text-white shadow'
+                        : 'text-slate-300 hover:text-white'
+                    }`}
+                    title={tense.fallback}
+                  >
+                    {tense.fallback}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Conjugation Rows */}
+          <div className="p-5 pt-3.5 divide-y divide-white/[0.08]">
+            {currentTense.rows.map((row) => {
+              const disabled = !row.form || row.form === '—';
               return (
                 <button
-                  key={tense.id}
+                  key={row.pronoun}
                   type="button"
-                  onClick={() => setActiveTense(tense.id)}
-                  className={`py-1.5 px-2 rounded-xl text-[11px] font-bold transition-all truncate ${
-                    active
-                      ? 'bg-[rgb(var(--ww-accent))] text-white shadow'
-                      : 'text-slate-300 hover:text-white'
-                  }`}
-                  title={tense.fallback}
+                  disabled={disabled}
+                  onClick={() => speakRow(row)}
+                  className="w-full px-2 py-3 hover:bg-white/[0.05] disabled:opacity-50 disabled:cursor-default flex items-center justify-between gap-3 text-left transition-colors group"
                 >
-                  {tense.fallback}
+                  <span className="text-xs font-semibold text-rose-200/90 shrink-0 min-w-[6.5rem]">
+                    {row.pronoun}
+                  </span>
+                  <span className="flex-1 text-sm font-bold text-white break-words">
+                    {row.form}
+                  </span>
+                  {!disabled && (
+                    <FaVolumeHigh className="text-[11px] text-slate-400 group-hover:text-amber-300 transition-colors shrink-0" />
+                  )}
                 </button>
               );
             })}
           </div>
-        </div>
-
-        {/* Conjugation Rows */}
-        <div className="p-5 pt-3.5 space-y-1.5">
-          {currentTense.rows.map((row) => {
-            const disabled = !row.form || row.form === '—';
-            return (
-              <button
-                key={row.pronoun}
-                type="button"
-                disabled={disabled}
-                onClick={() => speakRow(row)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/12 disabled:opacity-50 disabled:cursor-default border border-white/10 flex items-center justify-between gap-3 text-left transition-colors group"
-              >
-                <span className="text-xs font-semibold text-rose-200/90 shrink-0 min-w-[6.5rem]">
-                  {row.pronoun}
-                </span>
-                <span className="flex-1 text-sm font-bold text-white break-words">
-                  {row.form}
-                </span>
-                {!disabled && (
-                  <FaVolumeHigh className="text-[11px] text-slate-400 group-hover:text-amber-300 transition-colors shrink-0" />
-                )}
-              </button>
-            );
-          })}
         </div>
       </div>
     </div>,

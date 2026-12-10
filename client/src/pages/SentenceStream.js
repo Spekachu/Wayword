@@ -251,43 +251,58 @@ const HERO_SENTENCES = {
 
 const StreamHeroRiver = React.memo(function StreamHeroRiver({ triples }) {
   const [step, setStep] = useState(0); // 0..12 (12 wraps silently to 0)
-  const [instant, setInstant] = useState(false);
+  const [phase, setPhase] = useState('arrive'); // 'instant' | 'arrive' | 'drift'
   const [offsets, setOffsets] = useState([0, 0, 0]);
   const wrapRefs = useRef([null, null, null]);
   const itemRefs = useRef([[], [], []]);
 
   useEffect(() => {
     const id = setInterval(() => {
-      setInstant(false);
+      setPhase('arrive');
       setStep((s) => s + 1);
-    }, 2900);
+    }, 3200);
     return () => clearInterval(id);
   }, []);
 
-  // Seamless invisible reset after gliding onto the duplicate copy (step === 12)
+  // Measure center target for current step, glide into view, then continue gentle linear drift
   useEffect(() => {
-    if (step !== 12) return;
-    const t = setTimeout(() => {
-      setInstant(true);
-      setStep(0);
-    }, 1200);
-    return () => clearTimeout(t);
-  }, [step]);
+    const anchors = [0.43, 0.5, 0.57];
+    const measureBase = () =>
+      [0, 1, 2].map((colIdx) => {
+        const wrap = wrapRefs.current[colIdx];
+        const slot = colIdx === 1 ? 35 - step : 12 + step;
+        const el = itemRefs.current[colIdx]?.[slot];
+        if (!wrap || !el) return 0;
+        const targetX = wrap.clientWidth * anchors[colIdx];
+        const elCenter = el.offsetLeft + el.offsetWidth / 2;
+        return Math.round(targetX - elCenter);
+      });
 
-  // Measure and center each row's active pill (staggered 42% / 50% / 58% for natural left-to-right reading)
-  useEffect(() => {
-    const anchors = [0.42, 0.5, 0.58];
-    const next = [0, 1, 2].map((colIdx) => {
-      const wrap = wrapRefs.current[colIdx];
-      const slot = colIdx === 1 ? 35 - step : 12 + step;
-      const el = itemRefs.current[colIdx]?.[slot];
-      if (!wrap || !el) return 0;
-      const targetX = wrap.clientWidth * anchors[colIdx];
-      const elCenter = el.offsetLeft + el.offsetWidth / 2;
-      return Math.round(targetX - elCenter);
-    });
-    setOffsets(next);
+    const base = measureBase();
+    setOffsets(base);
+
+    // After arriving (~850ms), seamlessly continue drifting in each row's flow direction
+    if (step === 12) {
+      const wrapTimer = setTimeout(() => {
+        setPhase('instant');
+        setStep(0);
+      }, 900);
+      return () => clearTimeout(wrapTimer);
+    }
+
+    const driftTimer = setTimeout(() => {
+      setPhase('drift');
+      setOffsets([base[0] - 28, base[1] + 28, base[2] - 28]);
+    }, 880);
+    return () => clearTimeout(driftTimer);
   }, [step, triples]);
+
+  const transitionStyle =
+    phase === 'instant'
+      ? 'none'
+      : phase === 'drift'
+      ? 'transform 2.35s linear'
+      : 'transform 0.85s cubic-bezier(0.22, 1, 0.36, 1)';
 
   return (
     <div
@@ -312,9 +327,7 @@ const StreamHeroRiver = React.memo(function StreamHeroRiver({ triples }) {
             <div
               style={{
                 transform: `translate3d(${offsets[colIdx]}px, 0, 0)`,
-                transition: instant
-                  ? 'none'
-                  : 'transform 1.15s cubic-bezier(0.22, 1, 0.36, 1)',
+                transition: transitionStyle,
               }}
               className="flex items-center gap-1.5 w-max will-change-transform"
             >
@@ -780,116 +793,116 @@ const SentenceStream = () => {
         </div>
       </div>
 
-      {/* Sticky Live Sentence Stage — Tactile Lined Field-Notebook Sheet */}
-      <div
-        className="sticky top-[calc(env(safe-area-inset-top)+3.35rem)] sm:top-[64px] z-20 mb-5 rounded-2xl bg-[#f7f1e3] text-slate-900 border border-amber-900/20 shadow-[0_18px_42px_rgba(0,0,0,0.48)] overflow-hidden relative"
-        style={{
-          backgroundImage:
-            'repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(96, 134, 186, 0.22) 31px, rgba(96, 134, 186, 0.22) 32px)',
-          backgroundPositionY: '12px',
-        }}
-      >
+      {/* Sticky Live Sentence Stage — Tactile Lined Field-Notebook Sheet (exact 36px baseline grid) */}
+      <div className="sticky top-[calc(env(safe-area-inset-top)+3.35rem)] sm:top-[64px] z-20 mb-5 rounded-2xl bg-[#f7f1e3] text-slate-900 border border-amber-900/20 shadow-[0_18px_42px_rgba(0,0,0,0.48)] overflow-hidden relative">
         {/* Classic notebook vertical rose margin line */}
         <div
           aria-hidden="true"
-          className="hidden sm:block pointer-events-none absolute top-0 bottom-0 left-10 w-px bg-rose-400/40"
+          className="hidden sm:block pointer-events-none absolute top-0 bottom-0 left-10 w-px bg-rose-400/45 z-10"
         />
 
-        <div className="px-4 sm:pl-14 sm:pr-5 py-3.5 sm:py-4 relative">
-          {/* Notebook Header: "YOUR SENTENCE" + Step Pips + Pattern + Audio/Actions */}
-          <div className="flex items-center justify-between gap-2 mb-2.5">
-            <div className="flex items-center gap-2 min-w-0 flex-wrap">
-              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7a2e46] font-extrabold">
-                Your Sentence
-              </span>
-              {/* Visual Step Progress Pips */}
-              <span className="inline-flex items-center gap-1" aria-hidden="true">
-                {steps.map((s, sIdx) => {
-                  const filled = Boolean(picks[s.id]);
-                  const current = sIdx === activeStepIdx;
-                  return (
-                    <span
-                      key={s.id}
-                      className={`h-1.5 rounded-full transition-all duration-300 ${
-                        filled
-                          ? 'w-3 bg-emerald-600'
-                          : current
-                          ? 'w-4 bg-[#8a324d]'
-                          : 'w-1.5 bg-slate-900/20'
-                      }`}
-                    />
-                  );
-                })}
-              </span>
-              <span className="hidden sm:inline text-slate-400">·</span>
-              <span className="hidden sm:inline text-xs font-semibold text-slate-600 truncate">
-                {activeBlueprint.icon}{' '}
-                {t(`stream.blueprints.${activeBlueprint.id}`, activeBlueprint.title)}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              {Object.keys(picks).length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPicks({});
-                    setEditingStepIdx(null);
-                  }}
-                  title="Reset sentence"
-                  className="p-1.5 rounded-lg bg-slate-900/[0.06] hover:bg-slate-900/12 text-slate-600 hover:text-slate-900 active:scale-95 transition-all"
-                >
-                  <FaRotateLeft className="text-xs" />
-                </button>
-              )}
-              <button
-                type="button"
-                disabled={!assembled.fullText}
-                onClick={() => speakText(assembled.fullText, effectiveTarget, 1.0)}
-                title={t('stream.listen', 'Listen')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900/[0.07] hover:bg-slate-900/14 disabled:opacity-35 text-xs font-bold text-slate-800 active:scale-95 transition-all"
-              >
-                <FaVolumeHigh className="text-xs text-[#7a2e46]" />
-                <span className="hidden sm:inline">{t('stream.listen', 'Listen')}</span>
-              </button>
-              <button
-                type="button"
-                disabled={!assembled.fullText}
-                onClick={() => speakText(assembled.fullText, effectiveTarget, 0.72)}
-                title="Slow playback"
-                className="px-2 py-1.5 rounded-lg bg-slate-900/[0.07] hover:bg-slate-900/14 disabled:opacity-35 text-xs font-bold text-slate-800 active:scale-95 transition-all"
-              >
-                🐢
-              </button>
-              {assembled.isComplete && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => handleCopy(assembled.fullText, 'current')}
-                    title="Copy sentence"
-                    className="p-1.5 rounded-lg bg-slate-900/[0.07] hover:bg-slate-900/14 text-xs text-slate-800 active:scale-95 transition-all"
-                  >
-                    {copiedId === 'current' ? (
-                      <FaCheck className="text-emerald-600" />
-                    ) : (
-                      <FaCopy />
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleNextSentence(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#6e263d] hover:bg-[#591d30] text-amber-100 text-xs font-extrabold shadow-sm transition-all active:scale-95"
-                  >
-                    <span>{t('stream.next', 'Next')}</span>
-                    <FaArrowRight className="text-[11px]" />
-                  </button>
-                </>
-              )}
-            </div>
+        {/* Unlined Top Notebook Margin: "YOUR SENTENCE" + Step Pips + Pattern + Audio/Actions */}
+        <div className="px-4 sm:pl-14 sm:pr-5 py-2.5 border-b border-blue-400/35 flex items-center justify-between gap-2 relative">
+          <div className="flex items-center gap-2 min-w-0 flex-wrap">
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7a2e46] font-extrabold">
+              Your Sentence
+            </span>
+            {/* Visual Step Progress Pips */}
+            <span className="inline-flex items-center gap-1" aria-hidden="true">
+              {steps.map((s, sIdx) => {
+                const filled = Boolean(picks[s.id]);
+                const current = sIdx === activeStepIdx;
+                return (
+                  <span
+                    key={s.id}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                      filled
+                        ? 'w-3 bg-emerald-600'
+                        : current
+                        ? 'w-4 bg-[#8a324d]'
+                        : 'w-1.5 bg-slate-900/20'
+                    }`}
+                  />
+                );
+              })}
+            </span>
+            <span className="hidden sm:inline text-slate-400">·</span>
+            <span className="hidden sm:inline text-xs font-semibold text-slate-600 truncate">
+              {activeBlueprint.icon}{' '}
+              {t(`stream.blueprints.${activeBlueprint.id}`, activeBlueprint.title)}
+            </span>
           </div>
 
-          {/* Written Sentence Line on Ruled Paper */}
-          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-2 min-h-[3.25rem] py-1">
+          <div className="flex items-center gap-1.5 shrink-0">
+            {Object.keys(picks).length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setPicks({});
+                  setEditingStepIdx(null);
+                }}
+                title="Reset sentence"
+                className="p-1.5 rounded-lg bg-slate-900/[0.06] hover:bg-slate-900/12 text-slate-600 hover:text-slate-900 active:scale-95 transition-all"
+              >
+                <FaRotateLeft className="text-xs" />
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={!assembled.fullText}
+              onClick={() => speakText(assembled.fullText, effectiveTarget, 1.0)}
+              title={t('stream.listen', 'Listen')}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900/[0.07] hover:bg-slate-900/14 disabled:opacity-35 text-xs font-bold text-slate-800 active:scale-95 transition-all"
+            >
+              <FaVolumeHigh className="text-xs text-[#7a2e46]" />
+              <span className="hidden sm:inline">{t('stream.listen', 'Listen')}</span>
+            </button>
+            <button
+              type="button"
+              disabled={!assembled.fullText}
+              onClick={() => speakText(assembled.fullText, effectiveTarget, 0.72)}
+              title="Slow playback"
+              className="px-2 py-1.5 rounded-lg bg-slate-900/[0.07] hover:bg-slate-900/14 disabled:opacity-35 text-xs font-bold text-slate-800 active:scale-95 transition-all"
+            >
+              🐢
+            </button>
+            {assembled.isComplete && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => handleCopy(assembled.fullText, 'current')}
+                  title="Copy sentence"
+                  className="p-1.5 rounded-lg bg-slate-900/[0.07] hover:bg-slate-900/14 text-xs text-slate-800 active:scale-95 transition-all"
+                >
+                  {copiedId === 'current' ? (
+                    <FaCheck className="text-emerald-600" />
+                  ) : (
+                    <FaCopy />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleNextSentence(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#6e263d] hover:bg-[#591d30] text-amber-100 text-xs font-extrabold shadow-sm transition-all active:scale-95"
+                >
+                  <span>{t('stream.next', 'Next')}</span>
+                  <FaArrowRight className="text-[11px]" />
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Ruled Writing Area: exact 36px line grid so every word & gloss sits cleanly between lines */}
+        <div
+          className="px-4 sm:pl-14 sm:pr-5 relative"
+          style={{
+            backgroundImage:
+              'repeating-linear-gradient(to bottom, transparent 0px, transparent 35px, rgba(96, 134, 186, 0.25) 35px, rgba(96, 134, 186, 0.25) 36px)',
+          }}
+        >
+          {/* Written Sentence Line(s) — each row is exactly 36px tall */}
+          <div className="flex flex-wrap items-center gap-x-2 min-h-[36px] leading-[36px]">
             {assembled.tokens.map((tok, idx) => {
               if (tok.placeholder) {
                 const stepIdx = steps.findIndex((s) => s.id === tok.id);
@@ -899,7 +912,7 @@ const SentenceStream = () => {
                     key={`${tok.id}_${idx}`}
                     type="button"
                     onClick={() => stepIdx >= 0 && setEditingStepIdx(stepIdx)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md border-b-2 text-sm sm:text-base font-bold transition-all ${
+                    className={`inline-flex items-center gap-1.5 h-[28px] px-2.5 rounded-md border-b-2 text-xs sm:text-sm font-bold leading-none transition-all ${
                       isCurrent
                         ? 'border-[#8a324d] bg-amber-300/55 text-[#5a1f32]'
                         : 'border-dashed border-slate-400/80 text-slate-500 hover:border-slate-600 hover:text-slate-700'
@@ -925,7 +938,7 @@ const SentenceStream = () => {
                   type="button"
                   disabled={tok.fixed}
                   onClick={() => stepIdx >= 0 && setEditingStepIdx(stepIdx)}
-                  className={`stream-token-pop px-1.5 py-0.5 rounded-md text-xl sm:text-3xl font-extrabold tracking-tight transition-colors ${
+                  className={`stream-token-pop px-1 rounded text-lg sm:text-2xl font-extrabold tracking-tight leading-[36px] transition-colors ${
                     tok.fixed
                       ? 'text-[#7a2e46] bg-transparent px-0.5 cursor-default'
                       : tok.highlight
@@ -938,30 +951,35 @@ const SentenceStream = () => {
               );
             })}
             {assembled.isComplete && (
-              <span className="text-2xl sm:text-3xl font-extrabold text-[#7a2e46]">
+              <span className="text-xl sm:text-2xl font-extrabold leading-[36px] text-[#7a2e46]">
                 {assembled.punct}
               </span>
             )}
           </div>
 
-          {/* Native Gloss + Active Grammar Insight */}
-          {showGlosses && assembled.fullGloss && (
-            <p className="text-xs sm:text-sm italic text-slate-600 mt-1">{assembled.fullGloss}</p>
+          {/* Native Gloss — sits cleanly on its own 36px ruled line */}
+          {showGlosses && assembled.fullGloss ? (
+            <p className="text-xs sm:text-sm italic text-slate-600 leading-[36px] min-h-[36px]">
+              {assembled.fullGloss}
+            </p>
+          ) : (
+            <div className="h-[36px]" aria-hidden="true" />
           )}
+        </div>
 
-          <div className="mt-2.5 pt-2 border-t border-slate-900/10 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="text-[11px] sm:text-xs text-slate-700 leading-snug">
-              💡 {grammarNote}
+        {/* Subtle Unlined Footer Margin for Grammar Insight */}
+        <div className="bg-[#efe7d5]/85 border-t border-blue-400/25 px-4 sm:pl-14 sm:pr-5 py-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="text-[11px] sm:text-xs text-slate-700 leading-snug">
+            💡 {grammarNote}
+          </span>
+          {assembled.grammarNotes.map((note) => (
+            <span
+              key={note}
+              className="font-mono text-[10px] sm:text-[11px] font-bold text-emerald-700"
+            >
+              ✓ {note}
             </span>
-            {assembled.grammarNotes.map((note) => (
-              <span
-                key={note}
-                className="font-mono text-[10px] sm:text-[11px] font-bold text-emerald-700"
-              >
-                ✓ {note}
-              </span>
-            ))}
-          </div>
+          ))}
         </div>
       </div>
 
