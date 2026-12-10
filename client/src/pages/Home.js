@@ -254,9 +254,125 @@ const Home = () => {
     }, 60);
   };
 
+  // Split personalized words into up to 5 alternating drifting rows for the top pseudo-header banner
+  const memoryBannerRows = useMemo(() => {
+    if (!personalizedWords.length) return [];
+    const n = personalizedWords.length;
+    const rowCount = n >= 45 ? 5 : n >= 27 ? 4 : n >= 15 ? 3 : n >= 6 ? 2 : 1;
+    const rows = Array.from({ length: rowCount }, () => []);
+    personalizedWords.forEach((w, i) => {
+      rows[i % rowCount].push(w);
+    });
+    return rows.filter((r) => r.length > 0);
+  }, [personalizedWords]);
+
   return (
-    <div className="pwa-page celestial-backdrop min-h-dvh text-white pt-[calc(env(safe-area-inset-top)+5.25rem)] pb-16 px-4 sm:px-6 relative z-10">
-      <div className="max-w-6xl mx-auto space-y-8">
+    <div className="pwa-page celestial-backdrop min-h-dvh text-white pt-[calc(env(safe-area-inset-top)+4.5rem)] pb-16 relative z-10">
+      {/* Borderless, Titleless Drifting Memory Pill Pseudo-Header (up to 5 alternating rows) */}
+      {memoryBannerRows.length > 0 && (
+        <div className="w-full mb-6 sm:mb-8 space-y-2.5 overflow-hidden">
+          {memoryBannerRows.map((rowWords, rIdx) => {
+            const driftRight = rIdx % 2 === 1;
+            // Ensure each half of the marquee has enough pills to span wide screens seamlessly
+            const minHalf = 8;
+            const repeatTimes = Math.max(1, Math.ceil(minHalf / rowWords.length));
+            const half = [];
+            for (let k = 0; k < repeatTimes; k += 1) {
+              half.push(...rowWords);
+            }
+            const loopItems = [...half, ...half];
+            const durationSec = Math.max(32, half.length * 4.5 + rIdx * 5);
+
+            return (
+              <div
+                key={`mem_row_${rIdx}`}
+                className="stream-row-wrap stream-marquee-mask overflow-hidden pt-3.5 pb-1.5"
+              >
+                <div
+                  style={{ '--stream-duration': `${durationSec}s` }}
+                  className={`${
+                    driftRight ? 'stream-track-right' : 'stream-track-left'
+                  } gap-3.5 px-2 items-center`}
+                >
+                  {loopItems.map((w, idx) => {
+                    const a = userWordAssociations[w.word_id] || {};
+                    const tgt = getTranslation(w.word_id, userLearningLanguage);
+                    if (!tgt) return null;
+                    const customBg = a.highlightColor && a.highlightColor !== '#ffffff';
+                    const hasD1 = Boolean(a.doodle?.strokes?.length || a.doodle?.paths?.length);
+                    const hasD2 = Boolean(a.doodle2?.strokes?.length || a.doodle2?.paths?.length);
+                    const mastered = isWordMastered(a, userLearningLanguage);
+
+                    return (
+                      <button
+                        key={`${w.word_id}_${idx}`}
+                        type="button"
+                        onClick={() => jumpToWord(w)}
+                        title={getTranslation(w.word_id, userLanguage)?.translation || ''}
+                        style={
+                          customBg
+                            ? {
+                                backgroundColor: a.highlightColor,
+                                color: '#0f172a',
+                                borderColor: 'rgba(255,255,255,0.55)',
+                              }
+                            : undefined
+                        }
+                        className={`relative shrink-0 min-w-[4.75rem] px-4 py-2 rounded-full border text-sm sm:text-[15px] font-bold text-center whitespace-nowrap shadow-md shadow-black/35 transition-transform duration-150 hover:scale-105 active:scale-95 cursor-pointer ${
+                          customBg
+                            ? ''
+                            : 'bg-slate-900/80 border-white/20 text-white hover:border-amber-300/60'
+                        }`}
+                      >
+                        {/* Main floating mnemonic sticker / doodle (Map pill style) */}
+                        {(hasD1 || a.emoji) && (
+                          <span className="pointer-events-none absolute -top-3.5 -left-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.45)]">
+                            {hasD1 ? (
+                              <DoodleSvg doodle={a.doodle} size={28} />
+                            ) : (
+                              <span className="text-xl leading-none">{a.emoji}</span>
+                            )}
+                          </span>
+                        )}
+
+                        {/* Secondary floating mnemonic sticker / doodle */}
+                        {(hasD2 || a.emoji2) && (
+                          <span className="pointer-events-none absolute -top-2.5 -right-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.45)]">
+                            {hasD2 ? (
+                              <DoodleSvg doodle={a.doodle2} size={20} />
+                            ) : (
+                              <span className="text-sm leading-none">{a.emoji2}</span>
+                            )}
+                          </span>
+                        )}
+
+                        {/* Mastered dot */}
+                        {mastered && (
+                          <span className="pointer-events-none absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 text-white text-[9px] font-extrabold flex items-center justify-center shadow-sm">
+                            ✓
+                          </span>
+                        )}
+
+                        <span
+                          style={
+                            w.part_of_speech === 'noun' && tgt.gender
+                              ? { color: getNounGenderTextColor(tgt.gender, Boolean(customBg)) }
+                              : undefined
+                          }
+                        >
+                          {tgt.translation}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
         {/* Personal Learning Dashboard Header (distinct from About's editorial layout) */}
         <section className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-6 pb-6 border-b border-white/10">
           <div className="space-y-3 max-w-2xl w-full">
@@ -508,106 +624,6 @@ const Home = () => {
             <p className="text-[11px] text-slate-400 leading-snug">{t('saved.backupBody')}</p>
           </div>
         </section>
-
-        {/* Visual Memory Quilt / Doodle Wall (rewarding every highlight, emoji, doodle & hook) */}
-        {personalizedWords.length > 0 && (
-          <section className="space-y-3.5">
-            <div className="flex items-baseline justify-between gap-2 flex-wrap">
-              <h2 className="text-xl sm:text-2xl font-bold text-white">
-                ✨ {t('atlas.personalizedHeading')}
-              </h2>
-              <span className="text-xs font-semibold text-slate-400">
-                {personalizedWords.length} {t('sync.wordsLabel').toLowerCase()}
-              </span>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
-              {personalizedWords.map((w) => {
-                const a = userWordAssociations[w.word_id] || {};
-                const tgt = getTranslation(w.word_id, userLearningLanguage);
-                const src = getTranslation(w.word_id, userLanguage);
-                if (!tgt) return null;
-                const customBg = a.highlightColor && a.highlightColor !== '#ffffff';
-                const hasD1 = Boolean(a.doodle?.strokes?.length || a.doodle?.paths?.length);
-                const hasD2 = Boolean(a.doodle2?.strokes?.length || a.doodle2?.paths?.length);
-                const mastered = isWordMastered(a, userLearningLanguage);
-
-                return (
-                  <button
-                    key={w.word_id}
-                    type="button"
-                    onClick={() => jumpToWord(w)}
-                    className="group relative p-3 rounded-2xl border border-white/15 bg-white/8 hover:bg-white/15 hover:-translate-y-0.5 transition-all text-left flex flex-col justify-between gap-1.5 shadow-md shadow-black/20"
-                    style={
-                      customBg
-                        ? {
-                            backgroundColor: a.highlightColor,
-                            color: '#0f172a',
-                            borderColor: 'rgba(255,255,255,0.55)',
-                          }
-                        : undefined
-                    }
-                  >
-                    {mastered && (
-                      <span
-                        title={t('card.mastered')}
-                        className="absolute top-2 right-2 w-4 h-4 rounded-full bg-emerald-500 text-white text-[9px] font-bold flex items-center justify-center shadow-sm"
-                      >
-                        ✓
-                      </span>
-                    )}
-
-                    {/* Visual Stickers (Doodles or Emojis) */}
-                    {(hasD1 || hasD2 || a.emoji || a.emoji2) && (
-                      <div className="flex items-center gap-1.5 min-h-[1.75rem]">
-                        {hasD1 ? (
-                          <DoodleSvg doodle={a.doodle} size={30} />
-                        ) : a.emoji ? (
-                          <span className="text-2xl leading-none">{a.emoji}</span>
-                        ) : null}
-                        {hasD2 ? (
-                          <DoodleSvg doodle={a.doodle2} size={22} />
-                        ) : a.emoji2 ? (
-                          <span className="text-lg leading-none opacity-90">{a.emoji2}</span>
-                        ) : null}
-                      </div>
-                    )}
-
-                    <div className="min-w-0">
-                      <p
-                        className="text-sm font-extrabold leading-tight truncate"
-                        style={
-                          w.part_of_speech === 'noun' && tgt.gender
-                            ? { color: getNounGenderTextColor(tgt.gender, Boolean(customBg)) }
-                            : undefined
-                        }
-                      >
-                        {tgt.translation}
-                      </p>
-                      {src && (
-                        <p
-                          className={`text-[11px] font-medium truncate mt-0.5 ${
-                            customBg ? 'text-slate-700' : 'text-slate-400'
-                          }`}
-                        >
-                          {src.translation}
-                        </p>
-                      )}
-                      {a.note && (
-                        <p
-                          className={`text-[10px] italic truncate mt-1 ${
-                            customBg ? 'text-slate-800/85' : 'text-amber-200/85'
-                          }`}
-                        >
-                          💭 {a.note}
-                        </p>
-                      )}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        )}
 
         {/* 10 Situational Themes Grid */}
         <section className="space-y-4">
