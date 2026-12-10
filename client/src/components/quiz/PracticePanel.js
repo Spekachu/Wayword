@@ -6,8 +6,8 @@ import {
   FaEye,
   FaLightbulb,
   FaRotateRight,
-  FaVolumeHigh,
 } from 'react-icons/fa6';
+import AudioIcon from '../AudioIcon';
 import SrsRatingBar from './SrsRatingBar';
 import {
   QUIZ_TYPES,
@@ -476,12 +476,18 @@ const PracticePanel = ({
                   onSpeak(targetExample, userLearningLanguage, 0.94, {
                     wordId: selectedWord.id,
                     kind: 'ex',
+                    playKey: `quiz-ex:${selectedWord.id}`,
                   })
                 }
                 title="Listen to example"
                 className="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-indigo-200 hover:text-white shrink-0"
               >
-                <FaVolumeHigh className="text-[10px]" />
+                <AudioIcon
+                  playKey={`quiz-ex:${selectedWord.id}`}
+                  className="text-[10px]"
+                  loadingClassName="text-amber-300"
+                  playingClassName="text-amber-300"
+                />
               </button>
             </div>
           )}

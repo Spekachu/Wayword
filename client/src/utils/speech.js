@@ -1,5 +1,6 @@
 // Studio Neural TTS audio playback (from static Wayword-Audio GitHub Pages CDN)
-// with automatic Web Speech API fallback and iOS Silent-Mode Playback session unlock.
+// with automatic Web Speech API fallback, iOS Silent-Mode Playback session unlock,
+// and reactive loading/playing state for audio button icons.
 
 export const AUDIO_BASE_URL = 'https://spekachu.github.io/Wayword-Audio/audio';
 
@@ -20,6 +21,43 @@ const SILENT_WAV_DATA_URI =
 let sharedAudioEl = null;
 let silentAudioEl = null;
 let activePlayToken = 0;
+let activeUtterance = null; // module-level ref prevents Safari/Chrome GC from dropping utterances
+let safetyTimer = null;
+
+let speechState = { playKey: null, status: 'idle' }; // status: 'idle' | 'loading' | 'playing'
+const listeners = new Set();
+
+function setSpeechState(next) {
+  if (speechState.playKey === next.playKey && speechState.status === next.status) {
+    return;
+  }
+  speechState = next;
+  listeners.forEach((fn) => {
+    try {
+      fn(speechState);
+    } catch {
+      // ignore subscriber errors
+    }
+  });
+}
+
+function clearSafetyTimer() {
+  if (safetyTimer) {
+    clearTimeout(safetyTimer);
+    safetyTimer = null;
+  }
+}
+
+export function getSpeechState() {
+  return speechState;
+}
+
+export function subscribeSpeechState(listener) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
 
 function ensurePlaybackSession() {
   if (typeof window === 'undefined') return;
@@ -48,38 +86,95 @@ function unlockIosWebSpeech() {
   }
 }
 
-function speakWithWebSpeech(text, langCode = 'de', rate = 1.0) {
-  if (!text || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+function speakWithWebSpeech(text, langCode = 'de', rate = 1.0, myToken = activePlayToken, playKey = null) {
+  if (!text || typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    if (myToken === activePlayToken) {
+      clearSafetyTimer();
+      setSpeechState({ playKey: null, status: 'idle' });
+    }
+    return;
+  }
+
   unlockIosWebSpeech();
+
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = SPEECH_LOCALE[langCode] || langCode;
   utterance.rate = rate;
-  window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(utterance);
+  activeUtterance = utterance;
+
+  const finishIfCurrent = () => {
+    if (myToken !== activePlayToken) return;
+    clearSafetyTimer();
+    if (activeUtterance === utterance) activeUtterance = null;
+    setSpeechState({ playKey: null, status: 'idle' });
+  };
+
+  utterance.onstart = () => {
+    if (myToken !== activePlayToken) return;
+    clearSafetyTimer();
+    setSpeechState({ playKey, status: 'playing' });
+  };
+  utterance.onend = finishIfCurrent;
+  utterance.onerror = finishIfCurrent;
+
+  try {
+    if (window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+    }
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+  } catch {
+    finishIfCurrent();
+    return;
+  }
+
+  // Safety timeout: if browser has no voice or silently drops onstart, never leave spinner stuck
+  clearSafetyTimer();
+  safetyTimer = setTimeout(() => {
+    if (myToken === activePlayToken && speechState.status === 'loading') {
+      finishIfCurrent();
+    }
+  }, 3500);
 }
 
 /**
- * Play pronunciation for a word or example sentence.
+ * Play pronunciation for a word, conjugated form, or example sentence.
  * When `options.wordId` is provided, plays the pre-generated Neural TTS MP3 via HTML5 <audio>
  * (bypasses iPhone Silent Mode reliably, cached offline by sw.js) and falls back to Web Speech on error.
+ * Pass `options.playKey` to drive loading/playing icon feedback on the triggering button.
  */
 export function speakText(text, langCode = 'de', rate = 1.0, options = null) {
   if (!text || typeof window === 'undefined') return;
 
   activePlayToken += 1;
   const myToken = activePlayToken;
+  const playKey = options?.playKey || null;
+
+  clearSafetyTimer();
+  activeUtterance = null;
 
   // Cancel any in-flight Web Speech or previous MP3 playback
   if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // ignore
+    }
   }
   if (sharedAudioEl) {
     try {
+      sharedAudioEl.onplaying = null;
+      sharedAudioEl.onwaiting = null;
+      sharedAudioEl.onstalled = null;
+      sharedAudioEl.onended = null;
+      sharedAudioEl.onerror = null;
       sharedAudioEl.pause();
     } catch {
       // ignore
     }
   }
+
+  setSpeechState({ playKey, status: 'loading' });
 
   const wordId = options?.wordId;
   const kind = options?.kind === 'ex' ? 'ex' : 'w';
@@ -98,14 +193,35 @@ export function speakText(text, langCode = 'de', rate = 1.0, options = null) {
     const fallbackOnce = () => {
       if (fellBack || myToken !== activePlayToken) return;
       fellBack = true;
-      speakWithWebSpeech(text, langCode, rate);
+      clearSafetyTimer();
+      speakWithWebSpeech(text, langCode, rate, myToken, playKey);
     };
 
+    sharedAudioEl.onplaying = () => {
+      if (myToken !== activePlayToken) return;
+      clearSafetyTimer();
+      setSpeechState({ playKey, status: 'playing' });
+    };
+    sharedAudioEl.onwaiting = () => {
+      if (myToken !== activePlayToken) return;
+      setSpeechState({ playKey, status: 'loading' });
+    };
+    sharedAudioEl.onended = () => {
+      if (myToken !== activePlayToken) return;
+      clearSafetyTimer();
+      setSpeechState({ playKey: null, status: 'idle' });
+    };
     sharedAudioEl.onerror = fallbackOnce;
-    sharedAudioEl.onended = null;
     sharedAudioEl.src = url;
     sharedAudioEl.playbackRate = Math.max(0.5, Math.min(1.5, rate || 1.0));
     sharedAudioEl.currentTime = 0;
+
+    // If network fetch stalls for >6s, fall back to Web Speech so user isn't stuck on a spinner
+    safetyTimer = setTimeout(() => {
+      if (myToken === activePlayToken && speechState.status === 'loading') {
+        fallbackOnce();
+      }
+    }, 6000);
 
     try {
       const playPromise = sharedAudioEl.play();
@@ -118,5 +234,5 @@ export function speakText(text, langCode = 'de', rate = 1.0, options = null) {
     return;
   }
 
-  speakWithWebSpeech(text, langCode, rate);
+  speakWithWebSpeech(text, langCode, rate, myToken, playKey);
 }

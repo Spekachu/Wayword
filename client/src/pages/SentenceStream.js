@@ -19,8 +19,10 @@ import {
 import { speakText } from '../utils/speech';
 import { isWordMarked } from '../utils/srs';
 import DoodleSvg from '../components/DoodleSvg';
+import AudioIcon, { useSpeechStatus } from '../components/AudioIcon';
 import {
-  FaVolumeHigh,
+  FaWind,
+  FaSpinner,
   FaShuffle,
   FaPause,
   FaPlay,
@@ -578,6 +580,8 @@ const SentenceStream = () => {
 
   const heroTriples = HERO_SENTENCES[effectiveTarget] || HERO_SENTENCES.de;
 
+  const slowSentenceStatus = useSpeechStatus('draft:slow');
+
   const activeOptionsCount =
     (blueprintMode !== 'auto' ? 1 : 0) +
     (streamLevel !== 'all' ? 1 : 0) +
@@ -585,15 +589,16 @@ const SentenceStream = () => {
 
   return (
     <div className="min-h-dvh pt-[calc(env(safe-area-inset-top)+4rem)] sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+5.5rem)] lg:pb-24 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:px-6 max-w-5xl mx-auto">
-      {/* Compact 3-Row Animated Sentence River Preview — smoothly glides all 3 highlighted words into view */}
+      {/* Compact 3-Row Animated Sentence Draft Preview — smoothly glides all 3 highlighted words into view */}
       <StreamHeroRiver triples={heroTriples} />
 
-      {/* Ultra-Slim Stream Title Row (no dead space above the writing sheet on mobile) */}
+      {/* Ultra-Slim Draft Title Row (no dead space above the writing sheet on mobile) */}
       <div className="mb-3 flex flex-col gap-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-baseline gap-2 min-w-0">
-            <h1 className="text-lg sm:text-3xl font-extrabold tracking-tight text-white truncate">
-              🌊 {t('stream.title', 'Sentence Stream')}
+            <h1 className="text-lg sm:text-3xl font-extrabold tracking-tight text-white truncate flex items-center gap-2">
+              <FaWind className="text-sky-300/90 text-base sm:text-2xl shrink-0" />
+              <span className="truncate">{t('stream.title', 'Draft')}</span>
             </h1>
             <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-amber-300/80 shrink-0">
               {effectiveTarget.toUpperCase()}
@@ -850,21 +855,34 @@ const SentenceStream = () => {
             <button
               type="button"
               disabled={!assembled.fullText}
-              onClick={() => speakText(assembled.fullText, effectiveTarget, 1.0)}
+              onClick={() =>
+                speakText(assembled.fullText, effectiveTarget, 1.0, { playKey: 'draft:full' })
+              }
               title={t('stream.listen', 'Listen')}
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900/[0.07] hover:bg-slate-900/14 disabled:opacity-35 text-xs font-bold text-slate-800 active:scale-95 transition-all"
             >
-              <FaVolumeHigh className="text-xs text-[#7a2e46]" />
+              <AudioIcon
+                playKey="draft:full"
+                className="text-xs text-[#7a2e46]"
+                loadingClassName="text-[#7a2e46]"
+                playingClassName="text-[#7a2e46]"
+              />
               <span className="hidden sm:inline">{t('stream.listen', 'Listen')}</span>
             </button>
             <button
               type="button"
               disabled={!assembled.fullText}
-              onClick={() => speakText(assembled.fullText, effectiveTarget, 0.72)}
+              onClick={() =>
+                speakText(assembled.fullText, effectiveTarget, 0.72, { playKey: 'draft:slow' })
+              }
               title="Slow playback"
-              className="px-2 py-1.5 rounded-lg bg-slate-900/[0.07] hover:bg-slate-900/14 disabled:opacity-35 text-xs font-bold text-slate-800 active:scale-95 transition-all"
+              className="px-2 py-1.5 rounded-lg bg-slate-900/[0.07] hover:bg-slate-900/14 disabled:opacity-35 text-xs font-bold text-slate-800 active:scale-95 transition-all inline-flex items-center justify-center min-w-[2rem]"
             >
-              🐢
+              {slowSentenceStatus === 'loading' ? (
+                <FaSpinner className="animate-spin text-xs text-[#7a2e46]" aria-hidden="true" />
+              ) : (
+                <span className={slowSentenceStatus === 'playing' ? 'animate-pulse' : ''}>🐢</span>
+              )}
             </button>
             {assembled.isComplete && (
               <>
@@ -1305,11 +1323,20 @@ const SentenceStream = () => {
                 </div>
                 <button
                   type="button"
-                  onClick={() => speakText(entry.text, entry.lang, 1.0)}
+                  onClick={() =>
+                    speakText(entry.text, entry.lang, 1.0, {
+                      playKey: `draft:story:${entry.id}`,
+                    })
+                  }
                   className="p-2 rounded-lg text-amber-200/85 hover:text-amber-200 hover:bg-white/[0.07] shrink-0 transition-colors"
                   title="Read aloud"
                 >
-                  <FaVolumeHigh className="text-xs" />
+                  <AudioIcon
+                    playKey={`draft:story:${entry.id}`}
+                    className="text-xs"
+                    loadingClassName="text-amber-300"
+                    playingClassName="text-amber-300"
+                  />
                 </button>
               </div>
             ))}

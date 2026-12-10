@@ -1,8 +1,9 @@
 import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { FaXmark, FaVolumeHigh, FaTableList } from 'react-icons/fa6';
+import { FaXmark, FaTableList } from 'react-icons/fa6';
 import { getVerbConjugation } from '../utils/verbConjugator';
+import AudioIcon from './AudioIcon';
 
 const VerbConjugationModal = ({
   isOpen,
@@ -97,16 +98,16 @@ const VerbConjugationModal = ({
   const currentTense =
     chart.tenses.find((ten) => ten.id === activeTense) || chart.tenses[0];
 
-  const speakRow = (row) => {
+  const speakRow = (row, playKey) => {
     if (!onSpeak || !row?.form || row.form === '—') return;
     if (languageCode === 'ja') {
-      onSpeak(row.form.replace(/（.*?）|\(.*?\)/g, '').trim(), 'ja', 0.92);
+      onSpeak(row.form.replace(/（.*?）|\(.*?\)/g, '').trim(), 'ja', 0.92, { playKey });
       return;
     }
     const primaryPronoun = row.pronoun.split('/')[0].replace(/\(.*?\)/g, '').trim();
     const spokenForm = row.form.replace(/\(e\)s|\(e\)|\/a|\/e|…/g, '').trim();
     const joiner = primaryPronoun.endsWith("'") ? '' : ' ';
-    onSpeak(`${primaryPronoun}${joiner}${spokenForm}`, languageCode, 0.95);
+    onSpeak(`${primaryPronoun}${joiner}${spokenForm}`, languageCode, 0.95, { playKey });
   };
 
   return createPortal(
@@ -166,33 +167,51 @@ const VerbConjugationModal = ({
 
         <div ref={scrollRef} className="max-h-[70dvh] lg:max-h-[75dvh] overflow-y-auto touch-pan-y">
           {/* Principal Parts Strip */}
-          <div className="px-5 pt-3">
-            <div className="px-3 py-1.5 rounded-xl bg-white/[0.06] text-[11px] text-slate-300 flex items-center justify-between gap-2">
-              <span className="font-mono truncate">{chart.principalParts}</span>
-              <span className="text-[10px] uppercase tracking-wider text-amber-200/80 shrink-0">
-                {t('conjugation.tapToListen')}
-              </span>
+          {chart.principalParts && (
+            <div className="px-5 pt-3">
+              <div className="px-3 py-1.5 rounded-xl bg-white/[0.06] text-[11px] text-slate-300">
+                <span className="font-mono block truncate">{chart.principalParts}</span>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Tense Tabs */}
           <div className="px-5 pt-3">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 rounded-2xl bg-white/[0.06]">
               {chart.tenses.map((tense) => {
                 const active = tense.id === currentTense.id;
+                const translatedLabel = t(`conjugation.tenses.${tense.id}`, '');
+                const showTranslation =
+                  translatedLabel &&
+                  translatedLabel.toLowerCase() !== tense.fallback.toLowerCase();
                 return (
                   <button
                     key={tense.id}
                     type="button"
                     onClick={() => setActiveTense(tense.id)}
-                    className={`py-1.5 px-2 rounded-xl text-[11px] font-bold transition-all truncate ${
+                    className={`py-1.5 px-2 rounded-xl transition-all flex flex-col items-center justify-center min-w-0 ${
                       active
                         ? 'bg-[rgb(var(--ww-accent))] text-white shadow'
                         : 'text-slate-300 hover:text-white'
                     }`}
-                    title={tense.fallback}
+                    title={
+                      showTranslation
+                        ? `${tense.fallback} (${translatedLabel})`
+                        : tense.fallback
+                    }
                   >
-                    {tense.fallback}
+                    <span className="text-[11px] font-bold leading-tight truncate max-w-full">
+                      {tense.fallback}
+                    </span>
+                    {showTranslation && (
+                      <span
+                        className={`text-[9.5px] font-medium leading-tight truncate max-w-full mt-0.5 ${
+                          active ? 'text-white/80' : 'text-slate-400'
+                        }`}
+                      >
+                        {translatedLabel}
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -203,12 +222,13 @@ const VerbConjugationModal = ({
           <div className="p-5 pt-3.5 divide-y divide-white/[0.08]">
             {currentTense.rows.map((row) => {
               const disabled = !row.form || row.form === '—';
+              const rowKey = `conj:${languageCode}:${currentTense.id}:${row.pronoun}`;
               return (
                 <button
                   key={row.pronoun}
                   type="button"
                   disabled={disabled}
-                  onClick={() => speakRow(row)}
+                  onClick={() => speakRow(row, rowKey)}
                   className="w-full px-2 py-3 hover:bg-white/[0.05] disabled:opacity-50 disabled:cursor-default flex items-center justify-between gap-3 text-left transition-colors group"
                 >
                   <span className="text-xs font-semibold text-rose-200/90 shrink-0 min-w-[6.5rem]">
@@ -218,7 +238,12 @@ const VerbConjugationModal = ({
                     {row.form}
                   </span>
                   {!disabled && (
-                    <FaVolumeHigh className="text-[11px] text-slate-400 group-hover:text-amber-300 transition-colors shrink-0" />
+                    <AudioIcon
+                      playKey={rowKey}
+                      className="text-[11px] text-slate-400 group-hover:text-amber-300 transition-colors shrink-0"
+                      loadingClassName="text-amber-300"
+                      playingClassName="text-amber-300"
+                    />
                   )}
                 </button>
               );

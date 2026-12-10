@@ -19,7 +19,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useNotification } from '../contexts/NotificationContext';
 import {
-  FaVolumeHigh,
+  FaSpinner,
   FaXmark,
   FaCheck,
   FaLightbulb,
@@ -41,6 +41,7 @@ import DoodleSvg, { hasDoodleContent } from './DoodleSvg';
 import PracticePanel from './quiz/PracticePanel';
 import { getDefaultQuizTypeForWord } from './quiz/quizUtils';
 import { speakText } from '../utils/speech';
+import AudioIcon, { useSpeechStatus } from './AudioIcon';
 
 const LANG_META = [
   { code: 'en', flag: '🇬🇧', label: 'EN' },
@@ -244,9 +245,20 @@ const ContentWindow = () => {
 
   const playPronunciation = useCallback(
     (text, langCode = userLearningLanguage, rate = 1.0, options = null) => {
-      speakText(text, langCode, rate, options);
+      const resolvedOptions =
+        options && !options.playKey && options.wordId
+          ? {
+              ...options,
+              playKey: `${options.kind === 'ex' ? 'ex' : 'word'}:${options.wordId}`,
+            }
+          : options;
+      speakText(text, langCode, rate, resolvedOptions);
     },
     [userLearningLanguage]
+  );
+
+  const slowWordStatus = useSpeechStatus(
+    selectedWord?.id ? `word-slow:${selectedWord.id}` : null
   );
 
   const closeCard = useCallback(() => {
@@ -895,13 +907,18 @@ const ContentWindow = () => {
                   playPronunciation(targetText, userLearningLanguage, 1.0, {
                     wordId: selectedWord.id,
                     kind: 'w',
+                    playKey: `word:${selectedWord.id}`,
                   })
                 }
                 title={`${t('card.listen')} (Space)`}
                 aria-label={t('card.listen')}
                 className="w-9 h-9 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-semibold flex items-center justify-center transition-colors"
               >
-                <FaVolumeHigh className="w-[1.25em] h-[1.25em]" />
+                <AudioIcon
+                  playKey={`word:${selectedWord.id}`}
+                  className="w-[1.25em] h-[1.25em]"
+                  playingClassName="text-amber-200"
+                />
               </button>
               <button
                 type="button"
@@ -909,13 +926,18 @@ const ContentWindow = () => {
                   playPronunciation(targetText, userLearningLanguage, 0.72, {
                     wordId: selectedWord.id,
                     kind: 'w',
+                    playKey: `word-slow:${selectedWord.id}`,
                   })
                 }
                 title={`${t('card.slow')} (0.7x)`}
                 aria-label={t('card.slow')}
                 className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-[1.25em] leading-none flex items-center justify-center transition-colors"
               >
-                🐢
+                {slowWordStatus === 'loading' ? (
+                  <FaSpinner className="animate-spin text-sm text-amber-200" aria-hidden="true" />
+                ) : (
+                  <span className={slowWordStatus === 'playing' ? 'animate-pulse' : ''}>🐢</span>
+                )}
               </button>
               <button
                 type="button"
@@ -1120,12 +1142,18 @@ const ContentWindow = () => {
                             playPronunciation(targetExample, userLearningLanguage, 0.94, {
                               wordId: selectedWord.id,
                               kind: 'ex',
+                              playKey: `ex:${selectedWord.id}`,
                             })
                           }
                           title="Listen to example sentence (Shift+Space)"
                           className="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-indigo-200 hover:text-white transition-colors shrink-0"
                         >
-                          <FaVolumeHigh className="text-[10px]" />
+                          <AudioIcon
+                            playKey={`ex:${selectedWord.id}`}
+                            className="text-[10px]"
+                            loadingClassName="text-amber-300"
+                            playingClassName="text-amber-300"
+                          />
                         </button>
                       </div>
                       {sourceExample && (
@@ -1266,6 +1294,7 @@ const ContentWindow = () => {
                                   playPronunciation(entry.translation, lm.code, 1.0, {
                                     wordId: selectedWord.id,
                                     kind: 'w',
+                                    playKey: `other:${selectedWord.id}:${lm.code}`,
                                   })
                                 }
                                 className="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-left transition-colors flex items-center justify-between gap-1.5"
@@ -1281,7 +1310,12 @@ const ContentWindow = () => {
                                     </span>
                                   )}
                                 </span>
-                                <FaVolumeHigh className="text-[10px] text-slate-400 shrink-0" />
+                                <AudioIcon
+                                  playKey={`other:${selectedWord.id}:${lm.code}`}
+                                  className="text-[10px] text-slate-400 shrink-0"
+                                  loadingClassName="text-amber-300"
+                                  playingClassName="text-amber-300"
+                                />
                               </button>
                             );
                           });

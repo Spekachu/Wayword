@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { ALPHABET_DATA } from '../data/alphabetReference';
 import { GRAMMAR_CHEAT_SHEETS } from '../data/grammarCheatSheets';
 import { speakText } from '../utils/speech';
-import { FaVolumeHigh, FaXmark } from 'react-icons/fa6';
+import { FaXmark } from 'react-icons/fa6';
+import AudioIcon from './AudioIcon';
 
 const LANG_PILLS = [
   { code: 'ja', flag: '🇯🇵', label: 'JA' },
@@ -49,7 +50,7 @@ export const AlphabetChart = ({ initialLang = 'ja', initialTab = null, compact =
   const handleSpeak = (text, key) => {
     if (!text) return;
     setActiveKey(key);
-    speakText(text, lang, lang === 'ja' ? 0.92 : 0.95);
+    speakText(text, lang, lang === 'ja' ? 0.92 : 0.95, { playKey: `alpha:${key}` });
     setTimeout(() => {
       setActiveKey((prev) => (prev === key ? null : prev));
     }, 650);
@@ -228,10 +229,13 @@ export const AlphabetChart = ({ initialLang = 'ja', initialTab = null, compact =
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-xs font-extrabold text-white">{rule.title}</span>
-                            <FaVolumeHigh
+                            <AudioIcon
+                              playKey={`alpha:${key}`}
                               className={`text-[10px] shrink-0 ${
                                 isActive ? 'text-amber-300' : 'text-slate-400'
                               }`}
+                              loadingClassName="text-amber-300"
+                              playingClassName="text-amber-300"
                             />
                           </div>
                           <p className="text-xs font-bold text-amber-200 mt-1">{rule.example}</p>
@@ -456,10 +460,13 @@ export const AlphabetChart = ({ initialLang = 'ja', initialTab = null, compact =
                           <span className="text-base sm:text-lg font-extrabold text-white">
                             {sp.symbol}
                           </span>
-                          <FaVolumeHigh
+                          <AudioIcon
+                            playKey={`alpha:${key}`}
                             className={`text-[11px] ${
                               isActive ? 'text-amber-300' : 'text-slate-400'
                             }`}
+                            loadingClassName="text-amber-300"
+                            playingClassName="text-amber-300"
                           />
                         </div>
                         <p className="text-xs font-bold text-amber-200 mt-0.5">“{sp.sound}”</p>

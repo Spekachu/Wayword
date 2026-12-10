@@ -70,6 +70,7 @@ function App() {
                   <Routes>
                     <Route path="/" element={<AppWindow />} />
                     <Route path="/map" element={<AppWindow />} />
+                    <Route path="/draft" element={<SentenceStream />} />
                     <Route path="/stream" element={<SentenceStream />} />
                     <Route path="/atlas" element={<Home />} />
                     <Route path="/about" element={<About />} />

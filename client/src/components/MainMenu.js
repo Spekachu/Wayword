@@ -12,7 +12,7 @@ import {
   FaXmark,
   FaChevronDown,
   FaMap,
-  FaWater,
+  FaWind,
   FaCompass,
   FaCircleInfo,
   FaCheck,
@@ -269,14 +269,14 @@ export const MainMenu = () => {
               {t('menu.map')}
             </Link>
             <Link
-              to="/stream"
+              to="/draft"
               className={`px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap ${
-                location.pathname === '/stream'
+                location.pathname === '/draft' || location.pathname === '/stream'
                   ? 'bg-white text-slate-950 shadow-sm'
                   : 'text-slate-200 hover:text-white'
               }`}
             >
-              {t('menu.stream', 'Stream')}
+              {t('menu.stream', 'Draft')}
             </Link>
             <Link
               to="/atlas"
@@ -756,15 +756,15 @@ export const MainMenu = () => {
         </Link>
 
         <Link
-          to="/stream"
+          to="/draft"
           className={`flex flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold transition-all active:scale-95 ${
-            location.pathname === '/stream'
+            location.pathname === '/draft' || location.pathname === '/stream'
               ? 'text-amber-300 bg-white/[0.12]'
               : 'text-slate-200/80 hover:text-white'
           }`}
         >
-          <FaWater className="text-[15px]" />
-          <span className="leading-none">{t('menu.stream', 'Stream')}</span>
+          <FaWind className="text-[15px]" />
+          <span className="leading-none">{t('menu.stream', 'Draft')}</span>
         </Link>
 
         <Link
