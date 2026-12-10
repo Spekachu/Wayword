@@ -5,6 +5,8 @@ import { useAuth } from '../contexts/AuthContext';
 import { getDatasetStats, THEMES, buildAnkiCsv, getTranslation } from '../api/fetchWords';
 import { useNotification } from '../contexts/NotificationContext';
 import SyncModal from '../components/SyncModal';
+import AlphabetChart from '../components/AlphabetChart';
+import { FaChevronDown } from 'react-icons/fa6';
 import {
   isWordMarked,
   isWordDueForReview,
@@ -63,6 +65,7 @@ const Home = () => {
   const { addNotification } = useNotification();
   const importInputRef = useRef(null);
   const [isSyncOpen, setIsSyncOpen] = useState(false);
+  const [showFieldGuide, setShowFieldGuide] = useState(userLearningLanguage === 'ja');
 
   const { totalWords, allWords, bucketIds, themeIds } = useMemo(
     () => getDatasetStats(),
@@ -280,6 +283,47 @@ const Home = () => {
                 {quizStats.bestStreak || 0}
               </p>
               <p className="text-[11px] text-slate-400 mt-0.5">{t('atlas.bestStreak')}</p>
+            </div>
+          </div>
+        </section>
+
+        {/* Field Guide: Alphabet, Kana & Pronunciation Reference (future home for grammar references too) */}
+        <section className="rounded-3xl bg-slate-950/60 border border-amber-200/20 backdrop-blur-md overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setShowFieldGuide((v) => !v)}
+            className="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-white/[0.03] transition-colors"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="w-9 h-9 rounded-2xl bg-amber-400/15 border border-amber-300/35 flex items-center justify-center text-base font-extrabold text-amber-200 shrink-0">
+                {userLearningLanguage === 'ja' ? 'あ' : 'Aa'}
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+                  <span>Field Guide · Alphabet &amp; Sounds</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-200 border border-amber-300/30">
+                    Tap to Hear
+                  </span>
+                </p>
+                <p className="text-xs text-slate-400 truncate">
+                  {userLearningLanguage === 'ja'
+                    ? 'Hiragana · Katakana · Dakuten · Yōon combos with phonetic audio'
+                    : 'Special letters, sound combos & full alphabet pronunciation chart'}
+                </p>
+              </div>
+            </div>
+            <FaChevronDown
+              className={`text-xs text-slate-400 shrink-0 transition-transform duration-300 ${
+                showFieldGuide ? 'rotate-180 text-amber-200' : ''
+              }`}
+            />
+          </button>
+
+          <div className="stream-collapse" data-open={showFieldGuide ? 'true' : 'false'}>
+            <div className="stream-collapse-inner">
+              <div className="px-4 sm:px-5 pb-5 pt-1 border-t border-white/10">
+                <AlphabetChart initialLang={userLearningLanguage} />
+              </div>
             </div>
           </div>
         </section>
