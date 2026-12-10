@@ -2,7 +2,7 @@
 
 **Live App:** [https://spekachu.github.io/Wayword/](https://spekachu.github.io/Wayword/)
 
-**Wayword** is an interactive spatial vocabulary atlas and memory palace for exploring words, literal compound breakdowns, and semantic neighborhoods across **7 languages** (**English, German, French, Spanish, Italian, Portuguese, and Japanese**).
+**Wayword** *(formerly **Word Wanderer**)* is an interactive spatial vocabulary atlas and memory palace for exploring words, literal compound breakdowns, and semantic neighborhoods across **7 languages** (**English, German, French, Spanish, Italian, Portuguese, and Japanese**).
 
 Instead of drilling flat flashcard tables, learners wander visually along a swaying **Archipelago Path** of cozy semantic mini-islands, personalize words with pastel highlights, emoji or hand-drawn SVG doodle stickers, and 1-line memory hooks, listen to studio Neural TTS audio, and retain vocabulary with built-in spaced repetition — with **zero account wall**, **offline PWA support**, and **\$0 static hosting**.
 

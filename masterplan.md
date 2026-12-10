@@ -1,5 +1,7 @@
 # Wayword — Project Masterplan
 
+*(Formerly **Word Wanderer** — rebranded to **Wayword** with automatic `wordWanderer_*` → `wayword_*` `localStorage` migration and GitHub URL redirects.)*
+
 ## Goals
 1. Create an interactive, joyful language learning tool focused on spatial vocabulary acquisition and active sentence building
 2. Provide a visual representation of words, semantic neighborhoods, and cross-language connections
