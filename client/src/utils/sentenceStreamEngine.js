@@ -560,7 +560,7 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
         selectedThemes: ctx.selectedThemes,
         savedWordIds: ctx.savedWordIds,
         preferSaved: ctx.preferSaved,
-        predicate: isAnimateSubjectNoun,
+        filterFn: isAnimateSubjectNoun,
         limit: 18,
         seed: ctx.seed + 19,
         laneTurn: ctx.laneSeeds?.[id] || 0,

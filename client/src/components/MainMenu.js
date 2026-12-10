@@ -737,61 +737,63 @@ export const MainMenu = () => {
       )}
     </header>
 
-    {/* NATIVE MOBILE BOTTOM TAB BAR (< lg) */}
+    {/* NATIVE MOBILE FLOATING PILL TAB BAR (< lg, iOS 26 Liquid Glass style) */}
     <nav
       aria-label="Primary navigation"
-      className="fixed bottom-0 left-0 right-0 z-[25] lg:hidden bg-gradient-to-r from-[rgb(var(--ww-bar-from)/0.78)] via-[rgb(var(--ww-bar-via)/0.68)] to-[rgb(var(--ww-bar-to)/0.78)] backdrop-blur-xl border-t border-[rgb(var(--ww-border)/0.35)] shadow-[0_-8px_28px_rgba(0,0,0,0.3)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
+      className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-[25] lg:hidden w-[min(calc(100vw-2.75rem),18.5rem)] rounded-full bg-gradient-to-r from-[rgb(var(--ww-bar-from)/0.62)] via-[rgb(var(--ww-bar-via)/0.52)] to-[rgb(var(--ww-bar-to)/0.62)] backdrop-blur-xl border border-white/20 shadow-[0_12px_36px_rgba(0,0,0,0.48)] px-1.5 py-1"
     >
-      <div className="grid grid-cols-4 h-14 max-w-lg mx-auto">
+      <div className="grid grid-cols-4 h-11">
         <Link
           to="/"
-          className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-all active:scale-95 ${
-            isMapRoute ? 'text-amber-300' : 'text-slate-300/80 hover:text-white'
+          className={`flex flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold transition-all active:scale-95 ${
+            isMapRoute
+              ? 'text-amber-300 bg-white/[0.12]'
+              : 'text-slate-200/80 hover:text-white'
           }`}
         >
-          <FaMap className="text-[17px]" />
-          <span>{t('menu.mapShort')}</span>
+          <FaMap className="text-[15px]" />
+          <span className="leading-none">{t('menu.mapShort')}</span>
         </Link>
 
         <Link
           to="/stream"
-          className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-all active:scale-95 ${
+          className={`flex flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold transition-all active:scale-95 ${
             location.pathname === '/stream'
-              ? 'text-amber-300'
-              : 'text-slate-300/80 hover:text-white'
+              ? 'text-amber-300 bg-white/[0.12]'
+              : 'text-slate-200/80 hover:text-white'
           }`}
         >
-          <FaWater className="text-[17px]" />
-          <span>{t('menu.stream', 'Stream')}</span>
+          <FaWater className="text-[15px]" />
+          <span className="leading-none">{t('menu.stream', 'Stream')}</span>
         </Link>
 
         <Link
           to="/atlas"
-          className={`relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-all active:scale-95 ${
+          className={`relative flex flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold transition-all active:scale-95 ${
             location.pathname === '/atlas'
-              ? 'text-amber-300'
-              : 'text-slate-300/80 hover:text-white'
+              ? 'text-amber-300 bg-white/[0.12]'
+              : 'text-slate-200/80 hover:text-white'
           }`}
         >
           <span className="relative">
-            <FaCompass className="text-[17px]" />
+            <FaCompass className="text-[15px]" />
             {markedCounts.due > 0 && (
               <span className="absolute -top-0.5 -right-1.5 w-2 h-2 rounded-full bg-amber-300 ring-2 ring-[rgb(var(--ww-bar-via))]" />
             )}
           </span>
-          <span>{t('menu.atlasShort')}</span>
+          <span className="leading-none">{t('menu.atlasShort')}</span>
         </Link>
 
         <Link
           to="/about"
-          className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-all active:scale-95 ${
+          className={`flex flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold transition-all active:scale-95 ${
             location.pathname === '/about'
-              ? 'text-amber-300'
-              : 'text-slate-300/80 hover:text-white'
+              ? 'text-amber-300 bg-white/[0.12]'
+              : 'text-slate-200/80 hover:text-white'
           }`}
         >
-          <FaCircleInfo className="text-[17px]" />
-          <span>{t('menu.about')}</span>
+          <FaCircleInfo className="text-[15px]" />
+          <span className="leading-none">{t('menu.about')}</span>
         </Link>
       </div>
     </nav>

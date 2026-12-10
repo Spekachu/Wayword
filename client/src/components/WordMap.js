@@ -1529,7 +1529,7 @@ const WordMap = () => {
 
       {/* Bottom Map HUD Stack: Vertical Bottom-Right Rail on Mobile, Horizontal Bottom-Left Dock on Desktop */}
       <div
-        className={`fixed right-[max(0.75rem,env(safe-area-inset-right))] lg:right-auto lg:left-5 bottom-[calc(env(safe-area-inset-bottom)+4.35rem)] lg:bottom-4 z-20 flex flex-col items-end lg:items-start gap-2 pointer-events-none transition-all duration-200 ${
+        className={`fixed right-[max(0.75rem,env(safe-area-inset-right))] lg:right-auto lg:left-5 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4.1rem)] lg:bottom-4 z-20 flex flex-col items-end lg:items-start gap-2 pointer-events-none transition-all duration-200 ${
           activeContent
             ? 'opacity-0 translate-y-2 lg:opacity-100 lg:translate-y-0'
             : 'opacity-100 translate-y-0'
@@ -1561,7 +1561,7 @@ const WordMap = () => {
             activeContent ? 'pointer-events-none lg:pointer-events-auto' : 'pointer-events-auto'
           }`}
         >
-          <div className="inline-flex flex-col lg:flex-row items-center bg-gradient-to-b lg:bg-gradient-to-r from-[rgb(var(--ww-bar-from)/0.78)] via-[rgb(var(--ww-bar-via)/0.68)] to-[rgb(var(--ww-bar-to)/0.78)] backdrop-blur-xl border border-[rgb(var(--ww-border)/0.38)] rounded-2xl p-1 shadow-xl shadow-black/45">
+          <div className="inline-flex flex-col lg:flex-row items-center bg-gradient-to-b lg:bg-gradient-to-r from-[rgb(var(--ww-bar-from)/0.62)] via-[rgb(var(--ww-bar-via)/0.52)] to-[rgb(var(--ww-bar-to)/0.62)] backdrop-blur-xl border border-white/20 rounded-2xl p-1 shadow-[0_12px_36px_rgba(0,0,0,0.45)]">
             {/* Desktop-only Zoom Controls (mobile touch uses anchored two-finger pinch) */}
             <div className="hidden lg:flex items-center gap-0.5 pr-1">
               <button

@@ -148,14 +148,61 @@ const StreamWordPill = React.memo(function StreamWordPill({
   );
 });
 
+const HERO_SENTENCES = {
+  de: [
+    ['Ich', 'trinke', 'einen Kaffee'],
+    ['Die Katze', 'sieht', 'einen Vogel'],
+    ['Wir', 'kaufen', 'frisches Brot'],
+    ['Der Freund', 'liest', 'ein Buch'],
+    ['Sie', 'hört', 'schöne Musik'],
+  ],
+  en: [
+    ['I', 'drink', 'warm coffee'],
+    ['The cat', 'watches', 'a bird'],
+    ['We', 'bake', 'fresh bread'],
+    ['My friend', 'reads', 'a book'],
+    ['She', 'loves', 'quiet music'],
+  ],
+  fr: [
+    ['Je', 'bois', 'un café'],
+    ['Le chat', 'regarde', 'un oiseau'],
+    ['Nous', 'achetons', 'du pain'],
+    ['Mon ami', 'lit', 'un livre'],
+    ['Elle', 'écoute', 'la musique'],
+  ],
+  es: [
+    ['Yo', 'bebo', 'un café'],
+    ['El gato', 'mira', 'un pájaro'],
+    ['Nosotros', 'compramos', 'pan fresco'],
+    ['Mi amigo', 'lee', 'un libro'],
+    ['Ella', 'escucha', 'música'],
+  ],
+  it: [
+    ['Io', 'bevo', 'un caffè'],
+    ['Il gatto', 'guarda', 'un uccello'],
+    ['Noi', 'compriamo', 'pane fresco'],
+    ['Il mio amico', 'legge', 'un libro'],
+    ['Lei', 'ascolta', 'la musica'],
+  ],
+  pt: [
+    ['Eu', 'bebo', 'um café'],
+    ['O gato', 'observa', 'um pássaro'],
+    ['Nós', 'compramos', 'pão fresco'],
+    ['Meu amigo', 'lê', 'um livro'],
+    ['Ela', 'ouve', 'música'],
+  ],
+  ja: [
+    ['私は', 'コーヒーを', '飲みます'],
+    ['猫は', '鳥を', '見ます'],
+    ['友達は', '本を', '読みます'],
+    ['私たちは', 'パンを', '買います'],
+    ['彼女は', '音楽を', '聴きます'],
+  ],
+};
+
 const SentenceStream = () => {
   const { t } = useTranslation();
-  const {
-    userLanguage,
-    userLearningLanguage,
-    browseMode: mapBrowseMode,
-    selectedTheme: mapSelectedTheme,
-  } = useContext(AppContext);
+  const { userLanguage, userLearningLanguage } = useContext(AppContext);
   const { userWordAssociations } = useAuth();
 
   const effectiveTarget = getEffectiveTarget(userLanguage, userLearningLanguage);
@@ -180,6 +227,14 @@ const SentenceStream = () => {
   const [storyLog, setStoryLog] = useState([]);
   const [copiedId, setCopiedId] = useState(null);
   const [langReadyTick, setLangReadyTick] = useState(0);
+  const [heroIdx, setHeroIdx] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setHeroIdx((i) => (i + 1) % 5);
+    }, 2600);
+    return () => clearInterval(id);
+  }, []);
 
   // Ensure active source, target, and English (semantic anchor) chunks are loaded
   useEffect(() => {
@@ -370,8 +425,56 @@ const SentenceStream = () => {
     setPausedLanes((prev) => ({ ...prev, [stepId]: !prev[stepId] }));
   };
 
+  const heroTriples = HERO_SENTENCES[effectiveTarget] || HERO_SENTENCES.de;
+
   return (
-    <div className="min-h-dvh pt-[calc(env(safe-area-inset-top)+4.25rem)] sm:pt-24 pb-[calc(env(safe-area-inset-bottom)+5.5rem)] lg:pb-24 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:px-6 max-w-5xl mx-auto">
+    <div className="min-h-dvh pt-[calc(env(safe-area-inset-top)+4rem)] sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+5.5rem)] lg:pb-24 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:px-6 max-w-5xl mx-auto">
+      {/* Borderless 3-Row Animated Sentence River Hero — visually illustrates picking 1 word per current */}
+      <div
+        aria-hidden="true"
+        className="w-full -mx-1 sm:-mx-4 mb-4 space-y-1 overflow-hidden pointer-events-none select-none"
+      >
+        {[0, 1, 2].map((colIdx) => {
+          const driftRight = colIdx === 1;
+          const baseItems = heroTriples.map((triple, sIdx) => ({
+            text: triple[colIdx],
+            sIdx,
+          }));
+          const half = [...baseItems, ...baseItems, ...baseItems];
+          const loopItems = [...half, ...half];
+          const durationSec = 44 + colIdx * 6;
+          return (
+            <div
+              key={`stream_hero_row_${colIdx}`}
+              className="stream-row-wrap atlas-marquee-mask overflow-hidden py-0.5"
+            >
+              <div
+                style={{ '--stream-duration': `${durationSec}s` }}
+                className={`${
+                  driftRight ? 'stream-track-right' : 'stream-track-left'
+                } gap-2 pr-2 items-center`}
+              >
+                {loopItems.map((item, i) => {
+                  const isLit = item.sIdx === heroIdx;
+                  return (
+                    <span
+                      key={`${colIdx}_${i}`}
+                      className={`shrink-0 px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold border transition-all duration-700 whitespace-nowrap ${
+                        isLit
+                          ? 'bg-amber-300/20 border-amber-300/60 text-amber-100 shadow-[0_0_16px_rgba(251,191,36,0.28)] scale-[1.03]'
+                          : 'bg-white/[0.03] border-white/[0.08] text-slate-400/70'
+                      }`}
+                    >
+                      {item.text}
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
       {/* Compact Stream Header & Utility Toggles */}
       <div className="mb-3.5 flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -460,24 +563,6 @@ const SentenceStream = () => {
               </button>
             ))}
           </div>
-
-          {/* 1-tap Map Theme Bridge when user was wandering a Theme on the Map */}
-          {mapBrowseMode === 'theme' &&
-            mapSelectedTheme &&
-            !selectedThemes.includes(mapSelectedTheme) && (() => {
-              const mapTh = THEMES.find((th) => th.id === mapSelectedTheme);
-              if (!mapTh) return null;
-              return (
-                <button
-                  type="button"
-                  onClick={() => setSelectedThemes([mapSelectedTheme])}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-300/15 hover:bg-amber-300/25 text-xs font-semibold text-amber-100 transition-colors"
-                >
-                  <span>{mapTh.icon}</span>
-                  <span>{t(`themes.${mapTh.id}`, mapTh.id)}</span>
-                </button>
-              );
-            })()}
 
           {/* Theme Filter Button */}
           <button
