@@ -66,7 +66,7 @@ const ContentWindow = () => {
     recordReviewResult,
   } = useAuth();
   const {
-    selectedWord,
+    selectedWord: liveSelectedWord,
     setSelectedWord,
     activeContent,
     setActiveContent,
@@ -101,6 +101,23 @@ const ContentWindow = () => {
     dismissCardTip,
   } = useContext(AppContext);
   const { currentWordList, cancelAutoPan } = useContext(WordMapContext);
+
+  const isCardOpen = Boolean(activeContent && liveSelectedWord);
+  const [renderedWord, setRenderedWord] = useState(liveSelectedWord || null);
+  const [sheetVisible, setSheetVisible] = useState(false);
+
+  useEffect(() => {
+    if (isCardOpen) {
+      setRenderedWord(liveSelectedWord);
+      const raf = requestAnimationFrame(() => setSheetVisible(true));
+      return () => cancelAnimationFrame(raf);
+    }
+    setSheetVisible(false);
+    const timer = setTimeout(() => setRenderedWord(null), 280);
+    return () => clearTimeout(timer);
+  }, [isCardOpen, liveSelectedWord]);
+
+  const selectedWord = isCardOpen ? liveSelectedWord : renderedWord;
 
   const [showPolyglot, setShowPolyglot] = useState(false);
   const [polyglotReady, setPolyglotReady] = useState(() => areAllLanguagesLoaded());
@@ -476,7 +493,7 @@ const ContentWindow = () => {
     setShowHighlightPicker,
   ]);
 
-  if (!activeContent || !selectedWord) {
+  if (!selectedWord) {
     return null;
   }
 
@@ -635,12 +652,24 @@ const ContentWindow = () => {
     <>
       <aside
         aria-label="Word details"
-        className={`fixed z-30 text-white animate-in fade-in transition-all duration-300 ${
+        className={`fixed z-30 text-white transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isBottomSheet
-            ? 'bottom-0 left-0 right-0'
+            ? `bottom-0 left-0 right-0 ${
+                sheetVisible
+                  ? 'translate-y-0 opacity-100'
+                  : 'translate-y-full opacity-0 pointer-events-none'
+              }`
             : isCenteredDesktop
-            ? 'top-[calc(50%+3.5rem)] -translate-y-1/2 w-[27rem]'
-            : 'bottom-4 right-4 w-[25.5rem]'
+            ? `top-[calc(50%+3.5rem)] w-[27rem] ${
+                sheetVisible
+                  ? '-translate-y-1/2 opacity-100'
+                  : 'translate-y-[calc(-50%+16px)] opacity-0 pointer-events-none'
+              }`
+            : `bottom-4 right-4 w-[25.5rem] ${
+                sheetVisible
+                  ? 'translate-y-0 opacity-100'
+                  : 'translate-y-6 opacity-0 pointer-events-none'
+              }`
         }`}
         style={
           isBottomSheet
@@ -874,6 +903,23 @@ const ContentWindow = () => {
                 : undefined
             }
           >
+            {/* Step 2 Onboarding Tip: sits directly below memory tools, above the word, arrow pointing straight up */}
+            {interactionMode === 'explore' && !onboardingTips?.cardTipDismissed && (
+              <div className="mb-1 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-400/15 border border-amber-300/40 text-xs text-amber-100">
+                <span className="leading-snug">
+                  <strong className="text-amber-200">↑ {t('tips.cardTipPrefix')}</strong>{' '}
+                  {t('tips.cardTipBody')}
+                </span>
+                <button
+                  type="button"
+                  onClick={dismissCardTip}
+                  className="px-2 py-0.5 rounded-lg bg-amber-400/25 hover:bg-amber-400/40 text-amber-100 font-bold text-[11px] shrink-0 transition-colors"
+                >
+                  {t('tips.gotIt')}
+                </button>
+              </div>
+            )}
+
             {/* Target Word + Reading/Romaji + Translation */}
             <div onTouchStart={handleSheetTouchStart} onTouchEnd={handleSheetTouchEnd}>
               <div className="min-w-0">
@@ -925,23 +971,6 @@ const ContentWindow = () => {
                   </p>
                 )}
               </div>
-
-              {/* Step 2 Onboarding Tip: points to Sticker & Highlighter dock on first card open */}
-              {interactionMode === 'explore' && !onboardingTips?.cardTipDismissed && (
-                <div className="mt-2.5 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-400/15 border border-amber-300/40 text-xs text-amber-100">
-                  <span className="leading-snug">
-                    <strong className="text-amber-200">↖ {t('tips.cardTipPrefix')}</strong>{' '}
-                    {t('tips.cardTipBody')}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={dismissCardTip}
-                    className="px-2 py-0.5 rounded-lg bg-amber-400/25 hover:bg-amber-400/40 text-amber-100 font-bold text-[11px] shrink-0 transition-colors"
-                  >
-                    {t('tips.gotIt')}
-                  </button>
-                </div>
-              )}
 
               {/* Embedded mobile Emoji & Doodle panel (close to word/translation, above memory hook) */}
               {isBottomSheet && showEmojiPicker && (

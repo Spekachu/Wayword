@@ -441,7 +441,7 @@ export const MainMenu = () => {
 
       {/* MOBILE / TABLET DEDICATED SEARCH BAR (works from any page) */}
       {mobilePanel === 'search' && (
-        <div className="lg:hidden border-t border-white/10 bg-slate-950/95 backdrop-blur-2xl pl-[max(0.875rem,env(safe-area-inset-left))] pr-[max(0.875rem,env(safe-area-inset-right))] py-3 space-y-2">
+        <div className="lg:hidden border-t border-[rgb(var(--ww-border)/0.3)] bg-gradient-to-r from-[rgb(var(--ww-bar-from)/0.92)] via-[rgb(var(--ww-bar-via)/0.86)] to-[rgb(var(--ww-bar-to)/0.92)] backdrop-blur-2xl pl-[max(0.875rem,env(safe-area-inset-left))] pr-[max(0.875rem,env(safe-area-inset-right))] py-3 space-y-2">
           <div className="relative flex items-center">
             <FaMagnifyingGlass className="absolute left-3 text-slate-400 text-xs pointer-events-none" />
             <input
@@ -691,13 +691,13 @@ export const MainMenu = () => {
     {/* NATIVE MOBILE BOTTOM TAB BAR (< lg) */}
     <nav
       aria-label="Primary navigation"
-      className="fixed bottom-0 left-0 right-0 z-[25] lg:hidden bg-slate-950/90 backdrop-blur-2xl border-t border-white/10 pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
+      className="fixed bottom-0 left-0 right-0 z-[25] lg:hidden bg-gradient-to-r from-[rgb(var(--ww-bar-from)/0.78)] via-[rgb(var(--ww-bar-via)/0.68)] to-[rgb(var(--ww-bar-to)/0.78)] backdrop-blur-xl border-t border-[rgb(var(--ww-border)/0.35)] shadow-[0_-8px_28px_rgba(0,0,0,0.3)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
     >
       <div className="grid grid-cols-4 h-14 max-w-lg mx-auto">
         <Link
           to="/"
           className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-all active:scale-95 ${
-            isMapRoute ? 'text-amber-300' : 'text-slate-400 hover:text-white'
+            isMapRoute ? 'text-amber-300' : 'text-slate-300/80 hover:text-white'
           }`}
         >
           <FaMap className="text-[17px]" />
@@ -709,7 +709,7 @@ export const MainMenu = () => {
           className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-all active:scale-95 ${
             location.pathname === '/stream'
               ? 'text-amber-300'
-              : 'text-slate-400 hover:text-white'
+              : 'text-slate-300/80 hover:text-white'
           }`}
         >
           <FaWater className="text-[17px]" />
@@ -721,13 +721,13 @@ export const MainMenu = () => {
           className={`relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-all active:scale-95 ${
             location.pathname === '/atlas'
               ? 'text-amber-300'
-              : 'text-slate-400 hover:text-white'
+              : 'text-slate-300/80 hover:text-white'
           }`}
         >
           <span className="relative">
             <FaCompass className="text-[17px]" />
             {markedCounts.due > 0 && (
-              <span className="absolute -top-0.5 -right-1.5 w-2 h-2 rounded-full bg-amber-300 ring-2 ring-slate-950" />
+              <span className="absolute -top-0.5 -right-1.5 w-2 h-2 rounded-full bg-amber-300 ring-2 ring-[rgb(var(--ww-bar-via))]" />
             )}
           </span>
           <span>{t('menu.atlasShort')}</span>
@@ -738,7 +738,7 @@ export const MainMenu = () => {
           className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-all active:scale-95 ${
             location.pathname === '/about'
               ? 'text-amber-300'
-              : 'text-slate-400 hover:text-white'
+              : 'text-slate-300/80 hover:text-white'
           }`}
         >
           <FaCircleInfo className="text-[17px]" />
@@ -747,16 +747,23 @@ export const MainMenu = () => {
       </div>
     </nav>
 
-    {/* NATIVE MOBILE FILTER BOTTOM SHEET (< lg, Map route) */}
-    {isMapRoute && mobilePanel === 'filters' && (
+    {/* NATIVE MOBILE FILTER BOTTOM SHEET (< lg, Map route — smooth slide up & down) */}
+    {isMapRoute && (
       <div
-        className="fixed inset-0 z-50 lg:hidden flex flex-col justify-end bg-black/55 backdrop-blur-sm animate-in fade-in duration-150"
+        aria-hidden={mobilePanel !== 'filters'}
+        className={`fixed inset-0 z-50 lg:hidden flex flex-col justify-end bg-black/50 backdrop-blur-[2px] transition-opacity duration-250 ${
+          mobilePanel === 'filters'
+            ? 'opacity-100 pointer-events-auto'
+            : 'opacity-0 pointer-events-none'
+        }`}
         onClick={() => setMobilePanel(null)}
       >
         <div
           ref={sheetRef}
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-xl mx-auto bg-slate-950/96 backdrop-blur-2xl border-t border-white/15 rounded-t-3xl shadow-2xl shadow-black/70 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-2.5 pb-[calc(env(safe-area-inset-bottom)+1rem)] space-y-4"
+          className={`w-full max-w-xl mx-auto bg-gradient-to-b from-[rgb(var(--ww-bar-from)/0.92)] via-[rgb(var(--ww-bar-via)/0.88)] to-[rgb(var(--ww-bar-to)/0.94)] backdrop-blur-2xl border-t border-[rgb(var(--ww-border)/0.4)] rounded-t-3xl shadow-2xl shadow-black/70 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-2.5 pb-[calc(env(safe-area-inset-bottom)+1rem)] space-y-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            mobilePanel === 'filters' ? 'translate-y-0' : 'translate-y-full'
+          }`}
         >
           {/* Native Sheet Grab Handle */}
           <div className="w-10 h-1 rounded-full bg-white/25 mx-auto" />

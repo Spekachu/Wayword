@@ -1559,7 +1559,7 @@ const WordMap = () => {
             activeContent ? 'pointer-events-none lg:pointer-events-auto' : 'pointer-events-auto'
           }`}
         >
-          <div className="inline-flex items-center bg-slate-950/85 backdrop-blur-xl border border-white/15 rounded-2xl p-1 shadow-xl shadow-black/50 divide-x divide-white/10">
+          <div className="inline-flex items-center bg-gradient-to-r from-[rgb(var(--ww-bar-from)/0.78)] via-[rgb(var(--ww-bar-via)/0.68)] to-[rgb(var(--ww-bar-to)/0.78)] backdrop-blur-xl border border-[rgb(var(--ww-border)/0.38)] rounded-2xl p-1 shadow-xl shadow-black/45">
             {/* Desktop-only Zoom Controls (mobile touch uses anchored two-finger pinch) */}
             <div className="hidden lg:flex items-center gap-0.5 pr-1">
               <button
@@ -1586,7 +1586,7 @@ const WordMap = () => {
             </div>
 
             {/* Primary Map Tools */}
-            <div className="flex items-center gap-0.5 lg:pl-1">
+            <div className="flex items-center gap-0.5 lg:border-l lg:border-white/15 lg:pl-1">
               <button
                 type="button"
                 onClick={frameConstellationStart}
@@ -1669,7 +1669,7 @@ const WordMap = () => {
             {totalPages > 1 && (
               <div
                 title={`Page ${page} of ${totalPages} (${totalInBucket} words total)`}
-                className="flex items-center gap-0.5 pl-1"
+                className="flex items-center gap-0.5 border-l border-white/15 pl-1 ml-0.5"
               >
                 <button
                   type="button"
@@ -1729,7 +1729,7 @@ const WordMap = () => {
             </button>
           )}
 
-        <div className="hidden lg:flex items-center gap-2.5 bg-slate-950/85 backdrop-blur-xl border border-white/15 rounded-2xl px-3.5 py-2 text-xs text-white/90 shadow-xl shadow-black/45">
+        <div className="hidden lg:flex items-center gap-2.5 bg-gradient-to-r from-[rgb(var(--ww-bar-from)/0.78)] via-[rgb(var(--ww-bar-via)/0.68)] to-[rgb(var(--ww-bar-to)/0.78)] backdrop-blur-xl border border-[rgb(var(--ww-border)/0.38)] rounded-2xl px-3.5 py-2 text-xs text-white/90 shadow-xl shadow-black/45">
           <span>
             <strong className="text-white">{discoveredCount}</strong>/{totalCount} {t('hud.explored')}
           </span>
