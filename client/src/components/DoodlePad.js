@@ -381,18 +381,28 @@ const DoodlePad = ({
           </button>
         </div>
 
-        <button
-          type="button"
-          onClick={handleSave}
-          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-extrabold shadow transition-colors ${
-            justSaved
-              ? 'bg-emerald-400 text-slate-950'
-              : 'bg-amber-400 hover:bg-amber-300 text-slate-950'
-          }`}
-        >
-          <FaCheck className="text-[10px]" />
-          <span>{justSaved ? 'Saved' : strokes.length ? 'Save' : 'Remove'}</span>
-        </button>
+        {(() => {
+          const hasSavedDoodle = hasDoodleContent(slotDoodle);
+          const isRemoving = !strokes.length && hasSavedDoodle;
+          const saveDisabled = !strokes.length && !hasSavedDoodle;
+          return (
+            <button
+              type="button"
+              disabled={saveDisabled}
+              onClick={handleSave}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-extrabold shadow transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+                justSaved
+                  ? 'bg-emerald-400 text-slate-950'
+                  : isRemoving
+                  ? 'bg-rose-400 hover:bg-rose-300 text-slate-950'
+                  : 'bg-amber-400 hover:bg-amber-300 text-slate-950'
+              }`}
+            >
+              <FaCheck className="text-[10px]" />
+              <span>{justSaved ? 'Saved' : isRemoving ? 'Remove' : 'Save'}</span>
+            </button>
+          );
+        })()}
       </div>
     </div>
   );
