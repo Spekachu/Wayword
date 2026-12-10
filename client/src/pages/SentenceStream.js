@@ -429,10 +429,10 @@ const SentenceStream = () => {
 
   return (
     <div className="min-h-dvh pt-[calc(env(safe-area-inset-top)+4rem)] sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+5.5rem)] lg:pb-24 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:px-6 max-w-5xl mx-auto">
-      {/* Borderless 3-Row Animated Sentence River Hero — visually illustrates picking 1 word per current */}
+      {/* Compact 3-Row Animated Sentence River Preview — visually illustrates picking 1 word per current */}
       <div
         aria-hidden="true"
-        className="w-full -mx-1 sm:-mx-4 mb-4 space-y-1 overflow-hidden pointer-events-none select-none"
+        className="w-full max-w-md mx-auto mb-3 space-y-1 overflow-hidden pointer-events-none select-none"
       >
         {[0, 1, 2].map((colIdx) => {
           const driftRight = colIdx === 1;
@@ -442,27 +442,27 @@ const SentenceStream = () => {
           }));
           const half = [...baseItems, ...baseItems, ...baseItems];
           const loopItems = [...half, ...half];
-          const durationSec = 44 + colIdx * 6;
+          const durationSec = 42 + colIdx * 6;
           return (
             <div
               key={`stream_hero_row_${colIdx}`}
-              className="stream-row-wrap atlas-marquee-mask overflow-hidden py-0.5"
+              className="stream-row-wrap atlas-marquee-mask overflow-hidden"
             >
               <div
                 style={{ '--stream-duration': `${durationSec}s` }}
                 className={`${
                   driftRight ? 'stream-track-right' : 'stream-track-left'
-                } gap-2 pr-2 items-center`}
+                } gap-1.5 pr-1.5 items-center`}
               >
                 {loopItems.map((item, i) => {
                   const isLit = item.sIdx === heroIdx;
                   return (
                     <span
                       key={`${colIdx}_${i}`}
-                      className={`shrink-0 px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold border transition-all duration-700 whitespace-nowrap ${
+                      className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] leading-tight font-semibold border transition-all duration-700 whitespace-nowrap ${
                         isLit
-                          ? 'bg-amber-300/20 border-amber-300/60 text-amber-100 shadow-[0_0_16px_rgba(251,191,36,0.28)] scale-[1.03]'
-                          : 'bg-white/[0.03] border-white/[0.08] text-slate-400/70'
+                          ? 'bg-amber-300/20 border-amber-300/60 text-amber-100 shadow-[0_0_12px_rgba(251,191,36,0.28)]'
+                          : 'bg-white/[0.025] border-white/[0.07] text-slate-400/65'
                       }`}
                     >
                       {item.text}
