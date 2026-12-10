@@ -1,9 +1,9 @@
 {
   "files": {
-    "main.css": "/Wayword/static/css/main.b799617c.css",
-    "main.js": "/Wayword/static/js/main.3bbdfdd9.js",
+    "main.css": "/Wayword/static/css/main.a3a31934.css",
+    "main.js": "/Wayword/static/js/main.62273a9d.js",
     "page-atlas.js": "/Wayword/static/js/page-atlas.79db4161.chunk.js",
-    "page-stream.js": "/Wayword/static/js/page-stream.77ba3c5c.chunk.js",
+    "page-stream.js": "/Wayword/static/js/page-stream.6b490af9.chunk.js",
     "page-about.js": "/Wayword/static/js/page-about.c6c1ec20.chunk.js",
     "page-sync.js": "/Wayword/static/js/page-sync.53809e5e.chunk.js",
     "lang-en.js": "/Wayword/static/js/lang-en.05c35442.chunk.js",
@@ -18,10 +18,10 @@
     "static/js/453.cd76afd0.chunk.js": "/Wayword/static/js/453.cd76afd0.chunk.js",
     "static/js/550.7da20346.chunk.js": "/Wayword/static/js/550.7da20346.chunk.js",
     "index.html": "/Wayword/index.html",
-    "main.b799617c.css.map": "/Wayword/static/css/main.b799617c.css.map",
-    "main.3bbdfdd9.js.map": "/Wayword/static/js/main.3bbdfdd9.js.map",
+    "main.a3a31934.css.map": "/Wayword/static/css/main.a3a31934.css.map",
+    "main.62273a9d.js.map": "/Wayword/static/js/main.62273a9d.js.map",
     "page-atlas.79db4161.chunk.js.map": "/Wayword/static/js/page-atlas.79db4161.chunk.js.map",
-    "page-stream.77ba3c5c.chunk.js.map": "/Wayword/static/js/page-stream.77ba3c5c.chunk.js.map",
+    "page-stream.6b490af9.chunk.js.map": "/Wayword/static/js/page-stream.6b490af9.chunk.js.map",
     "page-about.c6c1ec20.chunk.js.map": "/Wayword/static/js/page-about.c6c1ec20.chunk.js.map",
     "page-sync.53809e5e.chunk.js.map": "/Wayword/static/js/page-sync.53809e5e.chunk.js.map",
     "alphabet-chart.66e8c6b7.chunk.js.map": "/Wayword/static/js/alphabet-chart.66e8c6b7.chunk.js.map",
@@ -30,7 +30,7 @@
     "550.7da20346.chunk.js.map": "/Wayword/static/js/550.7da20346.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.b799617c.css",
-    "static/js/main.3bbdfdd9.js"
+    "static/css/main.a3a31934.css",
+    "static/js/main.62273a9d.js"
   ]
 }
