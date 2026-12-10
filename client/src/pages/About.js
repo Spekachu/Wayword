@@ -252,7 +252,7 @@ const About = () => {
         </section>
 
         {/* Creator & Links — Open Editorial Colophon */}
-        <section className="border-t border-white/10 pt-8 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6">
+        <section className="pt-2 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6">
           <div className="space-y-1">
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-amber-300/80">
               {t('about.builtWithCare')}
