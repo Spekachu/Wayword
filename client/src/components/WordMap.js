@@ -26,13 +26,18 @@ import {
   FaChevronLeft,
   FaChevronRight,
   FaCompress,
+  FaFloppyDisk,
 } from 'react-icons/fa6';
 import {
   isWordMarked,
   isWordMastered,
   isWordDueForReview,
   getSrs,
+  downloadTextFile,
+  todayStamp,
 } from '../utils/srs';
+
+const BACKUP_META_KEY = 'wayword_lastBackupMeta';
 
 const AlphabetModal = lazy(() =>
   import(/* webpackChunkName: "alphabet-chart" */ './AlphabetChart').then((m) => ({
@@ -42,7 +47,7 @@ const AlphabetModal = lazy(() =>
 
 const WordMap = () => {
   const { t } = useTranslation();
-  const { userWordAssociations, updateUserWordAssociation } = useAuth();
+  const { userWordAssociations, updateUserWordAssociation, exportProgressJson } = useAuth();
   const { addNotification } = useNotification();
   const {
     isDragging,
@@ -107,6 +112,49 @@ const WordMap = () => {
   }
   const [compactMode, setCompactMode] = useState(false);
   const [showAlphabetModal, setShowAlphabetModal] = useState(false);
+  const [backupMeta, setBackupMeta] = useState(() => {
+    try {
+      const raw = localStorage.getItem(BACKUP_META_KEY);
+      return raw ? JSON.parse(raw) : { count: 0, at: 0 };
+    } catch {
+      return { count: 0, at: 0 };
+    }
+  });
+  const totalMarkedCount = useMemo(
+    () =>
+      Object.values(userWordAssociations || {}).filter((a) =>
+        isWordMarked(a, userLearningLanguage)
+      ).length,
+    [userWordAssociations, userLearningLanguage]
+  );
+  const unsavedSinceBackup = Math.max(0, totalMarkedCount - (backupMeta.count || 0));
+
+  const handleQuickBackup = useCallback(async () => {
+    const payload = exportProgressJson();
+    const jsonStr = JSON.stringify(payload, null, 2);
+    const filename = `wayword-progress-${todayStamp()}.json`;
+    let shared = false;
+    try {
+      const file = new File([jsonStr], filename, { type: 'application/json' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'Wayword Backup' });
+        shared = true;
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+    if (!shared) {
+      downloadTextFile(filename, jsonStr, 'application/json;charset=utf-8');
+    }
+    const nextMeta = { count: totalMarkedCount, at: Date.now() };
+    setBackupMeta(nextMeta);
+    try {
+      localStorage.setItem(BACKUP_META_KEY, JSON.stringify(nextMeta));
+    } catch {
+      // ignore storage errors
+    }
+    addNotification(t('saved.exported'), 'success', 3500);
+  }, [exportProgressJson, totalMarkedCount, addNotification, t]);
   const preCompactZoomRef = useRef(null);
   const zoomMin = compactMode ? 0.22 : 0.42;
   const zoomMax = 1.25;
@@ -1444,7 +1492,7 @@ const WordMap = () => {
           }`}
         >
           <FaCompress className="text-[11px]" />
-          <span>{t('hud.compact')}</span>
+          <span className="hidden sm:inline">{t('hud.compact')}</span>
         </button>
 
         {/* Compact Field Guide (Alphabet & Grammar) Quick-Peek Button */}
@@ -1486,6 +1534,20 @@ const WordMap = () => {
           <span>🎲</span>
           <span className="hidden sm:inline">Wander</span>
         </button>
+
+        {/* Smart Backup Nudge HUD Icon (appears when >= 10 new personalized words since last backup) */}
+        {unsavedSinceBackup >= 10 && (
+          <button
+            type="button"
+            onClick={handleQuickBackup}
+            title={`Save backup (${unsavedSinceBackup} new words since last backup)`}
+            aria-label={`Save backup (${unsavedSinceBackup} new words)`}
+            className="relative inline-flex items-center justify-center rounded-2xl px-3 py-2 text-xs font-bold border shadow-xl transition-colors bg-gradient-to-r from-[rgb(var(--ww-hud-from)/0.95)] via-[rgb(var(--ww-hud-via)/0.9)] to-[rgb(var(--ww-hud-to)/0.95)] backdrop-blur-xl text-amber-200 hover:text-white border-amber-300/55 shadow-black/45"
+          >
+            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-300 animate-pulse" />
+            <FaFloppyDisk className="text-[12px]" />
+          </button>
+        )}
 
         {/* Constellation Page Switcher (only shown for large buckets/themes > 120 words) */}
         {totalPages > 1 && (
