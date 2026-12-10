@@ -249,6 +249,102 @@ const HERO_SENTENCES = {
   ],
 };
 
+const StreamHeroRiver = React.memo(function StreamHeroRiver({ triples }) {
+  const [step, setStep] = useState(0); // 0..12 (12 wraps silently to 0)
+  const [instant, setInstant] = useState(false);
+  const [offsets, setOffsets] = useState([0, 0, 0]);
+  const wrapRefs = useRef([null, null, null]);
+  const itemRefs = useRef([[], [], []]);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setInstant(false);
+      setStep((s) => s + 1);
+    }, 2900);
+    return () => clearInterval(id);
+  }, []);
+
+  // Seamless invisible reset after gliding onto the duplicate copy (step === 12)
+  useEffect(() => {
+    if (step !== 12) return;
+    const t = setTimeout(() => {
+      setInstant(true);
+      setStep(0);
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [step]);
+
+  // Measure and center each row's active pill (staggered 42% / 50% / 58% for natural left-to-right reading)
+  useEffect(() => {
+    const anchors = [0.42, 0.5, 0.58];
+    const next = [0, 1, 2].map((colIdx) => {
+      const wrap = wrapRefs.current[colIdx];
+      const slot = colIdx === 1 ? 35 - step : 12 + step;
+      const el = itemRefs.current[colIdx]?.[slot];
+      if (!wrap || !el) return 0;
+      const targetX = wrap.clientWidth * anchors[colIdx];
+      const elCenter = el.offsetLeft + el.offsetWidth / 2;
+      return Math.round(targetX - elCenter);
+    });
+    setOffsets(next);
+  }, [step, triples]);
+
+  return (
+    <div
+      aria-hidden="true"
+      className="w-full max-w-2xl mx-auto mb-3 space-y-1 overflow-hidden pointer-events-none select-none"
+    >
+      {[0, 1, 2].map((colIdx) => {
+        const isRight = colIdx === 1;
+        const base = triples.map((tr, sIdx) => ({ text: tr[colIdx], sIdx }));
+        const ordered = isRight ? [...base].reverse() : base;
+        const strip = [...ordered, ...ordered, ...ordered, ...ordered]; // 48 items
+        const activeSlot = isRight ? 35 - step : 12 + step;
+
+        return (
+          <div
+            key={`stream_hero_row_${colIdx}`}
+            ref={(el) => {
+              wrapRefs.current[colIdx] = el;
+            }}
+            className="atlas-marquee-mask overflow-hidden py-0.5"
+          >
+            <div
+              style={{
+                transform: `translate3d(${offsets[colIdx]}px, 0, 0)`,
+                transition: instant
+                  ? 'none'
+                  : 'transform 1.15s cubic-bezier(0.22, 1, 0.36, 1)',
+              }}
+              className="flex items-center gap-1.5 w-max will-change-transform"
+            >
+              {strip.map((item, i) => {
+                const isLit = i === activeSlot;
+                return (
+                  <span
+                    key={`${colIdx}_${i}`}
+                    ref={(el) => {
+                      if (!itemRefs.current[colIdx]) itemRefs.current[colIdx] = [];
+                      itemRefs.current[colIdx][i] = el;
+                    }}
+                    className={`shrink-0 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] leading-tight font-semibold border transition-all duration-700 whitespace-nowrap ${
+                      isLit
+                        ? 'bg-amber-300/22 border-amber-300/70 text-amber-100 shadow-[0_0_14px_rgba(251,191,36,0.32)]'
+                        : 'bg-white/[0.025] border-white/[0.07] text-slate-400/60'
+                    }`}
+                  >
+                    {item.text}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+});
+
 const SentenceStream = () => {
   const { t } = useTranslation();
   const { userLanguage, userLearningLanguage } = useContext(AppContext);
@@ -277,14 +373,6 @@ const SentenceStream = () => {
   const [storyLog, setStoryLog] = useState([]);
   const [copiedId, setCopiedId] = useState(null);
   const [langReadyTick, setLangReadyTick] = useState(0);
-  const [heroIdx, setHeroIdx] = useState(0);
-
-  useEffect(() => {
-    const id = setInterval(() => {
-      setHeroIdx((i) => (i + 1) % 12);
-    }, 2600);
-    return () => clearInterval(id);
-  }, []);
 
   // Ensure active source, target, and English (semantic anchor) chunks are loaded
   useEffect(() => {
@@ -484,50 +572,8 @@ const SentenceStream = () => {
 
   return (
     <div className="min-h-dvh pt-[calc(env(safe-area-inset-top)+4rem)] sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+5.5rem)] lg:pb-24 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:px-6 max-w-5xl mx-auto">
-      {/* Compact 3-Row Animated Sentence River Preview — 12 unique triples so only 1 word glows per row */}
-      <div
-        aria-hidden="true"
-        className="w-full max-w-xl mx-auto mb-3 space-y-1 overflow-hidden pointer-events-none select-none"
-      >
-        {[0, 1, 2].map((colIdx) => {
-          const driftRight = colIdx === 1;
-          const baseItems = heroTriples.map((triple, sIdx) => ({
-            text: triple[colIdx],
-            sIdx,
-          }));
-          const loopItems = [...baseItems, ...baseItems];
-          const durationSec = 48 + colIdx * 7;
-          return (
-            <div
-              key={`stream_hero_row_${colIdx}`}
-              className="stream-row-wrap atlas-marquee-mask overflow-hidden"
-            >
-              <div
-                style={{ '--stream-duration': `${durationSec}s` }}
-                className={`${
-                  driftRight ? 'stream-track-right' : 'stream-track-left'
-                } gap-1.5 pr-1.5 items-center`}
-              >
-                {loopItems.map((item, i) => {
-                  const isLit = item.sIdx === heroIdx;
-                  return (
-                    <span
-                      key={`${colIdx}_${i}`}
-                      className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] leading-tight font-semibold border transition-all duration-700 whitespace-nowrap ${
-                        isLit
-                          ? 'bg-amber-300/20 border-amber-300/60 text-amber-100 shadow-[0_0_12px_rgba(251,191,36,0.28)]'
-                          : 'bg-white/[0.025] border-white/[0.07] text-slate-400/65'
-                      }`}
-                    >
-                      {item.text}
-                    </span>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+      {/* Compact 3-Row Animated Sentence River Preview — smoothly glides all 3 highlighted words into view */}
+      <StreamHeroRiver triples={heroTriples} />
 
       {/* Ultra-Slim Stream Title Row (no dead space above the writing sheet on mobile) */}
       <div className="mb-3 flex flex-col gap-2.5">
