@@ -1,9 +1,21 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useNotification } from '../contexts/NotificationContext';
 import Toast from './Toast';
 
 const NotificationDisplay = () => {
-  const { notifications, removeNotification } = useNotification();
+  const { notifications, addNotification, removeNotification } = useNotification();
+
+  useEffect(() => {
+    const onIosSilentTip = () => {
+      addNotification(
+        '🔇 No sound? Turn off iPhone Silent Mode for spoken sentences.',
+        'info',
+        4500
+      );
+    };
+    window.addEventListener('wayword:ios-silent-tip', onIosSilentTip);
+    return () => window.removeEventListener('wayword:ios-silent-tip', onIosSilentTip);
+  }, [addNotification]);
 
   return (
     <div className="fixed top-[calc(env(safe-area-inset-top)+4rem)] lg:top-[calc(env(safe-area-inset-top)+6.75rem)] left-1/2 -translate-x-1/2 w-[min(calc(100vw-1.5rem),23rem)] flex flex-col items-center gap-2 z-50 pointer-events-none">

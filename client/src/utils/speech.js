@@ -86,6 +86,29 @@ function unlockIosWebSpeech() {
   }
 }
 
+let iosSilentTipShown = false;
+
+function isIosDevice() {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  return (
+    /iP(hone|ad|od)/i.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  );
+}
+
+function maybeNotifyIosSilentMode() {
+  if (iosSilentTipShown || typeof window === 'undefined' || !isIosDevice()) return;
+  iosSilentTipShown = true;
+  try {
+    if (sessionStorage.getItem('wayword_ios_silent_tip')) return;
+    sessionStorage.setItem('wayword_ios_silent_tip', '1');
+  } catch {
+    // ignore private mode storage errors
+  }
+  window.dispatchEvent(new CustomEvent('wayword:ios-silent-tip'));
+}
+
 function speakWithWebSpeech(text, langCode = 'de', rate = 1.0, myToken = activePlayToken, playKey = null) {
   if (!text || typeof window === 'undefined' || !('speechSynthesis' in window)) {
     if (myToken === activePlayToken) {
@@ -96,6 +119,7 @@ function speakWithWebSpeech(text, langCode = 'de', rate = 1.0, myToken = activeP
   }
 
   unlockIosWebSpeech();
+  maybeNotifyIosSilentMode();
 
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = SPEECH_LOCALE[langCode] || langCode;
