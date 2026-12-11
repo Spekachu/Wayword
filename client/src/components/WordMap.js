@@ -1459,14 +1459,14 @@ const WordMap = () => {
                   !compactMode && firstUnmarkedIdx > 0 && positions[firstUnmarkedIdx]
                     ? positions[firstUnmarkedIdx].centerX -
                       (wordDimensions[firstUnmarkedIdx]?.width || 120) / 2 +
-                      Math.min(28, (wordDimensions[firstUnmarkedIdx]?.width || 120) * 0.24)
+                      Math.min(34, (wordDimensions[firstUnmarkedIdx]?.width || 120) * 0.28)
                     : null
                 }
                 targetY={
                   !compactMode && firstUnmarkedIdx > 0 && positions[firstUnmarkedIdx]
                     ? positions[firstUnmarkedIdx].centerY -
                       (wordDimensions[firstUnmarkedIdx]?.height || 56) / 2 +
-                      8
+                      13
                     : null
                 }
                 label={

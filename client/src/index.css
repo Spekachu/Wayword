@@ -32,7 +32,7 @@ code {
   .sticker-idle-pulse,
   .ww-swatch-wave,
   .ww-ghost-emoji-in,
-  .ww-trail-step,
+  .ww-flag-flutter,
   .ww-blink-cursor,
   .ww-shooting-star,
   .ww-firefly-speck,
@@ -127,31 +127,24 @@ code {
   will-change: transform, opacity;
 }
 
-/* Ephemeral white footprints stepping gently toward the Continue flag */
-@keyframes ww-trail-step {
+/* Gentle breeze flutter on the Continue pennant cloth (pole stays planted) */
+@keyframes ww-flag-flutter {
   0%,
-  12% {
-    opacity: 0;
-    transform: scale(0.8);
-  }
-  26% {
-    opacity: 0.48;
-    transform: scale(1);
-  }
-  52% {
-    opacity: 0.26;
-    transform: scale(1);
-  }
-  72%,
   100% {
-    opacity: 0;
-    transform: scale(0.92);
+    transform: skewY(0deg) scaleX(1);
+  }
+  30% {
+    transform: skewY(-4.5deg) scaleX(0.96);
+  }
+  65% {
+    transform: skewY(3.5deg) scaleX(1.02);
   }
 }
 
-.ww-trail-step {
-  animation: ww-trail-step 3.6s ease-in-out infinite;
-  will-change: opacity, transform;
+.ww-flag-flutter {
+  animation: ww-flag-flutter 2.8s ease-in-out infinite;
+  transform-origin: 8px 12px;
+  will-change: transform;
 }
 
 /* Space Exploration: occasional transient shooting stars */
