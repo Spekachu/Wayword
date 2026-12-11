@@ -1492,12 +1492,12 @@ const WordMap = () => {
                     <div className="h-px bg-amber-200/25 my-2" />
 
                     <div className="flex items-center justify-center gap-2.5 text-sm font-semibold text-slate-200/90 whitespace-nowrap">
-                      <span>{totalInBucket || totalCount} words</span>
+                      <span>{t('trail.wordsCount', { count: totalInBucket || totalCount })}</span>
                       <span className="text-white/25">·</span>
                       <span>
                         {totalPages > 1
-                          ? `Page ${page}/${totalPages}`
-                          : '1 page'}
+                          ? t('trail.pageOf', { page, total: totalPages })
+                          : t('trail.onePage')}
                       </span>
                     </div>
 
@@ -1703,8 +1703,8 @@ const WordMap = () => {
               <button
                 type="button"
                 onClick={() => setShowAlphabetModal(true)}
-                title="Field Guide · Alphabet & Grammar"
-                aria-label="Field Guide: Alphabet and Grammar"
+                title={t('fieldGuide.title')}
+                aria-label={t('fieldGuide.title')}
                 className="w-9 h-9 lg:w-auto lg:h-auto lg:px-2.5 lg:py-1.5 rounded-xl inline-flex items-center justify-center text-xs font-extrabold text-amber-200 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
               >
                 {userLearningLanguage === 'ja' ? 'あ' : 'Aa'}
@@ -1726,12 +1726,12 @@ const WordMap = () => {
                   setThemeTier('all');
                   setInteractionMode('explore');
                 }}
-                title="Wander into a random theme"
-                aria-label="Wander into a random theme"
+                title={t('hud.wanderTitle')}
+                aria-label={t('hud.wanderTitle')}
                 className="w-9 h-9 lg:w-auto lg:h-auto lg:px-2.5 lg:py-1.5 rounded-xl inline-flex items-center justify-center gap-1.5 text-xs font-bold text-white/90 hover:text-amber-200 hover:bg-white/10 active:scale-95 transition-all"
               >
                 <WanderIcon className="w-4 h-4 lg:w-3.5 lg:h-3.5" />
-                <span className="hidden lg:inline">Wander</span>
+                <span className="hidden lg:inline">{t('hud.wander')}</span>
               </button>
 
               {/* Smart Backup Nudge Icon (appears when >= 10 new personalized words since last backup) */}
@@ -1739,8 +1739,8 @@ const WordMap = () => {
                 <button
                   type="button"
                   onClick={handleQuickBackup}
-                  title={`Save backup (${unsavedSinceBackup} new words since last backup)`}
-                  aria-label={`Save backup (${unsavedSinceBackup} new words)`}
+                  title={t('hud.saveBackupTitle', { count: unsavedSinceBackup })}
+                  aria-label={t('hud.saveBackupTitle', { count: unsavedSinceBackup })}
                   className="relative w-9 h-9 lg:w-auto lg:h-auto lg:px-2.5 lg:py-1.5 rounded-xl inline-flex items-center justify-center text-amber-200 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
                 >
                   <span className="absolute top-1.5 right-1.5 lg:top-1 lg:right-1 w-2 h-2 rounded-full bg-amber-300 animate-pulse" />
@@ -1752,7 +1752,11 @@ const WordMap = () => {
             {/* Constellation Page Switcher (only shown for large buckets/themes > 120 words) */}
             {totalPages > 1 && (
               <div
-                title={`Page ${page} of ${totalPages} (${totalInBucket} words total)`}
+                title={t('hud.pageCounterTitle', {
+                  page,
+                  total: totalPages,
+                  words: totalInBucket,
+                })}
                 className="flex flex-col lg:flex-row items-center gap-0.5 border-t lg:border-t-0 lg:border-l border-white/15 pt-1 mt-0.5 lg:pt-0 lg:mt-0 lg:pl-1 lg:ml-0.5"
               >
                 <button

@@ -298,7 +298,7 @@ const PracticePanel = ({
               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-500/12 hover:bg-indigo-500/22 border border-indigo-300/25 hover:border-indigo-300/45 text-[11px] font-semibold text-indigo-200 hover:text-white transition-colors"
             >
               <span>💭</span>
-              <span>Show my hook</span>
+              <span>{t('quiz.showMyHook')}</span>
             </button>
           )}
         </div>
@@ -503,7 +503,7 @@ const PracticePanel = ({
                     playKey: `quiz-ex:${selectedWord.id}`,
                   })
                 }
-                title="Listen to example"
+                title={t('quiz.listenExample')}
                 className="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-indigo-200 hover:text-white shrink-0"
               >
                 <AudioIcon

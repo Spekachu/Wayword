@@ -603,10 +603,10 @@ const Home = () => {
               <button
                 type="button"
                 onClick={handleCheckForUpdates}
-                title="Refresh app to latest version without losing progress"
+                title={t('menu.refreshTitle')}
                 className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-200/90 hover:text-amber-100 transition-colors"
               >
-                <FaArrowsRotate className="text-[10px]" /> Update App
+                <FaArrowsRotate className="text-[10px]" /> {t('menu.updateApp')}
               </button>
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -634,7 +634,7 @@ const Home = () => {
               <button
                 type="button"
                 onClick={handleExportAnki}
-                title="Compatible with Anki, Quizlet, Excel & Google Sheets"
+                title={t('menu.exportCsvTitle')}
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.07] hover:bg-white/15 text-[11px] font-semibold text-amber-200 transition-colors"
               >
                 <FaDownload className="text-[10px]" /> {t('saved.exportAnki')}

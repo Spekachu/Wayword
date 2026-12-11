@@ -412,7 +412,7 @@ export const MainMenu = () => {
             <button
               type="button"
               onClick={swapLanguages}
-              title="Swap languages"
+              title={t('menu.swapLanguages')}
               className="mx-1 p-1 rounded-md text-indigo-300 hover:text-white hover:bg-white/10 transition-colors"
             >
               <FaArrowRightArrowLeft className="text-[11px]" />
@@ -438,8 +438,8 @@ export const MainMenu = () => {
             onClick={() =>
               setMobilePanel((p) => (p === 'search' ? null : 'search'))
             }
-            aria-label="Search words"
-            title="Search words"
+            aria-label={t('menu.searchWords')}
+            title={t('menu.searchWords')}
             className={`lg:hidden w-8 h-8 rounded-full inline-flex items-center justify-center border transition-all active:scale-95 ${
               mobilePanel === 'search'
                 ? 'bg-white text-slate-950 border-white shadow-sm'
@@ -848,7 +848,7 @@ export const MainMenu = () => {
                 <button
                   type="button"
                   onClick={swapLanguages}
-                  title="Swap languages"
+                  title={t('menu.swapLanguages')}
                   className="mx-1 p-1 rounded-md text-amber-300/90 hover:text-white active:scale-95 transition-transform"
                 >
                   <FaArrowRightArrowLeft className="text-[11px]" />
@@ -902,8 +902,8 @@ export const MainMenu = () => {
             <button
               type="button"
               onClick={() => setMobilePanel(null)}
-              aria-label="Close"
-              title="Close"
+              aria-label={t('menu.close')}
+              title={t('menu.close')}
               className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white inline-flex items-center justify-center shrink-0 active:scale-95 transition-all"
             >
               <FaXmark className="text-sm" />

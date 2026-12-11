@@ -8,9 +8,9 @@ const SAT_STOPS = [0, 12, 25, 38, 50, 62, 74, 84, 92, 100];
 const LIGHT_STOPS = [8, 18, 28, 38, 48, 58, 68, 78, 88, 97];
 
 const STROKE_WIDTHS = [
-  { value: 4, dot: 'w-1.5 h-1.5', label: 'Thin' },
-  { value: 7, dot: 'w-2.5 h-2.5', label: 'Medium' },
-  { value: 11, dot: 'w-3.5 h-3.5', label: 'Bold' },
+  { value: 4, dot: 'w-1.5 h-1.5', key: 'doodle.thin', label: 'Thin' },
+  { value: 7, dot: 'w-2.5 h-2.5', key: 'doodle.medium', label: 'Medium' },
+  { value: 11, dot: 'w-3.5 h-3.5', key: 'doodle.bold', label: 'Bold' },
 ];
 
 const toHsl = ({ h, s, l }) => `hsl(${h}, ${s}%, ${l}%)`;
@@ -245,7 +245,7 @@ const DoodlePad = ({
           </svg>
           {strokes.length === 0 && !livePath && (
             <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-[11px] font-medium text-slate-400/75">
-              Draw here…
+              {t('doodle.drawHere')}
             </span>
           )}
         </div>
@@ -267,7 +267,7 @@ const DoodlePad = ({
               className="w-3 h-3 rounded-full border border-white/40 shrink-0"
               style={{ backgroundColor: activeStrokeColor }}
             />
-            <span>Stroke</span>
+            <span>{t('doodle.stroke')}</span>
           </button>
 
           <button
@@ -296,17 +296,17 @@ const DoodlePad = ({
                     }
               }
             />
-            <span>Fill</span>
+            <span>{t('doodle.fill')}</span>
           </button>
 
           {fillEnabled && (
             <button
               type="button"
               onClick={() => setFillEnabled(false)}
-              title="Turn off fill"
+              title={t('doodle.turnOffFill')}
               className="px-1.5 py-1 rounded-lg text-[10px] text-rose-300 hover:bg-rose-500/20 transition-colors"
             >
-              Off
+              {t('doodle.off')}
             </button>
           )}
         </div>
@@ -316,7 +316,7 @@ const DoodlePad = ({
             <button
               key={sw.value}
               type="button"
-              title={sw.label}
+              title={t(sw.key, sw.label)}
               onClick={() => setStrokeWidth(sw.value)}
               className={`w-6 h-6 rounded-lg flex items-center justify-center transition-colors ${
                 strokeWidth === sw.value
@@ -414,7 +414,7 @@ const DoodlePad = ({
             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 disabled:opacity-40 text-[11px] font-semibold text-slate-200 transition-colors"
           >
             <FaRotateLeft className="text-[10px]" />
-            <span>Undo</span>
+            <span>{t('doodle.undo')}</span>
           </button>
           <button
             type="button"
@@ -423,7 +423,7 @@ const DoodlePad = ({
             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-rose-500/25 disabled:opacity-40 text-[11px] font-semibold text-slate-200 hover:text-rose-200 transition-colors"
           >
             <FaTrashCan className="text-[10px]" />
-            <span>Clear</span>
+            <span>{t('doodle.clear')}</span>
           </button>
         </div>
 
@@ -438,7 +438,7 @@ const DoodlePad = ({
           }`}
         >
           <FaCheck className="text-[10px]" />
-          <span>{justSaved ? 'Saved' : 'Save'}</span>
+          <span>{justSaved ? t('doodle.saved') : t('doodle.save')}</span>
         </button>
       </div>
     </div>

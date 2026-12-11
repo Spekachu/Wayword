@@ -58,10 +58,10 @@ const THEME_ICON_MAP = Object.fromEntries(THEMES.map((th) => [th.id, th.icon]));
 const GHOST_STICKER_POOL = ['☕', '🐱', '⚡', '🌿', '🎵', '🔥', '🚲', '🌙', '🍎', '🧭', '💡', '🦊'];
 
 const MEMORY_HOOK_STARTERS = [
-  { icon: '🔊', label: 'Sounds like…', prefix: 'Sounds like ' },
-  { icon: '📍', label: 'Heard at…', prefix: 'Heard at ' },
-  { icon: '🔗', label: 'Built from…', prefix: 'Built from ' },
-  { icon: '🎬', label: 'Picture…', prefix: 'Picture ' },
+  { icon: '🔊', labelKey: 'card.hookSoundsLike', prefixKey: 'card.hookSoundsLikePrefix' },
+  { icon: '📍', labelKey: 'card.hookHeardAt', prefixKey: 'card.hookHeardAtPrefix' },
+  { icon: '🔗', labelKey: 'card.hookBuiltFrom', prefixKey: 'card.hookBuiltFromPrefix' },
+  { icon: '🎬', labelKey: 'card.hookPicture', prefixKey: 'card.hookPicturePrefix' },
 ];
 
 const MEMORY_HOOK_EXAMPLES = {
@@ -1077,8 +1077,8 @@ const ContentWindow = () => {
               <button
                 type="button"
                 onClick={closeCard}
-                aria-label="Close card"
-                title="Close (Esc)"
+                aria-label={t('card.closeEsc')}
+                title={t('card.closeEsc')}
                 className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center transition-colors"
               >
                 <FaXmark className="text-sm" />
@@ -1228,30 +1228,34 @@ const ContentWindow = () => {
                       </div>
                       {!noteDraft.trim() && (
                         <div className="flex flex-wrap items-center gap-1">
-                          {MEMORY_HOOK_STARTERS.map((starter) => (
-                            <button
-                              key={starter.label}
-                              type="button"
-                              onMouseDown={(e) => e.preventDefault()}
-                              onClick={() => {
-                                setNoteDraft(starter.prefix);
-                                requestAnimationFrame(() => {
-                                  const el = noteInputRef.current;
-                                  if (el) {
-                                    el.focus();
-                                    el.setSelectionRange(
-                                      starter.prefix.length,
-                                      starter.prefix.length
-                                    );
-                                  }
-                                });
-                              }}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/[0.07] hover:bg-amber-300/20 border border-white/10 hover:border-amber-300/40 text-[10.5px] font-medium text-slate-300 hover:text-amber-100 transition-colors"
-                            >
-                              <span aria-hidden="true">{starter.icon}</span>
-                              <span>{starter.label}</span>
-                            </button>
-                          ))}
+                          {MEMORY_HOOK_STARTERS.map((starter) => {
+                            const starterLabel = t(starter.labelKey);
+                            const starterPrefix = t(starter.prefixKey);
+                            return (
+                              <button
+                                key={starter.labelKey}
+                                type="button"
+                                onMouseDown={(e) => e.preventDefault()}
+                                onClick={() => {
+                                  setNoteDraft(starterPrefix);
+                                  requestAnimationFrame(() => {
+                                    const el = noteInputRef.current;
+                                    if (el) {
+                                      el.focus();
+                                      el.setSelectionRange(
+                                        starterPrefix.length,
+                                        starterPrefix.length
+                                      );
+                                    }
+                                  });
+                                }}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/[0.07] hover:bg-amber-300/20 border border-white/10 hover:border-amber-300/40 text-[10.5px] font-medium text-slate-300 hover:text-amber-100 transition-colors"
+                              >
+                                <span aria-hidden="true">{starter.icon}</span>
+                                <span>{starterLabel}</span>
+                              </button>
+                            );
+                          })}
                         </div>
                       )}
                     </div>
@@ -1316,7 +1320,7 @@ const ContentWindow = () => {
                               playKey: `ex:${selectedWord.id}`,
                             })
                           }
-                          title="Listen to example sentence (Shift+Space)"
+                          title={t('card.listenExampleTitle')}
                           className="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-indigo-200 hover:text-white transition-colors shrink-0"
                         >
                           <AudioIcon
