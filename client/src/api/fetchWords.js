@@ -226,11 +226,70 @@ function formatWordGroup(group, sourceLanguage, targetLanguage) {
   };
 }
 
+const CEFR_RANK = { a1: 0, a2: 1, b1: 2, b2: 3, c1: 4, c2: 5 };
+
+const THEME_CORE_CLUSTERS = {
+  home: new Set(['rooms', 'furniture', 'housing', 'appliances', 'chores', 'structure']),
+  kitchen: new Set(['cookware', 'cooking', 'ingredients', 'meals', 'produce', 'tableware']),
+  dining: new Set(['meals', 'drinks', 'tableware', 'taste', 'cooking']),
+  shopping: new Set(['deals', 'stores', 'payment', 'money']),
+  clothing: new Set(['clothes']),
+  family: new Set(['kin', 'relatives', 'events', 'care', 'people']),
+  health: new Set(['health', 'body']),
+  feelings: new Set(['emotions', 'states', 'social']),
+  ideas: new Set(['thinking', 'debate']),
+  office: new Set(['workplace', 'career', 'work', 'tasks', 'strategy']),
+  tech: new Set(['hardware', 'software', 'web', 'files', 'data', 'security', 'ai']),
+  nature: new Set(['plants', 'land', 'water', 'sky', 'ecology', 'animals']),
+  weather: new Set(['weather', 'sky', 'seasons']),
+  animals: new Set(['animals', 'livestock']),
+  farming: new Set(['farm', 'crops', 'livestock', 'plants']),
+  gardening: new Set(['plants', 'tools', 'produce']),
+  travel: new Set(['transit', 'navigation', 'stay', 'luggage', 'documents']),
+  city: new Set(['city', 'navigation', 'stores', 'transit']),
+  sports: new Set(['outdoors']),
+  arts: new Set(['arts', 'social']),
+  colors: new Set(['colors']),
+};
+
+function getThemeLeadScore(word, selectedTheme) {
+  const cefrRank = CEFR_RANK[word.level] ?? 2;
+  const themes = word.themes || [];
+  const coreClusters = THEME_CORE_CLUSTERS[selectedTheme];
+
+  let score = 0;
+  // Gentle CEFR progression: trail starts simple & focused (A1/A2) and grows harder/more abstract
+  score -= cefrRank * 26;
+
+  // Classic domain focus: words dedicated to or primarily in this theme lead the trail
+  if (themes.length === 1) {
+    score += 24;
+  } else if (themes.length === 2) {
+    score += 10;
+  }
+  if (themes[0] === selectedTheme) {
+    score += 12;
+  }
+  if (coreClusters && word.cluster && coreClusters.has(word.cluster)) {
+    score += 18;
+  }
+
+  // Concrete nouns & verbs open the trail ahead of idioms/phrases
+  if (word.partOfSpeech === 'noun' || word.partOfSpeech === 'verb') {
+    score += 6;
+  } else if (word.partOfSpeech === 'phrase') {
+    score -= 10;
+  }
+
+  score += (word.frequencyScore || 50) * 0.45;
+  return score;
+}
+
 /**
  * Greedy semantic nearest-neighbor chain so adjacent words along a Constellation Trail
- * share semantic clusters and themes.
+ * share semantic clusters and themes while gently progressing by CEFR level when enabled.
  */
-export function orderBySemanticChain(words) {
+export function orderBySemanticChain(words, { activeTheme = null, gentleCefr = false } = {}) {
   if (!words || words.length <= 2) return words || [];
   const remaining = [...words];
   const ordered = [remaining.shift()];
@@ -239,6 +298,15 @@ export function orderBySemanticChain(words) {
     const curr = ordered[ordered.length - 1];
     const currThemes = new Set(curr.themes || []);
 
+    let minRemainingCefr = 0;
+    if (gentleCefr) {
+      minRemainingCefr = Infinity;
+      for (let i = 0; i < remaining.length; i++) {
+        const r = CEFR_RANK[remaining[i].level] ?? 2;
+        if (r < minRemainingCefr) minRemainingCefr = r;
+      }
+    }
+
     let bestIdx = 0;
     let bestScore = -Infinity;
 
@@ -246,14 +314,26 @@ export function orderBySemanticChain(words) {
       const cand = remaining[i];
       let score = 0;
       if (curr.cluster && curr.cluster === cand.cluster) {
-        score += 55;
+        score += gentleCefr ? 40 : 55;
       }
       if (cand.themes?.length) {
+        let sharedCount = 0;
         for (const th of cand.themes) {
-          if (currThemes.has(th)) score += 18;
+          if (activeTheme && th === activeTheme) continue;
+          if (currThemes.has(th)) sharedCount += 1;
         }
+        score += gentleCefr ? Math.min(20, sharedCount * 10) : sharedCount * 18;
       }
       if (cand.level === curr.level) score += 8;
+
+      if (gentleCefr) {
+        const candCefr = CEFR_RANK[cand.level] ?? 2;
+        const cefrJump = Math.max(0, candCefr - minRemainingCefr);
+        score -= cefrJump * 32;
+        // Gently preserve the primary domain-first ranking order
+        score -= i * 0.35;
+      }
+
       score += (cand.frequencyScore || 50) * 0.08;
 
       if (score > bestScore) {
@@ -323,9 +403,18 @@ function getFormattedConstellationWords(
     return acc;
   }, {});
 
-  return Object.values(grouped)
-    .map((group) => formatWordGroup(group, sourceLanguage, effectiveTarget))
-    .sort((a, b) => b.frequencyScore - a.frequencyScore);
+  const formatted = Object.values(grouped).map((group) =>
+    formatWordGroup(group, sourceLanguage, effectiveTarget)
+  );
+
+  if (browseMode === 'theme') {
+    return formatted.sort((a, b) => {
+      const diff = getThemeLeadScore(b, selectedTheme) - getThemeLeadScore(a, selectedTheme);
+      return diff !== 0 ? diff : b.frequencyScore - a.frequencyScore;
+    });
+  }
+
+  return formatted.sort((a, b) => b.frequencyScore - a.frequencyScore);
 }
 
 export const getConstellationPageInfo = (
@@ -397,8 +486,12 @@ export const fetchWords = async (
   const start = (safePage - 1) * PAGE_SIZE;
   const sliced = full.slice(start, start + PAGE_SIZE);
 
-  // Order by semantic relatedness in both Path and Bird's-Eye Island layouts
-  return orderBySemanticChain(sliced);
+  // Order by semantic relatedness in both Path and Bird's-Eye Island layouts,
+  // with gentle CEFR progression & domain focus for Theme constellations
+  return orderBySemanticChain(sliced, {
+    activeTheme: browseMode === 'theme' ? selectedTheme : null,
+    gentleCefr: browseMode === 'theme',
+  });
 };
 
 const POS_CYCLE = ['verb', 'noun', 'adjective', 'phrase', 'connector'];

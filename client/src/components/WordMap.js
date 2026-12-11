@@ -949,21 +949,55 @@ const WordMap = () => {
     };
   }, [positions]);
 
-  const watermarkY = topMostY - 270;
+  const watermarkY = topMostY - 330;
 
-  // Earliest word on this page not yet explored & marked/mastered in the active language
-  const firstUnmarkedIdx = useMemo(() => {
-    if (!wordList?.length) return -1;
-    return wordList.findIndex((w) => {
+  // Compute up to two continue flags on this page:
+  // 1) Earliest unexplored/unmarked word (when at least one word on this page is completed)
+  // 2) Earliest unexplored/unmarked word after the last completed word (when the user skipped ahead)
+  const { firstUnmarkedIdx, afterLastUnmarkedIdx, continueFlagIndices } = useMemo(() => {
+    if (!wordList?.length) {
+      return { firstUnmarkedIdx: -1, afterLastUnmarkedIdx: -1, continueFlagIndices: [] };
+    }
+
+    const isCompleted = (w) => {
       const a = userWordAssociations[w.id];
       const exploredThisLang = Boolean(a?.languageCodes?.includes(userLearningLanguage));
-      if (!exploredThisLang) return true;
+      if (!exploredThisLang) return false;
       const hasMnemonic = Boolean(
         a?.emoji || a?.emoji2 || (a?.highlightColor && a.highlightColor !== '#ffffff')
       );
       const mastered = isWordMastered(a, userLearningLanguage);
-      return !hasMnemonic && !mastered;
-    });
+      return hasMnemonic || mastered;
+    };
+
+    let firstUnmarked = -1;
+    let lastCompleted = -1;
+
+    for (let i = 0; i < wordList.length; i++) {
+      if (isCompleted(wordList[i])) {
+        lastCompleted = i;
+      } else if (firstUnmarked === -1) {
+        firstUnmarked = i;
+      }
+    }
+
+    if (lastCompleted === -1 || firstUnmarked === -1) {
+      return { firstUnmarkedIdx: -1, afterLastUnmarkedIdx: -1, continueFlagIndices: [] };
+    }
+
+    const afterLast =
+      lastCompleted + 1 < wordList.length && lastCompleted + 1 !== firstUnmarked
+        ? lastCompleted + 1
+        : -1;
+
+    const indices = [firstUnmarked];
+    if (afterLast !== -1) indices.push(afterLast);
+
+    return {
+      firstUnmarkedIdx: firstUnmarked,
+      afterLastUnmarkedIdx: afterLast,
+      continueFlagIndices: indices,
+    };
   }, [wordList, userWordAssociations, userLearningLanguage]);
 
   const { listExploredCount, listMasteredCount } = useMemo(() => {
@@ -1099,6 +1133,8 @@ const WordMap = () => {
     return placed;
   }, [wordList, positions, wordDimensions, userWordAssociations]);
 
+  const recenterCycleRef = useRef(0);
+
   const frameConstellationStart = useCallback(() => {
     if (!positions.length || !wordList?.length) {
       recenterMap();
@@ -1135,12 +1171,14 @@ const WordMap = () => {
       return;
     }
 
-    if (firstUnmarkedIdx > 0 && positions[firstUnmarkedIdx]) {
-      const targetPos = positions[firstUnmarkedIdx];
+    const primaryFlagIdx = continueFlagIndices[0];
+    if (primaryFlagIdx != null && positions[primaryFlagIdx]) {
+      const targetPos = positions[primaryFlagIdx];
       setPanOffset({
         x: Math.round(-targetPos.centerX * zoomLevel),
         y: Math.round(-targetPos.centerY * zoomLevel),
       });
+      recenterCycleRef.current = continueFlagIndices.length > 1 ? 1 : 0;
       return;
     }
 
@@ -1166,12 +1204,55 @@ const WordMap = () => {
     wordList,
     wordDimensions,
     compactMode,
-    firstUnmarkedIdx,
+    continueFlagIndices,
     watermarkY,
     zoomLevel,
     setZoomLevel,
     setPanOffset,
     recenterMap,
+  ]);
+
+  const handleRecenter = useCallback(() => {
+    if (compactMode || continueFlagIndices.length <= 1 || !positions.length) {
+      frameConstellationStart();
+      return;
+    }
+
+    const targets = continueFlagIndices
+      .map((idx) => {
+        const pos = positions[idx];
+        if (!pos) return null;
+        return {
+          x: Math.round(-pos.centerX * zoomLevel),
+          y: Math.round(-pos.centerY * zoomLevel),
+        };
+      })
+      .filter(Boolean);
+
+    if (targets.length <= 1) {
+      frameConstellationStart();
+      return;
+    }
+
+    // If currently centered near one of the continue flags, advance to the other
+    const nearIdx = targets.findIndex(
+      (pt) => Math.hypot(panOffset.x - pt.x, panOffset.y - pt.y) < 48
+    );
+    const nextSlot =
+      nearIdx !== -1
+        ? (nearIdx + 1) % targets.length
+        : recenterCycleRef.current % targets.length;
+
+    recenterCycleRef.current = (nextSlot + 1) % targets.length;
+    setPanOffset(targets[nextSlot]);
+  }, [
+    compactMode,
+    continueFlagIndices,
+    positions,
+    zoomLevel,
+    panOffset,
+    setPanOffset,
+    frameConstellationStart,
   ]);
 
   // On mobile, start at the top of the Island/Path once the NEW positions arrive so the watermark is visible
@@ -1185,6 +1266,7 @@ const WordMap = () => {
     }
     prevPositionsRef.current = positions;
     needsInitialFrameRef.current = false;
+    recenterCycleRef.current = 0;
     if (!activeContent) {
       frameConstellationStart();
     }
@@ -1497,25 +1579,51 @@ const WordMap = () => {
               <MapPin />
               <ContinueFlag
                 targetX={
-                  !compactMode && firstUnmarkedIdx > 0 && positions[firstUnmarkedIdx]
+                  !compactMode && firstUnmarkedIdx >= 0 && positions[firstUnmarkedIdx]
                     ? positions[firstUnmarkedIdx].centerX -
                       (wordDimensions[firstUnmarkedIdx]?.width || 120) / 2 +
                       Math.min(34, (wordDimensions[firstUnmarkedIdx]?.width || 120) * 0.28)
                     : null
                 }
                 targetY={
-                  !compactMode && firstUnmarkedIdx > 0 && positions[firstUnmarkedIdx]
+                  !compactMode && firstUnmarkedIdx >= 0 && positions[firstUnmarkedIdx]
                     ? positions[firstUnmarkedIdx].centerY -
                       (wordDimensions[firstUnmarkedIdx]?.height || 56) / 2 +
                       13
                     : null
                 }
                 label={
-                  !compactMode && firstUnmarkedIdx > 0
+                  !compactMode && firstUnmarkedIdx >= 0
                     ? t('trail.continueHere', {
                         number: (page - 1) * PAGE_SIZE + firstUnmarkedIdx + 1,
                         defaultValue: `Continue here (#${
                           (page - 1) * PAGE_SIZE + firstUnmarkedIdx + 1
+                        })`,
+                      })
+                    : ''
+                }
+              />
+              <ContinueFlag
+                targetX={
+                  !compactMode && afterLastUnmarkedIdx >= 0 && positions[afterLastUnmarkedIdx]
+                    ? positions[afterLastUnmarkedIdx].centerX -
+                      (wordDimensions[afterLastUnmarkedIdx]?.width || 120) / 2 +
+                      Math.min(34, (wordDimensions[afterLastUnmarkedIdx]?.width || 120) * 0.28)
+                    : null
+                }
+                targetY={
+                  !compactMode && afterLastUnmarkedIdx >= 0 && positions[afterLastUnmarkedIdx]
+                    ? positions[afterLastUnmarkedIdx].centerY -
+                      (wordDimensions[afterLastUnmarkedIdx]?.height || 56) / 2 +
+                      13
+                    : null
+                }
+                label={
+                  !compactMode && afterLastUnmarkedIdx >= 0
+                    ? t('trail.continueHere', {
+                        number: (page - 1) * PAGE_SIZE + afterLastUnmarkedIdx + 1,
+                        defaultValue: `Continue here (#${
+                          (page - 1) * PAGE_SIZE + afterLastUnmarkedIdx + 1
                         })`,
                       })
                     : ''
@@ -1599,7 +1707,7 @@ const WordMap = () => {
             <div className="flex flex-col lg:flex-row items-center gap-0.5 lg:border-l lg:border-white/15 lg:pl-1">
               <button
                 type="button"
-                onClick={frameConstellationStart}
+                onClick={handleRecenter}
                 title={t('hud.recenter')}
                 aria-label={t('hud.recenter')}
                 className="w-9 h-9 lg:w-auto lg:h-auto lg:px-2.5 lg:py-1.5 rounded-xl inline-flex items-center justify-center text-amber-200 hover:text-white hover:bg-white/10 active:scale-95 transition-all"

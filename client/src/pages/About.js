@@ -255,7 +255,7 @@ const About = () => {
         <section className="pt-2 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6">
           <div className="space-y-1">
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-amber-300/80">
-              {t('about.builtWithCare')} · v5.38
+              {t('about.builtWithCare')} · v5.39
             </p>
             <p className="text-base font-bold text-white">{t('about.createdBy')}</p>
             <p className="text-xs text-slate-400 max-w-md">{t('about.footerNote')}</p>

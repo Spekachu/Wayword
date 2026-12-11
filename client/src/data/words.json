@@ -1165,7 +1165,8 @@
     "frequency_score": 84,
     "themes": [
       "home",
-      "feelings"
+      "feelings",
+      "sports"
     ],
     "cluster": "daily",
     "words_translations": [
@@ -1699,7 +1700,6 @@
     "frequency_score": 95,
     "themes": [
       "home",
-      "travel",
       "arts"
     ],
     "cluster": "daily",
@@ -2089,10 +2089,9 @@
     "frequency_score": 90,
     "themes": [
       "nature",
-      "weather",
       "animals"
     ],
-    "cluster": "weather",
+    "cluster": "animals",
     "words_translations": [
       {
         "language_code": "en",
@@ -2168,10 +2167,9 @@
     "frequency_score": 89,
     "themes": [
       "nature",
-      "weather",
       "animals"
     ],
-    "cluster": "weather",
+    "cluster": "animals",
     "words_translations": [
       {
         "language_code": "en",
@@ -24699,8 +24697,7 @@
     "level": "a2",
     "frequency_score": 82,
     "themes": [
-      "home",
-      "clothing"
+      "home"
     ],
     "cluster": "rooms",
     "words_translations": [
@@ -25512,10 +25509,9 @@
     "frequency_score": 88,
     "themes": [
       "nature",
-      "weather",
       "animals"
     ],
-    "cluster": "weather",
+    "cluster": "animals",
     "words_translations": [
       {
         "language_code": "en",
@@ -28472,8 +28468,7 @@
     "level": "a2",
     "frequency_score": 80,
     "themes": [
-      "travel",
-      "health"
+      "travel"
     ],
     "cluster": "transit",
     "words_translations": [
@@ -30227,10 +30222,9 @@
     "frequency_score": 84,
     "themes": [
       "nature",
-      "weather",
       "animals"
     ],
-    "cluster": "weather",
+    "cluster": "animals",
     "words_translations": [
       {
         "language_code": "en",
@@ -30306,10 +30300,9 @@
     "frequency_score": 83,
     "themes": [
       "nature",
-      "weather",
       "animals"
     ],
-    "cluster": "weather",
+    "cluster": "animals",
     "words_translations": [
       {
         "language_code": "en",
@@ -32162,8 +32155,7 @@
     "frequency_score": 89,
     "themes": [
       "ideas",
-      "office",
-      "health"
+      "office"
     ],
     "cluster": "debate",
     "words_translations": [
@@ -36537,8 +36529,7 @@
     "frequency_score": 88,
     "themes": [
       "ideas",
-      "office",
-      "health"
+      "office"
     ],
     "cluster": "debate",
     "words_translations": [
@@ -37268,8 +37259,7 @@
     "frequency_score": 78,
     "themes": [
       "ideas",
-      "office",
-      "sports"
+      "office"
     ],
     "cluster": "debate",
     "words_translations": [
@@ -37414,8 +37404,7 @@
     "frequency_score": 76,
     "themes": [
       "ideas",
-      "office",
-      "health"
+      "office"
     ],
     "cluster": "debate",
     "words_translations": [
@@ -37921,8 +37910,7 @@
     "level": "c1",
     "frequency_score": 78,
     "themes": [
-      "travel",
-      "city"
+      "travel"
     ],
     "cluster": "transit",
     "words_translations": [
@@ -42471,8 +42459,7 @@
     "level": "c2",
     "frequency_score": 68,
     "themes": [
-      "ideas",
-      "sports"
+      "ideas"
     ],
     "cluster": "debate",
     "words_translations": [
@@ -44625,8 +44612,7 @@
     "frequency_score": 63,
     "themes": [
       "ideas",
-      "office",
-      "health"
+      "office"
     ],
     "cluster": "debate",
     "words_translations": [
@@ -44699,8 +44685,7 @@
     "frequency_score": 62,
     "themes": [
       "ideas",
-      "office",
-      "animals"
+      "office"
     ],
     "cluster": "debate",
     "words_translations": [
@@ -50123,8 +50108,7 @@
     "level": "b1",
     "frequency_score": 78,
     "themes": [
-      "kitchen",
-      "weather"
+      "kitchen"
     ],
     "cluster": "cooking",
     "words_translations": [
@@ -51490,8 +51474,7 @@
     "level": "a2",
     "frequency_score": 83,
     "themes": [
-      "travel",
-      "arts"
+      "travel"
     ],
     "cluster": "stay",
     "words_translations": [
@@ -57144,8 +57127,7 @@
     "level": "b1",
     "frequency_score": 81,
     "themes": [
-      "shopping",
-      "city"
+      "shopping"
     ],
     "cluster": "payment",
     "words_translations": [
@@ -63901,7 +63883,6 @@
     "frequency_score": 76,
     "themes": [
       "nature",
-      "feelings",
       "sports"
     ],
     "cluster": "motion",
@@ -65153,8 +65134,7 @@
     "frequency_score": 73,
     "themes": [
       "home",
-      "office",
-      "clothing"
+      "office"
     ],
     "cluster": "time",
     "words_translations": [
@@ -70026,8 +70006,7 @@
     "frequency_score": 66,
     "themes": [
       "nature",
-      "home",
-      "sports"
+      "home"
     ],
     "cluster": "energy",
     "words_translations": [
@@ -71906,7 +71885,6 @@
     "frequency_score": 62,
     "themes": [
       "travel",
-      "shopping",
       "city"
     ],
     "cluster": "city",
@@ -73472,8 +73450,7 @@
     "frequency_score": 73,
     "themes": [
       "family",
-      "health",
-      "city"
+      "health"
     ],
     "cluster": "health",
     "words_translations": [
@@ -75879,8 +75856,7 @@
       "home",
       "nature",
       "farming",
-      "gardening",
-      "sports"
+      "gardening"
     ],
     "cluster": "outdoors",
     "words_translations": [
@@ -78538,8 +78514,7 @@
     "frequency_score": 52,
     "themes": [
       "nature",
-      "feelings",
-      "sports"
+      "feelings"
     ],
     "cluster": "outdoors",
     "words_translations": [
@@ -78761,8 +78736,7 @@
     "level": "c2",
     "frequency_score": 56,
     "themes": [
-      "ideas",
-      "health"
+      "ideas"
     ],
     "cluster": "debate",
     "words_translations": [
@@ -78908,7 +78882,6 @@
     "frequency_score": 89,
     "themes": [
       "kitchen",
-      "shopping",
       "dining"
     ],
     "cluster": "meals",
@@ -79926,8 +79899,7 @@
     "level": "b1",
     "frequency_score": 75,
     "themes": [
-      "home",
-      "weather"
+      "home"
     ],
     "cluster": "chores",
     "words_translations": [
@@ -80360,7 +80332,6 @@
     "level": "c1",
     "frequency_score": 67,
     "themes": [
-      "nature",
       "ideas"
     ],
     "cluster": "ecology",
@@ -80434,8 +80405,7 @@
     "frequency_score": 58,
     "themes": [
       "feelings",
-      "ideas",
-      "arts"
+      "ideas"
     ],
     "cluster": "social",
     "words_translations": [
@@ -84839,8 +84809,7 @@
     "themes": [
       "home",
       "farming",
-      "gardening",
-      "dining"
+      "gardening"
     ],
     "cluster": "chores",
     "words_translations": [
@@ -85488,8 +85457,7 @@
     "level": "b2",
     "frequency_score": 64,
     "themes": [
-      "home",
-      "sports"
+      "home"
     ],
     "cluster": "housing",
     "words_translations": [
@@ -86348,7 +86316,6 @@
     "frequency_score": 70,
     "themes": [
       "kitchen",
-      "weather",
       "dining"
     ],
     "cluster": "meals",
@@ -94420,8 +94387,7 @@
     "level": "a2",
     "frequency_score": 64,
     "themes": [
-      "travel",
-      "clothing"
+      "travel"
     ],
     "cluster": "stay",
     "words_translations": [
@@ -95950,8 +95916,7 @@
     "level": "a2",
     "frequency_score": 71,
     "themes": [
-      "travel",
-      "clothing"
+      "travel"
     ],
     "cluster": "transit",
     "words_translations": [
@@ -103577,8 +103542,7 @@
     "level": "a1",
     "frequency_score": 79,
     "themes": [
-      "tech",
-      "animals"
+      "tech"
     ],
     "cluster": "hardware",
     "words_translations": [
@@ -103655,8 +103619,7 @@
     "level": "a1",
     "frequency_score": 78,
     "themes": [
-      "tech",
-      "health"
+      "tech"
     ],
     "cluster": "hardware",
     "words_translations": [
@@ -106996,8 +106959,7 @@
     "level": "a2",
     "frequency_score": 77,
     "themes": [
-      "feelings",
-      "sports"
+      "feelings"
     ],
     "cluster": "social",
     "words_translations": [
@@ -107791,8 +107753,7 @@
     "level": "c1",
     "frequency_score": 67,
     "themes": [
-      "ideas",
-      "arts"
+      "ideas"
     ],
     "cluster": "debate",
     "words_translations": [
@@ -108008,8 +107969,7 @@
     "level": "c2",
     "frequency_score": 53,
     "themes": [
-      "ideas",
-      "city"
+      "ideas"
     ],
     "cluster": "thinking",
     "words_translations": [
@@ -110252,8 +110212,7 @@
     "frequency_score": 72,
     "themes": [
       "family",
-      "health",
-      "weather"
+      "health"
     ],
     "cluster": "health",
     "words_translations": [
@@ -114301,8 +114260,7 @@
     "level": "c1",
     "frequency_score": 60,
     "themes": [
-      "ideas",
-      "city"
+      "ideas"
     ],
     "cluster": "debate",
     "words_translations": [
@@ -116247,11 +116205,10 @@
     "level": "a1",
     "frequency_score": 86,
     "themes": [
-      "shopping",
       "home",
       "colors"
     ],
-    "cluster": "qualities",
+    "cluster": "colors",
     "words_translations": [
       {
         "language_code": "en",
@@ -116321,11 +116278,10 @@
     "level": "a1",
     "frequency_score": 85,
     "themes": [
-      "shopping",
       "home",
       "colors"
     ],
-    "cluster": "qualities",
+    "cluster": "colors",
     "words_translations": [
       {
         "language_code": "en",
@@ -116395,11 +116351,10 @@
     "level": "a1",
     "frequency_score": 84,
     "themes": [
-      "shopping",
       "nature",
       "colors"
     ],
-    "cluster": "qualities",
+    "cluster": "colors",
     "words_translations": [
       {
         "language_code": "en",
@@ -116469,11 +116424,10 @@
     "level": "a1",
     "frequency_score": 83,
     "themes": [
-      "shopping",
       "nature",
       "colors"
     ],
-    "cluster": "qualities",
+    "cluster": "colors",
     "words_translations": [
       {
         "language_code": "en",
@@ -116543,11 +116497,10 @@
     "level": "a1",
     "frequency_score": 82,
     "themes": [
-      "shopping",
       "home",
       "colors"
     ],
-    "cluster": "qualities",
+    "cluster": "colors",
     "words_translations": [
       {
         "language_code": "en",
@@ -116617,11 +116570,10 @@
     "level": "a1",
     "frequency_score": 81,
     "themes": [
-      "shopping",
       "home",
       "colors"
     ],
-    "cluster": "qualities",
+    "cluster": "colors",
     "words_translations": [
       {
         "language_code": "en",
@@ -116691,11 +116643,10 @@
     "level": "a1",
     "frequency_score": 80,
     "themes": [
-      "shopping",
       "home",
       "colors"
     ],
-    "cluster": "qualities",
+    "cluster": "colors",
     "words_translations": [
       {
         "language_code": "en",
@@ -116765,11 +116716,10 @@
     "level": "a1",
     "frequency_score": 79,
     "themes": [
-      "shopping",
       "nature",
       "colors"
     ],
-    "cluster": "qualities",
+    "cluster": "colors",
     "words_translations": [
       {
         "language_code": "en",
@@ -116839,10 +116789,9 @@
     "level": "a1",
     "frequency_score": 78,
     "themes": [
-      "shopping",
       "colors"
     ],
-    "cluster": "qualities",
+    "cluster": "colors",
     "words_translations": [
       {
         "language_code": "en",
@@ -116912,10 +116861,9 @@
     "level": "a1",
     "frequency_score": 77,
     "themes": [
-      "shopping",
       "colors"
     ],
-    "cluster": "qualities",
+    "cluster": "colors",
     "words_translations": [
       {
         "language_code": "en",
@@ -117063,8 +117011,7 @@
     "level": "a2",
     "frequency_score": 73,
     "themes": [
-      "home",
-      "tech"
+      "home"
     ],
     "cluster": "tools",
     "words_translations": [
@@ -117535,8 +117482,7 @@
     "frequency_score": 67,
     "themes": [
       "home",
-      "ideas",
-      "city"
+      "ideas"
     ],
     "cluster": "qualities",
     "words_translations": [
@@ -118059,8 +118005,7 @@
     "level": "a1",
     "frequency_score": 80,
     "themes": [
-      "home",
-      "weather"
+      "home"
     ],
     "cluster": "daily",
     "words_translations": [
@@ -124328,8 +124273,7 @@
     "level": "a2",
     "frequency_score": 52,
     "themes": [
-      "kitchen",
-      "weather"
+      "kitchen"
     ],
     "cluster": "drinks",
     "words_translations": [
@@ -130598,8 +130542,6 @@
     "level": "a1",
     "frequency_score": 79,
     "themes": [
-      "feelings",
-      "family",
       "sports"
     ],
     "cluster": "outdoors",
@@ -130677,8 +130619,6 @@
     "level": "a1",
     "frequency_score": 78,
     "themes": [
-      "feelings",
-      "family",
       "sports"
     ],
     "cluster": "outdoors",
@@ -130756,8 +130696,6 @@
     "level": "a1",
     "frequency_score": 77,
     "themes": [
-      "feelings",
-      "family",
       "sports"
     ],
     "cluster": "outdoors",
@@ -131230,7 +131168,6 @@
     "level": "a2",
     "frequency_score": 73,
     "themes": [
-      "feelings",
       "nature",
       "sports"
     ],
@@ -131309,8 +131246,6 @@
     "level": "a2",
     "frequency_score": 72,
     "themes": [
-      "feelings",
-      "nature",
       "sports"
     ],
     "cluster": "outdoors",
@@ -131388,8 +131323,6 @@
     "level": "a2",
     "frequency_score": 71,
     "themes": [
-      "feelings",
-      "nature",
       "sports"
     ],
     "cluster": "outdoors",
@@ -132797,7 +132730,6 @@
     "level": "a2",
     "frequency_score": 70,
     "themes": [
-      "feelings",
       "nature",
       "sports"
     ],
@@ -132871,7 +132803,6 @@
     "level": "a2",
     "frequency_score": 69,
     "themes": [
-      "feelings",
       "nature",
       "sports"
     ],
@@ -139590,8 +139521,7 @@
     "level": "b2",
     "frequency_score": 69,
     "themes": [
-      "ideas",
-      "health"
+      "ideas"
     ],
     "cluster": "debate",
     "words_translations": [
@@ -139663,8 +139593,7 @@
     "level": "b2",
     "frequency_score": 68,
     "themes": [
-      "ideas",
-      "health"
+      "ideas"
     ],
     "cluster": "thinking",
     "words_translations": [
@@ -139736,8 +139665,7 @@
     "level": "c1",
     "frequency_score": 65,
     "themes": [
-      "ideas",
-      "arts"
+      "ideas"
     ],
     "cluster": "debate",
     "words_translations": [
@@ -140390,8 +140318,7 @@
     "frequency_score": 78,
     "themes": [
       "home",
-      "travel",
-      "weather"
+      "travel"
     ],
     "cluster": "daily",
     "words_translations": [
@@ -150936,8 +150863,7 @@
     "level": "b1",
     "frequency_score": 58,
     "themes": [
-      "tech",
-      "weather"
+      "tech"
     ],
     "cluster": "software",
     "words_translations": [
@@ -152775,8 +152701,7 @@
     "level": "a2",
     "frequency_score": 71,
     "themes": [
-      "travel",
-      "health"
+      "travel"
     ],
     "cluster": "navigation",
     "words_translations": [
@@ -153208,8 +153133,7 @@
     "level": "c2",
     "frequency_score": 52,
     "themes": [
-      "ideas",
-      "sports"
+      "ideas"
     ],
     "cluster": "debate",
     "words_translations": [
@@ -158212,8 +158136,7 @@
     "frequency_score": 68,
     "themes": [
       "office",
-      "shopping",
-      "city"
+      "shopping"
     ],
     "cluster": "money",
     "words_translations": [
@@ -158984,8 +158907,7 @@
     "level": "b2",
     "frequency_score": 60,
     "themes": [
-      "office",
-      "city"
+      "office"
     ],
     "cluster": "strategy",
     "words_translations": [
@@ -159601,8 +159523,7 @@
     "level": "b2",
     "frequency_score": 57,
     "themes": [
-      "tech",
-      "arts"
+      "tech"
     ],
     "cluster": "software",
     "words_translations": [
@@ -160771,8 +160692,7 @@
     "level": "a2",
     "frequency_score": 64,
     "themes": [
-      "feelings",
-      "health"
+      "feelings"
     ],
     "cluster": "emotions",
     "words_translations": [
@@ -167649,8 +167569,7 @@
     "frequency_score": 65,
     "themes": [
       "office",
-      "tech",
-      "health"
+      "tech"
     ],
     "cluster": "tasks",
     "words_translations": [
@@ -169841,8 +169760,7 @@
     "level": "b1",
     "frequency_score": 60,
     "themes": [
-      "tech",
-      "dining"
+      "tech"
     ],
     "cluster": "software",
     "words_translations": [
@@ -169919,8 +169837,7 @@
     "level": "b1",
     "frequency_score": 59,
     "themes": [
-      "tech",
-      "dining"
+      "tech"
     ],
     "cluster": "software",
     "words_translations": [
@@ -171253,8 +171170,7 @@
     "level": "c2",
     "frequency_score": 51,
     "themes": [
-      "ideas",
-      "city"
+      "ideas"
     ],
     "cluster": "debate",
     "words_translations": [
@@ -173972,8 +173888,7 @@
     "level": "a2",
     "frequency_score": 54,
     "themes": [
-      "home",
-      "clothing"
+      "home"
     ],
     "cluster": "furniture",
     "words_translations": [
@@ -175882,8 +175797,7 @@
     "level": "a2",
     "frequency_score": 60,
     "themes": [
-      "tech",
-      "city"
+      "tech"
     ],
     "cluster": "hardware",
     "words_translations": [
@@ -178704,8 +178618,7 @@
     "level": "a1",
     "frequency_score": 66,
     "themes": [
-      "kitchen",
-      "weather"
+      "kitchen"
     ],
     "cluster": "produce",
     "words_translations": [
@@ -179169,8 +179082,7 @@
     "level": "a1",
     "frequency_score": 60,
     "themes": [
-      "home",
-      "clothing"
+      "home"
     ],
     "cluster": "rooms",
     "words_translations": [
@@ -179479,7 +179391,6 @@
     "frequency_score": 60,
     "themes": [
       "travel",
-      "weather",
       "city"
     ],
     "cluster": "city",
@@ -179637,7 +179548,6 @@
     "frequency_score": 58,
     "themes": [
       "travel",
-      "animals",
       "city"
     ],
     "cluster": "city",
@@ -181575,8 +181485,7 @@
     "level": "b2",
     "frequency_score": 56,
     "themes": [
-      "office",
-      "sports"
+      "office"
     ],
     "cluster": "strategy",
     "words_translations": [
@@ -182406,8 +182315,7 @@
     "level": "a2",
     "frequency_score": 58,
     "themes": [
-      "home",
-      "dining"
+      "home"
     ],
     "cluster": "chores",
     "words_translations": [
@@ -182840,8 +182748,7 @@
     "level": "b2",
     "frequency_score": 53,
     "themes": [
-      "ideas",
-      "city"
+      "ideas"
     ],
     "cluster": "thinking",
     "words_translations": [
@@ -183781,7 +183688,6 @@
     "frequency_score": 65,
     "themes": [
       "kitchen",
-      "weather",
       "dining"
     ],
     "cluster": "produce",
@@ -184246,8 +184152,7 @@
     "level": "a1",
     "frequency_score": 59,
     "themes": [
-      "home",
-      "clothing"
+      "home"
     ],
     "cluster": "rooms",
     "words_translations": [
@@ -185185,9 +185090,7 @@
     "level": "a2",
     "frequency_score": 51,
     "themes": [
-      "shopping",
-      "weather",
-      "clothing"
+      "shopping"
     ],
     "cluster": "clothes",
     "words_translations": [
@@ -186117,8 +186020,7 @@
     "level": "b2",
     "frequency_score": 54,
     "themes": [
-      "office",
-      "sports"
+      "office"
     ],
     "cluster": "strategy",
     "words_translations": [
@@ -187082,7 +186984,6 @@
     "frequency_score": 68,
     "themes": [
       "kitchen",
-      "weather",
       "dining"
     ],
     "cluster": "taste",
@@ -187228,8 +187129,7 @@
     "level": "b1",
     "frequency_score": 57,
     "themes": [
-      "feelings",
-      "weather"
+      "feelings"
     ],
     "cluster": "emotions",
     "words_translations": [
@@ -188277,8 +188177,7 @@
     "level": "a2",
     "frequency_score": 48,
     "themes": [
-      "home",
-      "dining"
+      "home"
     ],
     "cluster": "furniture",
     "words_translations": [
@@ -189442,8 +189341,7 @@
     "level": "b2",
     "frequency_score": 47,
     "themes": [
-      "tech",
-      "arts"
+      "tech"
     ],
     "cluster": "software",
     "words_translations": [
@@ -189520,8 +189418,7 @@
     "level": "b2",
     "frequency_score": 46,
     "themes": [
-      "office",
-      "sports"
+      "office"
     ],
     "cluster": "strategy",
     "words_translations": [
@@ -189820,8 +189717,7 @@
     "frequency_score": 52,
     "themes": [
       "travel",
-      "city",
-      "arts"
+      "city"
     ],
     "cluster": "navigation",
     "words_translations": [
@@ -193590,8 +193486,7 @@
     "level": "b1",
     "frequency_score": 60,
     "themes": [
-      "arts",
-      "colors"
+      "arts"
     ],
     "cluster": "arts",
     "words_translations": [
@@ -202508,8 +202403,8 @@
     "level": "a1",
     "frequency_score": 96,
     "themes": [
-      "office",
-      "city"
+      "home",
+      "office"
     ],
     "cluster": "calendar",
     "words_translations": [
@@ -202577,8 +202472,8 @@
     "level": "a1",
     "frequency_score": 94,
     "themes": [
-      "office",
-      "sports"
+      "home",
+      "office"
     ],
     "cluster": "calendar",
     "words_translations": [
@@ -202646,8 +202541,8 @@
     "level": "a1",
     "frequency_score": 94,
     "themes": [
-      "shopping",
-      "city"
+      "home",
+      "office"
     ],
     "cluster": "calendar",
     "words_translations": [
@@ -202715,7 +202610,7 @@
     "level": "a1",
     "frequency_score": 94,
     "themes": [
-      "dining",
+      "home",
       "office"
     ],
     "cluster": "calendar",
@@ -202784,8 +202679,8 @@
     "level": "a1",
     "frequency_score": 96,
     "themes": [
-      "dining",
-      "arts"
+      "home",
+      "office"
     ],
     "cluster": "calendar",
     "words_translations": [
@@ -202853,8 +202748,7 @@
     "level": "a1",
     "frequency_score": 96,
     "themes": [
-      "nature",
-      "travel"
+      "home"
     ],
     "cluster": "calendar",
     "words_translations": [
@@ -202922,8 +202816,7 @@
     "level": "a1",
     "frequency_score": 96,
     "themes": [
-      "home",
-      "family"
+      "home"
     ],
     "cluster": "calendar",
     "words_translations": [
@@ -203247,8 +203140,7 @@
     "level": "a1",
     "frequency_score": 93,
     "themes": [
-      "feelings",
-      "animals"
+      "feelings"
     ],
     "cluster": "states",
     "words_translations": [
@@ -203886,8 +203778,7 @@
     "level": "a1",
     "frequency_score": 91,
     "themes": [
-      "family",
-      "travel"
+      "family"
     ],
     "cluster": "states",
     "words_translations": [
@@ -204019,8 +203910,7 @@
     "level": "a1",
     "frequency_score": 95,
     "themes": [
-      "colors",
-      "nature"
+      "colors"
     ],
     "cluster": "colors",
     "words_translations": [
@@ -204147,8 +204037,7 @@
     "level": "a1",
     "frequency_score": 92,
     "themes": [
-      "colors",
-      "clothing"
+      "colors"
     ],
     "cluster": "colors",
     "words_translations": [
@@ -204338,8 +204227,7 @@
     "level": "a2",
     "frequency_score": 88,
     "themes": [
-      "colors",
-      "clothing"
+      "colors"
     ],
     "cluster": "colors",
     "words_translations": [
@@ -204465,8 +204353,7 @@
     "level": "a2",
     "frequency_score": 87,
     "themes": [
-      "colors",
-      "clothing"
+      "colors"
     ],
     "cluster": "colors",
     "words_translations": [
@@ -204593,8 +204480,7 @@
     "level": "a2",
     "frequency_score": 89,
     "themes": [
-      "colors",
-      "shopping"
+      "colors"
     ],
     "cluster": "colors",
     "words_translations": [
