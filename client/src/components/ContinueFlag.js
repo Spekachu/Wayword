@@ -91,8 +91,31 @@ const ContinueFlag = ({ targetX, targetY, label }) => {
         opacity: 0,
       }}
     >
-      <span ref={iconRef} className="inline-block origin-bottom">
-        <TrailFlagIcon className="w-9 h-9 text-amber-300 drop-shadow-[0_4px_10px_rgba(0,0,0,0.75)]" />
+      {/* Ephemeral animated white footprints stepping gently toward the flag */}
+      <svg
+        viewBox="0 0 64 46"
+        className="absolute -left-11 -top-5 w-14 h-10 pointer-events-none overflow-visible"
+        aria-hidden="true"
+      >
+        {/* Step 1 (furthest back) */}
+        <g className="ww-trail-step" style={{ animationDelay: '0s', transformOrigin: '10px 10px' }}>
+          <ellipse cx="10" cy="8" rx="3.1" ry="4.5" transform="rotate(-38 10 8)" fill="white" />
+          <circle cx="13.5" cy="12.5" r="1.7" fill="white" />
+        </g>
+        {/* Step 2 (middle) */}
+        <g className="ww-trail-step" style={{ animationDelay: '0.45s', transformOrigin: '26px 17px' }}>
+          <ellipse cx="26" cy="15" rx="3.1" ry="4.5" transform="rotate(-24 26 15)" fill="white" />
+          <circle cx="28.5" cy="20.2" r="1.7" fill="white" />
+        </g>
+        {/* Step 3 (closest to flag) */}
+        <g className="ww-trail-step" style={{ animationDelay: '0.9s', transformOrigin: '41px 28px' }}>
+          <ellipse cx="41" cy="26" rx="3.1" ry="4.5" transform="rotate(-36 41 26)" fill="white" />
+          <circle cx="44.2" cy="30.6" r="1.7" fill="white" />
+        </g>
+      </svg>
+
+      <span ref={iconRef} className="inline-block origin-bottom relative z-10">
+        <TrailFlagIcon className="w-10 h-10 text-amber-300 drop-shadow-[1px_-1px_0_#fff] [filter:drop-shadow(1px_-1px_0_#fff)_drop-shadow(0_5px_10px_rgba(0,0,0,0.72))]" />
       </span>
     </div>
   );

@@ -1457,14 +1457,16 @@ const WordMap = () => {
               <ContinueFlag
                 targetX={
                   !compactMode && firstUnmarkedIdx > 0 && positions[firstUnmarkedIdx]
-                    ? positions[firstUnmarkedIdx].centerX
+                    ? positions[firstUnmarkedIdx].centerX -
+                      (wordDimensions[firstUnmarkedIdx]?.width || 120) / 2 +
+                      Math.min(28, (wordDimensions[firstUnmarkedIdx]?.width || 120) * 0.24)
                     : null
                 }
                 targetY={
                   !compactMode && firstUnmarkedIdx > 0 && positions[firstUnmarkedIdx]
                     ? positions[firstUnmarkedIdx].centerY -
                       (wordDimensions[firstUnmarkedIdx]?.height || 56) / 2 +
-                      10
+                      8
                     : null
                 }
                 label={

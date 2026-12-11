@@ -32,6 +32,7 @@ code {
   .sticker-idle-pulse,
   .ww-swatch-wave,
   .ww-ghost-emoji-in,
+  .ww-trail-step,
   .ww-blink-cursor,
   .ww-shooting-star,
   .ww-firefly-speck,
@@ -79,15 +80,15 @@ code {
 /* Staggered up-and-down pop wave when highlighter palette opens */
 @keyframes ww-swatch-wave {
   0% {
-    transform: translateY(38px);
-    opacity: 0.2;
+    transform: translateY(34px);
+    opacity: 0.25;
   }
   55% {
-    transform: translateY(-9px);
+    transform: translateY(-7px);
     opacity: 1;
   }
   80% {
-    transform: translateY(3px);
+    transform: translateY(2px);
     opacity: 1;
   }
   100% {
@@ -124,6 +125,33 @@ code {
 .ww-ghost-emoji-in {
   animation: ww-ghost-emoji-in 1750ms ease-in-out both;
   will-change: transform, opacity;
+}
+
+/* Ephemeral white footprints stepping gently toward the Continue flag */
+@keyframes ww-trail-step {
+  0%,
+  12% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  26% {
+    opacity: 0.48;
+    transform: scale(1);
+  }
+  52% {
+    opacity: 0.26;
+    transform: scale(1);
+  }
+  72%,
+  100% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+.ww-trail-step {
+  animation: ww-trail-step 3.6s ease-in-out infinite;
+  will-change: opacity, transform;
 }
 
 /* Space Exploration: occasional transient shooting stars */

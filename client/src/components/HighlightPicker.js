@@ -20,7 +20,7 @@ export const HIGHLIGHT_SWATCHES = [
  */
 const HighlightPicker = ({ show, selectedHighlight, onSelect, animKey = 'open' }) => (
   <div
-    className={`absolute bottom-[calc(100%-6px)] left-5 right-5 h-[84px] pt-2.5 overflow-hidden z-0 ${
+    className={`absolute bottom-[calc(100%-16px)] left-5 right-5 h-[72px] pt-2 overflow-hidden z-0 ${
       show ? 'pointer-events-auto' : 'pointer-events-none'
     }`}
   >
@@ -39,9 +39,9 @@ const HighlightPicker = ({ show, selectedHighlight, onSelect, animKey = 'open' }
             title={swatch.label}
             aria-label={swatch.label}
             onClick={() => onSelect(swatch.color)}
-            className={`flex-1 rounded-t-full transition-[height] duration-150 cursor-pointer flex items-center justify-center ${
+            className={`flex-1 rounded-t-full transition-[height] duration-150 cursor-pointer flex items-start justify-center pt-3 ${
               show ? 'ww-swatch-wave' : ''
-            } ${active ? 'h-[74px]' : 'h-12 hover:h-[58px]'}`}
+            } ${active ? 'h-[60px]' : 'h-[46px] hover:h-[53px]'}`}
             style={{
               backgroundColor: swatch.color,
               animationDelay: show ? `${idx * 28}ms` : undefined,
