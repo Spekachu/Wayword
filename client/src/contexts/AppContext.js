@@ -45,7 +45,9 @@ export const WordProvider = ({ children }) => {
   const [showHighlightPicker, setShowHighlightPicker] = useState(false);
   const [pinPosition, setPinPosition] = useState(null);
   const [hoverPinPosition, setHoverPinPosition] = useState(null);
-  const [interactionMode, setInteractionMode] = useState('explore'); // 'explore' | 'quiz'
+  const [interactionMode, setInteractionMode] = useState(() =>
+    savedPrefs.browseMode === 'marked' && savedPrefs.markedFilter === 'due' ? 'quiz' : 'explore'
+  ); // 'explore' | 'quiz'
   const [focusWordId, setFocusWordId] = useState(null);
 
   const [browseMode, setBrowseMode] = useState(savedPrefs.browseMode || 'theme'); // 'grammar' | 'theme' | 'marked'
@@ -55,11 +57,13 @@ export const WordProvider = ({ children }) => {
   const [layoutMode, setLayoutMode] = useState(savedPrefs.layoutMode || 'trail'); // 'trail' | 'island'
   const colorScheme = 'space';
 
-  // Auto-return to Explore mode whenever the user wanders away from Due Review mode
+  // Auto-enter Quiz mode whenever Due Review is loaded (manual or cached) and return to Explore when leaving
   const isInReviewMode = browseMode === 'marked' && markedFilter === 'due';
   const prevInReviewRef = useRef(isInReviewMode);
   useEffect(() => {
-    if (prevInReviewRef.current && !isInReviewMode) {
+    if (isInReviewMode) {
+      setInteractionMode('quiz');
+    } else if (prevInReviewRef.current) {
       setInteractionMode('explore');
     }
     prevInReviewRef.current = isInReviewMode;
