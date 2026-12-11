@@ -676,6 +676,9 @@ const CLOSED_VERB_WORD_IDS = {
   stay: 271, // to stay
   stays: 271, // to stay
   feels: 906, // to feel
+  becomes: 2775, // to become
+  seems: 2776, // to seem
+  looks: 2776, // to seem
 };
 
 const PRONOUN_WORD_IDS = {
@@ -687,6 +690,67 @@ const PRONOUN_WORD_IDS = {
   '2p': 2766, // you (plural)
   '3p': 2767, // they
 };
+
+const CLOSED_WORD_IDS = {
+  // Question words
+  where: 2582,
+  when: 2581,
+  why: 2583,
+  how: 2584,
+  // Intensifiers
+  very: 2607,
+  really: 381,
+  quite: 2772,
+  so: 2773,
+  a_bit: 2774,
+  always: 2599,
+  // Time expressions
+  today: 2594,
+  tomorrow: 2595,
+  sometimes: 2602,
+  often: 2601,
+  now: 2593,
+  in_morning: 286,
+  // Manner adverbs
+  well: 37,
+  gladly: 45,
+  early: 890,
+  late: 891,
+  long: 294,
+  quietly: 90,
+  softly: 914,
+  loudly: 91,
+  slowly: 48,
+  quickly: 47,
+  carefully: 371,
+  cheerfully: 1504,
+  patiently: 138,
+  together: 2606,
+  alone: 2738,
+};
+
+const NON_EXACT_CLOSED_AUDIO_KEYS = new Set([
+  'in_morning',
+  'well',
+  'gladly',
+  'long',
+  'quietly',
+  'softly',
+  'loudly',
+  'slowly',
+  'quickly',
+  'carefully',
+  'cheerfully',
+  'patiently',
+]);
+
+function attachClosedWordIds(list) {
+  return (list || []).map((item) => ({
+    ...item,
+    wordId: CLOSED_WORD_IDS[item.key] || null,
+    isInflected: item.isInflected || NON_EXACT_CLOSED_AUDIO_KEYS.has(item.key),
+  }));
+}
 
 /* ============================================================================
  * STEP DEFINITIONS IN TRUE LEFT-TO-RIGHT SENTENCE ORDER
@@ -932,7 +996,7 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
       if (isJa) {
         return [
           makeSubjectNounStep('subjectNoun', 'Topic'),
-          { id: 'intensity', label: 'Intensity', grammarTag: 'Adverb', closedClass: true, getOptions: () => INTENSIFIERS.ja },
+          { id: 'intensity', label: 'Intensity', grammarTag: 'Adverb', closedClass: true, getOptions: () => attachClosedWordIds(INTENSIFIERS.ja) },
           makeAdjectiveStep('adjective', 'Adjective', '+ です'),
         ];
       }
@@ -950,7 +1014,7 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
               isInflected: true,
             })),
         },
-        { id: 'intensity', label: 'Intensity', grammarTag: 'Adverb', closedClass: true, getOptions: () => INTENSIFIERS[lang] || INTENSIFIERS.en },
+        { id: 'intensity', label: 'Intensity', grammarTag: 'Adverb', closedClass: true, getOptions: () => attachClosedWordIds(INTENSIFIERS[lang] || INTENSIFIERS.en) },
         makeAdjectiveStep('adjective', 'Adjective', isDe ? 'No ending needed!' : isRomance ? 'Agrees with gender' : 'Description'),
       ];
 
@@ -1014,17 +1078,19 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
         grammarTag: isDe ? 'Time (before Manner!)' : 'When?',
         closedClass: true,
         getOptions: () =>
-          (TIME_EXPRESSIONS[lang] || TIME_EXPRESSIONS.en).map((tItem) => ({
-            ...tItem,
-            text: isJa ? tItem.text : tItem.text.toLowerCase(),
-          })),
+          attachClosedWordIds(
+            (TIME_EXPRESSIONS[lang] || TIME_EXPRESSIONS.en).map((tItem) => ({
+              ...tItem,
+              text: isJa ? tItem.text : tItem.text.toLowerCase(),
+            }))
+          ),
       };
       const mannerStep = {
         id: 'manner',
         label: 'How?',
         grammarTag: 'Manner',
         closedClass: true,
-        getOptions: () => MANNER_ADVERBS[lang] || MANNER_ADVERBS.en,
+        getOptions: () => attachClosedWordIds(MANNER_ADVERBS[lang] || MANNER_ADVERBS.en),
       };
 
       if (isJa) {
@@ -1102,14 +1168,14 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
       if (isJa) {
         return [
           makePronounStep('subject', 'Subject', 'Topic + は'),
-          { id: 'qword', label: 'Question Word', grammarTag: 'Where / When / Why', closedClass: true, getOptions: () => QUESTION_WORDS.ja },
+          { id: 'qword', label: 'Question Word', grammarTag: 'Where / When / Why', closedClass: true, getOptions: () => attachClosedWordIds(QUESTION_WORDS.ja) },
           makeObjectNounStep('object', 'Object', 'accusative', 'Object + を'),
           makeTransitiveVerbStep('verb', 'Action', 'present', '+ か？'),
         ];
       }
       if (isEn) {
         return [
-          { id: 'qword', label: 'Question Word', grammarTag: 'Position 1', closedClass: true, getOptions: () => QUESTION_WORDS.en },
+          { id: 'qword', label: 'Question Word', grammarTag: 'Position 1', closedClass: true, getOptions: () => attachClosedWordIds(QUESTION_WORDS.en) },
           makePronounStep('subject', 'Subject', 'Sets do / does'),
           makeTransitiveVerbStep('verb', 'Action', 'infinitive', 'Base verb'),
           makeObjectNounStep('object', 'Object', 'accusative'),
@@ -1117,7 +1183,7 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
       }
       // DE / FR / ES / IT / PT: Question Word -> Verb (Pos. 2!) -> Subject (Pos. 3!) -> Object
       return [
-        { id: 'qword', label: 'Question Word', grammarTag: 'Position 1', closedClass: true, getOptions: () => QUESTION_WORDS[lang] || QUESTION_WORDS.en },
+        { id: 'qword', label: 'Question Word', grammarTag: 'Position 1', closedClass: true, getOptions: () => attachClosedWordIds(QUESTION_WORDS[lang] || QUESTION_WORDS.en) },
         makeTransitiveVerbStep('verb', 'Action', 'present', isDe ? 'Position 2 (auto-matches Subject!)' : 'Verb (auto-matches Subject)'),
         makePronounStep('subject', 'Subject', isDe ? 'Position 3 (after Verb!)' : 'Subject'),
         makeObjectNounStep('object', 'Object', 'accusative'),
@@ -1166,7 +1232,7 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
     case 'time_v2':
       if (isJa) {
         return [
-          { id: 'time', label: 'When?', grammarTag: 'Time First', closedClass: true, getOptions: () => TIME_EXPRESSIONS.ja },
+          { id: 'time', label: 'When?', grammarTag: 'Time First', closedClass: true, getOptions: () => attachClosedWordIds(TIME_EXPRESSIONS.ja) },
           makePronounStep('subject', 'Subject', 'Topic + は'),
           makeObjectNounStep('object', 'Object', 'accusative', 'Object + を'),
           makeTransitiveVerbStep('verb', 'Action', 'present', 'Verb (ます)'),
@@ -1174,14 +1240,14 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
       }
       if (isDe) {
         return [
-          { id: 'time', label: 'When?', grammarTag: 'Position 1', closedClass: true, getOptions: () => TIME_EXPRESSIONS.de },
+          { id: 'time', label: 'When?', grammarTag: 'Position 1', closedClass: true, getOptions: () => attachClosedWordIds(TIME_EXPRESSIONS.de) },
           makeTransitiveVerbStep('verb', 'Action', 'present', 'Position 2 (V2 · auto-matches Subject!)'),
           makePronounStep('subject', 'Subject', 'Position 3 (inverted!)'),
           makeObjectNounStep('object', 'Object', 'accusative_indef'),
         ];
       }
       return [
-        { id: 'time', label: 'When?', grammarTag: 'Position 1', closedClass: true, getOptions: () => TIME_EXPRESSIONS[lang] || TIME_EXPRESSIONS.en },
+        { id: 'time', label: 'When?', grammarTag: 'Position 1', closedClass: true, getOptions: () => attachClosedWordIds(TIME_EXPRESSIONS[lang] || TIME_EXPRESSIONS.en) },
         makePronounStep('subject', 'Subject'),
         makeTransitiveVerbStep('verb', 'Action', 'present', 'Auto-conjugated'),
         makeObjectNounStep('object', 'Object', 'accusative_indef'),

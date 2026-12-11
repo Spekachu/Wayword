@@ -24,9 +24,9 @@
    - Tailwind CSS v3 for styling
    - `i18next` for 7-language UI internationalization (`en`, `de`, `fr`, `es`, `it`, `pt`, `ja`)
    - `@use-gesture/react` for 120Hz direct-DOM pan, wheel zoom, trackpad gestures, and touch pinch-to-zoom
-   - Studio Neural TTS MP3 audio (`utils/speech.js` + `Wayword-Audio` GitHub Pages CDN: 38,794 clips covering every word & example sentence across all 7 languages, `0.72×` slow playback, iPhone Silent-Mode Playback bypass, offline `AUDIO_CACHE` in `sw.js`, and Web Speech API fallback)
+   - Studio Neural TTS MP3 audio (`utils/speech.js` + `Wayword-Audio` GitHub Pages CDN: 38,864 clips covering every word & example sentence across all 7 languages, `0.72×` slow playback, iPhone Silent-Mode Playback bypass, offline `AUDIO_CACHE` in `sw.js`, and Web Speech API fallback)
    - Client-side `localStorage` persistence (`wayword_*` keys with automatic one-time migration from legacy `wordWanderer_*` keys via `utils/storageMigration.js`) + QR/URL cross-device sync + JSON backup/restore + Flashcards CSV export
-   - Static curated dataset (`client/src/data/words.json`): 2,771 words, 19,397 translations, and 19,397 contextual example sentences, automatically split at build time (`scripts/splitWordsDataset.js`) into compact `core.json` + 7 lazy per-language chunks
+   - Static curated dataset (`client/src/data/words.json`): 2,776 words, 19,432 translations, and 19,432 contextual example sentences, automatically split at build time (`scripts/splitWordsDataset.js`) into compact `core.json` + 7 lazy per-language chunks
    - Single-source versioning (`client/src/version.js` `APP_VERSION`), imported by `About.js` and automatically synced into `client/public/sw.js` (`APP_CACHE`) on `prestart` / `prebuild` via `client/scripts/syncVersion.js`
 2. **Deployment (Live)**:
    - App: GitHub Pages via `gh-pages` — https://spekachu.github.io/Wayword/
@@ -51,14 +51,14 @@
 - [x] **Dynamic Dataset & Route Splitting**: `core.json` + 7 lazy per-language chunks, on-demand 7-language polyglot loading, and lazy-loaded `EmojiPicker` & secondary routes (`page-stream`, `page-atlas`, `page-about`, `page-sync`)
 
 #### Content & Discovery
-- [x] **2,771 curated words & expressions** (19,397 translations) across 7 languages (`EN, DE, FR, ES, IT, PT, JA`) with kana readings & Hepburn romaji for Japanese (and crisp non-italic Japanese examples)
+- [x] **2,776 curated words & expressions** (19,432 translations) across 7 languages (`EN, DE, FR, ES, IT, PT, JA`) with kana readings & Hepburn romaji for Japanese (and crisp non-italic Japanese examples)
 - [x] **CEFR Levels (`A1–C2`) × 5 Parts of Speech** (`Verbs, Nouns, Adjectives, Phrases, Connectors`) — including Connectors, personal pronouns, modal verbs, and A1 essentials (possessives, numbers, days of week, states of being)
 - [x] **21 Situational Themes** across 4 categories (Everyday Life, People & Work, Nature & Outdoors, Places & Leisure — including **🌈 Colors**) with level-tier filters, domain-first sorting, and gentle CEFR trail progression
 - [x] **Contextual example sentences** for every word in all 7 languages, with studio Neural TTS sentence audio
 - [x] **Noun gender tints** and **Quick Verb Conjugation** modal (including German/French/Spanish/Italian/Portuguese irregular & modal verbs and Japanese godan/ichidan/irregular verbs)
 - [x] **Literal compound breakdowns** & collapsible **7-language polyglot comparison** drawer
 - [x] **Instant global search** across target words, native translations, kana/romaji readings, and literal meanings
-- [x] **Studio Neural TTS Audio**: 38,794 pre-generated Microsoft Neural MP3s (all 7 languages, words + examples) hosted on `Wayword-Audio`, with `0.72×` slow turtle mode, iPhone Silent-Mode bypass, offline `AUDIO_CACHE`, and Web Speech fallback
+- [x] **Studio Neural TTS Audio**: 38,864 pre-generated Microsoft Neural MP3s (all 7 languages, words + examples) hosted on `Wayword-Audio`, with `0.72×` slow turtle mode, iPhone Silent-Mode bypass, offline `AUDIO_CACHE`, and Web Speech fallback
 - [x] Duplicate target translations automatically combined with alternate meanings
 
 #### Sentence Building & Active Grammar

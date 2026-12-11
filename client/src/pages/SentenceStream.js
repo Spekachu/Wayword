@@ -781,11 +781,15 @@ const SentenceStream = () => {
                       else if (isExpanded && chosen) setEditingStepIdx(null);
                     }
                   }}
-                  className={`relative z-10 py-1 flex items-center justify-between gap-2.5 ${
+                  className={`relative z-10 py-1 flex ${
+                    isExpanded
+                      ? 'flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-2.5'
+                      : 'flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5'
+                  } ${
                     isCompleted || (isExpanded && chosen) ? 'cursor-pointer group' : ''
                   }`}
                 >
-                  <div className="flex items-center gap-2.5 min-w-0 flex-wrap">
+                  <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-wrap">
                     <span
                       className={`font-mono text-sm font-semibold tabular-nums w-6 shrink-0 ${
                         isCompleted
@@ -845,7 +849,7 @@ const SentenceStream = () => {
 
                     {/* Frozen Chosen Stepping Stone Pill + Inspect Word button */}
                     {isCompleted && chosen && (
-                      <div className="inline-flex items-center gap-1.5">
+                      <div className="inline-flex items-center gap-1.5 flex-wrap">
                         <span
                           style={chosenBg ? { backgroundColor: chosenBg } : undefined}
                           className={`stream-token-pop inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold border ${
@@ -894,7 +898,11 @@ const SentenceStream = () => {
                   </div>
 
                   {/* Right-side Per-River Actions: Definite/Indefinite Toggle, Inspect (when editing), Change, Pause + Fresh Words */}
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div
+                    className={`flex flex-wrap items-center gap-1.5 ${
+                      isExpanded ? 'pl-8 sm:pl-0 sm:shrink-0' : 'shrink-0'
+                    }`}
+                  >
                     {(() => {
                       const articleLabels = step.supportsDefiniteness
                         ? ARTICLE_TOGGLE_LABELS[effectiveTarget]

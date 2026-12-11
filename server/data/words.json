@@ -205515,5 +205515,333 @@
         "translation_rank": 1
       }
     ]
+  },
+  {
+    "word_id": 2772,
+    "part_of_speech": "connector",
+    "level": "a2",
+    "frequency_score": 86,
+    "themes": [
+      "ideas"
+    ],
+    "cluster": "qualities",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "quite",
+        "literal_translation": null,
+        "example": "The weather outside is quite warm for an autumn afternoon.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "ziemlich",
+        "literal_translation": null,
+        "example": "Das Wetter draußen ist für einen Herbstnachmittag ziemlich warm.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "assez",
+        "literal_translation": null,
+        "example": "Le temps dehors est assez doux pour un après-midi d’automne.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "bastante",
+        "literal_translation": null,
+        "example": "El tiempo afuera está bastante cálido para una tarde de otoño.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "abbastanza",
+        "literal_translation": null,
+        "example": "Il tempo fuori è abbastanza caldo per un pomeriggio d’autunno.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "bastante",
+        "literal_translation": null,
+        "example": "O tempo lá fora está bastante quente para uma tarde de outono.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "かなり",
+        "reading": null,
+        "romaji": "kanari",
+        "literal_translation": null,
+        "example": "秋の午後にしては、外の天気はかなり暖かいです。",
+        "translation_rank": 1
+      }
+    ]
+  },
+  {
+    "word_id": 2773,
+    "part_of_speech": "connector",
+    "level": "a1",
+    "frequency_score": 94,
+    "themes": [
+      "feelings"
+    ],
+    "cluster": "qualities",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "so",
+        "literal_translation": null,
+        "example": "This homemade vegetable soup smells so good tonight!",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "so",
+        "literal_translation": null,
+        "example": "Diese hausgemachte Gemüsesuppe riecht heute Abend so gut!",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "si",
+        "literal_translation": null,
+        "example": "Cette soupe de légumes maison sent si bon ce soir !",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "tan",
+        "literal_translation": null,
+        "example": "¡Esta sopa de verduras casera huele tan bien esta noche!",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "così",
+        "literal_translation": null,
+        "example": "Questa zuppa di verdure fatta in casa ha un profumo così buono stasera!",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "tão",
+        "literal_translation": null,
+        "example": "Esta sopa de legumes caseira cheira tão bem esta noite!",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "とても",
+        "reading": null,
+        "romaji": "totemo",
+        "literal_translation": null,
+        "example": "今夜の自家製野菜スープはとてもいい香りがします。",
+        "translation_rank": 1
+      }
+    ]
+  },
+  {
+    "word_id": 2774,
+    "part_of_speech": "connector",
+    "level": "a1",
+    "frequency_score": 90,
+    "themes": [
+      "home",
+      "feelings"
+    ],
+    "cluster": "qualities",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "a bit / a little",
+        "literal_translation": null,
+        "example": "I am a little tired after our long walk through the city.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "ein bisschen",
+        "literal_translation": "a little bite",
+        "example": "Ich bin nach unserem langen Spaziergang durch die Stadt ein bisschen müde.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "un peu",
+        "literal_translation": null,
+        "example": "Je suis un peu fatigué après notre longue promenade en ville.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "un poco",
+        "literal_translation": null,
+        "example": "Estoy un poco cansado después de nuestro largo paseo por la ciudad.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "un po’",
+        "literal_translation": null,
+        "example": "Sono un po’ stanco dopo la nostra lunga passeggiata in città.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "um pouco",
+        "literal_translation": null,
+        "example": "Estou um pouco cansado depois do nosso longo passeio pela cidade.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "少し",
+        "reading": "すこし",
+        "romaji": "sukoshi",
+        "literal_translation": null,
+        "example": "街を長く歩いたあとで、少し疲れています。",
+        "translation_rank": 1
+      }
+    ]
+  },
+  {
+    "word_id": 2775,
+    "part_of_speech": "verb",
+    "level": "a2",
+    "frequency_score": 91,
+    "themes": [
+      "ideas",
+      "home"
+    ],
+    "cluster": "daily",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "to become",
+        "literal_translation": null,
+        "example": "With daily practice, speaking a new language becomes much easier.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "werden",
+        "literal_translation": null,
+        "example": "Mit täglicher Übung wird das Sprechen einer neuen Sprache viel leichter.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "devenir",
+        "literal_translation": null,
+        "example": "Avec une pratique quotidienne, parler une nouvelle langue devient beaucoup plus facile.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "volverse",
+        "literal_translation": null,
+        "example": "Con práctica diaria, hablar un nuevo idioma se vuelve mucho más fácil.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "diventare",
+        "literal_translation": null,
+        "example": "Con la pratica quotidiana, parlare una nuova lingua diventa molto più facile.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "tornar-se",
+        "literal_translation": null,
+        "example": "Com prática diária, falar uma nova língua torna-se muito mais fácil.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "なる",
+        "reading": null,
+        "romaji": "naru",
+        "literal_translation": null,
+        "example": "毎日練習すると、新しい言語を話すのがずっと簡単になります。",
+        "translation_rank": 1
+      }
+    ]
+  },
+  {
+    "word_id": 2776,
+    "part_of_speech": "verb",
+    "level": "a2",
+    "frequency_score": 87,
+    "themes": [
+      "ideas",
+      "feelings"
+    ],
+    "cluster": "thinking",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "to seem",
+        "literal_translation": null,
+        "example": "The little café on the corner seems very cozy and quiet.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "scheinen",
+        "literal_translation": null,
+        "example": "Das kleine Café an der Ecke scheint sehr gemütlich und ruhig zu sein.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "sembler",
+        "literal_translation": null,
+        "example": "Le petit café au coin de la rue semble très chaleureux et calme.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "parecer",
+        "literal_translation": null,
+        "example": "El pequeño café de la esquina parece muy acogedor y tranquilo.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "sembrare",
+        "literal_translation": null,
+        "example": "Il piccolo caffè all’angolo sembra molto accogliente e tranquillo.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "parecer",
+        "literal_translation": null,
+        "example": "O pequeno café na esquina parece muito acolhedor e tranquilo.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "見える",
+        "reading": "みえる",
+        "romaji": "mieru",
+        "literal_translation": "to be visible / look like",
+        "example": "角にある小さなカフェはとても居心地がよくて静かに見えます。",
+        "translation_rank": 1
+      }
+    ]
   }
 ]
