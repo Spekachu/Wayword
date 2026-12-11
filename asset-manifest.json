@@ -1,9 +1,9 @@
 {
   "files": {
-    "main.css": "/Wayword/static/css/main.e30d26ec.css",
-    "main.js": "/Wayword/static/js/main.5ac264a9.js",
+    "main.css": "/Wayword/static/css/main.682ebaeb.css",
+    "main.js": "/Wayword/static/js/main.e6888d33.js",
     "page-atlas.js": "/Wayword/static/js/page-atlas.a875d73c.chunk.js",
-    "page-stream.js": "/Wayword/static/js/page-stream.70b983ce.chunk.js",
+    "page-stream.js": "/Wayword/static/js/page-stream.5495a1e6.chunk.js",
     "page-about.js": "/Wayword/static/js/page-about.c6c1ec20.chunk.js",
     "page-sync.js": "/Wayword/static/js/page-sync.53809e5e.chunk.js",
     "lang-en.js": "/Wayword/static/js/lang-en.05c35442.chunk.js",
@@ -18,10 +18,10 @@
     "static/js/453.cd76afd0.chunk.js": "/Wayword/static/js/453.cd76afd0.chunk.js",
     "static/js/550.7da20346.chunk.js": "/Wayword/static/js/550.7da20346.chunk.js",
     "index.html": "/Wayword/index.html",
-    "main.e30d26ec.css.map": "/Wayword/static/css/main.e30d26ec.css.map",
-    "main.5ac264a9.js.map": "/Wayword/static/js/main.5ac264a9.js.map",
+    "main.682ebaeb.css.map": "/Wayword/static/css/main.682ebaeb.css.map",
+    "main.e6888d33.js.map": "/Wayword/static/js/main.e6888d33.js.map",
     "page-atlas.a875d73c.chunk.js.map": "/Wayword/static/js/page-atlas.a875d73c.chunk.js.map",
-    "page-stream.70b983ce.chunk.js.map": "/Wayword/static/js/page-stream.70b983ce.chunk.js.map",
+    "page-stream.5495a1e6.chunk.js.map": "/Wayword/static/js/page-stream.5495a1e6.chunk.js.map",
     "page-about.c6c1ec20.chunk.js.map": "/Wayword/static/js/page-about.c6c1ec20.chunk.js.map",
     "page-sync.53809e5e.chunk.js.map": "/Wayword/static/js/page-sync.53809e5e.chunk.js.map",
     "alphabet-chart.33c2320c.chunk.js.map": "/Wayword/static/js/alphabet-chart.33c2320c.chunk.js.map",
@@ -30,7 +30,7 @@
     "550.7da20346.chunk.js.map": "/Wayword/static/js/550.7da20346.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.e30d26ec.css",
-    "static/js/main.5ac264a9.js"
+    "static/css/main.682ebaeb.css",
+    "static/js/main.e6888d33.js"
   ]
 }
