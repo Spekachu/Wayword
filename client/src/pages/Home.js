@@ -307,7 +307,7 @@ const Home = () => {
       {memoryBannerRows.length > 0 && (
         <div
           ref={memoryBannerRef}
-          className={`w-full max-w-[96rem] mx-auto px-2 sm:px-4 mb-5 sm:mb-7 space-y-0.5 overflow-hidden ${
+          className={`-ml-[env(safe-area-inset-left)] -mr-[env(safe-area-inset-right)] sm:mx-auto sm:w-full max-w-[96rem] px-0 sm:px-4 mb-5 sm:mb-7 space-y-0.5 overflow-hidden ${
             bannerInView ? '' : 'stream-paused'
           }`}
         >

@@ -22,18 +22,12 @@ const SessionJournal = ({ storyLog, showGlosses, copiedId, onCopy, onClear }) =>
 
         {/* Unlined Top Notebook Header Margin */}
         <div className="px-4 sm:pl-14 sm:pr-5 py-2.5 border-b border-blue-400/35 flex items-center justify-between gap-3 relative">
-          <div className="flex items-center gap-2 min-w-0 flex-wrap">
-            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7a2e46] font-extrabold">
-              📖 {t('stream.journal')} · {storyLog.length}
-            </span>
-            <span className="hidden sm:inline text-slate-400">·</span>
-            <h2 className="text-xs sm:text-sm font-bold tracking-tight text-slate-700 truncate">
-              {t('stream.sessionStory', {
-                count: storyLog.length,
-                defaultValue: `Session Story (${storyLog.length})`,
-              })}
-            </h2>
-          </div>
+          <h2 className="text-xs sm:text-sm font-extrabold tracking-tight text-[#7a2e46] truncate min-w-0">
+            {t('stream.sessionStory', {
+              count: storyLog.length,
+              defaultValue: `📖 Session Story (${storyLog.length})`,
+            })}
+          </h2>
 
           <div className="flex items-center gap-2 text-xs shrink-0">
             <button
