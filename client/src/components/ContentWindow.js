@@ -57,6 +57,58 @@ const THEME_ICON_MAP = Object.fromEntries(THEMES.map((th) => [th.id, th.icon]));
 
 const GHOST_STICKER_POOL = ['☕', '🐱', '⚡', '🌿', '🎵', '🔥', '🚲', '🌙', '🍎', '🧭', '💡', '🦊'];
 
+const MEMORY_HOOK_STARTERS = [
+  { icon: '🔊', label: 'Sounds like…', prefix: 'Sounds like ' },
+  { icon: '📍', label: 'Heard at…', prefix: 'Heard at ' },
+  { icon: '🔗', label: 'Built from…', prefix: 'Built from ' },
+  { icon: '🎬', label: 'Picture…', prefix: 'Picture ' },
+];
+
+const MEMORY_HOOK_EXAMPLES = {
+  de: [
+    'e.g. "Tisch" sounds like "dish" on a table',
+    'e.g. "Handschuh" = hand + shoe → glove',
+    'e.g. Heard at the café or on the U-Bahn',
+    'e.g. "Krankenhaus" = cranky house → hospital',
+  ],
+  fr: [
+    'e.g. "merci" sounds like "mercy"',
+    'e.g. "parapluie" = shields from rain (pluie)',
+    'e.g. Heard at the bakery or in a film',
+    'e.g. "pain" (bread) — no pain, no grain',
+  ],
+  es: [
+    'e.g. "gato" — got a cat!',
+    'e.g. "paraguas" = stops (para) water (aguas)',
+    'e.g. Heard in a song or at a café',
+    'e.g. "biblioteca" — like Bible + tech → library',
+  ],
+  it: [
+    'e.g. "giorno" — like journal (daily)',
+    'e.g. "gatto" — got a cat!',
+    'e.g. Heard at a restaurant or in a film',
+    'e.g. "ciao" — chow time, hello/bye!',
+  ],
+  pt: [
+    'e.g. "obrigado" — I am obliged to thank you',
+    'e.g. "janela" — Jan looks out the window',
+    'e.g. Heard in a song or conversation',
+    'e.g. "gato" — got a cat!',
+  ],
+  ja: [
+    'e.g. "neko" (cat) — cat wearing a necktie',
+    'e.g. "mizu" (water) — me-zoo drinking water',
+    'e.g. Heard in an anime or at a ramen shop',
+    'e.g. "arigatou" — alligator saying thank you',
+  ],
+  en: [
+    'e.g. Sounds like a familiar word…',
+    'e.g. Where you first heard or saw it…',
+    'e.g. Break it into smaller root words…',
+    'e.g. Picture a vivid scene for this word…',
+  ],
+};
+
 /**
  * Isolated empty-sticker button icon: gently cycles between the sticker outline
  * and a translucent ghost emoji suggestion without re-rendering ContentWindow.
@@ -1138,34 +1190,70 @@ const ContentWindow = () => {
               {interactionMode === 'explore' && (isEditingNote || Boolean(assoc?.note)) && (
                 <div className="mt-2.5">
                   {isEditingNote ? (
-                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 border border-amber-300/50">
-                      <span className="text-xs shrink-0">💭</span>
-                      <input
-                        ref={noteInputRef}
-                        type="text"
-                        autoFocus
-                        maxLength={120}
-                        value={noteDraft}
-                        onChange={(e) => setNoteDraft(e.target.value)}
-                        onBlur={() => {
-                          updateWordNote(selectedWord.id, noteDraft, userLearningLanguage);
-                          setIsEditingNote(false);
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault();
+                    <div className="space-y-1.5">
+                      <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 border border-amber-300/50">
+                        <span className="text-xs shrink-0">💭</span>
+                        <input
+                          ref={noteInputRef}
+                          type="text"
+                          autoFocus
+                          maxLength={120}
+                          value={noteDraft}
+                          onChange={(e) => setNoteDraft(e.target.value)}
+                          onBlur={() => {
                             updateWordNote(selectedWord.id, noteDraft, userLearningLanguage);
                             setIsEditingNote(false);
-                          } else if (e.key === 'Escape') {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            setIsEditingNote(false);
-                          }
-                        }}
-                        placeholder={t('card.memoryHookPlaceholder')}
-                        aria-label={t('card.memoryHook')}
-                        className="flex-1 min-w-0 bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none"
-                      />
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              updateWordNote(selectedWord.id, noteDraft, userLearningLanguage);
+                              setIsEditingNote(false);
+                            } else if (e.key === 'Escape') {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              setIsEditingNote(false);
+                            }
+                          }}
+                          placeholder={(() => {
+                            const examples =
+                              MEMORY_HOOK_EXAMPLES[userLearningLanguage] ||
+                              MEMORY_HOOK_EXAMPLES.en;
+                            const idx = Math.abs(Number(selectedWord?.id) || 0) % examples.length;
+                            return examples[idx];
+                          })()}
+                          aria-label={t('card.memoryHook')}
+                          className="flex-1 min-w-0 bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none"
+                        />
+                      </div>
+                      {!noteDraft.trim() && (
+                        <div className="flex flex-wrap items-center gap-1">
+                          {MEMORY_HOOK_STARTERS.map((starter) => (
+                            <button
+                              key={starter.label}
+                              type="button"
+                              onMouseDown={(e) => e.preventDefault()}
+                              onClick={() => {
+                                setNoteDraft(starter.prefix);
+                                requestAnimationFrame(() => {
+                                  const el = noteInputRef.current;
+                                  if (el) {
+                                    el.focus();
+                                    el.setSelectionRange(
+                                      starter.prefix.length,
+                                      starter.prefix.length
+                                    );
+                                  }
+                                });
+                              }}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/[0.07] hover:bg-amber-300/20 border border-white/10 hover:border-amber-300/40 text-[10.5px] font-medium text-slate-300 hover:text-amber-100 transition-colors"
+                            >
+                              <span aria-hidden="true">{starter.icon}</span>
+                              <span>{starter.label}</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-indigo-500/15 border border-indigo-300/30 text-xs text-indigo-100">
@@ -1341,6 +1429,7 @@ const ContentWindow = () => {
                 onReviewRating={handleReviewRating}
                 onNextWord={jumpToNextQuizWord}
                 onSpeak={playPronunciation}
+                memoryHook={assoc?.note || ''}
               />
             ) : (
               <div className="space-y-3.5">

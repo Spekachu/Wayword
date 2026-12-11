@@ -37,6 +37,7 @@ const PracticePanel = ({
   onReviewRating,
   onNextWord,
   onSpeak,
+  memoryHook = '',
 }) => {
   const { t } = useTranslation();
 
@@ -47,6 +48,7 @@ const PracticePanel = ({
   const [hintLevel, setHintLevel] = useState(0);
   const [hadMistake, setHadMistake] = useState(false);
   const [gaveUp, setGaveUp] = useState(false);
+  const [showHookHint, setShowHookHint] = useState(false);
 
   const typingInputRef = useRef(null);
 
@@ -69,6 +71,7 @@ const PracticePanel = ({
     setHintLevel(0);
     setHadMistake(false);
     setGaveUp(false);
+    setShowHookHint(false);
     onResolvedChange(false);
   }, [selectedWord?.id, activeQuizType, onResolvedChange]);
 
@@ -280,6 +283,27 @@ const PracticePanel = ({
         })}
       </div>
 
+      {/* Revealable Personal Memory Hook Hint (before answer is revealed) */}
+      {memoryHook && !isResolved && (
+        <div>
+          {showHookHint ? (
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-500/15 border border-indigo-300/35 text-xs text-indigo-100">
+              <span className="shrink-0">💭</span>
+              <span className="font-medium leading-snug break-words">{memoryHook}</span>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowHookHint(true)}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-500/12 hover:bg-indigo-500/22 border border-indigo-300/25 hover:border-indigo-300/45 text-[11px] font-semibold text-indigo-200 hover:text-white transition-colors"
+            >
+              <span>💭</span>
+              <span>Show my hook</span>
+            </button>
+          )}
+        </div>
+      )}
+
       {/* === 1. FLASHCARD (FLIP & RATE) === */}
       {activeQuizType === 'flashcard' && (
         <div className="space-y-2.5">
@@ -490,6 +514,12 @@ const PracticePanel = ({
                 />
               </button>
             </div>
+          )}
+
+          {memoryHook && (
+            <p className="text-xs text-indigo-100 bg-indigo-500/15 border border-indigo-300/30 rounded-xl px-3 py-1.5">
+              💭 {memoryHook}
+            </p>
           )}
 
           {literalText && (
