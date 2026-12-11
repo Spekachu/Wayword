@@ -1,9 +1,9 @@
 {
   "files": {
-    "main.css": "/Wayword/static/css/main.55e5ebc0.css",
-    "main.js": "/Wayword/static/js/main.122a292c.js",
+    "main.css": "/Wayword/static/css/main.b1c24257.css",
+    "main.js": "/Wayword/static/js/main.71dba276.js",
     "page-atlas.js": "/Wayword/static/js/page-atlas.9cf0c371.chunk.js",
-    "page-stream.js": "/Wayword/static/js/page-stream.ea169733.chunk.js",
+    "page-stream.js": "/Wayword/static/js/page-stream.94fad01a.chunk.js",
     "page-about.js": "/Wayword/static/js/page-about.c6c1ec20.chunk.js",
     "page-sync.js": "/Wayword/static/js/page-sync.53809e5e.chunk.js",
     "lang-en.js": "/Wayword/static/js/lang-en.05c35442.chunk.js",
@@ -18,10 +18,10 @@
     "static/js/453.cd76afd0.chunk.js": "/Wayword/static/js/453.cd76afd0.chunk.js",
     "static/js/550.7da20346.chunk.js": "/Wayword/static/js/550.7da20346.chunk.js",
     "index.html": "/Wayword/index.html",
-    "main.55e5ebc0.css.map": "/Wayword/static/css/main.55e5ebc0.css.map",
-    "main.122a292c.js.map": "/Wayword/static/js/main.122a292c.js.map",
+    "main.b1c24257.css.map": "/Wayword/static/css/main.b1c24257.css.map",
+    "main.71dba276.js.map": "/Wayword/static/js/main.71dba276.js.map",
     "page-atlas.9cf0c371.chunk.js.map": "/Wayword/static/js/page-atlas.9cf0c371.chunk.js.map",
-    "page-stream.ea169733.chunk.js.map": "/Wayword/static/js/page-stream.ea169733.chunk.js.map",
+    "page-stream.94fad01a.chunk.js.map": "/Wayword/static/js/page-stream.94fad01a.chunk.js.map",
     "page-about.c6c1ec20.chunk.js.map": "/Wayword/static/js/page-about.c6c1ec20.chunk.js.map",
     "page-sync.53809e5e.chunk.js.map": "/Wayword/static/js/page-sync.53809e5e.chunk.js.map",
     "alphabet-chart.33c2320c.chunk.js.map": "/Wayword/static/js/alphabet-chart.33c2320c.chunk.js.map",
@@ -30,7 +30,7 @@
     "550.7da20346.chunk.js.map": "/Wayword/static/js/550.7da20346.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.55e5ebc0.css",
-    "static/js/main.122a292c.js"
+    "static/css/main.b1c24257.css",
+    "static/js/main.71dba276.js"
   ]
 }
