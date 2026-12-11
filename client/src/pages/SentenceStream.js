@@ -97,135 +97,142 @@ function splitIntoRows(items, rowCount) {
   return rows.filter((r) => r.length > 0);
 }
 
-/** Delicate translucent white wind ribbons drifting behind the active Draft step */
+/** Compact curling white wind swirls drifting gently behind the active Draft step */
 const ActiveStepWind = React.memo(function ActiveStepWind() {
   return (
     <svg
       viewBox="0 0 800 180"
-      preserveAspectRatio="none"
+      preserveAspectRatio="xMidYMid slice"
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 w-full h-full z-0"
     >
+      {/* Left upper curl (curls up) */}
       <path
-        d="M -60 44 C 110 22, 240 62, 410 38 C 530 22, 645 50, 748 34 C 776 30, 784 14, 764 12 C 748 10, 742 22, 754 28"
+        d="M 28 54 C 66 56, 98 50, 122 38 C 138 30, 140 14, 124 12 C 110 10, 102 22, 112 31 C 118 36, 127 33, 126 25"
+        fill="none"
+        stroke="white"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        className="ww-wind-gust"
+        style={{ '--wind-duration': '5.2s', '--wind-delay': '0s', '--wind-opacity': '0.24' }}
+      />
+      {/* Mid-left lower curl (curls down) */}
+      <path
+        d="M 155 126 C 194 122, 228 128, 250 140 C 266 148, 266 164, 250 166 C 236 168, 230 156, 239 148 C 245 143, 253 146, 252 153"
         fill="none"
         stroke="white"
         strokeWidth="1.6"
         strokeLinecap="round"
         className="ww-wind-gust"
-        style={{ '--wind-duration': '6.6s', '--wind-delay': '0s', '--wind-opacity': '0.18' }}
+        style={{ '--wind-duration': '6.0s', '--wind-delay': '-2.2s', '--wind-opacity': '0.2' }}
       />
+      {/* Center breeze curl (curls up) */}
       <path
-        d="M -40 94 C 140 112, 290 74, 480 96 C 610 110, 720 82, 840 92"
+        d="M 332 92 C 374 96, 410 88, 434 74 C 452 64, 452 48, 435 46 C 420 44, 413 56, 423 66 C 429 71, 439 68, 438 60"
         fill="none"
         stroke="white"
-        strokeWidth="2.1"
+        strokeWidth="1.8"
         strokeLinecap="round"
         className="ww-wind-gust"
-        style={{ '--wind-duration': '8.2s', '--wind-delay': '-2.4s', '--wind-opacity': '0.14' }}
+        style={{ '--wind-duration': '5.6s', '--wind-delay': '-3.8s', '--wind-opacity': '0.22' }}
       />
+      {/* Mid-right upper curl (curls up) */}
       <path
-        d="M -80 138 C 90 120, 230 156, 395 134 C 520 118, 610 148, 702 132 C 728 128, 736 144, 718 150 C 704 154, 696 142, 708 136"
+        d="M 520 58 C 556 60, 588 52, 610 40 C 625 32, 626 17, 611 15 C 598 13, 591 24, 600 33 C 606 38, 614 35, 613 28"
         fill="none"
         stroke="white"
-        strokeWidth="1.4"
+        strokeWidth="1.6"
         strokeLinecap="round"
         className="ww-wind-gust"
-        style={{ '--wind-duration': '7.4s', '--wind-delay': '-4.7s', '--wind-opacity': '0.16' }}
+        style={{ '--wind-duration': '4.9s', '--wind-delay': '-1.1s', '--wind-opacity': '0.22' }}
       />
+      {/* Right lower curl (curls down) */}
       <path
-        d="M 40 68 C 190 54, 340 82, 510 64 C 630 52, 725 70, 835 58"
+        d="M 628 130 C 668 126, 702 132, 724 144 C 740 152, 740 167, 725 169 C 712 171, 705 159, 714 151 C 720 146, 728 149, 727 156"
         fill="none"
         stroke="white"
-        strokeWidth="1.15"
+        strokeWidth="1.5"
         strokeLinecap="round"
         className="ww-wind-gust"
-        style={{ '--wind-duration': '5.8s', '--wind-delay': '-1.3s', '--wind-opacity': '0.12' }}
+        style={{ '--wind-duration': '5.8s', '--wind-delay': '-4.5s', '--wind-opacity': '0.2' }}
       />
     </svg>
   );
 });
 
-/** Graceful white wind ribbons on the left & right edges of the header river, both flowing inward toward center */
+/** Compact white wind swirls on the left & right edges of the header river, both curling inward toward center */
 const HeroEdgeWind = React.memo(function HeroEdgeWind() {
-  const edgeMask = {
-    WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 20%, black 66%, transparent 100%)',
-    maskImage: 'linear-gradient(to right, transparent 0%, black 20%, black 66%, transparent 100%)',
-  };
-
   return (
     <>
-      {/* Left edge — glides left → right toward center */}
+      {/* Left edge — short breezy gusts curling inward (left → right) */}
       <svg
-        viewBox="0 0 260 90"
-        preserveAspectRatio="none"
+        viewBox="0 0 220 96"
+        preserveAspectRatio="xMinYMid slice"
         aria-hidden="true"
-        style={edgeMask}
-        className="pointer-events-none absolute inset-y-0 left-0 w-[30%] sm:w-[26%] h-full z-10"
+        className="pointer-events-none absolute inset-y-0 left-0 w-[30%] sm:w-[24%] h-full z-10"
       >
         <path
-          d="M -10 20 C 48 10, 108 30, 178 18 C 210 13, 224 2, 208 4 C 196 6, 194 15, 204 18"
+          d="M 8 34 C 36 36, 62 31, 80 21 C 92 14, 93 4, 81 3 C 71 2, 66 10, 73 17 C 78 21, 84 19, 83 13"
           fill="none"
           stroke="white"
           strokeWidth="1.5"
           strokeLinecap="round"
           className="ww-wind-edge"
-          style={{ '--wind-duration': '5.4s', '--wind-delay': '0s', '--wind-opacity': '0.28' }}
+          style={{ '--wind-duration': '4.6s', '--wind-delay': '0s', '--wind-opacity': '0.32' }}
         />
         <path
-          d="M -20 47 C 55 56, 128 38, 225 48"
+          d="M 38 56 C 68 58, 96 52, 114 42 C 127 35, 128 24, 116 23 C 106 22, 101 30, 108 37 C 113 41, 119 39, 118 33"
           fill="none"
           stroke="white"
-          strokeWidth="1.8"
+          strokeWidth="1.65"
           strokeLinecap="round"
           className="ww-wind-edge"
-          style={{ '--wind-duration': '6.4s', '--wind-delay': '-2.1s', '--wind-opacity': '0.22' }}
+          style={{ '--wind-duration': '5.3s', '--wind-delay': '-1.9s', '--wind-opacity': '0.26' }}
         />
         <path
-          d="M -10 74 C 52 66, 118 82, 186 70 C 214 66, 226 78, 212 82 C 200 85, 196 76, 206 73"
+          d="M 14 70 C 44 68, 70 72, 88 80 C 100 86, 100 94, 89 94 C 80 94, 75 87, 82 81 C 86 78, 92 80, 91 85"
           fill="none"
           stroke="white"
-          strokeWidth="1.35"
+          strokeWidth="1.4"
           strokeLinecap="round"
           className="ww-wind-edge"
-          style={{ '--wind-duration': '5.9s', '--wind-delay': '-3.8s', '--wind-opacity': '0.24' }}
+          style={{ '--wind-duration': '4.9s', '--wind-delay': '-3.4s', '--wind-opacity': '0.28' }}
         />
       </svg>
 
-      {/* Right edge — mirrored so it glides right → left toward center */}
+      {/* Right edge — mirrored so gusts curl inward (right → left) */}
       <svg
-        viewBox="0 0 260 90"
-        preserveAspectRatio="none"
+        viewBox="0 0 220 96"
+        preserveAspectRatio="xMinYMid slice"
         aria-hidden="true"
-        style={edgeMask}
-        className="pointer-events-none absolute inset-y-0 right-0 w-[30%] sm:w-[26%] h-full z-10 -scale-x-100"
+        className="pointer-events-none absolute inset-y-0 right-0 w-[30%] sm:w-[24%] h-full z-10 -scale-x-100"
       >
         <path
-          d="M -10 22 C 48 12, 108 32, 178 20 C 210 15, 224 4, 208 6 C 196 8, 194 17, 204 20"
+          d="M 8 34 C 36 36, 62 31, 80 21 C 92 14, 93 4, 81 3 C 71 2, 66 10, 73 17 C 78 21, 84 19, 83 13"
           fill="none"
           stroke="white"
           strokeWidth="1.5"
           strokeLinecap="round"
           className="ww-wind-edge"
-          style={{ '--wind-duration': '5.8s', '--wind-delay': '-1.6s', '--wind-opacity': '0.28' }}
+          style={{ '--wind-duration': '5.0s', '--wind-delay': '-1.4s', '--wind-opacity': '0.32' }}
         />
         <path
-          d="M -20 46 C 55 55, 128 37, 225 47"
+          d="M 38 56 C 68 58, 96 52, 114 42 C 127 35, 128 24, 116 23 C 106 22, 101 30, 108 37 C 113 41, 119 39, 118 33"
           fill="none"
           stroke="white"
-          strokeWidth="1.8"
+          strokeWidth="1.65"
           strokeLinecap="round"
           className="ww-wind-edge"
-          style={{ '--wind-duration': '6.7s', '--wind-delay': '-3.9s', '--wind-opacity': '0.22' }}
+          style={{ '--wind-duration': '5.6s', '--wind-delay': '-3.3s', '--wind-opacity': '0.26' }}
         />
         <path
-          d="M -10 72 C 52 64, 118 80, 186 68 C 214 64, 226 76, 212 80 C 200 83, 196 74, 206 71"
+          d="M 14 70 C 44 68, 70 72, 88 80 C 100 86, 100 94, 89 94 C 80 94, 75 87, 82 81 C 86 78, 92 80, 91 85"
           fill="none"
           stroke="white"
-          strokeWidth="1.35"
+          strokeWidth="1.4"
           strokeLinecap="round"
           className="ww-wind-edge"
-          style={{ '--wind-duration': '5.2s', '--wind-delay': '-0.7s', '--wind-opacity': '0.24' }}
+          style={{ '--wind-duration': '4.5s', '--wind-delay': '-0.6s', '--wind-opacity': '0.28' }}
         />
       </svg>
     </>
@@ -1280,7 +1287,7 @@ const SentenceStream = () => {
               }}
               className={`scroll-mt-44 transition-all duration-300 ${
                 isExpanded
-                  ? 'relative my-2 rounded-2xl px-3 sm:px-4 py-3.5 bg-[radial-gradient(ellipse_at_top,rgba(154,48,82,0.36),rgba(92,24,46,0.18)_58%,rgba(45,12,24,0.06)_100%)] border border-[#b84d6f]/35 shadow-[0_0_36px_-8px_rgba(148,46,78,0.58)] overflow-hidden'
+                  ? 'relative my-2 rounded-2xl px-3 sm:px-4 py-3.5 bg-[radial-gradient(ellipse_at_top,rgba(154,48,82,0.36),rgba(92,24,46,0.18)_58%,rgba(45,12,24,0.06)_100%)] border border-white/50 overflow-hidden'
                   : `py-3 border-b border-white/10 last:border-b-0 ${isUpcoming ? 'opacity-45' : 'opacity-100'}`
               }`}
             >
@@ -1448,12 +1455,15 @@ const SentenceStream = () => {
               </div>
 
               {/* Smoothly Expanding / Collapsing Multi-Row Drifting River Directly on Canvas */}
-              <div className="relative z-10 stream-collapse" data-open={isExpanded ? 'true' : 'false'}>
+              <div
+                className="relative z-10 -mx-3 sm:-mx-4 stream-collapse"
+                data-open={isExpanded ? 'true' : 'false'}
+              >
                 <div className="stream-collapse-inner">
-                  <div className="pt-2 pb-2.5 -mx-2 sm:-mx-4 space-y-2.5">
+                  <div className="pt-2 pb-2.5 space-y-2.5">
                     {/* Static Closed-Class Options (Pronouns, Modals, Question Words) */}
                     {step.closedClass && (
-                      <div className="flex flex-wrap items-center justify-center gap-1.5 px-2 py-1">
+                      <div className="flex flex-wrap items-center justify-center gap-1.5 px-3 sm:px-4 py-1">
                         {options.map((opt, optIdx) => (
                           <StreamWordPill
                             key={`${step.id}_${opt.key}`}
