@@ -1404,7 +1404,7 @@ const ContentWindow = () => {
                 </button>
               )}
 
-              {!isMastered && srs && !isDue && nextReviewLabel && (
+              {interactionMode === 'explore' && !isMastered && srs && !isDue && nextReviewLabel && (
                 <span
                   title={t('saved.nextReviewTitle')}
                   className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/5 text-slate-300 border border-white/10"
