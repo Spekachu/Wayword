@@ -541,9 +541,9 @@ const Home = () => {
             }`}
           >
             <div className="flex items-start justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-amber-200 font-bold leading-snug">
-                <FaClock className="text-[11px] text-amber-300 shrink-0" />
-                <span>{t('saved.reviewDueStars')}</span>
+              <span className="inline-flex items-start gap-1.5 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-amber-200 font-bold leading-snug">
+                <FaClock className="text-[11px] text-amber-300 shrink-0 mt-[2px]" />
+                <span className="[text-wrap:balance]">{t('saved.reviewDueStars')}</span>
               </span>
               <span className="text-xl sm:text-2xl font-light tabular-nums text-white leading-none shrink-0">
                 {dueIds.length}
@@ -576,9 +576,9 @@ const Home = () => {
             className="group rounded-2xl p-3.5 sm:p-4 text-left transition-all flex flex-col justify-between gap-2.5 bg-white/[0.06] hover:bg-white/[0.11] border border-white/15 hover:border-amber-300/40 active:scale-[0.98] shadow-sm shadow-black/20"
           >
             <div className="flex items-start justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-rose-100 font-bold leading-snug">
-                <FaStar className="text-[11px] text-amber-300 shrink-0" />
-                <span>{t('saved.openMyWords')}</span>
+              <span className="inline-flex items-start gap-1.5 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-rose-100 font-bold leading-snug">
+                <FaStar className="text-[11px] text-amber-300 shrink-0 mt-[2px]" />
+                <span className="[text-wrap:balance]">{t('saved.openMyWords')}</span>
               </span>
               <span className="text-xl sm:text-2xl font-light tabular-nums text-white leading-none shrink-0">
                 {markedIds.length}
