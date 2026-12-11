@@ -24,9 +24,10 @@
    - Tailwind CSS v3 for styling
    - `i18next` for 7-language UI internationalization (`en`, `de`, `fr`, `es`, `it`, `pt`, `ja`)
    - `@use-gesture/react` for 120Hz direct-DOM pan, wheel zoom, trackpad gestures, and touch pinch-to-zoom
-   - Studio Neural TTS MP3 audio (`utils/speech.js` + `Wayword-Audio` GitHub Pages CDN: 38,640 clips covering every word & example sentence across all 7 languages, `0.72×` slow playback, iPhone Silent-Mode Playback bypass, offline `AUDIO_CACHE` in `sw.js`, and Web Speech API fallback)
+   - Studio Neural TTS MP3 audio (`utils/speech.js` + `Wayword-Audio` GitHub Pages CDN: 38,794 clips covering every word & example sentence across all 7 languages, `0.72×` slow playback, iPhone Silent-Mode Playback bypass, offline `AUDIO_CACHE` in `sw.js`, and Web Speech API fallback)
    - Client-side `localStorage` persistence (`wayword_*` keys with automatic one-time migration from legacy `wordWanderer_*` keys via `utils/storageMigration.js`) + QR/URL cross-device sync + JSON backup/restore + Flashcards CSV export
-   - Static curated dataset (`client/src/data/words.json`): 2,760 words, 19,320 translations, and 19,320 contextual example sentences, automatically split at build time (`scripts/splitWordsDataset.js`) into compact `core.json` + 7 lazy per-language chunks
+   - Static curated dataset (`client/src/data/words.json`): 2,771 words, 19,397 translations, and 19,397 contextual example sentences, automatically split at build time (`scripts/splitWordsDataset.js`) into compact `core.json` + 7 lazy per-language chunks
+   - Single-source versioning (`client/src/version.js` `APP_VERSION`), imported by `About.js` and automatically synced into `client/public/sw.js` (`APP_CACHE`) on `prestart` / `prebuild` via `client/scripts/syncVersion.js`
 2. **Deployment (Live)**:
    - App: GitHub Pages via `gh-pages` — https://spekachu.github.io/Wayword/
    - Audio CDN: GitHub Pages (`main` `/`) — https://spekachu.github.io/Wayword-Audio/
@@ -40,7 +41,7 @@
 ### Implemented Features
 #### Core Map & Spatial UX
 - [x] Interactive Word Map with 120Hz direct-DOM pan, wheel zoom, Apple Pencil/trackpad gestures, and mobile pinch-to-zoom
-- [x] **Unified Archipelago Path**: 1–10-word semantic mini-islands (ordered by cluster & themes) with soft radial nebula halos, straight-down start before gentle sway, hiking trailhead signpost, animated top-layer Continue flag (scoped to words explored in the active language), 3-column staggered cartographic margin illustrations, and unified faint constellation threads
+- [x] **Unified Archipelago Path**: 1–10-word semantic mini-islands (domain-first + gentle CEFR progression on Theme trails; frequency + cluster chaining on CEFR lists) with soft radial nebula halos, straight-down start before gentle sway, hiking trailhead signpost, dual animated top-layer Continue flags (earliest unexplored + earliest unexplored after the last explored word, with Recenter cycling between both), 3-column staggered cartographic margin illustrations, and unified faint constellation threads
 - [x] **Compact Bird's-Eye Summary View**: 1-tap toggle that packs the list into tight uniform rows around the centered trailhead signpost and smoothly zooms out to frame the whole list
 - [x] **Carried-Over vs. Explored Pill State**: mnemonics carried over from another language render with a dashed highlight-tinted border and softened stickers until tapped in the current language; 3-letter minimum pill width with centered text for 1-kanji Japanese words
 - [x] Directional arrow-key hopping (`←↑↓→`) across words and full keyboard shortcuts (`Space`, `Shift+Space`, `1–4`, `Enter`, `Esc`)
@@ -50,18 +51,18 @@
 - [x] **Dynamic Dataset & Route Splitting**: `core.json` + 7 lazy per-language chunks, on-demand 7-language polyglot loading, and lazy-loaded `EmojiPicker` & secondary routes (`page-stream`, `page-atlas`, `page-about`, `page-sync`)
 
 #### Content & Discovery
-- [x] **2,760 curated words & expressions** (19,320 translations) across 7 languages (`EN, DE, FR, ES, IT, PT, JA`) with kana readings & Hepburn romaji for Japanese (and crisp non-italic Japanese examples)
-- [x] **CEFR Levels (`A1–C2`) × 5 Parts of Speech** (`Verbs, Nouns, Adjectives, Phrases, Connectors`) — including 120 Connectors + 47 A1 essentials (possessives, numbers, days of week, states of being)
-- [x] **21 Situational Themes** across 4 categories (Everyday Life, People & Work, Nature & Outdoors, Places & Leisure — including **🌈 Colors**) with level-tier filters
+- [x] **2,771 curated words & expressions** (19,397 translations) across 7 languages (`EN, DE, FR, ES, IT, PT, JA`) with kana readings & Hepburn romaji for Japanese (and crisp non-italic Japanese examples)
+- [x] **CEFR Levels (`A1–C2`) × 5 Parts of Speech** (`Verbs, Nouns, Adjectives, Phrases, Connectors`) — including Connectors, personal pronouns, modal verbs, and A1 essentials (possessives, numbers, days of week, states of being)
+- [x] **21 Situational Themes** across 4 categories (Everyday Life, People & Work, Nature & Outdoors, Places & Leisure — including **🌈 Colors**) with level-tier filters, domain-first sorting, and gentle CEFR trail progression
 - [x] **Contextual example sentences** for every word in all 7 languages, with studio Neural TTS sentence audio
-- [x] **Noun gender tints** and **Quick Verb Conjugation** modal (including Japanese godan/ichidan/irregular verbs)
+- [x] **Noun gender tints** and **Quick Verb Conjugation** modal (including German/French/Spanish/Italian/Portuguese irregular & modal verbs and Japanese godan/ichidan/irregular verbs)
 - [x] **Literal compound breakdowns** & collapsible **7-language polyglot comparison** drawer
 - [x] **Instant global search** across target words, native translations, kana/romaji readings, and literal meanings
-- [x] **Studio Neural TTS Audio**: 38,640 pre-generated Microsoft Neural MP3s (all 7 languages, words + examples) hosted on `Wayword-Audio`, with `0.72×` slow turtle mode, iPhone Silent-Mode bypass, offline `AUDIO_CACHE`, and Web Speech fallback
+- [x] **Studio Neural TTS Audio**: 38,794 pre-generated Microsoft Neural MP3s (all 7 languages, words + examples) hosted on `Wayword-Audio`, with `0.72×` slow turtle mode, iPhone Silent-Mode bypass, offline `AUDIO_CACHE`, and Web Speech fallback
 - [x] Duplicate target translations automatically combined with alternate meanings
 
 #### Sentence Building & Active Grammar
-- [x] **Sentence Stream (`/stream`)**: Top-level practice studio with **12 CEFR sentence blueprints (`A1–B2+`)** across all 7 languages, multi-row alternating-direction drifting word currents that smoothly collapse to a single frozen stepping-stone row upon selection, live verb conjugation & case/gender inflection, exact sentence-order steps with live dependent re-inflection, German separable-verb prefix splitting, Romance feminine adjective agreement, Japanese `na`-adjective `だ`-insertion, rotating `Saved First` + `Fresh Words` pool blending, Challenge Mode (hide hints), and an ephemeral **Session Story** log
+- [x] **Sentence Stream (`/stream`)**: Top-level practice studio with **12 CEFR sentence blueprints (`A1–B2+`)** across all 7 languages, multi-row alternating-direction drifting word currents that smoothly collapse to a single frozen stepping-stone row upon selection, semantic verb–noun & adjective–noun matching, per-step definite/indefinite article toggles (`the/a`, `der/ein`, `le/un`, `el/un`, `il/un`, `o/um`), live verb conjugation & case/gender inflection, exact sentence-order steps with live dependent re-inflection, German separable-verb prefix splitting, Romance feminine adjective agreement, Japanese `na`-adjective `だ`-insertion, **Inspect Word** cards for open-class words + closed-class verbs & pronouns, rotating `Saved First` + `Fresh Words` pool blending, Challenge Mode (hide hints), and a lined-paper **Session Story** journal
 
 #### Personalization, Retention & Portability
 - [x] **Personal Memory Palace**: [`HighlightPicker`](client/src/components/HighlightPicker.js), [`StickerPicker`](client/src/components/StickerPicker.js) with **dual visual stickers** (emoji keyboard, built-in picker, or **slot-aware multi-color SVG Doodles** via [`DoodlePad.js`](client/src/components/DoodlePad.js) + [`DoodleSvg.js`](client/src/components/DoodleSvg.js)), **1-line Memory Hooks** (`updateWordNote`), and **Mastered** checkmarks
@@ -132,24 +133,27 @@ Every word in `client/src/data/words.json` (mirrored in `server/data/words.json`
 - **`related_ids` (Reserved Schema Hook)**: Kept in `words.json` and `resolveRelatedSummary()` as a future hook if we later pivot to curated card-only lexical links (word families, collocations, opposites); it is intentionally **not** used for map lines or trail ordering.
 
 ### 3. Step-by-Step: How to Add a New Theme
-1. **Register the theme** in `THEMES` (with its `group` from `THEME_GROUPS`) inside `client/src/api/fetchWords.js`:
+1. **Register the theme** in `THEMES` (with its `group` from `THEME_GROUPS`) and add its core clusters to `THEME_CORE_CLUSTERS` inside `client/src/api/fetchWords.js`:
    ```js
    { id: 'gardening', icon: '🌱', group: 'nature', accent: 'from-emerald-400 to-green-500' }
    ```
-   *(All theme pickers in `MainMenu.js`, `Home.js`, `SentenceStream.js`, `ContentWindow.js`, and `WordMap.js` read dynamically from `THEMES`.)*
-2. **Add 7-language UI labels** under `themes.<id>` in `client/src/i18n.js` (`en`, `de`, `fr`, `es`, `it`, `pt`, `ja`).
+   *(All theme pickers in `MainMenu.js`, `Home.js`, `SentenceStream.js`, `ContentWindow.js`, and `WordMap.js` read dynamically from `THEMES`. `THEME_CORE_CLUSTERS` tells `getThemeLeadScore` which semantic clusters should lead the trail ahead of cross-domain words.)*
+2. **Add 7-language UI labels** under `themes.<id>` in `client/src/locales/*.json` (`en`, `de`, `fr`, `es`, `it`, `pt`, `ja`).
 3. **Tag existing words (and/or add new words)** in `client/src/data/words.json` (and mirror to `server/data/words.json`):
-   - Append the new theme id to each relevant word's `themes` array (avoid figurative idioms or unrelated homonyms).
-   - If adding brand-new words, follow Section 4 below (including all 7 languages and generating Neural TTS MP3s).
-4. **Update counts & cache**: Update theme count copy in `client/src/pages/About.js`, `client/public/site.webmanifest`, and `masterplan.md`, bump `APP_CACHE` in `client/public/sw.js`, build, and deploy to `gh-pages`.
+   - Place the word's **primary domain first** in `themes` (`themes[0]` receives a domain-focus boost in `getThemeLeadScore`).
+   - **Never auto-tag from example sentences or naive substrings** — avoid figurative idioms (e.g., *"to jump to conclusions"* or *"hit the nail on the head"* in `sports`/`health`), unrelated homonyms (*"power bank"* in `city`, *"mouse (computer)"* in `animals`, *"dropdown menu"* in `dining`), or calendar days leaking into concrete domains.
+   - If adding brand-new words, follow Section 4 below (including all 7 languages, semantic tables, and Neural TTS MP3s).
+4. **Update counts & version**: Update theme count copy in `client/src/pages/About.js`, `client/public/site.webmanifest`, and `masterplan.md`, bump `APP_VERSION` in `client/src/version.js` (auto-syncs `APP_CACHE` in `client/public/sw.js` via `scripts/syncVersion.js`), build, and deploy to `gh-pages`.
 
-### 4. Adding New Words: Translation, Example Sentences, Audio & Quality Check
+### 4. Adding New Words: Translation, Semantics, Clusters, Audio & Quality Check
 All words live in `client/src/data/words.json` (and must be mirrored identically to `server/data/words.json`). At build time, `client/scripts/splitWordsDataset.js` automatically splits `words.json` into `core.json` + 7 lazy per-language chunks. When adding new words, follow this pipeline end-to-end and set `"qa": 1` only after passing every check:
 
-1. **ID & Metadata**:
+1. **ID, Themes & Cluster Hygiene**:
    - Assign the next sequential `word_id` (`max(word_id) + 1`, never reuse deleted IDs so user `localStorage` mnemonics/SRS schedules and `Wayword-Audio` filenames never collide).
-   - Set `part_of_speech` (`"noun" | "verb" | "adjective" | "phrase" | "connector"`), `level` (`"a1"–"c2"`), `frequency_score` (`1–100`, higher = more common; governs list ordering), `themes` (one or more valid IDs from `THEMES`), and `cluster` (a tight semantic sub-group like `"plants"`, `"animals"`, `"produce"`, `"weather"`, `"tools"` so mini-islands group cohesively).
-   - Optionally include `related_ids: []` (kept for schema compatibility).
+   - Set `part_of_speech` (`"noun" | "verb" | "adjective" | "phrase" | "connector"`), `level` (`"a1"–"c2"`), and `frequency_score` (`1–100`, higher = more common; governs list ordering within each tier).
+   - **Themes (`themes`)**: Assign only genuinely on-topic IDs from `THEMES`, with the **primary domain first** (`themes[0]`). Prefer 1–2 tight themes over broad multi-theme tagging; `getThemeLeadScore` + `orderBySemanticChain(..., { gentleCefr: true })` in `fetchWords.js` use `themes[0]`, theme specificity, `THEME_CORE_CLUSTERS`, and CEFR level so Theme trails always start with classic, concrete A1/A2 domain words and gently progress to harder/more abstract vocabulary.
+   - **Cluster (`cluster`)**: Assign an accurate, domain-aligned semantic sub-group (e.g., `"animals"`, `"colors"`, `"clothes"`, `"outdoors"`, `"plants"`, `"produce"`, `"weather"`, `"health"`, `"pronouns"`, `"daily"`) that matches `THEME_CORE_CLUSTERS` in `fetchWords.js`. Never leave an animal in `"weather"` or a basic color in `"qualities"` — `cluster` governs both Archipelago mini-island grouping and CEFR list semantic chaining.
+   - Include `related_ids: []` (kept for schema compatibility).
 
 2. **7-Language Translation Conventions (`words_translations`)**:
    - Every word must include all 7 language entries (`en`, `de`, `fr`, `es`, `it`, `pt`, `ja`) with `translation_rank: 1`.
@@ -158,23 +162,37 @@ All words live in `client/src/data/words.json` (and must be mirrored identically
      - English nouns omit `"the"` (e.g., `"greenhouse"`, not `"the greenhouse"`).
    - **Verbs**:
      - English verbs use `"to ..."` (e.g., `"to sow"`); European languages use the infinitive (`"säen"`, `"semer"`, `"sembrar"`, `"seminare"`, `"semear"`); Japanese uses the dictionary form (`"食べる"`, `"勉強する"`).
-     - Verify compatibility with `client/src/utils/verbConjugator.js` if the verb is irregular.
+     - Verify compatibility with `client/src/utils/verbConjugator.js` — if the verb is irregular (or modal/separable) in `de`/`fr`/`es`/`it`/`pt`/`ja`, add it to the corresponding irregular table (`DE_STRONG`, `FR_IRREG`, `ES_IRREG`, etc.).
    - **Japanese (`ja`) Reading & Romaji**:
      - Include `"reading"` (full hiragana/katakana reading) whenever `translation` contains kanji (set `null` if pure kana).
      - Include `"romaji"` (standard Hepburn romaji) on every Japanese entry so learners can read and search via kanji, kana, or romaji.
    - **Literal translations (`literal_translation`)**:
      - Provide a concise literal breakdown when insightful (especially German compounds like `das Gewächshaus` → `"the growth-house"`, Japanese kanji compounds like `花火` → `"fire + flower"`, or idioms/phrases); otherwise set `null`.
 
-3. **Contextual Example Sentences (`example`)**:
+3. **Draft Engine Semantics & Closed-Class Links**:
+   - **Open-class verbs, nouns & adjectives**: Check `client/src/utils/streamGrammarData.js` so new words participate cleanly in Draft sentence generation:
+     - **Verbs**: Add the English base lemma to `TRANSITIVE_VERBS_EN` or `INTRANSITIVE_VERBS_EN`, and map its compatible object domains in `VERB_TO_DOMAINS` if it takes specific object categories (food, drinks, media, places, people, etc.).
+     - **Nouns**: Add relevant keywords to `NOUN_DOMAIN_KEYWORDS` (and `PLACE_NOUNS_EN` for locations) so semantic verb–noun and adjective–noun filtering matches naturally.
+     - **Adjectives**: Add applicable English lemmas to `ADJECTIVE_DOMAINS` (and `FR_FEM_ADJ_IRREG` / `JA_NA_ADJ_I_EXCEPTIONS` if irregular).
+   - **Closed-class Draft words**: If adding a word that also appears in Draft's closed-class tables (`PRONOUNS`, `HAVE_NEED_VERBS`, `PLACE_VERBS`, `LINKING_VERBS_3S`, `MODALS`), register its `word_id` in `PRONOUN_WORD_IDS` or `CLOSED_VERB_WORD_IDS` inside `client/src/utils/sentenceStreamEngine.js` so users can open its full **Inspect word** card directly from Drafts.
+
+4. **Contextual Example Sentences (`example`)**:
    - Write one natural, idiomatic, everyday sentence in **each of the 7 languages** (not robotic word-for-word translations).
    - Every sentence should clearly illustrate the target word's meaning in context, use the target word naturally (inflected/conjugated as a native speaker would), stay concise (~8–16 words), match the word's CEFR level, and end with proper punctuation (`。`/`？`/`！` for Japanese).
 
-4. **Quality Check, Audio Generation & Marking `"qa": 1`**:
-   - **Schema & completeness**: Verify unique `word_id`, valid `part_of_speech`/`level`/`themes`, all 7 `language_code`s present, non-empty `translation` and `example` in all 7 languages, valid `reading` + `romaji` on Japanese entries, and valid `gender` (`"m" | "f" | "n"`) on gendered nouns.
-   - **Duplicate check**: Confirm the new word does not unintentionally duplicate an existing `(part_of_speech, target translation)` entry unless intended as an alternate translation.
+5. **Quality Check, Audio Generation & Marking `"qa": 1`**:
+   - **Schema & completeness**: Verify unique `word_id`, valid `part_of_speech`/`level`/`themes`/`cluster`, all 7 `language_code`s present, non-empty `translation` and `example` in all 7 languages, valid `reading` + `romaji` on Japanese entries, and valid `gender` (`"m" | "f" | "n"`) on gendered nouns.
+   - **Duplicate & trail-order check**: Confirm the new word does not unintentionally duplicate an existing `(part_of_speech, target translation)` entry unless intended as an alternate translation, and spot-check affected Theme trails to verify classic A1/A2 domain words still lead cleanly.
    - **Linguistic review**: Check article/gender agreement, natural phrasing, diacritics/accents, kana readings, and punctuation in every example sentence.
-   - **Generate Neural TTS MP3s**: Run `python3 generate_audio.py` in `Spekachu/Wayword-Audio` (automatically skips existing clips and generates only the new word + example MP3s across all 7 languages), then commit & push to `Wayword-Audio` `main`.
-   - **Mark & deploy**: Set `"qa": 1` on every verified entry, mirror `client/src/data/words.json` to `server/data/words.json`, update total word counts if needed, bump `APP_CACHE` in `client/public/sw.js`, build (`npm --prefix client run build`), and deploy to `gh-pages`.
+   - **Generate Neural TTS MP3s**: Run in `Spekachu/Wayword-Audio` (automatically skips existing clips and generates only the new word + example MP3s across all 7 languages):
+     ```bash
+     python3 generate_audio.py \
+       --words /home/antigravity/Spekachu/Wayword/client/src/data/words.json \
+       --out /home/antigravity/Spekachu/Wayword-Audio \
+       --langs ja de en fr es it pt --concurrency 24
+     ```
+     Then commit & push to `Wayword-Audio` `main`.
+   - **Mark, version & deploy**: Set `"qa": 1` on every verified entry, mirror `client/src/data/words.json` to `server/data/words.json`, update total word/clip counts in `masterplan.md`, bump `APP_VERSION` in `client/src/version.js` (running `npm --prefix client run sync-version` or `build` auto-syncs `APP_CACHE` in `client/public/sw.js` and `About.js` reads `APP_VERSION` directly), commit & push `master`, and deploy (`npm --prefix client run deploy`).
 
 ---
 
@@ -182,16 +200,16 @@ All words live in `client/src/data/words.json` (and must be mirrored identically
 Sentence Stream (`/stream`) is a lazy-loaded practice studio (`page-stream` chunk) with **zero `localStorage` writes** and **zero extra metadata added to `words.json`**. All grammatical inflections, word-order transformations, and semantic filters are computed **live at runtime** from the existing split dataset:
 
 - **Module Layout**:
-  - `client/src/pages/SentenceStream.js`: Sticky live Sentence Composer Bar, multi-row alternating-direction drifting river (`2–3` rows for open-class pools, `1` centered row for closed-class sets) that smoothly collapses to a single frozen stepping-stone bar via CSS Grid row interpolation (`stream-collapse` in `App.css`), theme/CEFR/blueprint controls, mnemonic display (`highlightColor`, `emoji`/`emoji2`, `DoodleSvg`), and ephemeral **Session Story** log.
-  - `client/src/utils/streamGrammarData.js`: Static definitions for all **12 CEFR blueprints (`A1–B2+`)**, closed-class tables across all 7 languages (pronouns, linking verbs, intensifiers, modals, question words, time adverbials, place verbs, conditionals, opinion openers, hypotheticals), semantic anchor sets (`TRANSITIVE_VERBS_EN`, `PLACE_NOUNS_EN`), and compact exception tables (`FR_FEM_ADJ_IRREG`, `JA_NA_ADJ_I_EXCEPTIONS`).
-  - `client/src/utils/sentenceStreamEngine.js`: Live inflection, rotating pool sampling, sentence-order step builders, dependent re-inflection, and sentence assembly.
+  - `client/src/pages/SentenceStream.js`: Sticky live Sentence Composer Bar (`NotebookSheet`), multi-row alternating-direction drifting river (`2–3` rows for open-class pools, `1` centered row for closed-class sets) that smoothly collapses to a single frozen stepping-stone bar via CSS Grid row interpolation (`stream-collapse` in `App.css`), per-step definite/indefinite article toggles, **Inspect Word** modal (`ContentWindow`), theme/CEFR/blueprint controls, mnemonic display (`highlightColor`, `emoji`/`emoji2`, `DoodleSvg`), and lined-paper **Session Story** journal (`SessionJournal`).
+  - `client/src/utils/streamGrammarData.js`: Static definitions for all **12 CEFR blueprints (`A1–B2+`)**, closed-class tables across all 7 languages (pronouns, linking verbs, intensifiers, modals, question words, time adverbials, place verbs, conditionals, opinion openers, hypotheticals), semantic anchor & domain pairing tables (`TRANSITIVE_VERBS_EN`, `INTRANSITIVE_VERBS_EN`, `PLACE_NOUNS_EN`, `VERB_TO_DOMAINS`, `NOUN_DOMAIN_KEYWORDS`, `ADJECTIVE_DOMAINS`, `MANNER_ADVERBS`), and compact exception tables (`FR_FEM_ADJ_IRREG`, `JA_NA_ADJ_I_EXCEPTIONS`).
+  - `client/src/utils/sentenceStreamEngine.js`: Live inflection (including definite/indefinite article switching), rotating pool sampling, sentence-order step builders, closed-class `wordId` linking (`CLOSED_VERB_WORD_IDS`, `PRONOUN_WORD_IDS`), dependent re-inflection, and sentence assembly.
 
 - **How Live Grammar Processing Works (No Dataset Bloat)**:
-  1. **Noun Gender & Case (`detectNounGender`, `inflectNoun`)**: Derived live from the definite article already stored on nouns (`der/die/das`, `le/la/l'`, `el/la`, `il/lo/la/l'`, `o/a`). Deterministically computes German Accusative (`der → den / einen / keinen`), German two-way prepositions (`in den / in die / ins` for motion vs. `im / in der` for static location), Romance contractions (`au`, `al`, `nel`, `ao`, `no`), English `a/an`, and Japanese particles (`は`, `を`, `が`, `に`, `で`).
+  1. **Noun Gender, Case & Definite/Indefinite Toggle (`detectNounGender`, `inflectNoun`)**: Derived live from the definite article already stored on nouns (`der/die/das`, `le/la/l'`, `el/la`, `il/lo/la/l'`, `o/a`). Deterministically computes both definite and indefinite forms across German Nominative/Accusative (`der → den / einen / keinen`), German two-way prepositions (`in den / in die / ins` ↔ `in einen / in eine / in ein` for motion; `im / in der` ↔ `in einem / in einer` for static location), Romance contractions (`au`/`à un`, `al`/`a un`, `nel`/`in un`, `ao`/`a um`, `no`/`num`), English `the`/`a`/`an`, and Japanese particles (`は`, `を`, `が`, `に`, `で`).
   2. **Verb Conjugation & German Separable Prefix Splitting (`conjugateVerbForPerson`)**: Reuses `getVerbConjugation` (`client/src/utils/verbConjugator.js`), where `splitGermanVerb` detects separable prefixes (`ab-`, `an-`, `auf-`, `aus-`, `ein-`, `mit-`, `vor-`, `zu-`, etc.) minus `DE_INSEPARABLE_EXACT`. When a German present-tense conjugation splits into two tokens (e.g., `"kaufe ein"`), the engine separates `text: "kaufe"` (Position 2) and `sepPrefix: "ein"` (placed at the end of the clause by `assembleSentence`).
-  3. **Exact Sentence-Order Steps + Live Dependent Re-Inflection (`reconcileDependentPicks`)**: Steps always appear top-to-bottom in the target language's true left-to-right sentence order (e.g., German V2 `Heute → [Verb Pos. 2] → [Subject Pos. 3] → [Object]`, Japanese SOV `Subjectは → Placeに/で → Verb`). Picking a downstream dependency (`subject`, `placeVerb`, or `subjectNoun`) automatically re-conjugates or re-agrees the earlier frozen step in place.
+  3. **Exact Sentence-Order Steps + Live Dependent Re-Inflection (`reconcileDependentPicks`)**: Steps always appear top-to-bottom in the target language's true left-to-right sentence order (e.g., German V2 `Heute → [Verb Pos. 2] → [Subject Pos. 3] → [Object]`, Japanese SOV `Subjectは → Placeに/で → Verb`). Picking a downstream dependency (`subject`, `placeVerb`, or `subjectNoun`) or toggling definite/indefinite articles automatically re-conjugates or re-inflects the frozen step in place.
   4. **Romance Gender Agreement & Japanese `na`-Adjectives**: `agreeRomanceAdjective` inflects regular and common irregular adjectives (`FR_FEM_ADJ_IRREG`) to match feminine subject nouns in `FR/ES/IT/PT`. `isJapaneseNaAdjective` distinguishes `i`-adjectives from `na`-adjectives (accounting for `JA_NA_ADJ_I_EXCEPTIONS` like `きれい`, `有名`, `嫌い`) to insert `だ` before `から` and `と`.
-  5. **Semantic Role Filtering**: `TRANSITIVE_VERBS_EN` and `PLACE_NOUNS_EN` filter verbs/nouns via the English anchor gloss (`getAllWordsForStream` loads `en` alongside the active language pair), ensuring one semantic list covers all 7 languages.
-  6. **Weighted Rotating Pool Sampler (`samplePool`)**: When `⭐ Saved first` is active, blends ~40% saved words + ~60% fresh general/theme words using a deterministic rotating window (`takeRotating`) keyed by per-lane shuffle count so **Fresh words** always deals genuinely new vocabulary.
-  7. **Smart Audio Routing**: Tapping an uninflected dictionary word pill plays its studio Neural TTS MP3 (`Wayword-Audio`); tapping an inflected pill (e.g., `trinke`, `einen Kaffee`, `im Park`) or playing the full assembled sentence uses `window.speechSynthesis` so audio always matches the exact inflected text on screen.
+  5. **Semantic Role & Domain Filtering**: `TRANSITIVE_VERBS_EN`, `INTRANSITIVE_VERBS_EN`, `PLACE_NOUNS_EN`, `VERB_TO_DOMAINS`, `NOUN_DOMAIN_KEYWORDS`, and `ADJECTIVE_DOMAINS` filter and pair verbs, nouns, and adjectives via the English anchor gloss (`getAllWordsForStream` loads `en` alongside the active language pair), ensuring one semantic rule set covers all 7 languages.
+  6. **Weighted Rotating Pool Sampler (`samplePool`)**: When `⭐ Saved first` is active, blends ~40% saved words + ~60% fresh general/theme words (with SRS due-word boosting and theme affinity) using a deterministic rotating window (`takeRotating`) keyed by per-lane shuffle count so **Fresh words** always deals genuinely new vocabulary.
+  7. **Smart Audio Routing & Word Inspection**: Tapping an uninflected dictionary word pill plays its studio Neural TTS MP3 (`Wayword-Audio`); tapping an inflected pill (e.g., `trinke`, `einen Kaffee`, `im Park`) or playing the full assembled sentence uses `window.speechSynthesis` so audio always matches the exact inflected text on screen. Both open-class words and linked closed-class verbs/pronouns expose **Inspect word** (visible on mobile & desktop) to open the full `ContentWindow` card.
 
