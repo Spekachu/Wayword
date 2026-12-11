@@ -535,23 +535,28 @@ const PracticePanel = ({
               onRate={onReviewRating}
             />
           ) : activeQuizType === 'flashcard' ? (
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => handleFlashcardSelfGrade(false)}
-                className="py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-100 font-bold text-xs inline-flex items-center justify-center gap-1.5 transition-colors"
-              >
-                <FaRotateRight className="text-[11px]" />
-                <span>{t('quiz.stillLearning')}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleFlashcardSelfGrade(true)}
-                className="py-2.5 px-3 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-100 font-bold text-xs inline-flex items-center justify-center gap-1.5 transition-colors"
-              >
-                <FaCheck className="text-[11px]" />
-                <span>{t('quiz.gotIt')} (↵)</span>
-              </button>
+            <div className="space-y-1.5">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-300/85 text-center">
+                {t('quiz.didYouGetIt', 'Did you get it right?')}
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleFlashcardSelfGrade(false)}
+                  className="py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-100 font-bold text-xs inline-flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <FaRotateRight className="text-[11px]" />
+                  <span>{t('quiz.stillLearning')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleFlashcardSelfGrade(true)}
+                  className="py-2.5 px-3 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-100 font-bold text-xs inline-flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <FaCheck className="text-[11px]" />
+                  <span>{t('quiz.gotIt')} (↵)</span>
+                </button>
+              </div>
             </div>
           ) : (
             <button
