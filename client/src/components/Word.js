@@ -163,6 +163,7 @@ const Word = memo(
               top: `calc(50% + ${position.centerY}px)`,
               left: `calc(50% + ${position.centerX}px)`,
               fontSize: '1.65rem',
+              contain: 'layout style',
               ...(hasCustomHighlight &&
                 (isExploredMarked || isSelected) && {
                   backgroundColor: highlight,

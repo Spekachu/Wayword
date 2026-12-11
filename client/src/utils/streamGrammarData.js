@@ -230,6 +230,17 @@ export const TRANSITIVE_VERBS_EN = new Set([
   'pick', 'grab', 'pour', 'serve', 'feed', 'wrap', 'fold', 'iron', 'measure', 'count',
   'record', 'photograph', 'film', 'translate', 'repeat', 'practice', 'review', 'print',
   'decorate', 'plant', 'water', 'harvest', 'peel', 'slice', 'boil', 'fry', 'roast',
+  // Expanded A1-C2 everyday & nuanced transitive verbs
+  'help', 'invite', 'recommend', 'improve', 'compare', 'experience', 'develop', 'avoid',
+  'expect', 'suggest', 'achieve', 'notice', 'analyze', 'persuade', 'negotiate', 'evaluate',
+  'maintain', 'emphasize', 'establish', 'overcome', 'demonstrate', 'prioritize', 'resolve',
+  'ask', 'answer', 'call', 'celebrate', 'spend', 'convince', 'cancel', 'postpone', 'doubt',
+  'observe', 'trust', 'imagine', 'perceive', 'implement', 'master', 'distinguish',
+  'encourage', 'restrict', 'promote', 'simplify', 'question', 'justify', 'preserve',
+  'rent', 'ventilate', 'renovate', 'season', 'stir', 'book', 'present', 'manage', 'sign',
+  'coordinate', 'delegate', 'download', 'delete', 'update', 'connect', 'automate', 'deploy',
+  'exchange', 'accept', 'refuse', 'follow', 'meet', 'greet', 'thank', 'respect', 'recognize',
+  'replace', 'remove', 'deliver', 'produce', 'publish', 'edit', 'copy', 'scan', 'upload',
 ]);
 
 export const PLACE_NOUNS_EN = new Set([
@@ -1015,7 +1026,56 @@ export const INTRANSITIVE_VERBS_EN = new Set([
   'shine', 'glow', 'dream', 'think', 'wonder', 'breathe', 'cough', 'sneeze',
   'sweat', 'shiver', 'exercise', 'train', 'compete', 'succeed', 'fail', 'hurry',
   'pause', 'stop', 'continue', 'move', 'turn', 'wander', 'stroll', 'camp', 'sail',
+  // Expanded intransitive verbs
+  'participate', 'complain', 'collaborate', 'adapt', 'hope', 'reflect', 'hesitate',
+  'belong', 'disappear', 'appear', 'recover', 'celebrate', 'apologize', 'agree',
 ]);
+
+/** Semantic compatibility groups for adjectives so describe/because/opinion pair naturally */
+export const ADJECTIVE_DOMAINS = {
+  animate: new Set([
+    'happy', 'sad', 'tired', 'hungry', 'friendly', 'confident', 'curious', 'honest', 'patient',
+    'polite', 'grateful', 'disappointed', 'enthusiastic', 'brave', 'generous', 'calm', 'attentive',
+    'punctual', 'responsible', 'independent', 'successful', 'creative', 'ambitious', 'resilient',
+    'ready', 'young', 'healthy', 'excited', 'nervous', 'angry', 'proud', 'shy', 'lonely', 'busy',
+    'sick', 'relaxed', 'careful', 'funny', 'kind', 'strict', 'clever', 'wise', 'quiet', 'loud',
+    'strong', 'weak', 'fast', 'slow', 'nice', 'good', 'bad', 'free', 'old', 'warm', 'cold', 'cool',
+    'comfortable', 'safe', 'dangerous', 'interesting', 'boring', 'pleasant', 'typical', 'reliable',
+    'flexible', 'practical', 'sensible', 'active', 'lazy', 'gentle', 'cheerful', 'awake',
+  ]),
+  food: new Set([
+    'delicious', 'sweet', 'fresh', 'hot', 'cold', 'warm', 'cool', 'spicy', 'salty', 'sour',
+    'bitter', 'juicy', 'crispy', 'ripe', 'raw', 'cooked', 'healthy', 'organic', 'rich', 'light',
+    'heavy', 'cheap', 'expensive', 'good', 'bad', 'nice', 'big', 'small', 'new', 'old', 'full',
+    'empty', 'clean', 'ready', 'typical', 'special', 'local', 'natural', 'soft', 'hard', 'dry',
+  ]),
+  place: new Set([
+    'beautiful', 'quiet', 'loud', 'clean', 'dirty', 'cozy', 'crowded', 'sunny', 'windy', 'wet',
+    'dry', 'warm', 'cold', 'cool', 'hot', 'light', 'dark', 'big', 'small', 'narrow', 'wide',
+    'long', 'short', 'old', 'new', 'modern', 'historic', 'safe', 'dangerous', 'comfortable',
+    'pleasant', 'free', 'open', 'closed', 'full', 'empty', 'expensive', 'cheap', 'interesting',
+    'boring', 'exciting', 'peaceful', 'calm', 'far', 'near', 'central', 'local', 'famous',
+    'popular', 'nice', 'good', 'bad', 'bright', 'lively', 'spacious', 'charming',
+  ]),
+  tangible: new Set([
+    'big', 'small', 'new', 'old', 'hot', 'cold', 'warm', 'cool', 'beautiful', 'light', 'dark',
+    'heavy', 'long', 'short', 'strong', 'weak', 'clean', 'dirty', 'expensive', 'cheap', 'useful',
+    'practical', 'broken', 'full', 'empty', 'free', 'open', 'wet', 'dry', 'soft', 'hard', 'smooth',
+    'sharp', 'bright', 'colorful', 'modern', 'classic', 'valuable', 'reliable', 'comfortable',
+    'safe', 'dangerous', 'nice', 'good', 'bad', 'interesting', 'special', 'typical', 'common',
+    'rare', 'fast', 'slow', 'quiet', 'loud', 'simple', 'complex', 'important',
+  ]),
+  abstract: new Set([
+    'good', 'bad', 'important', 'interesting', 'boring', 'easy', 'difficult', 'possible',
+    'impossible', 'different', 'similar', 'necessary', 'essential', 'significant', 'relevant',
+    'obvious', 'clear', 'complex', 'simple', 'practical', 'useful', 'valuable', 'convincing',
+    'common', 'urgent', 'exciting', 'funny', 'pleasant', 'typical', 'controversial', 'sustainable',
+    'accurate', 'transparent', 'consistent', 'ambiguous', 'plausible', 'profound', 'inevitable',
+    'remarkable', 'decisive', 'demanding', 'comprehensive', 'mutual', 'appropriate', 'subtle',
+    'thorough', 'new', 'old', 'real', 'true', 'false', 'free', 'open', 'fair', 'logical',
+    'efficient', 'flexible', 'reliable', 'everyday', 'long-term', 'self-evident', 'concise',
+  ]),
+};
 
 export const MANNER_ADVERBS = {
   en: [

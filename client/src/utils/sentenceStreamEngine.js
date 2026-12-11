@@ -24,6 +24,7 @@ import {
   VERB_TO_DOMAINS,
   NOUN_DOMAIN_KEYWORDS,
   INTRANSITIVE_VERBS_EN,
+  ADJECTIVE_DOMAINS,
   MANNER_ADVERBS,
 } from './streamGrammarData';
 
@@ -126,6 +127,25 @@ function verbMatchesNoun(verbWord, nounWord) {
   if (!allowed || allowed.length === 0) return false;
   const nounDomains = getNounDomains(nounWord);
   return allowed.some((d) => nounDomains.has(d));
+}
+
+function adjectiveMatchesSubject(adjWord, picks) {
+  const adjBase = cleanEnBase(adjWord?.enText);
+  if (!adjBase) return true;
+  // Pronoun subject (because blueprint) or animate noun subject -> human/animate states
+  if (picks?.subject && !picks?.subjectNoun) {
+    return ADJECTIVE_DOMAINS.animate.has(adjBase);
+  }
+  const subjWord = picks?.subjectNoun?.meta;
+  if (!subjWord) return true;
+  const domains = getNounDomains(subjWord);
+  if (domains.has('person') || domains.has('animal')) return ADJECTIVE_DOMAINS.animate.has(adjBase);
+  if (domains.has('food') || domains.has('drink')) return ADJECTIVE_DOMAINS.food.has(adjBase);
+  if (domains.has('place')) return ADJECTIVE_DOMAINS.place.has(adjBase);
+  if (subjWord.themes?.includes('ideas') || subjWord.themes?.includes('feelings')) {
+    return ADJECTIVE_DOMAINS.abstract.has(adjBase);
+  }
+  return ADJECTIVE_DOMAINS.tangible.has(adjBase) || ADJECTIVE_DOMAINS.abstract.has(adjBase);
 }
 
 /* ============================================================================
@@ -462,7 +482,9 @@ export function samplePool(
     pos,
     cefrLevel = 'a2',
     selectedThemes = [],
+    pickedThemes = [],
     savedWordIds = null,
+    dueWordIds = null,
     preferSaved = true,
     filterFn = null,
     semanticMatchFn = null,
@@ -475,6 +497,7 @@ export function samplePool(
   const maxLevelIdx =
     cefrLevel === 'all' ? CEFR_ORDER.length - 1 : Math.max(0, CEFR_ORDER.indexOf(cefrLevel));
   const themeSet = new Set(selectedThemes || []);
+  const contextThemeSet = new Set(pickedThemes || []);
 
   const isEligible = (w) => {
     if (w.pos !== pos) return false;
@@ -527,16 +550,24 @@ export function samplePool(
     }
   }
 
+  const duePrimary = [];
   const savedPrimary = [];
+  const themeCoherentPrimary = [];
   const freshPrimary = [];
   for (const w of primaryPool) {
-    if (preferSaved && savedWordIds && savedWordIds.has(w.id)) savedPrimary.push(w);
-    else freshPrimary.push(w);
+    if (preferSaved && dueWordIds && dueWordIds.has(w.id)) duePrimary.push(w);
+    else if (preferSaved && savedWordIds && savedWordIds.has(w.id)) savedPrimary.push(w);
+    else if (contextThemeSet.size > 0 && w.themes?.some((th) => contextThemeSet.has(th))) {
+      themeCoherentPrimary.push(w);
+    } else freshPrimary.push(w);
   }
 
   // Shuffle each bucket with stable base seed, then rotate window by `laneTurn` so "Fresh words" always deals new items!
-  const shufSaved = seededShuffle(savedPrimary, seed + 11);
-  const shufFresh = seededShuffle(freshPrimary, seed + 29);
+  const shufSaved = [...seededShuffle(duePrimary, seed + 5), ...seededShuffle(savedPrimary, seed + 11)];
+  const shufFresh = [
+    ...seededShuffle(themeCoherentPrimary, seed + 19),
+    ...seededShuffle(freshPrimary, seed + 29),
+  ];
   const shufFallback = seededShuffle(fallbackPool, seed + 47);
 
   // Blend: when preferSaved is ON, give saved words up to ~40% of the lane (rotating!), leaving ~60% for fresh words
@@ -591,7 +622,9 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
         pos: 'noun',
         cefrLevel: ctx.cefrLevel,
         selectedThemes: ctx.selectedThemes,
+        pickedThemes: ctx.pickedThemes,
         savedWordIds: ctx.savedWordIds,
+        dueWordIds: ctx.dueWordIds,
         preferSaved: ctx.preferSaved,
         filterFn: isAnimateSubjectNoun,
         limit: 18,
@@ -631,7 +664,9 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
         pos: 'noun',
         cefrLevel: ctx.cefrLevel,
         selectedThemes: ctx.selectedThemes,
+        pickedThemes: ctx.pickedThemes,
         savedWordIds: ctx.savedWordIds,
+        dueWordIds: ctx.dueWordIds,
         preferSaved: ctx.preferSaved,
         semanticMatchFn: picks.verb?.meta ? (w) => nounMatchesVerb(w, picks.verb.meta) : null,
         limit: 27,
@@ -665,8 +700,11 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
         pos: 'noun',
         cefrLevel: ctx.cefrLevel,
         selectedThemes: ctx.selectedThemes,
+        pickedThemes: ctx.pickedThemes,
         savedWordIds: ctx.savedWordIds,
+        dueWordIds: ctx.dueWordIds,
         preferSaved: ctx.preferSaved,
+        semanticMatchFn: (w) => adjectiveMatchesSubject(w, picks),
         limit: 27,
         seed: ctx.seed + 2,
         laneTurn: ctx.laneSeeds[id] || 0,
@@ -702,8 +740,11 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
         pos: 'adjective',
         cefrLevel: ctx.cefrLevel,
         selectedThemes: ctx.selectedThemes,
+        pickedThemes: ctx.pickedThemes,
         savedWordIds: ctx.savedWordIds,
+        dueWordIds: ctx.dueWordIds,
         preferSaved: ctx.preferSaved,
+        semanticMatchFn: (w) => adjectiveMatchesSubject(w, picks),
         limit: 27,
         seed: ctx.seed + 3,
         laneTurn: ctx.laneSeeds[id] || 0,
@@ -747,7 +788,9 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
         pos: 'verb',
         cefrLevel: ctx.cefrLevel,
         selectedThemes: ctx.selectedThemes,
+        pickedThemes: ctx.pickedThemes,
         savedWordIds: ctx.savedWordIds,
+        dueWordIds: ctx.dueWordIds,
         preferSaved: ctx.preferSaved,
         filterFn: isTransitiveWord,
         semanticMatchFn: picks.object?.meta ? (w) => verbMatchesNoun(w, picks.object.meta) : null,

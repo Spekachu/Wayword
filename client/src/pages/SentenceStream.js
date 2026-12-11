@@ -24,7 +24,7 @@ import {
   STEP_LABEL_KEY_MAP,
 } from '../utils/streamI18n';
 import { speakText } from '../utils/speech';
-import { isWordMarked } from '../utils/srs';
+import { isWordMarked, isWordDueForReview } from '../utils/srs';
 import DoodleSvg, { hasDoodleContent } from '../components/DoodleSvg';
 import DraftIcon from '../components/DraftIcon';
 import ContentWindow from '../components/ContentWindow';
@@ -159,13 +159,24 @@ const SentenceStream = () => {
     [userLanguage, effectiveTarget, langReadyTick]
   );
 
-  const savedWordIds = useMemo(() => {
-    const ids = new Set();
+  const { savedWordIds, dueWordIds } = useMemo(() => {
+    const saved = new Set();
+    const due = new Set();
     for (const [idStr, assoc] of Object.entries(userWordAssociations || {})) {
-      if (isWordMarked(assoc, effectiveTarget)) ids.add(Number(idStr));
+      const id = Number(idStr);
+      if (isWordMarked(assoc, effectiveTarget)) saved.add(id);
+      if (isWordDueForReview(assoc, effectiveTarget)) due.add(id);
     }
-    return ids;
+    return { savedWordIds: saved, dueWordIds: due };
   }, [userWordAssociations, effectiveTarget]);
+
+  const pickedThemes = useMemo(() => {
+    const themes = new Set();
+    for (const pick of Object.values(picks)) {
+      for (const th of pick?.meta?.themes || []) themes.add(th);
+    }
+    return [...themes];
+  }, [picks]);
 
   const activeBlueprint = useMemo(
     () => BLUEPRINTS.find((b) => b.id === activeBlueprintId) || BLUEPRINTS[0],
@@ -193,12 +204,14 @@ const SentenceStream = () => {
       allWords,
       cefrLevel: streamLevel,
       selectedThemes,
+      pickedThemes,
       savedWordIds,
+      dueWordIds,
       preferSaved,
       seed,
       laneSeeds,
     }),
-    [allWords, streamLevel, selectedThemes, savedWordIds, preferSaved, seed, laneSeeds]
+    [allWords, streamLevel, selectedThemes, pickedThemes, savedWordIds, dueWordIds, preferSaved, seed, laneSeeds]
   );
 
   const assembled = useMemo(
