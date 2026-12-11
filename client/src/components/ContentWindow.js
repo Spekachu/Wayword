@@ -1356,10 +1356,12 @@ const ContentWindow = () => {
             )}
 
             {/* Metadata Badges Row (Level/POS + Theme Tags + Conjugation + Mastered + Next Review) */}
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
-                {selectedWord.level.toUpperCase()} · {selectedWord.partOfSpeech}
-              </span>
+            <div className="flex items-center gap-1.5 flex-wrap empty:hidden">
+              {interactionMode === 'explore' && (
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
+                  {selectedWord.level.toUpperCase()} · {selectedWord.partOfSpeech}
+                </span>
+              )}
 
               {interactionMode === 'explore' &&
                 wordThemes.slice(0, 2).map((thId) => (
