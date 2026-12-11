@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef, useLayoutEffect } from 'react';
 import gsap from 'gsap';
+import { TrailFlagIcon } from './Word';
 
 const ContinueFlag = ({ targetX, targetY, label }) => {
   const [displayPos, setDisplayPos] = useState(null);
@@ -91,51 +92,10 @@ const ContinueFlag = ({ targetX, targetY, label }) => {
       }}
     >
       <span ref={iconRef} className="inline-block origin-bottom relative z-10">
-        <svg
-          viewBox="0 0 36 38"
-          className="w-10 h-10 overflow-visible [filter:drop-shadow(1px_-1px_0_#fff)_drop-shadow(0_5px_10px_rgba(0,0,0,0.72))]"
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient id="ww-pennant-burgundy" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#b94462" />
-              <stop offset="100%" stopColor="#6f2238" />
-            </linearGradient>
-            <linearGradient id="ww-pole-gold" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#fde68a" />
-              <stop offset="100%" stopColor="#d97706" />
-            </linearGradient>
-          </defs>
-
-          {/* Fluttering two-tone burgundy & gold swallowtail pennant */}
-          <g className="ww-flag-flutter">
-            {/* Burgundy pennant body */}
-            <path
-              d="M9 5.5 C15 4.2, 23 7.2, 32 5.8 L26.5 12.2 L32 18.6 C23 19.6, 15 16.8, 9 18.2 Z"
-              fill="url(#ww-pennant-burgundy)"
-              stroke="#fcd34d"
-              strokeWidth="1.3"
-              strokeLinejoin="round"
-            />
-            {/* Gold inner stripe / chevron accent */}
-            <path
-              d="M9.6 9.8 C15 8.8, 21.5 11.2, 27.6 10.6 L25 12.3 L27.6 14 C21.5 14.5, 15 12.4, 9.6 13.4 Z"
-              fill="#fcd34d"
-              opacity="0.95"
-            />
-          </g>
-
-          {/* Planted warm gold flagpole + finial ball (rect avoids zero-width line gradient bbox bug) */}
-          <rect
-            x="6.8"
-            y="5"
-            width="2.8"
-            height="31"
-            rx="1.4"
-            fill="url(#ww-pole-gold)"
-          />
-          <circle cx="8.2" cy="4.2" r="2.3" fill="#fef08a" stroke="#b45309" strokeWidth="0.8" />
-        </svg>
+        <TrailFlagIcon
+          flutter
+          className="w-10 h-10 [filter:drop-shadow(1px_-1px_0_#fff)_drop-shadow(0_5px_10px_rgba(0,0,0,0.72))]"
+        />
       </span>
     </div>
   );

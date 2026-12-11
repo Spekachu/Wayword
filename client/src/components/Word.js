@@ -1,28 +1,51 @@
-import { forwardRef, memo, useRef } from 'react';
+import { forwardRef, memo, useId, useRef } from 'react';
 import { FaCheck } from 'react-icons/fa6';
 import { isWordDueForReview } from '../utils/srs';
 import { getNounGenderTextColor } from '../utils/nounGender';
 import DoodleSvg, { hasDoodleContent } from './DoodleSvg';
 
-export const TrailFlagIcon = ({ className = 'w-2.5 h-2.5 shrink-0' }) => (
-  <svg
-    viewBox="0 0 16 16"
-    fill="none"
-    aria-hidden="true"
-    className={className}
-  >
-    <path
-      d="M3 1.5v13"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-    />
-    <path
-      d="M3.6 2.2l8.9 2.4c.7.2.7 1.1 0 1.4L3.6 8.6V2.2z"
-      fill="currentColor"
-    />
-  </svg>
-);
+export const TrailFlagIcon = ({ className = 'w-5 h-5 shrink-0', flutter = false }) => {
+  const uid = useId();
+  const pennantId = `ww-pennant-${uid}`;
+  const poleId = `ww-pole-${uid}`;
+  return (
+    <svg
+      viewBox="0 0 36 38"
+      fill="none"
+      aria-hidden="true"
+      className={`overflow-visible ${className}`}
+    >
+      <defs>
+        <linearGradient id={pennantId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#b94462" />
+          <stop offset="100%" stopColor="#6f2238" />
+        </linearGradient>
+        <linearGradient id={poleId} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#fde68a" />
+          <stop offset="100%" stopColor="#d97706" />
+        </linearGradient>
+      </defs>
+
+      <g className={flutter ? 'ww-flag-flutter' : undefined}>
+        <path
+          d="M9 5.5 C15 4.2, 23 7.2, 32 5.8 L26.5 12.2 L32 18.6 C23 19.6, 15 16.8, 9 18.2 Z"
+          fill={`url(#${pennantId})`}
+          stroke="#fcd34d"
+          strokeWidth="1.3"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M9.6 9.8 C15 8.8, 21.5 11.2, 27.6 10.6 L25 12.3 L27.6 14 C21.5 14.5, 15 12.4, 9.6 13.4 Z"
+          fill="#fcd34d"
+          opacity="0.95"
+        />
+      </g>
+
+      <rect x="6.8" y="5" width="2.8" height="31" rx="1.4" fill={`url(#${poleId})`} />
+      <circle cx="8.2" cy="4.2" r="2.3" fill="#fef08a" stroke="#b45309" strokeWidth="0.8" />
+    </svg>
+  );
+};
 
 const DEFAULT_POSITION = { centerX: 0, centerY: 0 };
 const DEFAULT_DIMENSIONS = { width: 150, height: 52 };
