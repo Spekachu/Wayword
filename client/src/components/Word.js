@@ -187,7 +187,7 @@ const Word = memo(
             {isDueForReview ? (
               <span
                 title={dueLabel}
-                className="absolute -top-1.5 -right-1.5 z-20 w-5 h-5 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center shadow-md border border-white text-[10px] leading-none"
+                className="absolute -top-2 -right-2 z-20 text-[17px] leading-none drop-shadow-[0_2px_4px_rgba(0,0,0,0.65)] pointer-events-none select-none"
               >
                 ⏰
               </span>

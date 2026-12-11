@@ -225,10 +225,48 @@ const WordMap = () => {
   }, [userWordAssociations, userLearningLanguage, nowTick]);
   const dueCount = dueWordIds.length;
 
+  // Session-stable Due trail snapshot: keeps answered words in place on the canvas
+  // (clearing their ⏰ badge instead of shifting/re-rendering the trail) until you leave or reload.
+  const isDueTrail = browseMode === 'marked' && markedFilter === 'due';
+  const [dueSessionIds, setDueSessionIds] = useState(null);
+  const prevDueCountRef = useRef(dueCount);
+
+  useEffect(() => {
+    if (!isDueTrail) {
+      setDueSessionIds(null);
+      return;
+    }
+    setDueSessionIds((prev) => {
+      if (prev === null) {
+        return [...dueWordIds].sort((a, b) => a - b);
+      }
+      // If any new words became due mid-session, append them without removing answered ones
+      const existing = new Set(prev);
+      const added = dueWordIds.filter((id) => !existing.has(id));
+      if (!added.length) return prev;
+      return [...prev, ...added].sort((a, b) => a - b);
+    });
+  }, [isDueTrail, dueWordIds, userLearningLanguage]);
+
+  // Reset session snapshot if learning language changes while on Due trail
+  useEffect(() => {
+    setDueSessionIds(null);
+  }, [userLearningLanguage]);
+
+  // Celebrate when the last due word in the session is cleared
+  useEffect(() => {
+    if (isDueTrail && prevDueCountRef.current > 0 && dueCount === 0) {
+      addNotification(`🌙 ${t('saved.caughtUpTitle', 'All caught up!')}`, 'success', 3500);
+    }
+    prevDueCountRef.current = dueCount;
+  }, [isDueTrail, dueCount, addNotification, t]);
+
   // "My Words" constellation: only intentionally marked words (optionally due / mastered)
   const markedIds = useMemo(() => {
     if (browseMode !== 'marked') return null;
-    if (markedFilter === 'due') return [...dueWordIds].sort((a, b) => a - b);
+    if (markedFilter === 'due') {
+      return dueSessionIds !== null ? dueSessionIds : [...dueWordIds].sort((a, b) => a - b);
+    }
     return Object.entries(userWordAssociations || {})
       .filter(([, a]) =>
         markedFilter === 'mastered'
@@ -237,7 +275,14 @@ const WordMap = () => {
       )
       .map(([id]) => Number(id))
       .sort((a, b) => a - b);
-  }, [browseMode, markedFilter, dueWordIds, userWordAssociations, userLearningLanguage]);
+  }, [
+    browseMode,
+    markedFilter,
+    dueSessionIds,
+    dueWordIds,
+    userWordAssociations,
+    userLearningLanguage,
+  ]);
 
   const focusWordIdRef = useRef(focusWordId);
   focusWordIdRef.current = focusWordId;
