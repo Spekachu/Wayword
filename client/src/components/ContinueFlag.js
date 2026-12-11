@@ -125,15 +125,14 @@ const ContinueFlag = ({ targetX, targetY, label }) => {
             />
           </g>
 
-          {/* Planted warm gold flagpole + finial ball */}
-          <line
-            x1="8.2"
-            y1="5"
-            x2="8.2"
-            y2="35.5"
-            stroke="url(#ww-pole-gold)"
-            strokeWidth="2.7"
-            strokeLinecap="round"
+          {/* Planted warm gold flagpole + finial ball (rect avoids zero-width line gradient bbox bug) */}
+          <rect
+            x="6.8"
+            y="5"
+            width="2.8"
+            height="31"
+            rx="1.4"
+            fill="url(#ww-pole-gold)"
           />
           <circle cx="8.2" cy="4.2" r="2.3" fill="#fef08a" stroke="#b45309" strokeWidth="0.8" />
         </svg>
