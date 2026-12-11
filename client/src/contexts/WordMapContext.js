@@ -1,6 +1,14 @@
 import { createContext, useState, useCallback, useRef, useEffect, useMemo } from 'react';
 
-const WordMapContext = createContext();
+const WordMapContext = createContext({
+  panOffset: { x: 0, y: 0 },
+  setPanOffset: () => {},
+  currentWordList: [],
+  setCurrentWordList: () => {},
+  cancelAutoPan: () => {},
+  scheduleAutoPan: () => {},
+  recenterMap: () => {},
+});
 
 const WordMapProvider = ({ children }) => {
   const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });

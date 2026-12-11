@@ -219,7 +219,7 @@ const ContentWindow = () => {
     onboardingTips,
     dismissCardTip,
   } = useContext(AppContext);
-  const { currentWordList, cancelAutoPan } = useContext(WordMapContext);
+  const { currentWordList = [], cancelAutoPan } = useContext(WordMapContext) || {};
 
   const isCardOpen = Boolean(activeContent && liveSelectedWord);
   const [renderedWord, setRenderedWord] = useState(liveSelectedWord || null);
