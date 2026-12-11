@@ -351,7 +351,7 @@ const StreamHeroRiver = React.memo(function StreamHeroRiver({ triples }) {
   return (
     <div
       aria-hidden="true"
-      className="w-full max-w-2xl mx-auto mb-3 space-y-1 overflow-hidden pointer-events-none select-none"
+      className="w-full mx-auto mb-3 space-y-1 overflow-hidden pointer-events-none select-none"
     >
       {[0, 1, 2].map((colIdx) => {
         const isRight = colIdx === 1;
