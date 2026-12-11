@@ -104,7 +104,7 @@ const ActiveStepWind = React.memo(function ActiveStepWind() {
       viewBox="0 0 800 180"
       preserveAspectRatio="xMidYMid slice"
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 w-full h-full z-0"
+      className="pointer-events-none absolute inset-0 w-full h-full z-0 blur-[2px]"
     >
       {/* Left upper curl (curls up) */}
       <path
@@ -169,7 +169,7 @@ const HeroEdgeWind = React.memo(function HeroEdgeWind() {
         viewBox="0 0 220 96"
         preserveAspectRatio="xMinYMid slice"
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 w-[30%] sm:w-[24%] h-full z-10"
+        className="pointer-events-none absolute inset-y-0 left-0 w-[30%] sm:w-[24%] h-full z-10 blur-[2px]"
       >
         <path
           d="M 8 34 C 36 36, 62 31, 80 21 C 92 14, 93 4, 81 3 C 71 2, 66 10, 73 17 C 78 21, 84 19, 83 13"
@@ -205,7 +205,7 @@ const HeroEdgeWind = React.memo(function HeroEdgeWind() {
         viewBox="0 0 220 96"
         preserveAspectRatio="xMinYMid slice"
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 w-[30%] sm:w-[24%] h-full z-10 -scale-x-100"
+        className="pointer-events-none absolute inset-y-0 right-0 w-[30%] sm:w-[24%] h-full z-10 -scale-x-100 blur-[2px]"
       >
         <path
           d="M 8 34 C 36 36, 62 31, 80 21 C 92 14, 93 4, 81 3 C 71 2, 66 10, 73 17 C 78 21, 84 19, 83 13"
