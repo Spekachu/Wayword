@@ -31,6 +31,7 @@ code {
 @media (prefers-reduced-motion: reduce) {
   .sticker-idle-pulse,
   .ww-swatch-wave,
+  .ww-swatch-nudge,
   .ww-ghost-emoji-in,
   .ww-flag-flutter,
   .ww-blink-cursor,
@@ -100,6 +101,27 @@ code {
 .ww-swatch-wave {
   animation: ww-swatch-wave 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform, opacity;
+}
+
+/* Subtle in-place staggered bounce when switching between unhighlighted words */
+@keyframes ww-swatch-nudge {
+  0% {
+    transform: translateY(0);
+  }
+  42% {
+    transform: translateY(-6px);
+  }
+  74% {
+    transform: translateY(1.5px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.ww-swatch-nudge {
+  animation: ww-swatch-nudge 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
 }
 
 /* Ghost emoji carousel hint inside empty sticker button */

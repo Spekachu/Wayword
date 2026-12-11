@@ -121,6 +121,7 @@ const WordMap = () => {
     setSelectedHighlight,
     setPinPosition,
     setShowEmojiPicker,
+    showHighlightPicker,
     setShowHighlightPicker,
     onboardingTips,
     dismissMapTip,
@@ -679,13 +680,20 @@ const WordMap = () => {
         clearTimeout(highlightAutoOpenTimerRef.current);
         highlightAutoOpenTimerRef.current = null;
       }
-      setShowHighlightPicker(false);
       if (interactionMode === 'explore' && !wordHasHighlight) {
-        const autoOpenDelay = activeContent ? 160 : 280;
-        highlightAutoOpenTimerRef.current = setTimeout(() => {
-          highlightAutoOpenTimerRef.current = null;
+        if (activeContent && showHighlightPicker) {
+          // Stay open seamlessly — HighlightPicker will play a gentle in-place staggered bounce
           setShowHighlightPicker(true);
-        }, autoOpenDelay);
+        } else {
+          setShowHighlightPicker(false);
+          const autoOpenDelay = activeContent ? 120 : 280;
+          highlightAutoOpenTimerRef.current = setTimeout(() => {
+            highlightAutoOpenTimerRef.current = null;
+            setShowHighlightPicker(true);
+          }, autoOpenDelay);
+        }
+      } else {
+        setShowHighlightPicker(false);
       }
 
       if (!assoc?.languageCodes?.includes(userLearningLanguage)) {
@@ -714,6 +722,7 @@ const WordMap = () => {
       userWordAssociations,
       userLearningLanguage,
       interactionMode,
+      showHighlightPicker,
       setShowEmojiPicker,
       setShowHighlightPicker,
       scheduleAutoPan,
