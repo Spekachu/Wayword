@@ -653,10 +653,15 @@ export function samplePool(
   return seededShuffle(combined.slice(0, limit), seed * 7 + laneTurn * 13 + 3);
 }
 
-// Dataset word_id links for closed-class Draft verbs so users can inspect them in ContentWindow
+// Dataset word_id links for closed-class Draft verbs & pronouns so users can inspect them in ContentWindow
 const CLOSED_VERB_WORD_IDS = {
   have: 2, // to have
   need: 264, // to need
+  want: 2768, // to want
+  would_like: 2768, // to want
+  can: 2769, // can / to be able to
+  must: 2770, // must / to have to
+  should: 2771, // should / ought to
   search: 59, // to search
   buy: 54, // to buy
   find: 60, // to find
@@ -671,6 +676,16 @@ const CLOSED_VERB_WORD_IDS = {
   stay: 271, // to stay
   stays: 271, // to stay
   feels: 906, // to feel
+};
+
+const PRONOUN_WORD_IDS = {
+  '1s': 2761, // I
+  '2s': 2762, // you
+  '3sm': 2763, // he
+  '3sf': 2764, // she
+  '1p': 2765, // we
+  '2p': 2766, // you (plural)
+  '3p': 2767, // they
 };
 
 /* ============================================================================
@@ -693,6 +708,7 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
     getOptions: () =>
       (PRONOUNS[lang] || PRONOUNS.en).map((p) => ({
         key: p.key,
+        wordId: PRONOUN_WORD_IDS[p.key] || null,
         text: isJa ? `${p.text}は` : p.text,
         reading: p.reading ? `${p.reading}は` : '',
         gloss: p.gloss,
@@ -1127,6 +1143,7 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
             const pKey = picks.subject?.meta?.key || '1s';
             return (MODALS[lang] || MODALS.en).map((m) => ({
               key: m.key,
+              wordId: CLOSED_VERB_WORD_IDS[m.key] || null,
               text: m.forms?.[pKey] || m.forms?.['1s'] || '',
               gloss: m.gloss,
               isInflected: true,

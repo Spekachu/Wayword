@@ -204795,5 +204795,725 @@
         "romaji": "azayaka na"
       }
     ]
+  },
+  {
+    "word_id": 2761,
+    "part_of_speech": "connector",
+    "level": "a1",
+    "frequency_score": 100,
+    "themes": [
+      "feelings"
+    ],
+    "cluster": "pronouns",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "I",
+        "literal_translation": null,
+        "example": "I drink a cup of warm coffee every morning before work.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "ich",
+        "literal_translation": null,
+        "example": "Ich trinke jeden Morgen vor der Arbeit eine Tasse warmen Kaffee.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "je",
+        "literal_translation": null,
+        "example": "Je bois une tasse de café chaud chaque matin avant le travail.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "yo",
+        "literal_translation": null,
+        "example": "Yo bebo una taza de café caliente cada mañana antes del trabajo.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "io",
+        "literal_translation": null,
+        "example": "Io bevo una tazza di caffè caldo ogni mattina prima del lavoro.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "eu",
+        "literal_translation": null,
+        "example": "Eu bebo uma chávena de café quente todas as manhãs antes do trabalho.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "私",
+        "reading": "わたし",
+        "romaji": "watashi",
+        "literal_translation": null,
+        "example": "私は毎朝、仕事の前に温かいコーヒーを一杯飲みます。",
+        "translation_rank": 1
+      }
+    ]
+  },
+  {
+    "word_id": 2762,
+    "part_of_speech": "connector",
+    "level": "a1",
+    "frequency_score": 99,
+    "themes": [
+      "feelings"
+    ],
+    "cluster": "pronouns",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "you",
+        "literal_translation": null,
+        "example": "Do you want to take a walk in the park after lunch?",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "du",
+        "literal_translation": null,
+        "example": "Willst du nach dem Mittagessen einen Spaziergang im Park machen?",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "tu",
+        "literal_translation": null,
+        "example": "Est-ce que tu veux faire une promenade dans le parc après le déjeuner ?",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "tú",
+        "literal_translation": null,
+        "example": "¿Quieres dar un paseo por el parque después del almuerzo?",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "tu",
+        "literal_translation": null,
+        "example": "Vuoi fare una passeggiata nel parco dopo pranzo?",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "tu",
+        "literal_translation": null,
+        "example": "Tu queres dar um passeio no parque depois do almoço?",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "あなた",
+        "reading": null,
+        "romaji": "anata",
+        "literal_translation": null,
+        "example": "あなたは昼ご飯のあと、公園を散歩したいですか。",
+        "translation_rank": 1
+      }
+    ]
+  },
+  {
+    "word_id": 2763,
+    "part_of_speech": "connector",
+    "level": "a1",
+    "frequency_score": 98,
+    "themes": [
+      "family"
+    ],
+    "cluster": "pronouns",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "he",
+        "literal_translation": null,
+        "example": "He reads an interesting book on the train every evening.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "er",
+        "literal_translation": null,
+        "example": "Er liest jeden Abend im Zug ein interessantes Buch.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "il",
+        "literal_translation": null,
+        "example": "Il lit un livre intéressant dans le train chaque soir.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "él",
+        "literal_translation": null,
+        "example": "Él lee un libro interesante en el tren todas las tardes.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "lui",
+        "literal_translation": null,
+        "example": "Lui legge un libro interessante in treno ogni sera.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "ele",
+        "literal_translation": null,
+        "example": "Ele lê um livro interessante no comboio todas as noites.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "彼",
+        "reading": "かれ",
+        "romaji": "kare",
+        "literal_translation": null,
+        "example": "彼は毎晩、電車の中で面白い本を読みます。",
+        "translation_rank": 1
+      }
+    ]
+  },
+  {
+    "word_id": 2764,
+    "part_of_speech": "connector",
+    "level": "a1",
+    "frequency_score": 98,
+    "themes": [
+      "family"
+    ],
+    "cluster": "pronouns",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "she",
+        "literal_translation": null,
+        "example": "She plays the piano beautifully and sings every weekend.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "sie",
+        "literal_translation": null,
+        "example": "Sie spielt wunderschön Klavier und singt jedes Wochenende.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "elle",
+        "literal_translation": null,
+        "example": "Elle joue magnifiquement du piano et chante chaque week-end.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "ella",
+        "literal_translation": null,
+        "example": "Ella toca el piano de maravilla y canta cada fin de semana.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "lei",
+        "literal_translation": null,
+        "example": "Lei suona il pianoforte benissimo e canta ogni fine settimana.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "ela",
+        "literal_translation": null,
+        "example": "Ela toca piano lindamente e canta todos os fins de semana.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "彼女",
+        "reading": "かのじょ",
+        "romaji": "kanojo",
+        "literal_translation": "that + woman",
+        "example": "彼女は週末にいつもピアノを弾いて歌います。",
+        "translation_rank": 1
+      }
+    ]
+  },
+  {
+    "word_id": 2765,
+    "part_of_speech": "connector",
+    "level": "a1",
+    "frequency_score": 97,
+    "themes": [
+      "family",
+      "feelings"
+    ],
+    "cluster": "pronouns",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "we",
+        "literal_translation": null,
+        "example": "We cook dinner together and talk about our day.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "wir",
+        "literal_translation": null,
+        "example": "Wir kochen zusammen das Abendessen und sprechen über unseren Tag.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "nous",
+        "literal_translation": null,
+        "example": "Nous préparons le dîner ensemble et parlons de notre journée.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "nosotros",
+        "literal_translation": null,
+        "example": "Nosotros cocinamos la cena juntos y hablamos de nuestro día.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "noi",
+        "literal_translation": null,
+        "example": "Noi cuciniamo la cena insieme e parliamo della nostra giornata.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "nós",
+        "literal_translation": null,
+        "example": "Nós cozinhamos o jantar juntos e conversamos sobre o nosso dia.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "私たち",
+        "reading": "わたしたち",
+        "romaji": "watashitachi",
+        "literal_translation": "I + plural",
+        "example": "私たちは一緒に晩ご飯を作って、今日あったことを話します。",
+        "translation_rank": 1
+      }
+    ]
+  },
+  {
+    "word_id": 2766,
+    "part_of_speech": "connector",
+    "level": "a1",
+    "frequency_score": 94,
+    "themes": [
+      "feelings"
+    ],
+    "cluster": "pronouns",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "you (plural)",
+        "literal_translation": null,
+        "example": "Are you all coming to the little café with us tonight?",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "ihr",
+        "literal_translation": null,
+        "example": "Kommt ihr heute Abend alle mit uns in das kleine Café?",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "vous",
+        "literal_translation": null,
+        "example": "Est-ce que vous venez tous avec nous au petit café ce soir ?",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "vosotros",
+        "literal_translation": null,
+        "example": "¿Venís vosotros con nosotros al pequeño café esta noche?",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "voi",
+        "literal_translation": null,
+        "example": "Venite anche voi con noi al piccolo caffè stasera?",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "vocês",
+        "literal_translation": null,
+        "example": "Vocês vêm todos connosco ao pequeno café esta noite?",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "あなたたち",
+        "reading": null,
+        "romaji": "anatatachi",
+        "literal_translation": "you + plural",
+        "example": "あなたたちは今夜、私たちと一緒にカフェへ来ますか。",
+        "translation_rank": 1
+      }
+    ]
+  },
+  {
+    "word_id": 2767,
+    "part_of_speech": "connector",
+    "level": "a1",
+    "frequency_score": 96,
+    "themes": [
+      "family"
+    ],
+    "cluster": "pronouns",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "they",
+        "literal_translation": null,
+        "example": "They live in a quiet neighborhood near the old park.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "sie",
+        "literal_translation": null,
+        "example": "Sie wohnen in einer ruhigen Gegend in der Nähe des alten Parks.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "ils",
+        "literal_translation": null,
+        "example": "Ils habitent dans un quartier calme près du vieux parc.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "ellos",
+        "literal_translation": null,
+        "example": "Ellos viven en un barrio tranquilo cerca del viejo parque.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "loro",
+        "literal_translation": null,
+        "example": "Loro vivono in un quartiere tranquillo vicino al vecchio parco.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "eles",
+        "literal_translation": null,
+        "example": "Eles vivem num bairro tranquilo perto do parque antigo.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "彼ら",
+        "reading": "かれら",
+        "romaji": "karera",
+        "literal_translation": "he + plural",
+        "example": "彼らは古い公園の近くの静かな町に住んでいます。",
+        "translation_rank": 1
+      }
+    ]
+  },
+  {
+    "word_id": 2768,
+    "part_of_speech": "verb",
+    "level": "a1",
+    "frequency_score": 97,
+    "themes": [
+      "feelings",
+      "home"
+    ],
+    "cluster": "daily",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "to want",
+        "literal_translation": null,
+        "example": "I want to learn a new language and travel more next year.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "wollen",
+        "literal_translation": null,
+        "example": "Ich will nächstes Jahr eine neue Sprache lernen und mehr reisen.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "vouloir",
+        "literal_translation": null,
+        "example": "Je veux apprendre une nouvelle langue et voyager davantage l’année prochaine.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "querer",
+        "literal_translation": null,
+        "example": "Quiero aprender un nuevo idioma y viajar más el próximo año.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "volere",
+        "literal_translation": null,
+        "example": "Voglio imparare una nuova lingua e viaggiare di più l’anno prossimo.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "querer",
+        "literal_translation": null,
+        "example": "Quero aprender uma nova língua e viajar mais no próximo ano.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "望む",
+        "reading": "のぞむ",
+        "romaji": "nozomu",
+        "literal_translation": null,
+        "example": "来年は新しい言語を学んで、もっと旅をしたいと望んでいます。",
+        "translation_rank": 1
+      }
+    ]
+  },
+  {
+    "word_id": 2769,
+    "part_of_speech": "verb",
+    "level": "a1",
+    "frequency_score": 98,
+    "themes": [
+      "home",
+      "ideas"
+    ],
+    "cluster": "daily",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "can / to be able to",
+        "literal_translation": null,
+        "example": "We can meet at the train station right after work.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "können",
+        "literal_translation": null,
+        "example": "Wir können uns direkt nach der Arbeit am Bahnhof treffen.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "pouvoir",
+        "literal_translation": null,
+        "example": "Nous pouvons nous retrouver à la gare juste après le travail.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "poder",
+        "literal_translation": null,
+        "example": "Podemos encontrarnos en la estación de tren justo después del trabajo.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "potere",
+        "literal_translation": null,
+        "example": "Possiamo incontrarci alla stazione dei treni subito dopo il lavoro.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "poder",
+        "literal_translation": null,
+        "example": "Podemos encontrar-nos na estação de comboios logo depois do trabalho.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "できる",
+        "reading": null,
+        "romaji": "dekiru",
+        "literal_translation": null,
+        "example": "仕事のすぐあとに、駅で会うことができます。",
+        "translation_rank": 1
+      }
+    ]
+  },
+  {
+    "word_id": 2770,
+    "part_of_speech": "verb",
+    "level": "a1",
+    "frequency_score": 95,
+    "themes": [
+      "office",
+      "home"
+    ],
+    "cluster": "daily",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "must / to have to",
+        "literal_translation": null,
+        "example": "I have to buy fresh bread before the bakery closes.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "müssen",
+        "literal_translation": null,
+        "example": "Ich muss frisches Brot kaufen, bevor die Bäckerei schließt.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "devoir",
+        "literal_translation": null,
+        "example": "Je dois acheter du pain frais avant que la boulangerie ne ferme.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "deber",
+        "literal_translation": null,
+        "example": "Debo comprar pan fresco antes de que cierre la panadería.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "dovere",
+        "literal_translation": null,
+        "example": "Devo comprare del pane fresco prima che chiuda il panificio.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "dever",
+        "literal_translation": null,
+        "example": "Devo comprar pão fresco antes de a padaria fechar.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "なければならない",
+        "reading": null,
+        "romaji": "nakereba naranai",
+        "literal_translation": "if not, will not become",
+        "example": "パン屋が閉まる前に、新鮮なパンを買わなければなりません。",
+        "translation_rank": 1
+      }
+    ]
+  },
+  {
+    "word_id": 2771,
+    "part_of_speech": "verb",
+    "level": "a1",
+    "frequency_score": 92,
+    "themes": [
+      "ideas",
+      "health"
+    ],
+    "cluster": "daily",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "should / ought to",
+        "literal_translation": null,
+        "example": "You should drink plenty of water and rest when you feel tired.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "sollen",
+        "literal_translation": null,
+        "example": "Du sollst viel Wasser trinken und dich ausruhen, wenn du müde bist.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "devrait",
+        "literal_translation": null,
+        "example": "Tu devrais boire beaucoup d’eau et te reposer quand tu es fatigué.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "debería",
+        "literal_translation": null,
+        "example": "Deberías beber mucha agua y descansar cuando te sientas cansado.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "dovrebbe",
+        "literal_translation": null,
+        "example": "Dovresti bere molta acqua e riposarti quando ti senti stanco.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "deveria",
+        "literal_translation": null,
+        "example": "Deverias beber muita água e descansar quando te sentires cansado.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "べき",
+        "reading": null,
+        "romaji": "beki",
+        "literal_translation": null,
+        "example": "疲れたときは、水をたくさん飲んでゆっくり休むべきです。",
+        "translation_rank": 1
+      }
+    ]
   }
 ]
