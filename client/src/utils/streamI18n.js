@@ -1462,3 +1462,187 @@ export function localizeBlueprintGrammarNote(blueprint, targetLang, uiLang) {
   if (!blueprint || lang === 'en') return fallback;
   return BLUEPRINT_GRAMMAR_NOTES[blueprint.id]?.[targetLang]?.[lang] || fallback;
 }
+
+const CLOSED_GLOSSES = {
+  // Pronouns
+  I: { de: 'ich', fr: 'je', es: 'yo', it: 'io', pt: 'eu', ja: '私' },
+  you: { de: 'du', fr: 'tu', es: 'tú', it: 'tu', pt: 'você', ja: 'あなた' },
+  he: { de: 'er', fr: 'il', es: 'él', it: 'lui', pt: 'ele', ja: '彼' },
+  she: { de: 'sie', fr: 'elle', es: 'ella', it: 'lei', pt: 'ela', ja: '彼女' },
+  we: { de: 'wir', fr: 'nous', es: 'nosotros', it: 'noi', pt: 'nós', ja: '私たち' },
+  they: { de: 'sie (Pl.)', fr: 'ils / elles', es: 'ellos / ellas', it: 'loro', pt: 'eles / elas', ja: '彼ら' },
+  'you all': { de: 'ihr', fr: 'vous (pl.)', es: 'vosotros', it: 'voi', pt: 'vocês', ja: 'あなたがた' },
+  'you (formal)': { de: 'Sie', fr: 'vous (poli)', es: 'usted', it: 'Lei', pt: 'o senhor / a senhora', ja: 'あなた（丁寧）' },
+  'you (formal/pl.)': { de: 'Sie / ihr', fr: 'vous', es: 'usted / ustedes', it: 'Lei / voi', pt: 'vocês / o senhor', ja: 'あなた・皆さん' },
+  everyone: { de: 'alle', fr: 'tout le monde', es: 'todos', it: 'tutti', pt: 'todos', ja: 'みんな' },
+
+  // Linking / State verbs
+  is: { de: 'ist', fr: 'est', es: 'es', it: 'è', pt: 'é', ja: '〜である' },
+  'am/is/are': { de: 'bin/bist/ist', fr: 'suis/es/est', es: 'soy/eres/es', it: 'sono/sei/è', pt: 'sou/é/estou', ja: '〜である' },
+  'am / is / are': { de: 'bin / ist / sind', fr: 'suis / est / sont', es: 'estoy / está', it: 'sono / è', pt: 'estou / está', ja: 'いる・ある' },
+  looks: { de: 'sieht aus', fr: 'a l’air', es: 'parece', it: 'sembra', pt: 'parece', ja: '〜に見える' },
+  seems: { de: 'scheint', fr: 'semble', es: 'parece', it: 'sembra', pt: 'parece', ja: '〜のようだ' },
+  feels: { de: 'fühlt sich an', fr: 'se sent', es: 'se siente', it: 'si sente', pt: 'parece / sente-se', ja: '〜に感じる' },
+  stays: { de: 'bleibt', fr: 'reste', es: 'sigue', it: 'resta', pt: 'fica', ja: '〜のままだ' },
+  'seems / looks': { de: 'scheint / sieht aus', fr: 'semble / a l’air', es: 'parece', it: 'sembra', pt: 'parece', ja: '〜のようだ' },
+  becomes: { de: 'wird', fr: 'devient', es: 'se vuelve', it: 'diventa', pt: 'torna-se', ja: '〜になる' },
+  'is (inherent)': { de: 'ist (dauerhaft)', fr: 'est (permanent)', es: 'es (permanente)', it: 'è (permanente)', pt: 'é (permanente)', ja: '〜である（本質）' },
+  'is (state)': { de: 'ist (Zustand)', fr: 'est (état)', es: 'está (estado)', it: 'è (stato)', pt: 'está (estado)', ja: '〜である（状態）' },
+  'stays / becomes': { de: 'bleibt / wird', fr: 'reste / devient', es: 'queda / se vuelve', it: 'resta / diventa', pt: 'fica', ja: '〜のまま・なる' },
+
+  // Intensifiers
+  very: { de: 'sehr', fr: 'très', es: 'muy', it: 'molto', pt: 'muito', ja: 'とても' },
+  really: { de: 'wirklich', fr: 'vraiment', es: 'realmente', it: 'davvero', pt: 'realmente', ja: '本当に' },
+  quite: { de: 'ziemlich', fr: 'assez', es: 'bastante', it: 'abbastanza', pt: 'bastante', ja: 'かなり' },
+  so: { de: 'so', fr: 'si / tellement', es: 'tan', it: 'così', pt: 'tão', ja: 'そんなに' },
+  'a bit': { de: 'ein bisschen', fr: 'un peu', es: 'un poco', it: 'un po’', pt: 'um pouco', ja: '少し' },
+  always: { de: 'immer', fr: 'toujours', es: 'siempre', it: 'sempre', pt: 'sempre', ja: 'いつも' },
+
+  // Have / Need / Survival verbs
+  have: { de: 'haben', fr: 'avoir', es: 'tener', it: 'avere', pt: 'ter', ja: '持つ・ある' },
+  need: { de: 'brauchen', fr: 'avoir besoin de', es: 'necesitar', it: 'avere bisogno di', pt: 'precisar de', ja: '必要とする' },
+  want: { de: 'wollen', fr: 'vouloir', es: 'querer', it: 'volere', pt: 'querer', ja: '欲しい' },
+  find: { de: 'finden', fr: 'trouver', es: 'encontrar', it: 'trovare', pt: 'encontrar', ja: '見つける' },
+  buy: { de: 'kaufen', fr: 'acheter', es: 'comprar', it: 'comprare', pt: 'comprar', ja: '買う' },
+  'look for': { de: 'suchen', fr: 'chercher', es: 'buscar', it: 'cercare', pt: 'procurar', ja: '探す' },
+  'looking for': { de: 'suchen', fr: 'chercher', es: 'buscando', it: 'cercando', pt: 'procurando', ja: '探している' },
+
+  // Modals
+  'want to': { de: 'wollen', fr: 'vouloir', es: 'querer', it: 'volere', pt: 'querer', ja: '〜したい' },
+  can: { de: 'können', fr: 'pouvoir', es: 'poder', it: 'potere', pt: 'poder', ja: '〜できる' },
+  must: { de: 'müssen', fr: 'devoir', es: 'deber / tener que', it: 'dovere', pt: 'dever / ter que', ja: '〜しなければならない' },
+  should: { de: 'sollen', fr: 'devrais / devoir', es: 'debería', it: 'dovrei', pt: 'deveria', ja: '〜すべきだ' },
+  'would like to': { de: 'möchte', fr: 'aimerais', es: 'quisiera', it: 'vorrei', pt: 'gostaria de', ja: '〜したいのですが' },
+
+  // Question words
+  Where: { de: 'Wo', fr: 'Où', es: 'Dónde', it: 'Dove', pt: 'Onde', ja: 'どこ' },
+  When: { de: 'Wann', fr: 'Quand', es: 'Cuándo', it: 'Quando', pt: 'Quando', ja: 'いつ' },
+  Why: { de: 'Warum', fr: 'Pourquoi', es: 'Por qué', it: 'Perché', pt: 'Por que', ja: 'なぜ' },
+  How: { de: 'Wie', fr: 'Comment', es: 'Cómo', it: 'Come', pt: 'Como', ja: 'どのように' },
+  where: { de: 'wo', fr: 'où', es: 'dónde', it: 'dove', pt: 'onde', ja: 'どこ' },
+  when: { de: 'wann', fr: 'quand', es: 'cuándo', it: 'quando', pt: 'quando', ja: 'いつ' },
+  why: { de: 'warum', fr: 'pourquoi', es: 'por qué', it: 'perché', pt: 'por que', ja: 'なぜ' },
+  how: { de: 'wie', fr: 'comment', es: 'cómo', it: 'come', pt: 'como', ja: 'どのように' },
+
+  // Time expressions
+  Today: { de: 'Heute', fr: 'Aujourd’hui', es: 'Hoy', it: 'Oggi', pt: 'Hoje', ja: '今日' },
+  Tomorrow: { de: 'Morgen', fr: 'Demain', es: 'Mañana', it: 'Domani', pt: 'Amanhã', ja: '明日' },
+  Sometimes: { de: 'Manchmal', fr: 'Parfois', es: 'A veces', it: 'A volte', pt: 'Às vezes', ja: '時々' },
+  Often: { de: 'Oft', fr: 'Souvent', es: 'A menudo', it: 'Spesso', pt: 'Frequentemente', ja: 'よく' },
+  Now: { de: 'Jetzt', fr: 'Maintenant', es: 'Ahora', it: 'Ora', pt: 'Agora', ja: '今' },
+  'In the morning': { de: 'Am Morgen', fr: 'Le matin', es: 'Por la mañana', it: 'Di mattina', pt: 'De manhã', ja: '朝に' },
+  'In the evening': { de: 'Am Abend', fr: 'Le soir', es: 'Por la noche', it: 'Di sera', pt: 'À noite', ja: '夜に' },
+  'Every day': { de: 'Jeden Tag', fr: 'Tous les jours', es: 'Cada día', it: 'Ogni giorno', pt: 'Todo dia', ja: '毎日' },
+
+  // Place verbs
+  go: { de: 'gehen', fr: 'aller', es: 'ir', it: 'andare', pt: 'ir', ja: '行く' },
+  walk: { de: 'zu Fuß gehen', fr: 'marcher', es: 'caminar', it: 'camminare', pt: 'caminhar', ja: '歩く' },
+  work: { de: 'arbeiten', fr: 'travailler', es: 'trabajar', it: 'lavorare', pt: 'trabalhar', ja: '働く' },
+  wait: { de: 'warten', fr: 'attendre', es: 'esperar', it: 'aspettare', pt: 'esperar', ja: '待つ' },
+  be: { de: 'sein', fr: 'être', es: 'estar', it: 'essere', pt: 'estar', ja: 'いる' },
+  stay: { de: 'bleiben', fr: 'rester', es: 'quedarse', it: 'restare', pt: 'ficar', ja: '滞在する' },
+  'go (→ Acc.)': { de: 'gehen (→ Akk.)', fr: 'aller (→ Acc.)', es: 'ir (→ Acus.)', it: 'andare (→ Acc.)', pt: 'ir (→ Acus.)', ja: '行く（→ 対格）' },
+  'travel/drive (→ Acc.)': { de: 'fahren (→ Akk.)', fr: 'aller / conduire (→ Acc.)', es: 'ir / conducir (→ Acus.)', it: 'andare / guidare (→ Acc.)', pt: 'ir / dirigir (→ Acus.)', ja: '乗り物で行く（→ 対格）' },
+  'be (→ Dat.)': { de: 'sein (→ Dat.)', fr: 'être (→ Dat.)', es: 'estar (→ Dat.)', it: 'essere (→ Dat.)', pt: 'estar (→ Dat.)', ja: 'いる（→ 与格）' },
+  'work (→ Dat.)': { de: 'arbeiten (→ Dat.)', fr: 'travailler (→ Dat.)', es: 'trabajar (→ Dat.)', it: 'lavorare (→ Dat.)', pt: 'trabalhar (→ Dat.)', ja: '働く（→ 与格）' },
+  'wait (→ Dat.)': { de: 'warten (→ Dat.)', fr: 'attendre (→ Dat.)', es: 'esperar (→ Dat.)', it: 'aspettare (→ Dat.)', pt: 'esperar (→ Dat.)', ja: '待つ（→ 与格）' },
+  'stay (→ Dat.)': { de: 'bleiben (→ Dat.)', fr: 'rester (→ Dat.)', es: 'quedarse (→ Dat.)', it: 'restare (→ Dat.)', pt: 'ficar (→ Dat.)', ja: '留まる（→ 与格）' },
+  'go (→ に)': { de: 'gehen (→ に)', fr: 'aller (→ に)', es: 'ir (→ に)', it: 'andare (→ に)', pt: 'ir (→ に)', ja: '行く（→ に）' },
+  'am / is (→ に)': { de: 'bin / ist (→ に)', fr: 'suis / est (→ に)', es: 'estoy / está (→ に)', it: 'sono / è (→ に)', pt: 'estou / está (→ に)', ja: 'いる（→ に）' },
+  'work (→ で)': { de: 'arbeiten (→ で)', fr: 'travailler (→ で)', es: 'trabajar (→ で)', it: 'lavorare (→ で)', pt: 'trabalhar (→ で)', ja: '働く（→ で）' },
+  'wait (→ で)': { de: 'warten (→ で)', fr: 'attendre (→ で)', es: 'esperar (→ で)', it: 'aspettare (→ で)', pt: 'esperar (→ で)', ja: '待つ（→ で）' },
+
+  // Because starters & conjunctions
+  because: { de: 'weil', fr: 'parce que', es: 'porque', it: 'perché', pt: 'porque', ja: '〜だから' },
+  that: { de: 'dass', fr: 'que', es: 'que', it: 'che', pt: 'que', ja: '〜と' },
+  'I stay home': { de: 'Ich bleibe zu Hause', fr: 'Je reste à la maison', es: 'Me quedo en casa', it: 'Resto a casa', pt: 'Fico em casa', ja: '家にいます' },
+  'We take a break': { de: 'Wir machen eine Pause', fr: 'Nous faisons une pause', es: 'Hacemos una pausa', it: 'Facciamo una pausa', pt: 'Fazemos uma pausa', ja: '休憩します' },
+  'I drink coffee': { de: 'Ich trinke Kaffee', fr: 'Je bois du café', es: 'Bebo café', it: 'Bevo caffè', pt: 'Bebo café', ja: 'コーヒーを飲みます' },
+  'We are smiling': { de: 'Wir lächeln', fr: 'Nous sourions', es: 'Sonreímos', it: 'Sorridiamo', pt: 'Estamos sorrindo', ja: '微笑んでいます' },
+  'I leave early': { de: 'Ich gehe früh', fr: 'Je pars tôt', es: 'Salgo temprano', it: 'Esco presto', pt: 'Saio cedo', ja: '早く出発します' },
+  'I stay here': { de: 'Ich bleibe hier', fr: 'Je reste ici', es: 'Me quedo aquí', it: 'Resto qui', pt: 'Fico aqui', ja: 'ここにいます' },
+  'I drink tea': { de: 'Ich trinke Tee', fr: 'Je bois du thé', es: 'Bebo té', it: 'Bevo tè', pt: 'Bebo chá', ja: 'お茶を飲みます' },
+  'We are happy': { de: 'Wir sind glücklich', fr: 'Nous sommes heureux', es: 'Estamos felices', it: 'Siamo felici', pt: 'Estamos felizes', ja: 'うれしいです' },
+  'I take a short rest': { de: 'Ich ruhe mich kurz aus', fr: 'Je me repose un peu', es: 'Descanso un poco', it: 'Mi riposo un po’', pt: 'Descanso um pouco', ja: '少し休みます' },
+  'I go home early': { de: 'Ich gehe früh nach Hause', fr: 'Je rentre tôt', es: 'Vuelvo temprano a casa', it: 'Torno a casa presto', pt: 'Volto cedo para casa', ja: '早く帰ります' },
+
+  // Conditional clauses
+  'If I have time,': { de: 'Wenn ich Zeit habe,', fr: 'Si j’ai le temps,', es: 'Si tengo tiempo,', it: 'Se ho tempo,', pt: 'Se eu tiver tempo,', ja: '時間があれば、' },
+  'If the weather is nice,': { de: 'Wenn das Wetter schön ist,', fr: 'S’il fait beau,', es: 'Si hace buen tiempo,', it: 'Se il tempo è bello,', pt: 'Se o tempo estiver bom,', ja: '天気がよければ、' },
+  'If we are ready,': { de: 'Wenn wir bereit sind,', fr: 'Si nous sommes prêts,', es: 'Si estamos listos,', it: 'Se siamo pronti,', pt: 'Se estivermos prontos,', ja: '準備ができたら、' },
+  'If it rains today,': { de: 'Wenn es heute regnet,', fr: 'S’il pleut aujourd’hui,', es: 'Si llueve hoy,', it: 'Se oggi piove,', pt: 'Se chover hoje,', ja: '今日雨が降ったら、' },
+  'If you are free,': { de: 'Wenn du frei hast,', fr: 'Si tu es libre,', es: 'Si estás libre,', it: 'Se sei libero,', pt: 'Se você estiver livre,', ja: '暇だったら、' },
+  'If the weather is good,': { de: 'Wenn das Wetter gut ist,', fr: 'Si le temps est bon,', es: 'Si hace buen tiempo,', it: 'Se il tempo è buono,', pt: 'Se o tempo estiver bom,', ja: '天気がよければ、' },
+  'If there is time,': { de: 'Wenn Zeit ist,', fr: 'S’il y a du temps,', es: 'Si hay tiempo,', it: 'Se c’è tempo,', pt: 'Se houver tempo,', ja: '時間があれば、' },
+  'When ready,': { de: 'Wenn bereit,', fr: 'Une fois prêt,', es: 'Cuando esté listo,', it: 'Quando è pronto,', pt: 'Quando estiver pronto,', ja: '準備ができたら、' },
+
+  // Opinion openers
+  'I think': { de: 'Ich denke', fr: 'Je pense', es: 'Creo', it: 'Penso', pt: 'Acho', ja: '思います' },
+  'I believe': { de: 'Ich glaube', fr: 'Je crois', es: 'Creo', it: 'Credo', pt: 'Acredito', ja: '信じます' },
+  'I hope': { de: 'Ich hoffe', fr: 'J’espère', es: 'Espero', it: 'Spero', pt: 'Espero', ja: '望みます' },
+  'We know': { de: 'Wir wissen', fr: 'Nous savons', es: 'Sabemos', it: 'Sappiamo', pt: 'Sabemos', ja: '知っています' },
+  'I find': { de: 'Ich finde', fr: 'Je trouve', es: 'Encuentro', it: 'Trovo', pt: 'Acho', ja: '〜だと感じます' },
+  'I think / believe': { de: 'Ich denke / glaube', fr: 'Je pense / crois', es: 'Pienso / creo', it: 'Penso / credo', pt: 'Acho / acredito', ja: '〜と思います' },
+  'She says': { de: 'Sie sagt', fr: 'Elle dit', es: 'Ella dice', it: 'Lei dice', pt: 'Ela diz', ja: '彼女は言います' },
+  'I heard': { de: 'Ich habe gehört', fr: 'J’ai entendu', es: 'Oí', it: 'Ho sentito', pt: 'Ouvi dizer', ja: '聞きました' },
+
+  // Hypothetical
+  'would love to': { de: 'würde sehr gern', fr: 'aimerais beaucoup', es: 'me encantaría', it: 'mi piacerebbe molto', pt: 'adoraria', ja: 'ぜひ〜したい' },
+  could: { de: 'könnte', fr: 'pourrais', es: 'podría', it: 'potrei', pt: 'poderia', ja: '〜できるだろう' },
+  might: { de: 'könnte vielleicht', fr: 'pourrais peut-être', es: 'podría quizás', it: 'potrei forse', pt: 'talvez pudesse', ja: '〜かもしれない' },
+  'would gladly': { de: 'würde gern', fr: 'voudrais bien', es: 'con gusto', it: 'volentieri', pt: 'com prazer', ja: '喜んで〜したい' },
+  'would rather': { de: 'würde lieber', fr: 'préférerais', es: 'preferiría', it: 'preferirei', pt: 'preferiria', ja: 'むしろ〜したい' },
+
+  // Manner adverbs
+  well: { de: 'gut', fr: 'bien', es: 'bien', it: 'bene', pt: 'bem', ja: '上手に・よく' },
+  happily: { de: 'fröhlich', fr: 'joyeusement', es: 'felizmente', it: 'felicemente', pt: 'felizmente', ja: '楽しく' },
+  early: { de: 'früh', fr: 'tôt', es: 'temprano', it: 'presto', pt: 'cedo', ja: '早く' },
+  late: { de: 'spät', fr: 'tard', es: 'tarde', it: 'tardi', pt: 'tarde', ja: '遅く' },
+  'for a long time': { de: 'lange', fr: 'longtemps', es: 'mucho tiempo', it: 'a lungo', pt: 'por muito tempo', ja: '長い間' },
+  quietly: { de: 'leise', fr: 'doucement', es: 'en silencio', it: 'silenziosamente', pt: 'em silêncio', ja: '静かに' },
+  softly: { de: 'sanft', fr: 'doucement', es: 'suavemente', it: 'dolcemente', pt: 'suavemente', ja: 'やさしく' },
+  loudly: { de: 'laut', fr: 'fort', es: 'en voz alta', it: 'ad alta voce', pt: 'alto', ja: '大声で' },
+  slowly: { de: 'langsam', fr: 'lentement', es: 'despacio', it: 'lentamente', pt: 'devagar', ja: 'ゆっくり' },
+  quickly: { de: 'schnell', fr: 'vite', es: 'rápido', it: 'velocemente', pt: 'rápido', ja: '速く' },
+  carefully: { de: 'vorsichtig', fr: 'prudemment', es: 'con cuidado', it: 'con cura', pt: 'com cuidado', ja: '注意深く' },
+  relaxed: { de: 'entspannt', fr: 'détendu', es: 'relajado', it: 'rilassato', pt: 'relaxado', ja: 'リラックスして' },
+  cheerfully: { de: 'heiter', fr: 'gaiement', es: 'alegremente', it: 'allegramente', pt: 'alegremente', ja: '明るく' },
+  patiently: { de: 'geduldig', fr: 'patiemment', es: 'pacientemente', it: 'pazientemente', pt: 'pacientemente', ja: '辛抱強く' },
+  together: { de: 'zusammen', fr: 'ensemble', es: 'juntos', it: 'insieme', pt: 'juntos', ja: '一緒に' },
+  alone: { de: 'allein', fr: 'seul', es: 'solo', it: 'da solo', pt: 'sozinho', ja: '一人で' },
+  'gladly / like to': { de: 'gern', fr: 'volontiers', es: 'con gusto', it: 'volentieri', pt: 'com prazer', ja: '喜んで' },
+  'calmly / quietly': { de: 'ruhig / leise', fr: 'calmement', es: 'tranquilamente', it: 'con calma', pt: 'calmamente', ja: '静かに・落ち着いて' },
+  'softly / quietly': { de: 'leise', fr: 'doucement', es: 'suavemente', it: 'piano', pt: 'baixinho', ja: '静かに' },
+  gladly: { de: 'gern', fr: 'volontiers', es: 'con gusto', it: 'volentieri', pt: 'com gosto', ja: '喜んで' },
+  calmly: { de: 'ruhig', fr: 'calmement', es: 'con calma', it: 'con calma', pt: 'com calma', ja: '落ち着いて' },
+  'softly / gently': { de: 'sanft / leise', fr: 'doucement', es: 'suavemente', it: 'dolcemente', pt: 'suavemente', ja: 'やさしく' },
+  peacefully: { de: 'friedlich', fr: 'paisiblement', es: 'en paz', it: 'pacificamente', pt: 'pacificamente', ja: '穏やかに' },
+  'well / often': { de: 'gut / oft', fr: 'bien / souvent', es: 'bien / a menudo', it: 'bene / spesso', pt: 'bem / muito', ja: 'よく' },
+  'early / quickly': { de: 'früh / schnell', fr: 'tôt / vite', es: 'temprano / rápido', it: 'presto / veloce', pt: 'cedo / rápido', ja: '早く' },
+  energetically: { de: 'voller Energie', fr: 'énergiquement', es: 'con energía', it: 'con energia', pt: 'com energia', ja: '元気に' },
+  'slowly / leisurely': { de: 'langsam / gemütlich', fr: 'lentement', es: 'despacio', it: 'con calma', pt: 'devagar', ja: 'ゆっくり' },
+  hurriedly: { de: 'eilig', fr: 'à la hâte', es: 'con prisa', it: 'in fretta', pt: 'com pressa', ja: '急いで' },
+  'in a relaxed way': { de: 'entspannt', fr: 'détendu', es: 'relajadamente', it: 'in modo rilassato', pt: 'de forma relaxada', ja: 'のんびりと' },
+  'patiently / thoroughly': { de: 'geduldig / gründlich', fr: 'patiemment', es: 'pacientemente', it: 'pazientemente', pt: 'pacientemente', ja: 'じっくりと' },
+};
+
+const DONT_PREFIX = {
+  de: 'nicht ',
+  fr: 'ne pas ',
+  es: 'no ',
+  it: 'non ',
+  pt: 'não ',
+  ja: '〜ない：',
+};
+
+export function localizeStreamGloss(gloss, uiLang) {
+  const lang = normalizeLang(uiLang);
+  if (!gloss || lang === 'en') return gloss || '';
+  if (CLOSED_GLOSSES[gloss]?.[lang]) return CLOSED_GLOSSES[gloss][lang];
+  if (gloss.startsWith("don't ")) {
+    const base = gloss.slice(6);
+    const localizedBase = CLOSED_GLOSSES[base]?.[lang] || base;
+    return `${DONT_PREFIX[lang] || "don't "}${localizedBase}`;
+  }
+  return gloss;
+}

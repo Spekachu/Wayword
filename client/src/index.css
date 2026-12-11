@@ -36,6 +36,8 @@ code {
   .ww-flag-flutter,
   .ww-pencil-write,
   .ww-pencil-line,
+  .ww-wind-gust,
+  .ww-wind-edge,
   .ww-blink-cursor,
   .ww-shooting-star,
   .ww-firefly-speck,
@@ -228,6 +230,71 @@ code {
   stroke-dasharray: 18;
   stroke-dashoffset: 18;
   animation: ww-pencil-line 2.3s ease-in-out infinite;
+}
+
+/* Draft active step: delicate white wind ribbons drifting across the burgundy backdrop */
+@keyframes ww-wind-gust {
+  0% {
+    stroke-dashoffset: 420;
+    opacity: 0;
+  }
+  16% {
+    opacity: var(--wind-opacity, 0.22);
+  }
+  62% {
+    opacity: var(--wind-opacity, 0.22);
+  }
+  88% {
+    stroke-dashoffset: -420;
+    opacity: 0;
+  }
+  100% {
+    stroke-dashoffset: -420;
+    opacity: 0;
+  }
+}
+
+.ww-wind-gust {
+  stroke-dasharray: 170 420;
+  stroke-dashoffset: 420;
+  opacity: 0;
+  animation: ww-wind-gust var(--wind-duration, 6.8s) ease-in-out infinite;
+  animation-delay: var(--wind-delay, 0s);
+  will-change: stroke-dashoffset, opacity;
+}
+
+/* Draft header river: graceful inward edge wind streams flowing toward the center */
+@keyframes ww-wind-edge {
+  0% {
+    stroke-dashoffset: 240;
+    opacity: 0;
+    transform: translate3d(-14px, 0, 0);
+  }
+  20% {
+    opacity: var(--wind-opacity, 0.28);
+  }
+  65% {
+    opacity: var(--wind-opacity, 0.22);
+  }
+  92% {
+    stroke-dashoffset: -220;
+    opacity: 0;
+    transform: translate3d(16px, 0, 0);
+  }
+  100% {
+    stroke-dashoffset: -220;
+    opacity: 0;
+    transform: translate3d(16px, 0, 0);
+  }
+}
+
+.ww-wind-edge {
+  stroke-dasharray: 110 260;
+  stroke-dashoffset: 240;
+  opacity: 0;
+  animation: ww-wind-edge var(--wind-duration, 5.4s) ease-in-out infinite;
+  animation-delay: var(--wind-delay, 0s);
+  will-change: stroke-dashoffset, opacity, transform;
 }
 
 /* Space Exploration: occasional transient shooting stars */

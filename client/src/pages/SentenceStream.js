@@ -20,6 +20,7 @@ import {
   localizeBlueprintGrammarNote,
   localizeGrammarTag,
   localizeInlineGrammarNote,
+  localizeStreamGloss,
 } from '../utils/streamI18n';
 import { speakText } from '../utils/speech';
 import { isWordMarked } from '../utils/srs';
@@ -96,11 +97,147 @@ function splitIntoRows(items, rowCount) {
   return rows.filter((r) => r.length > 0);
 }
 
+/** Delicate translucent white wind ribbons drifting behind the active Draft step */
+const ActiveStepWind = React.memo(function ActiveStepWind() {
+  return (
+    <svg
+      viewBox="0 0 800 180"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 w-full h-full z-0"
+    >
+      <path
+        d="M -60 44 C 110 22, 240 62, 410 38 C 530 22, 645 50, 748 34 C 776 30, 784 14, 764 12 C 748 10, 742 22, 754 28"
+        fill="none"
+        stroke="white"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        className="ww-wind-gust"
+        style={{ '--wind-duration': '6.6s', '--wind-delay': '0s', '--wind-opacity': '0.18' }}
+      />
+      <path
+        d="M -40 94 C 140 112, 290 74, 480 96 C 610 110, 720 82, 840 92"
+        fill="none"
+        stroke="white"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        className="ww-wind-gust"
+        style={{ '--wind-duration': '8.2s', '--wind-delay': '-2.4s', '--wind-opacity': '0.14' }}
+      />
+      <path
+        d="M -80 138 C 90 120, 230 156, 395 134 C 520 118, 610 148, 702 132 C 728 128, 736 144, 718 150 C 704 154, 696 142, 708 136"
+        fill="none"
+        stroke="white"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        className="ww-wind-gust"
+        style={{ '--wind-duration': '7.4s', '--wind-delay': '-4.7s', '--wind-opacity': '0.16' }}
+      />
+      <path
+        d="M 40 68 C 190 54, 340 82, 510 64 C 630 52, 725 70, 835 58"
+        fill="none"
+        stroke="white"
+        strokeWidth="1.15"
+        strokeLinecap="round"
+        className="ww-wind-gust"
+        style={{ '--wind-duration': '5.8s', '--wind-delay': '-1.3s', '--wind-opacity': '0.12' }}
+      />
+    </svg>
+  );
+});
+
+/** Graceful white wind ribbons on the left & right edges of the header river, both flowing inward toward center */
+const HeroEdgeWind = React.memo(function HeroEdgeWind() {
+  const edgeMask = {
+    WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 20%, black 66%, transparent 100%)',
+    maskImage: 'linear-gradient(to right, transparent 0%, black 20%, black 66%, transparent 100%)',
+  };
+
+  return (
+    <>
+      {/* Left edge — glides left → right toward center */}
+      <svg
+        viewBox="0 0 260 90"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        style={edgeMask}
+        className="pointer-events-none absolute inset-y-0 left-0 w-[30%] sm:w-[26%] h-full z-10"
+      >
+        <path
+          d="M -10 20 C 48 10, 108 30, 178 18 C 210 13, 224 2, 208 4 C 196 6, 194 15, 204 18"
+          fill="none"
+          stroke="white"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          className="ww-wind-edge"
+          style={{ '--wind-duration': '5.4s', '--wind-delay': '0s', '--wind-opacity': '0.28' }}
+        />
+        <path
+          d="M -20 47 C 55 56, 128 38, 225 48"
+          fill="none"
+          stroke="white"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          className="ww-wind-edge"
+          style={{ '--wind-duration': '6.4s', '--wind-delay': '-2.1s', '--wind-opacity': '0.22' }}
+        />
+        <path
+          d="M -10 74 C 52 66, 118 82, 186 70 C 214 66, 226 78, 212 82 C 200 85, 196 76, 206 73"
+          fill="none"
+          stroke="white"
+          strokeWidth="1.35"
+          strokeLinecap="round"
+          className="ww-wind-edge"
+          style={{ '--wind-duration': '5.9s', '--wind-delay': '-3.8s', '--wind-opacity': '0.24' }}
+        />
+      </svg>
+
+      {/* Right edge — mirrored so it glides right → left toward center */}
+      <svg
+        viewBox="0 0 260 90"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        style={edgeMask}
+        className="pointer-events-none absolute inset-y-0 right-0 w-[30%] sm:w-[26%] h-full z-10 -scale-x-100"
+      >
+        <path
+          d="M -10 22 C 48 12, 108 32, 178 20 C 210 15, 224 4, 208 6 C 196 8, 194 17, 204 20"
+          fill="none"
+          stroke="white"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          className="ww-wind-edge"
+          style={{ '--wind-duration': '5.8s', '--wind-delay': '-1.6s', '--wind-opacity': '0.28' }}
+        />
+        <path
+          d="M -20 46 C 55 55, 128 37, 225 47"
+          fill="none"
+          stroke="white"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          className="ww-wind-edge"
+          style={{ '--wind-duration': '6.7s', '--wind-delay': '-3.9s', '--wind-opacity': '0.22' }}
+        />
+        <path
+          d="M -10 72 C 52 64, 118 80, 186 68 C 214 64, 226 76, 212 80 C 200 83, 196 74, 206 71"
+          fill="none"
+          stroke="white"
+          strokeWidth="1.35"
+          strokeLinecap="round"
+          className="ww-wind-edge"
+          style={{ '--wind-duration': '5.2s', '--wind-delay': '-0.7s', '--wind-opacity': '0.24' }}
+        />
+      </svg>
+    </>
+  );
+});
+
 /** Single word pill inside a drifting or closed-class lane (matching Map pill mnemonic placement) */
 const StreamWordPill = React.memo(function StreamWordPill({
   option,
   assoc,
   showGloss,
+  uiLang,
   isSelected,
   onSelect,
   fadeDelayMs = 0,
@@ -112,6 +249,11 @@ const StreamWordPill = React.memo(function StreamWordPill({
   const emoji2 = !hasD2 ? assoc?.emoji2 : '';
   const hasMain = hasD1 || Boolean(emoji1);
   const hasSub = hasD2 || Boolean(emoji2);
+  const rawGloss = option.wordId ? option.gloss : localizeStreamGloss(option.gloss, uiLang);
+  const displayGloss =
+    rawGloss && rawGloss.trim().toLowerCase() !== (option.text || '').trim().toLowerCase()
+      ? rawGloss
+      : '';
 
   return (
     <button
@@ -175,13 +317,13 @@ const StreamWordPill = React.memo(function StreamWordPill({
             </span>
           )}
         </span>
-        {showGloss && option.gloss && (
+        {showGloss && displayGloss && (
           <span
             className={`text-[11px] font-medium whitespace-nowrap ${
               bg ? 'text-slate-700/90' : 'text-slate-300/80'
             }`}
           >
-            {option.gloss}
+            {displayGloss}
           </span>
         )}
       </span>
@@ -390,8 +532,9 @@ const StreamHeroRiver = React.memo(function StreamHeroRiver({ triples }) {
   return (
     <div
       aria-hidden="true"
-      className="w-full mx-auto mb-3 space-y-1 overflow-hidden pointer-events-none select-none"
+      className="relative w-full mx-auto mb-3 space-y-1 overflow-hidden pointer-events-none select-none"
     >
+      <HeroEdgeWind />
       {[0, 1, 2].map((colIdx) => {
         const isRight = colIdx === 1;
         const base = triples.map((tr, sIdx) => ({ text: tr[colIdx], sIdx }));
@@ -595,6 +738,18 @@ const SentenceStream = () => {
     [effectiveTarget]
   );
 
+  const localizedFullGloss = useMemo(
+    () =>
+      assembled.tokens
+        .map((tok) => {
+          if (!tok.gloss) return '';
+          return tok.wordId ? tok.gloss : localizeStreamGloss(tok.gloss, uiLang);
+        })
+        .filter(Boolean)
+        .join(' '),
+    [assembled.tokens, uiLang]
+  );
+
   const handleNextSentence = useCallback(
     (saveToStory = true) => {
       if (saveToStory && assembled.isComplete && assembled.fullText) {
@@ -602,7 +757,7 @@ const SentenceStream = () => {
           {
             id: `${Date.now()}_${Math.random()}`,
             text: assembled.fullText,
-            gloss: assembled.fullGloss,
+            gloss: localizedFullGloss || assembled.fullGloss,
             icon: activeBlueprint.icon,
             blueprintTitle: activeBlueprint.shortTitle,
             lang: effectiveTarget,
@@ -626,6 +781,7 @@ const SentenceStream = () => {
       assembled.isComplete,
       assembled.fullText,
       assembled.fullGloss,
+      localizedFullGloss,
       activeBlueprint.icon,
       activeBlueprint.shortTitle,
       effectiveTarget,
@@ -1060,9 +1216,9 @@ const SentenceStream = () => {
           </div>
 
           {/* Native Gloss — sits cleanly on its own 36px ruled line */}
-          {showGlosses && assembled.fullGloss ? (
+          {showGlosses && localizedFullGloss ? (
             <p className="text-xs sm:text-sm italic text-slate-600 leading-[36px] min-h-[36px]">
-              {assembled.fullGloss}
+              {localizedFullGloss}
             </p>
           ) : (
             <div className="h-[36px]" aria-hidden="true" />
@@ -1128,6 +1284,7 @@ const SentenceStream = () => {
                   : `py-3 border-b border-white/10 last:border-b-0 ${isUpcoming ? 'opacity-45' : 'opacity-100'}`
               }`}
             >
+              {isExpanded && <ActiveStepWind />}
               {/* Step Header / Collapsed Frozen Row */}
               <div
                 role="button"
@@ -1144,7 +1301,7 @@ const SentenceStream = () => {
                     else if (isExpanded && chosen) setEditingStepIdx(null);
                   }
                 }}
-                className={`py-1 flex items-center justify-between gap-2.5 ${
+                className={`relative z-10 py-1 flex items-center justify-between gap-2.5 ${
                   isCompleted || (isExpanded && chosen) ? 'cursor-pointer group' : ''
                 }`}
               >
@@ -1224,15 +1381,23 @@ const SentenceStream = () => {
                         <span>{chosenAssoc.emoji}</span>
                       ) : null}
                       <span>{chosen.text}</span>
-                      {showGlosses && chosen.gloss && (
-                        <span
-                          className={`text-[11px] font-medium ${
-                            chosenBg ? 'text-slate-700' : 'text-amber-200/80'
-                          }`}
-                        >
-                          · {chosen.gloss}
-                        </span>
-                      )}
+                      {showGlosses && chosen.gloss && (() => {
+                        const g = chosen.wordId
+                          ? chosen.gloss
+                          : localizeStreamGloss(chosen.gloss, uiLang);
+                        if (!g || g.trim().toLowerCase() === (chosen.text || '').trim().toLowerCase()) {
+                          return null;
+                        }
+                        return (
+                          <span
+                            className={`text-[11px] font-medium ${
+                              chosenBg ? 'text-slate-700' : 'text-amber-200/80'
+                            }`}
+                          >
+                            · {g}
+                          </span>
+                        );
+                      })()}
                     </span>
                   )}
                 </div>
@@ -1283,7 +1448,7 @@ const SentenceStream = () => {
               </div>
 
               {/* Smoothly Expanding / Collapsing Multi-Row Drifting River Directly on Canvas */}
-              <div className="stream-collapse" data-open={isExpanded ? 'true' : 'false'}>
+              <div className="relative z-10 stream-collapse" data-open={isExpanded ? 'true' : 'false'}>
                 <div className="stream-collapse-inner">
                   <div className="pt-2 pb-2.5 -mx-2 sm:-mx-4 space-y-2.5">
                     {/* Static Closed-Class Options (Pronouns, Modals, Question Words) */}
@@ -1295,6 +1460,7 @@ const SentenceStream = () => {
                             option={opt}
                             assoc={opt.wordId ? userWordAssociations?.[opt.wordId] : null}
                             showGloss={showGlosses}
+                            uiLang={uiLang}
                             isSelected={chosen?.key === opt.key}
                             onSelect={(o) => handleSelectOption(step, o)}
                             fadeDelayMs={Math.min(optIdx * 24, 180)}
@@ -1340,6 +1506,7 @@ const SentenceStream = () => {
                                     option={opt}
                                     assoc={opt.wordId ? userWordAssociations?.[opt.wordId] : null}
                                     showGloss={showGlosses}
+                                    uiLang={uiLang}
                                     isSelected={chosen?.key === opt.key}
                                     onSelect={(o) => handleSelectOption(step, o)}
                                     fadeDelayMs={i < rowItems.length ? Math.min(i * 22, 180) : 0}
