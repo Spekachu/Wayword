@@ -1361,18 +1361,19 @@ const ContentWindow = () => {
                 {selectedWord.level.toUpperCase()} · {selectedWord.partOfSpeech}
               </span>
 
-              {wordThemes.slice(0, 2).map((thId) => (
-                <button
-                  key={thId}
-                  type="button"
-                  onClick={() => handleOpenTheme(thId)}
-                  title={`Browse ${t(`themes.${thId}`)} theme`}
-                  className="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[rgb(var(--ww-accent)/0.3)] hover:bg-[rgb(var(--ww-accent)/0.5)] text-slate-100 border border-[rgb(var(--ww-border)/0.3)] transition-colors items-center gap-1"
-                >
-                  <span>{THEME_ICON_MAP[thId] || '🏷️'}</span>
-                  <span>{t(`themes.${thId}`)}</span>
-                </button>
-              ))}
+              {interactionMode === 'explore' &&
+                wordThemes.slice(0, 2).map((thId) => (
+                  <button
+                    key={thId}
+                    type="button"
+                    onClick={() => handleOpenTheme(thId)}
+                    title={`Browse ${t(`themes.${thId}`)} theme`}
+                    className="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[rgb(var(--ww-accent)/0.3)] hover:bg-[rgb(var(--ww-accent)/0.5)] text-slate-100 border border-[rgb(var(--ww-border)/0.3)] transition-colors items-center gap-1"
+                  >
+                    <span>{THEME_ICON_MAP[thId] || '🏷️'}</span>
+                    <span>{t(`themes.${thId}`)}</span>
+                  </button>
+                ))}
 
               {isVerb && (interactionMode === 'explore' || quizResolved) && (
                 <button
