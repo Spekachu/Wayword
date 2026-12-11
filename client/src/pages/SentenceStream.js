@@ -16,6 +16,7 @@ import {
   getBlueprintSteps,
   assembleSentence,
   reconcileDependentPicks,
+  inflectNoun,
 } from '../utils/sentenceStreamEngine';
 import {
   localizeBlueprintGrammarNote,
@@ -45,6 +46,15 @@ import {
   FaXmark,
   FaMagnifyingGlass,
 } from 'react-icons/fa6';
+
+const ARTICLE_TOGGLE_LABELS = {
+  en: { definite: 'the', indefinite: 'a' },
+  de: { definite: 'der', indefinite: 'ein' },
+  fr: { definite: 'le', indefinite: 'un' },
+  es: { definite: 'el', indefinite: 'un' },
+  it: { definite: 'il', indefinite: 'un' },
+  pt: { definite: 'o', indefinite: 'um' },
+};
 
 const LEVEL_GROUPS = [
   { id: 'a1', key: 'stream.levelGroups.a1', fallback: 'A1 · Foundations' },
@@ -100,6 +110,7 @@ const SentenceStream = () => {
   const [editingStepIdx, setEditingStepIdx] = useState(null);
   const [seed, setSeed] = useState(1);
   const [laneSeeds, setLaneSeeds] = useState({});
+  const [stepDefiniteness, setStepDefiniteness] = useState({});
   const [storyLog, setStoryLog] = useState([]);
   const [copiedId, setCopiedId] = useState(null);
   const [langReadyTick, setLangReadyTick] = useState(0);
@@ -128,6 +139,7 @@ const SentenceStream = () => {
   // Reset picks when either native or target language changes (prevents stale glosses)
   useEffect(() => {
     setPicks({});
+    setStepDefiniteness({});
     setEditingStepIdx(null);
   }, [effectiveTarget, userLanguage]);
 
@@ -139,6 +151,7 @@ const SentenceStream = () => {
       setActiveBlueprintId((prev) => {
         if (prev !== blueprintMode) {
           setPicks({});
+          setStepDefiniteness({});
           setEditingStepIdx(null);
         }
         return blueprintMode;
@@ -149,6 +162,7 @@ const SentenceStream = () => {
     if (!stillValid && availableBlueprints.length > 0) {
       setActiveBlueprintId(availableBlueprints[0].id);
       setPicks({});
+      setStepDefiniteness({});
       setEditingStepIdx(null);
     }
   }, [blueprintMode, availableBlueprints, activeBlueprintId]);
@@ -210,8 +224,20 @@ const SentenceStream = () => {
       preferSaved,
       seed,
       laneSeeds,
+      stepDefiniteness,
     }),
-    [allWords, streamLevel, selectedThemes, pickedThemes, savedWordIds, dueWordIds, preferSaved, seed, laneSeeds]
+    [
+      allWords,
+      streamLevel,
+      selectedThemes,
+      pickedThemes,
+      savedWordIds,
+      dueWordIds,
+      preferSaved,
+      seed,
+      laneSeeds,
+      stepDefiniteness,
+    ]
   );
 
   const assembled = useMemo(
@@ -227,7 +253,7 @@ const SentenceStream = () => {
       .map((tok) => {
         if (tok.placeholder) return '___';
         if (!tok.gloss) return '';
-        return tok.wordId ? tok.gloss : localizeStreamGloss(tok.gloss, uiLang);
+        return localizeStreamGloss(tok.gloss, uiLang);
       })
       .filter(Boolean)
       .join(' ');
@@ -238,7 +264,7 @@ const SentenceStream = () => {
       assembled.tokens
         .map((tok) => {
           if (tok.placeholder || !tok.gloss) return '';
-          return tok.wordId ? tok.gloss : localizeStreamGloss(tok.gloss, uiLang);
+          return localizeStreamGloss(tok.gloss, uiLang);
         })
         .filter(Boolean)
         .join(' '),
@@ -273,11 +299,50 @@ const SentenceStream = () => {
       );
 
       setPicks((prev) =>
-        reconcileDependentPicks({ ...prev, [step.id]: option }, step.id, effectiveTarget)
+        reconcileDependentPicks(
+          { ...prev, [step.id]: option },
+          step.id,
+          effectiveTarget,
+          stepDefiniteness
+        )
       );
       setEditingStepIdx(null);
     },
-    [effectiveTarget]
+    [effectiveTarget, stepDefiniteness]
+  );
+
+  const handleToggleDefiniteness = useCallback(
+    (e, step) => {
+      e.stopPropagation();
+      const current = stepDefiniteness[step.id] || step.defaultDefiniteness || 'definite';
+      const nextMode = current === 'definite' ? 'indefinite' : 'definite';
+
+      setStepDefiniteness((prev) => ({ ...prev, [step.id]: nextMode }));
+
+      // If a noun is already picked for this step, re-inflect it live
+      setPicks((prev) => {
+        const picked = prev[step.id];
+        if (!picked?.meta?.targetText) return prev;
+        const role = step.getNounRole ? step.getNounRole(prev) : step.nounRole || 'nominative';
+        const inf = inflectNoun(
+          picked.meta.targetText,
+          effectiveTarget,
+          role,
+          picked.meta.targetGender,
+          nextMode
+        );
+        return {
+          ...prev,
+          [step.id]: {
+            ...picked,
+            text: inf.text,
+            grammarNote: inf.note,
+            isInflected: inf.isInflected,
+          },
+        };
+      });
+    },
+    [stepDefiniteness, effectiveTarget]
   );
 
   const handleInspectWord = useCallback(
@@ -334,6 +399,7 @@ const SentenceStream = () => {
       }
 
       setPicks({});
+      setStepDefiniteness({});
       setEditingStepIdx(null);
       setSeed((s) => s + 1);
       setLaneSeeds({});
@@ -365,6 +431,7 @@ const SentenceStream = () => {
 
   const handleReset = useCallback(() => {
     setPicks({});
+    setStepDefiniteness({});
     setEditingStepIdx(null);
   }, []);
 
@@ -794,9 +861,7 @@ const SentenceStream = () => {
                           ) : null}
                           <span>{chosen.text}</span>
                           {showGlosses && chosen.gloss && (() => {
-                            const g = chosen.wordId
-                              ? chosen.gloss
-                              : localizeStreamGloss(chosen.gloss, uiLang);
+                            const g = localizeStreamGloss(chosen.gloss, uiLang);
                             if (!g || g.trim().toLowerCase() === (chosen.text || '').trim().toLowerCase()) {
                               return null;
                             }
@@ -821,17 +886,55 @@ const SentenceStream = () => {
                             className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white/[0.08] hover:bg-amber-300/20 border border-white/15 hover:border-amber-300/50 text-[11px] font-semibold text-slate-200 hover:text-amber-100 active:scale-95 transition-all"
                           >
                             <FaMagnifyingGlass className="text-[10px]" />
-                            <span className="hidden sm:inline">
-                              {t('stream.inspectWord', 'Inspect word')}
-                            </span>
+                            <span>{t('stream.inspectWord', 'Inspect word')}</span>
                           </button>
                         )}
                       </div>
                     )}
                   </div>
 
-                  {/* Right-side Per-River Actions: Inspect (when editing), Change, Pause + Fresh Words */}
+                  {/* Right-side Per-River Actions: Definite/Indefinite Toggle, Inspect (when editing), Change, Pause + Fresh Words */}
                   <div className="flex items-center gap-1.5 shrink-0">
+                    {(() => {
+                      const articleLabels = step.supportsDefiniteness
+                        ? ARTICLE_TOGGLE_LABELS[effectiveTarget]
+                        : null;
+                      const showArticleToggle =
+                        Boolean(articleLabels) &&
+                        (isExpanded ||
+                          (isCompleted && (!step.closedClass || chosen?.meta?.isNounSubject)));
+                      if (!showArticleToggle) return null;
+                      const activeMode =
+                        stepDefiniteness[step.id] || step.defaultDefiniteness || 'definite';
+                      return (
+                        <button
+                          type="button"
+                          onClick={(e) => handleToggleDefiniteness(e, step)}
+                          title={`${articleLabels.definite} / ${articleLabels.indefinite}`}
+                          aria-label={`Toggle article: ${articleLabels.definite} or ${articleLabels.indefinite}`}
+                          className="inline-flex items-center rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 p-0.5 text-[11px] font-bold transition-colors active:scale-95"
+                        >
+                          <span
+                            className={`px-1.5 py-0.5 rounded-md transition-colors ${
+                              activeMode === 'definite'
+                                ? 'bg-amber-300/25 text-amber-100'
+                                : 'text-slate-400'
+                            }`}
+                          >
+                            {articleLabels.definite}
+                          </span>
+                          <span
+                            className={`px-1.5 py-0.5 rounded-md transition-colors ${
+                              activeMode === 'indefinite'
+                                ? 'bg-sky-400/25 text-sky-100'
+                                : 'text-slate-400'
+                            }`}
+                          >
+                            {articleLabels.indefinite}
+                          </span>
+                        </button>
+                      );
+                    })()}
                     {isExpanded && chosen?.wordId && (
                       <button
                         type="button"
@@ -841,9 +944,7 @@ const SentenceStream = () => {
                         className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/[0.08] hover:bg-amber-300/20 text-xs font-semibold text-slate-200 hover:text-amber-100 active:scale-95 transition-all"
                       >
                         <FaMagnifyingGlass className="text-[10px]" />
-                        <span className="hidden sm:inline">
-                          {t('stream.inspectWord', 'Inspect word')}
-                        </span>
+                        <span>{t('stream.inspectWord', 'Inspect word')}</span>
                       </button>
                     )}
                     {isCompleted && (
