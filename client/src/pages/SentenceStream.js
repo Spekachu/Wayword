@@ -539,7 +539,7 @@ const StreamHeroRiver = React.memo(function StreamHeroRiver({ triples }) {
   return (
     <div
       aria-hidden="true"
-      className="relative w-full mx-auto mb-3 space-y-1 overflow-hidden pointer-events-none select-none"
+      className="relative -ml-[max(0.75rem,env(safe-area-inset-left))] -mr-[max(0.75rem,env(safe-area-inset-right))] sm:-mx-6 mb-3 space-y-1 overflow-hidden pointer-events-none select-none"
     >
       <HeroEdgeWind />
       {[0, 1, 2].map((colIdx) => {
