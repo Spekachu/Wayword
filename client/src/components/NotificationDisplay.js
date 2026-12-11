@@ -8,7 +8,7 @@ const NotificationDisplay = () => {
   useEffect(() => {
     const onIosSilentTip = () => {
       addNotification(
-        '🔇 No sound? Turn off iPhone Silent Mode for spoken sentences.',
+        '🔇 No sound? Turn off Silent Mode for spoken sentences.',
         'info',
         4500
       );
