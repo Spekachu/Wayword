@@ -129,7 +129,9 @@ const HoverMapPin = forwardRef((_, ref) => {
         opacity: visible ? '1' : '0',
       }}
     >
-      <IoLocationSharp />
+      <span className="inline-block origin-bottom">
+        <IoLocationSharp />
+      </span>
     </div>
   );
 });
