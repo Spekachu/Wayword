@@ -55,6 +55,72 @@ const LANG_META = [
 
 const THEME_ICON_MAP = Object.fromEntries(THEMES.map((th) => [th.id, th.icon]));
 
+const GHOST_STICKER_POOL = ['☕', '🐱', '⚡', '🌿', '🎵', '🔥', '🚲', '🌙', '🍎', '🧭', '💡', '🦊'];
+
+/**
+ * Isolated empty-sticker button icon: gently cycles between the sticker outline
+ * and a translucent ghost emoji suggestion without re-rendering ContentWindow.
+ */
+const EmptyStickerHint = React.memo(function EmptyStickerHint({ wordId, active }) {
+  const [ghost, setGhost] = useState(null);
+  const lastIdxRef = useRef(-1);
+
+  useEffect(() => {
+    setGhost(null);
+    if (!active) return undefined;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return undefined;
+    }
+
+    let hideTimer = null;
+    let nextTimer = null;
+
+    const showNext = () => {
+      let idx = Math.floor(Math.random() * GHOST_STICKER_POOL.length);
+      if (idx === lastIdxRef.current) {
+        idx = (idx + 1) % GHOST_STICKER_POOL.length;
+      }
+      lastIdxRef.current = idx;
+      setGhost({ emoji: GHOST_STICKER_POOL[idx], key: `${wordId}-${Date.now()}` });
+
+      hideTimer = setTimeout(() => {
+        setGhost(null);
+        nextTimer = setTimeout(showNext, 1650);
+      }, 1750);
+    };
+
+    // Wait a moment after opening a word so the outline icon registers first
+    nextTimer = setTimeout(showNext, 1300);
+
+    return () => {
+      clearTimeout(hideTimer);
+      clearTimeout(nextTimer);
+    };
+  }, [wordId, active]);
+
+  return (
+    <span className="relative flex items-center justify-center w-full h-full">
+      <RiEmojiStickerLine
+        className={`w-[1.35em] h-[1.35em] transition-opacity duration-300 ${
+          ghost ? 'opacity-0' : 'opacity-100 sticker-idle-pulse'
+        }`}
+      />
+      {ghost && (
+        <span
+          key={ghost.key}
+          aria-hidden="true"
+          className="ww-ghost-emoji-in absolute inset-0 flex items-center justify-center text-[1.15em] leading-none pointer-events-none select-none"
+        >
+          {ghost.emoji}
+        </span>
+      )}
+    </span>
+  );
+});
+
 const ContentWindow = () => {
   const { t } = useTranslation();
   const { addNotification } = useNotification();
@@ -824,12 +890,28 @@ const ContentWindow = () => {
                 >
                   {hasDoodleContent(assoc?.doodle) ? (
                     <DoodleSvg doodle={assoc.doodle} className="w-6 h-6" />
+                  ) : selectedSticker ? (
+                    selectedSticker
                   ) : (
-                    selectedSticker || (
-                      <RiEmojiStickerLine className="w-[1.35em] h-[1.35em] sticker-idle-pulse" />
-                    )
+                    <EmptyStickerHint
+                      wordId={selectedWord.id}
+                      active={
+                        isCardOpen &&
+                        interactionMode === 'explore' &&
+                        !showEmojiPicker
+                      }
+                    />
                   )}
                 </button>
+
+                {!hasDoodleContent(assoc?.doodle) && !selectedSticker && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-slate-900/95 border border-white/30 text-amber-200 flex items-center justify-center z-10 shadow"
+                  >
+                    <FaPlus className="text-[7px]" />
+                  </span>
+                )}
 
                 {(selectedSticker ||
                   selectedSticker2 ||
