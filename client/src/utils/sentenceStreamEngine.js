@@ -241,7 +241,7 @@ export function conjugateVerbForPerson(verbText, lang, personKey = '1s', mode = 
       return {
         text: stem,
         sepPrefix,
-        note: `Separable: „${sepPrefix}“ → end!`,
+        note: '',
         isInflected: true,
       };
     }
