@@ -30,9 +30,10 @@
   },
   "scripts": {
     "split-data": "node scripts/splitWordsDataset.js",
-    "prestart": "npm run split-data",
+    "sync-version": "node scripts/syncVersion.js",
+    "prestart": "npm run sync-version && npm run split-data",
     "start": "react-scripts start",
-    "prebuild": "npm run split-data",
+    "prebuild": "npm run sync-version && npm run split-data",
     "build": "react-scripts build",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d build",
