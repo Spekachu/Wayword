@@ -528,46 +528,74 @@ const Home = () => {
           </div>
         )}
 
-        {/* Review, My Words & Backup — Ruled 3-Column Utility Band */}
-        <section className="grid grid-cols-1 md:grid-cols-3 border-b border-white/10 divide-y md:divide-y-0 md:divide-x divide-white/10 pb-8 md:pb-8">
+        {/* Review, My Words & Backup — Compact 2-Col Action Buttons on Mobile, 3-Col Band on Desktop */}
+        <section className="grid grid-cols-2 md:grid-cols-3 gap-2.5 md:gap-4 border-b border-white/10 pb-8">
           <button
             type="button"
             onClick={() => openMarkedMap('due')}
             disabled={!dueIds.length}
-            className={`group py-4 md:py-2 md:pr-7 text-left transition-colors space-y-2 ${
+            className={`group rounded-2xl p-3.5 sm:p-4 text-left transition-all flex flex-col justify-between gap-2.5 border ${
               dueIds.length
-                ? 'hover:bg-white/[0.025] cursor-pointer'
-                : 'opacity-70 cursor-default'
+                ? 'bg-amber-300/[0.11] hover:bg-amber-300/[0.18] border-amber-300/35 hover:border-amber-300/60 active:scale-[0.98] cursor-pointer shadow-sm shadow-black/20'
+                : 'bg-white/[0.03] border-white/10 opacity-65 cursor-default'
             }`}
           >
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-amber-300/90">
-                <FaClock className="text-[11px]" /> {t('saved.reviewDueStars')}
+            <div className="flex items-start justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-amber-200 font-bold leading-snug">
+                <FaClock className="text-[11px] text-amber-300 shrink-0" />
+                <span>{t('saved.reviewDueStars')}</span>
               </span>
-              <span className="text-2xl font-light tabular-nums text-white">{dueIds.length}</span>
+              <span className="text-xl sm:text-2xl font-light tabular-nums text-white leading-none shrink-0">
+                {dueIds.length}
+              </span>
             </div>
-            <p className="text-xs sm:text-[13px] text-slate-300/85 leading-relaxed">
+            <p className="hidden md:block text-xs text-slate-300/85 leading-relaxed">
               {dueIds.length ? t('saved.reviewCardBody') : t('saved.caughtUpBody')}
             </p>
+            <div className="flex items-center justify-between pt-0.5">
+              <span
+                className={`text-[11px] font-bold inline-flex items-center gap-1.5 ${
+                  dueIds.length ? 'text-amber-200 group-hover:text-amber-100' : 'text-slate-400'
+                }`}
+              >
+                {dueIds.length ? (
+                  <>
+                    <span>{t('card.practiceRecall', 'Practice')}</span>
+                    <FaArrowRight className="text-[10px] transition-transform group-hover:translate-x-0.5" />
+                  </>
+                ) : (
+                  <span>✓ {t('saved.caughtUpShort', 'Caught up')}</span>
+                )}
+              </span>
+            </div>
           </button>
 
           <button
             type="button"
             onClick={() => openMarkedMap('all')}
-            className="group py-4 md:py-2 md:px-7 hover:bg-white/[0.025] text-left transition-colors space-y-2"
+            className="group rounded-2xl p-3.5 sm:p-4 text-left transition-all flex flex-col justify-between gap-2.5 bg-white/[0.06] hover:bg-white/[0.11] border border-white/15 hover:border-amber-300/40 active:scale-[0.98] shadow-sm shadow-black/20"
           >
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-rose-200/90">
-                <FaStar className="text-[11px] text-amber-300" /> {t('saved.openMyWords')}
+            <div className="flex items-start justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-rose-100 font-bold leading-snug">
+                <FaStar className="text-[11px] text-amber-300 shrink-0" />
+                <span>{t('saved.openMyWords')}</span>
               </span>
-              <span className="text-2xl font-light tabular-nums text-white">{markedIds.length}</span>
+              <span className="text-xl sm:text-2xl font-light tabular-nums text-white leading-none shrink-0">
+                {markedIds.length}
+              </span>
             </div>
-            <p className="text-xs sm:text-[13px] text-slate-300/85 leading-relaxed">
+            <p className="hidden md:block text-xs text-slate-300/85 leading-relaxed">
               {t('saved.myWordsBody')}
             </p>
+            <div className="flex items-center justify-between pt-0.5">
+              <span className="text-[11px] font-bold text-slate-200 group-hover:text-amber-200 inline-flex items-center gap-1.5 transition-colors">
+                <span>{t('menu.mapShort', 'Map')}</span>
+                <FaArrowRight className="text-[10px] transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </div>
           </button>
 
-          <div className="py-4 md:py-2 md:pl-7 space-y-2.5">
+          <div className="col-span-2 md:col-span-1 pt-2 md:pt-0 md:pl-3 md:border-l md:border-white/10 space-y-2.5 flex flex-col justify-center">
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-300">
                 {t('saved.backupTitle')}

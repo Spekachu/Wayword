@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect } from 'react';
+import React, { createContext, useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import { ensureLanguagesLoaded, getEffectiveTarget } from '../api/fetchWords';
@@ -54,6 +54,16 @@ export const WordProvider = ({ children }) => {
   const [markedFilter, setMarkedFilter] = useState(savedPrefs.markedFilter || 'all'); // 'all' | 'due' | 'mastered'
   const [layoutMode, setLayoutMode] = useState(savedPrefs.layoutMode || 'trail'); // 'trail' | 'island'
   const colorScheme = 'space';
+
+  // Auto-return to Explore mode whenever the user wanders away from Due Review mode
+  const isInReviewMode = browseMode === 'marked' && markedFilter === 'due';
+  const prevInReviewRef = useRef(isInReviewMode);
+  useEffect(() => {
+    if (prevInReviewRef.current && !isInReviewMode) {
+      setInteractionMode('explore');
+    }
+    prevInReviewRef.current = isInReviewMode;
+  }, [isInReviewMode]);
 
   const [partOfSpeech, set_partOfSpeech] = useState(savedPrefs.partOfSpeech || 'noun');
   const [cefrLevel, set_cefrLevel] = useState(savedPrefs.cefrLevel || 'a2');
