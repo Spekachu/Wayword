@@ -11,7 +11,7 @@ import {
   FaFire,
   FaXmark,
   FaChevronDown,
-  FaMap,
+  FaRoute,
   FaCompass,
   FaCircleInfo,
   FaCheck,
@@ -45,7 +45,8 @@ export const MainMenu = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { quizStats, userWordAssociations } = useAuth();
-  const isMapRoute = location.pathname === '/' || location.pathname === '/map';
+  const isMapRoute =
+    location.pathname === '/' || location.pathname === '/trails' || location.pathname === '/map';
 
   const {
     partOfSpeech,
@@ -751,7 +752,7 @@ export const MainMenu = () => {
               : 'text-slate-200/80 hover:text-white'
           }`}
         >
-          <FaMap className="text-[15px]" />
+          <FaRoute className="text-[15px]" />
           <span className="leading-none">{t('menu.mapShort')}</span>
         </Link>
 

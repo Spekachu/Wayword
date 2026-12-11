@@ -18,9 +18,9 @@ export const HIGHLIGHT_SWATCHES = [
 /**
  * Rising highlighter marker palette tucked behind the top edge of the detail card.
  */
-const HighlightPicker = ({ show, selectedHighlight, onSelect }) => (
+const HighlightPicker = ({ show, selectedHighlight, onSelect, animKey = 'open' }) => (
   <div
-    className={`absolute bottom-[calc(100%-6px)] left-5 right-5 h-[74px] overflow-hidden z-0 ${
+    className={`absolute bottom-[calc(100%-6px)] left-5 right-5 h-[84px] pt-2.5 overflow-hidden z-0 ${
       show ? 'pointer-events-auto' : 'pointer-events-none'
     }`}
   >
@@ -29,20 +29,23 @@ const HighlightPicker = ({ show, selectedHighlight, onSelect }) => (
         show ? 'translate-y-0' : 'translate-y-full'
       }`}
     >
-      {HIGHLIGHT_SWATCHES.map((swatch) => {
+      {HIGHLIGHT_SWATCHES.map((swatch, idx) => {
         const active = selectedHighlight === swatch.color;
         const isClear = swatch.color === '#ffffff';
         return (
           <button
-            key={swatch.color}
+            key={show ? `${swatch.color}-${animKey}` : swatch.color}
             type="button"
             title={swatch.label}
             aria-label={swatch.label}
             onClick={() => onSelect(swatch.color)}
             className={`flex-1 rounded-t-full transition-[height] duration-150 cursor-pointer flex items-center justify-center ${
-              active ? 'h-[74px]' : 'h-12 hover:h-[58px]'
-            }`}
-            style={{ backgroundColor: swatch.color }}
+              show ? 'ww-swatch-wave' : ''
+            } ${active ? 'h-[74px]' : 'h-12 hover:h-[58px]'}`}
+            style={{
+              backgroundColor: swatch.color,
+              animationDelay: show ? `${idx * 28}ms` : undefined,
+            }}
           >
             {isClear && <FaXmark className="text-[10px] text-slate-500" />}
           </button>

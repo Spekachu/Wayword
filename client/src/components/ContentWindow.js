@@ -743,6 +743,7 @@ const ContentWindow = () => {
           show={showHighlightPicker}
           selectedHighlight={selectedHighlight}
           onSelect={setSelectedHighlight}
+          animKey={selectedWord?.id}
         />
 
         {/* Desktop Sticker Picker popover (left of card); mobile renders embedded inside the card */}

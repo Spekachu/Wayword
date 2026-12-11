@@ -30,6 +30,7 @@ code {
 
 @media (prefers-reduced-motion: reduce) {
   .sticker-idle-pulse,
+  .ww-swatch-wave,
   .ww-blink-cursor,
   .ww-shooting-star,
   .ww-firefly-speck,
@@ -72,6 +73,31 @@ code {
 .sticker-idle-pulse {
   animation: ww-sticker-pulse 1.9s ease-in-out infinite;
   transform-origin: center;
+}
+
+/* Staggered up-and-down pop wave when highlighter palette opens */
+@keyframes ww-swatch-wave {
+  0% {
+    transform: translateY(38px);
+    opacity: 0.2;
+  }
+  55% {
+    transform: translateY(-9px);
+    opacity: 1;
+  }
+  80% {
+    transform: translateY(3px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.ww-swatch-wave {
+  animation: ww-swatch-wave 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
 }
 
 /* Space Exploration: occasional transient shooting stars */

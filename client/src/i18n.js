@@ -6,8 +6,8 @@ const resources = {
   en: {
     translation: {
       menu: {
-        map: 'Word Map',
-        mapShort: 'Map',
+        map: 'Trails',
+        mapShort: 'Trails',
         atlas: 'Atlas & Progress',
         atlasShort: 'Atlas',
         stream: 'Draft',
@@ -359,8 +359,8 @@ const resources = {
   de: {
     translation: {
       menu: {
-        map: 'Wortkarte',
-        mapShort: 'Karte',
+        map: 'Pfade',
+        mapShort: 'Pfade',
         atlas: 'Atlas & Fortschritt',
         atlasShort: 'Atlas',
         stream: 'Entwurf',
@@ -712,8 +712,8 @@ const resources = {
   fr: {
     translation: {
       menu: {
-        map: 'Carte des mots',
-        mapShort: 'Carte',
+        map: 'Sentiers',
+        mapShort: 'Sentiers',
         atlas: 'Atlas & Progrès',
         atlasShort: 'Atlas',
         stream: 'Brouillon',
@@ -1065,8 +1065,8 @@ const resources = {
   es: {
     translation: {
       menu: {
-        map: 'Mapa de palabras',
-        mapShort: 'Mapa',
+        map: 'Senderos',
+        mapShort: 'Senderos',
         atlas: 'Atlas y Progreso',
         atlasShort: 'Atlas',
         stream: 'Borrador',
@@ -1418,8 +1418,8 @@ const resources = {
   it: {
     translation: {
       menu: {
-        map: 'Mappa parole',
-        mapShort: 'Mappa',
+        map: 'Sentieri',
+        mapShort: 'Sentieri',
         atlas: 'Atlante e Progressi',
         atlasShort: 'Atlante',
         stream: 'Bozza',
@@ -1771,8 +1771,8 @@ const resources = {
   pt: {
     translation: {
       menu: {
-        map: 'Mapa de palavras',
-        mapShort: 'Mapa',
+        map: 'Trilhas',
+        mapShort: 'Trilhas',
         atlas: 'Atlas e Progresso',
         atlasShort: 'Atlas',
         stream: 'Rascunho',
@@ -2124,8 +2124,8 @@ const resources = {
   ja: {
     translation: {
       menu: {
-        map: '単語マップ',
-        mapShort: 'マップ',
+        map: 'トレイル',
+        mapShort: 'トレイル',
         atlas: 'アトラス・進捗',
         atlasShort: 'アトラス',
         stream: 'ドラフト',
