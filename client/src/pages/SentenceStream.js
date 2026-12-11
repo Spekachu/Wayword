@@ -831,7 +831,8 @@ const SentenceStream = () => {
     selectedThemes.length;
 
   return (
-    <div className="min-h-dvh pt-[calc(env(safe-area-inset-top)+4rem)] sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+5.5rem)] lg:pb-24 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:px-6 max-w-5xl mx-auto">
+    <div className="pwa-page celestial-backdrop min-h-dvh text-white">
+      <div className="pt-[calc(env(safe-area-inset-top)+4rem)] sm:pt-20 pb-[calc(env(safe-area-inset-bottom)+5.5rem)] lg:pb-24 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:px-6 max-w-5xl mx-auto">
       {/* Compact 3-Row Animated Sentence Draft Preview — smoothly glides all 3 highlighted words into view */}
       <StreamHeroRiver triples={heroTriples} />
 
@@ -1641,6 +1642,7 @@ const SentenceStream = () => {
           </div>
         </section>
       )}
+      </div>
     </div>
   );
 };
