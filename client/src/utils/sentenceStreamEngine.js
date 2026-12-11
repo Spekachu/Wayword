@@ -131,7 +131,10 @@ function verbMatchesNoun(verbWord, nounWord) {
 /* ============================================================================
  * GENDER, ADJECTIVE AGREEMENT & JAPANESE NA-ADJ HELPERS
  * ========================================================================== */
-export function detectNounGender(rawNoun = '', lang = 'de') {
+export function detectNounGender(rawNoun = '', lang = 'de', explicitGender = null) {
+  if (explicitGender === 'f' || explicitGender === 'm' || explicitGender === 'n') {
+    return explicitGender;
+  }
   const clean = stripWordNote(rawNoun).toLowerCase();
   if (lang === 'fr') return clean.startsWith('la ') ? 'f' : 'm';
   if (lang === 'es') return clean.startsWith('la ') ? 'f' : 'm';
@@ -256,10 +259,31 @@ export function conjugateVerbForPerson(verbText, lang, personKey = '1s', mode = 
   };
 }
 
+function formatNegatedVerb(base, lang, pKey = '1s') {
+  const isEn = lang === 'en';
+  const conj = conjugateVerbForPerson(base, lang, pKey, isEn ? 'infinitive' : 'present');
+  let text = conj.text;
+  if (isEn) text = `${pKey === '3sm' || pKey === '3sf' ? "doesn't" : "don't"} ${conj.text}`;
+  else if (lang === 'fr') {
+    const elide = /^[aeiouhâêîôûéè]/i.test(conj.text);
+    text = `${elide ? 'n’' : 'ne '}${conj.text} pas`;
+  } else if (lang === 'es') text = `no ${conj.text}`;
+  else if (lang === 'it') text = `non ${conj.text}`;
+  else if (lang === 'pt') text = `não ${conj.text}`;
+  return { text, note: conj.note };
+}
+
+function getEnglishIndefArticle(bare = '') {
+  const lower = bare.toLowerCase();
+  if (/^(hour|honest|honor|honour|heir)\b/.test(lower)) return 'an';
+  if (/^(uni|use|user|useful|usual|euro|one|once|utensil|ukulele)/.test(lower)) return 'a';
+  return /^[aeiou]/.test(lower) ? 'an' : 'a';
+}
+
 /* ============================================================================
  * NOUN ARTICLE / CASE / PREPOSITION INFLECTION
  * ========================================================================== */
-export function inflectNoun(rawNoun, lang, role = 'nominative') {
+export function inflectNoun(rawNoun, lang, role = 'nominative', explicitGender = null) {
   const clean = stripWordNote(rawNoun);
   if (!clean) return { text: clean, note: '', isInflected: false };
 
@@ -299,7 +323,7 @@ export function inflectNoun(rawNoun, lang, role = 'nominative') {
 
   if (lang === 'en') {
     const bare = clean.replace(/^(the|a|an)\s+/i, '');
-    const indef = /^[aeiou]/i.test(bare) ? `an ${bare}` : `a ${bare}`;
+    const indef = `${getEnglishIndefArticle(bare)} ${bare}`;
     if (role === 'nominative' || role === 'accusative') return { text: `the ${bare}`, note: '', isInflected: true };
     if (role === 'accusative_indef' || role === 'kein_acc') return { text: indef, note: '', isInflected: true };
     if (role === 'place_motion') return { text: `to the ${bare}`, note: '', isInflected: true };
@@ -312,8 +336,9 @@ export function inflectNoun(rawNoun, lang, role = 'nominative') {
     if (!m) return { text: clean, note: '', isInflected: false };
     const art = m[1].toLowerCase();
     const stem = m[2];
+    const isFem = explicitGender === 'f' || art === 'la';
     if (role === 'accusative_indef') {
-      return { text: art === 'la' ? `une ${stem}` : `un ${stem}`, note: '', isInflected: true };
+      return { text: isFem ? `une ${stem}` : `un ${stem}`, note: '', isInflected: true };
     }
     if (role === 'kein_acc') {
       const elide = /^[aeiouhâêîôûéèëïü]/i.test(stem);
@@ -352,16 +377,24 @@ export function inflectNoun(rawNoun, lang, role = 'nominative') {
     if (!m) return { text: clean, note: '', isInflected: false };
     const art = m[1].toLowerCase();
     const stem = m[2];
+    const isFem = explicitGender === 'f' || art === 'la';
     if (role === 'accusative_indef' || role === 'kein_acc') {
-      return { text: art === 'la' ? `una ${stem}` : `un ${stem}`, note: '', isInflected: true };
+      if (isFem) {
+        const elide = /^[aeiouàèéìòù]/i.test(stem);
+        return { text: elide ? `un’${stem}` : `una ${stem}`, note: '', isInflected: true };
+      }
+      if (art === 'lo') return { text: `uno ${stem}`, note: '', isInflected: true };
+      return { text: `un ${stem}`, note: '', isInflected: true };
     }
     if (role === 'place_motion') {
       if (art === 'il') return { text: `al ${stem}`, note: 'a + il → al', isInflected: true };
+      if (art === 'lo') return { text: `allo ${stem}`, note: 'a + lo → allo', isInflected: true };
       if (art === 'la') return { text: `alla ${stem}`, note: 'a + la → alla', isInflected: true };
       return { text: `all’${stem}`, note: '', isInflected: true };
     }
     if (role === 'place_static') {
       if (art === 'il') return { text: `nel ${stem}`, note: 'in + il → nel', isInflected: true };
+      if (art === 'lo') return { text: `nello ${stem}`, note: 'in + lo → nello', isInflected: true };
       if (art === 'la') return { text: `nella ${stem}`, note: 'in + la → nella', isInflected: true };
       return { text: `nell’${stem}`, note: '', isInflected: true };
     }
@@ -567,8 +600,8 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
         targetLang: lang,
       });
       return words.map((w) => {
-        const inf = inflectNoun(w.targetText, lang, 'nominative');
-        const gender = detectNounGender(w.targetText, lang);
+        const inf = inflectNoun(w.targetText, lang, 'nominative', w.targetGender);
+        const gender = detectNounGender(w.targetText, lang, w.targetGender);
         return {
           key: `subj_${w.id}`,
           wordId: w.id,
@@ -607,7 +640,7 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
         targetLang: lang,
       });
       return words.map((w) => {
-        const inf = inflectNoun(w.targetText, lang, role);
+        const inf = inflectNoun(w.targetText, lang, role, w.targetGender);
         return {
           key: `w_${w.id}`,
           wordId: w.id,
@@ -640,8 +673,8 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
         targetLang: lang,
       });
       return words.map((w) => {
-        const inf = inflectNoun(w.targetText, lang, 'nominative');
-        const gender = detectNounGender(w.targetText, lang);
+        const inf = inflectNoun(w.targetText, lang, 'nominative', w.targetGender);
+        const gender = detectNounGender(w.targetText, lang, w.targetGender);
         return {
           key: `w_${w.id}`,
           wordId: w.id,
@@ -677,9 +710,10 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
         targetLang: lang,
       });
       return words.map((w) => {
+        const rawAdj = isJa ? stripWordNote(w.targetText).replace(/な$/, '').trim() : w.targetText;
         const agreed = isRomance
-          ? agreeRomanceAdjective(w.targetText, lang, gender)
-          : { text: stripWordNote(w.targetText), note: '', isInflected: false };
+          ? agreeRomanceAdjective(rawAdj, lang, gender)
+          : { text: stripWordNote(rawAdj), note: '', isInflected: false };
         return {
           key: `w_${w.id}`,
           wordId: w.id,
@@ -990,16 +1024,16 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
             const pKey = picks.subject?.meta?.key || '1s';
             const list = HAVE_NEED_VERBS[lang] || HAVE_NEED_VERBS.en;
             return list.slice(0, 4).map((v) => {
-              const conj = conjugateVerbForPerson(v.base, lang, pKey, isEn ? 'infinitive' : 'present');
-              let text = conj.text;
-              if (isEn) text = `${pKey === '3sm' || pKey === '3sf' ? "doesn't" : "don't"} ${conj.text}`;
-              else if (lang === 'fr') {
-                const elide = /^[aeiouhâêîôûéè]/i.test(conj.text);
-                text = `${elide ? 'n’' : 'ne '}${conj.text} pas`;
-              } else if (lang === 'es') text = `no ${conj.text}`;
-              else if (lang === 'it') text = `non ${conj.text}`;
-              else if (lang === 'pt') text = `não ${conj.text}`;
-              return { key: v.key, text, gloss: `don't ${v.gloss}`, grammarNote: conj.note, isInflected: true, meta: v };
+              const neg = formatNegatedVerb(v.base, lang, pKey);
+              return {
+                key: v.key,
+                text: neg.text,
+                gloss: `don't ${v.gloss}`,
+                grammarNote: neg.note,
+                isInflected: true,
+                isNegated: true,
+                meta: v,
+              };
             });
           },
         },
@@ -1227,8 +1261,13 @@ export function reconcileDependentPicks(picks, changedStepId, lang) {
       };
     }
     if (next.haveVerb?.meta?.base) {
-      const conj = conjugateVerbForPerson(next.haveVerb.meta.base, lang, pKey, 'present');
-      next.haveVerb = { ...next.haveVerb, text: conj.text, grammarNote: conj.note, isInflected: conj.isInflected };
+      if (next.haveVerb.isNegated) {
+        const neg = formatNegatedVerb(next.haveVerb.meta.base, lang, pKey);
+        next.haveVerb = { ...next.haveVerb, text: neg.text, grammarNote: neg.note, isInflected: true };
+      } else {
+        const conj = conjugateVerbForPerson(next.haveVerb.meta.base, lang, pKey, 'present');
+        next.haveVerb = { ...next.haveVerb, text: conj.text, grammarNote: conj.note, isInflected: conj.isInflected };
+      }
     }
     if (next.modal?.meta?.forms) {
       next.modal = { ...next.modal, text: next.modal.meta.forms[pKey] || next.modal.text };
@@ -1244,13 +1283,23 @@ export function reconcileDependentPicks(picks, changedStepId, lang) {
           : conjugateVerbForPerson(v.base, lang, pKey, 'present');
       next.placeVerb = { ...next.placeVerb, text: conj.text, grammarNote: conj.note };
     }
+    if (['fr', 'es', 'it', 'pt'].includes(lang) && next.adjective?.meta?.targetText) {
+      const gender = pKey === '3sf' ? 'f' : 'm';
+      const agreed = agreeRomanceAdjective(next.adjective.meta.targetText, lang, gender);
+      next.adjective = {
+        ...next.adjective,
+        text: agreed.text,
+        grammarNote: agreed.note,
+        isInflected: agreed.isInflected,
+      };
+    }
   }
 
   // When PlaceVerb is chosen/changed (e.g. Japanese SOV Step 3, or editing German Step 2), re-inflect Place in place!
   if (changedStepId === 'placeVerb' && next.place?.meta?.targetText) {
     const mode = next.placeVerb?.meta?.mode || 'motion';
     const role = mode === 'motion' ? 'place_motion' : 'place_static';
-    const inf = inflectNoun(next.place.meta.targetText, lang, role);
+    const inf = inflectNoun(next.place.meta.targetText, lang, role, next.place.meta.targetGender);
     next.place = {
       ...next.place,
       text: inf.text,

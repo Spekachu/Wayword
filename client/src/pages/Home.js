@@ -1,4 +1,4 @@
-import React, { useContext, useMemo, useRef, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppContext } from '../contexts/AppContext';
 import { useAuth } from '../contexts/AuthContext';
@@ -287,11 +287,30 @@ const Home = () => {
     return rows.filter((r) => r.length > 0);
   }, [personalizedWords, allWords]);
 
+  const memoryBannerRef = useRef(null);
+  const [bannerInView, setBannerInView] = useState(true);
+
+  useEffect(() => {
+    const el = memoryBannerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => setBannerInView(Boolean(entry?.isIntersecting)),
+      { threshold: 0.01 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [memoryBannerRows.length]);
+
   return (
     <div className="pwa-page celestial-backdrop min-h-dvh text-white pt-[calc(env(safe-area-inset-top)+4.5rem)] pb-[calc(env(safe-area-inset-bottom)+5.5rem)] lg:pb-16 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] relative z-10">
       {/* Borderless, Titleless Drifting Memory Pill Pseudo-Header (wide, gradual edge fade, 3-5 alternating rows) */}
       {memoryBannerRows.length > 0 && (
-        <div className="w-full max-w-[96rem] mx-auto px-2 sm:px-4 mb-5 sm:mb-7 space-y-0.5 overflow-hidden">
+        <div
+          ref={memoryBannerRef}
+          className={`w-full max-w-[96rem] mx-auto px-2 sm:px-4 mb-5 sm:mb-7 space-y-0.5 overflow-hidden ${
+            bannerInView ? '' : 'stream-paused'
+          }`}
+        >
           {memoryBannerRows.map((rowItems, rIdx) => {
             const driftRight = rIdx % 2 === 1;
             // Repeat enough times so each half is wider than the 96rem container (zero end-of-list gaps!)

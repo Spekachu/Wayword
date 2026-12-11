@@ -1646,3 +1646,37 @@ export function localizeStreamGloss(gloss, uiLang) {
   }
   return gloss;
 }
+
+export const STEP_LABEL_KEY_MAP = {
+  Subject: 'subject',
+  Topic: 'topic',
+  Object: 'object',
+  Thing: 'thing',
+  Adjective: 'adjective',
+  Action: 'action',
+  Intensity: 'intensity',
+  'State Verb': 'stateVerb',
+  'When?': 'when',
+  'How?': 'how',
+  'Have / Need': 'haveNeed',
+  'Question Word': 'questionWord',
+  'Modal Verb': 'modalVerb',
+  'Want to…': 'wantTo',
+  Verb: 'verb',
+  'Action (Neg.)': 'actionNeg',
+  'Negated Thing': 'negatedThing',
+  Place: 'place',
+  'Go / Be / Work': 'goBeWork',
+  'Who?': 'who',
+  'Reason (Adjective)': 'reasonAdj',
+  'Because who?': 'becauseWho',
+  'Result Clause': 'resultClause',
+  'Main Clause': 'mainClause',
+  'If-Condition': 'ifCondition',
+  'Then Action': 'thenAction',
+  'Opinion (Adjective)': 'opinionAdj',
+  'I think / believe': 'iThink',
+  'Opinion Opener': 'opinionOpener',
+  'Would love to…': 'wouldLoveTo',
+  'Would / Could': 'wouldCould',
+};

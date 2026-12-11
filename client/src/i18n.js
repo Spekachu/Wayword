@@ -424,7 +424,8 @@ const resources = {
           "opinionOpener": "Opinion Opener",
           "wouldLoveTo": "Would love to…",
           "wouldCould": "Would / Could"
-        }
+        },
+        "inspectWord": "Inspect word"
       },
       "fieldGuide": {
         "title": "Field Guide · Alphabet & Grammar",
@@ -883,7 +884,8 @@ const resources = {
           "opinionOpener": "Meinungseinleitung",
           "wouldLoveTo": "Würde gern…",
           "wouldCould": "Würde / Könnte"
-        }
+        },
+        "inspectWord": "Wort ansehen"
       },
       "fieldGuide": {
         "title": "Nachschlagewerk · Alphabet & Grammatik",
@@ -1342,7 +1344,8 @@ const resources = {
           "opinionOpener": "Intro d’opinion",
           "wouldLoveTo": "Aimerais bien…",
           "wouldCould": "Voudrais / Pourrais"
-        }
+        },
+        "inspectWord": "Voir la fiche"
       },
       "fieldGuide": {
         "title": "Guide pratique · Alphabet & Grammaire",
@@ -1801,7 +1804,8 @@ const resources = {
           "opinionOpener": "Inicio de opinión",
           "wouldLoveTo": "Me encantaría…",
           "wouldCould": "Querría / Podría"
-        }
+        },
+        "inspectWord": "Ver ficha"
       },
       "fieldGuide": {
         "title": "Guía de campo · Alfabeto y Gramática",
@@ -2260,7 +2264,8 @@ const resources = {
           "opinionOpener": "Apertura di opinione",
           "wouldLoveTo": "Mi piacerebbe…",
           "wouldCould": "Vorrei / Potrei"
-        }
+        },
+        "inspectWord": "Apri scheda"
       },
       "fieldGuide": {
         "title": "Guida pratica · Alfabeto e Grammatica",
@@ -2719,7 +2724,8 @@ const resources = {
           "opinionOpener": "Início de opinião",
           "wouldLoveTo": "Adoraria…",
           "wouldCould": "Gostaria / Poderia"
-        }
+        },
+        "inspectWord": "Ver cartão"
       },
       "fieldGuide": {
         "title": "Guia de campo · Alfabeto e Gramática",
@@ -3178,7 +3184,8 @@ const resources = {
           "opinionOpener": "意見の導入",
           "wouldLoveTo": "〜してみたい",
           "wouldCould": "〜したい・できる"
-        }
+        },
+        "inspectWord": "単語カードを見る"
       },
       "fieldGuide": {
         "title": "フィールドガイド・文字と文法",

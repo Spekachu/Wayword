@@ -641,6 +641,7 @@ export const getAllWordsForStream = (sourceLanguage = 'en', targetLanguage = 'de
       themes: raw.themes || [],
       targetText: tgt.translation,
       targetReading: tgt.reading || '',
+      targetGender: tgt.gender || null,
       sourceText: src?.translation || en?.translation || '',
       enText: en?.translation || '',
     });
