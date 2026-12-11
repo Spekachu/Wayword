@@ -34,6 +34,8 @@ code {
   .ww-swatch-nudge,
   .ww-ghost-emoji-in,
   .ww-flag-flutter,
+  .ww-pencil-write,
+  .ww-pencil-line,
   .ww-blink-cursor,
   .ww-shooting-star,
   .ww-firefly-speck,
@@ -167,6 +169,65 @@ code {
   animation: ww-flag-flutter 2.8s ease-in-out infinite;
   transform-origin: 8px 12px;
   will-change: transform;
+}
+
+/* Animated writing pencil next to the active Draft step */
+@keyframes ww-pencil-write {
+  0% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  18% {
+    transform: translate(3px, -1.6px) rotate(-6deg);
+  }
+  36% {
+    transform: translate(5.5px, 0.4px) rotate(4deg);
+  }
+  54% {
+    transform: translate(8.5px, -1.5px) rotate(-5deg);
+  }
+  72% {
+    transform: translate(11px, 0.2px) rotate(3deg);
+  }
+  86% {
+    transform: translate(11px, -3px) rotate(-10deg);
+  }
+  100% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+}
+
+.ww-pencil-write {
+  animation: ww-pencil-write 2.3s ease-in-out infinite;
+  transform-origin: 6px 17px;
+  will-change: transform;
+}
+
+@keyframes ww-pencil-line {
+  0% {
+    stroke-dashoffset: 18;
+    opacity: 0.2;
+  }
+  12% {
+    opacity: 0.95;
+  }
+  74% {
+    stroke-dashoffset: 0;
+    opacity: 0.95;
+  }
+  90% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  100% {
+    stroke-dashoffset: 18;
+    opacity: 0;
+  }
+}
+
+.ww-pencil-line {
+  stroke-dasharray: 18;
+  stroke-dashoffset: 18;
+  animation: ww-pencil-line 2.3s ease-in-out infinite;
 }
 
 /* Space Exploration: occasional transient shooting stars */

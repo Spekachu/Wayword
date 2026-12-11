@@ -1117,11 +1117,42 @@ const SentenceStream = () => {
                   </span>
 
                   <span
-                    className={`text-sm sm:text-base font-bold tracking-tight ${
+                    className={`text-sm sm:text-base font-bold tracking-tight inline-flex items-center gap-1.5 ${
                       isExpanded ? 'text-white' : 'text-slate-200'
                     }`}
                   >
-                    {step.label}
+                    <span>{step.label}</span>
+                    {isExpanded && (
+                      <svg
+                        viewBox="0 0 26 22"
+                        fill="none"
+                        aria-hidden="true"
+                        className="w-5 h-5 text-amber-300 shrink-0 overflow-visible"
+                      >
+                        {/* Animated ink squiggle drawn beneath the pencil tip */}
+                        <path
+                          d="M3.5 19.2 Q 6.2 17.6, 8.8 19.2 T 14.2 19.2 T 19 19"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          strokeLinecap="round"
+                          className="ww-pencil-line"
+                        />
+                        {/* Animated writing pencil */}
+                        <g className="ww-pencil-write">
+                          <path
+                            d="M11.6 3.2 L14.4 6 L6.8 13.6 L3.6 14.4 L4.4 11.2 Z"
+                            fill="currentColor"
+                            stroke="currentColor"
+                            strokeWidth="1.1"
+                            strokeLinejoin="round"
+                          />
+                          <path
+                            d="M12.6 2.2 L15.4 5 L14.4 6 L11.6 3.2 Z"
+                            fill="#fde68a"
+                          />
+                        </g>
+                      </svg>
+                    )}
                   </span>
 
                   <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-slate-400">
