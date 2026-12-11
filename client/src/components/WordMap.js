@@ -632,6 +632,23 @@ const WordMap = () => {
     return () => cancelAnimationFrame(frame);
   }, [wordList, compactMode, updatePositionsAndDimensions]);
 
+  const highlightAutoOpenTimerRef = useRef(null);
+
+  useEffect(() => {
+    if (!activeContent && highlightAutoOpenTimerRef.current) {
+      clearTimeout(highlightAutoOpenTimerRef.current);
+      highlightAutoOpenTimerRef.current = null;
+    }
+  }, [activeContent]);
+
+  useEffect(() => {
+    return () => {
+      if (highlightAutoOpenTimerRef.current) {
+        clearTimeout(highlightAutoOpenTimerRef.current);
+      }
+    };
+  }, []);
+
   const selectWordAtIndex = useCallback(
     (idx, centerAlways = false) => {
       if (!wordList?.[idx] || !positions?.[idx]) return;
@@ -657,7 +674,20 @@ const WordMap = () => {
       const sticker2 = assoc?.emoji2 || '';
       const highlight = assoc?.highlightColor || '#ffffff';
       const wordHasHighlight = Boolean(highlight && highlight !== '#ffffff');
-      setShowHighlightPicker(interactionMode === 'explore' && !wordHasHighlight);
+
+      if (highlightAutoOpenTimerRef.current) {
+        clearTimeout(highlightAutoOpenTimerRef.current);
+        highlightAutoOpenTimerRef.current = null;
+      }
+      setShowHighlightPicker(false);
+      if (interactionMode === 'explore' && !wordHasHighlight) {
+        const autoOpenDelay = activeContent ? 160 : 280;
+        highlightAutoOpenTimerRef.current = setTimeout(() => {
+          highlightAutoOpenTimerRef.current = null;
+          setShowHighlightPicker(true);
+        }, autoOpenDelay);
+      }
+
       if (!assoc?.languageCodes?.includes(userLearningLanguage)) {
         updateUserWordAssociation(
           targetWord.id,
