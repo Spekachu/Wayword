@@ -2712,25 +2712,45 @@ export function assembleSentence(blueprintId, lang, picks = {}, extensions = {})
     }
   }
 
-  // Insert live extensions (Time, Manner) in native position, then Connector + Clause 2
-  const insertClause1Adverb = (adverbTok) => {
-    if (isJa) {
-      const topicIdx = tokens.findIndex((t) => t.id === 'subject' || t.id === 'opener' || t.id === 'subjectNoun');
-      tokens.splice(topicIdx !== -1 ? topicIdx + 1 : 0, 0, adverbTok);
-    } else {
-      const sepIdx = tokens.findIndex((t) => t.id === 'sep_prefix_verb');
-      if (sepIdx !== -1) {
-        tokens.splice(sepIdx, 0, adverbTok);
-      } else {
-        tokens.push(adverbTok);
-      }
-    }
-  };
-  if (extensions?.addTime) {
-    insertClause1Adverb(tok('extTime', 'When?'));
+  // Insert live extensions (Time, Manner) in true native position before Connector + Clause 2:
+  // - German (TeKaMoLo + Satzklammer): Time before Manner, placed inside the bracket (before intensity/adj, place, object, infVerb, or sep prefix)
+  // - Japanese (SOV): Time before Manner, placed right after Topic (or after Conditional clause)
+  // - English & Romance: Manner before Time at the end of Clause 1
+  const extAdverbs = [];
+  if (isDe || isJa) {
+    if (extensions?.addTime) extAdverbs.push(tok('extTime', 'When?'));
+    if (extensions?.addManner) extAdverbs.push(tok('extManner', 'How?'));
+  } else {
+    if (extensions?.addManner) extAdverbs.push(tok('extManner', 'How?'));
+    if (extensions?.addTime) extAdverbs.push(tok('extTime', 'When?'));
   }
-  if (extensions?.addManner) {
-    insertClause1Adverb(tok('extManner', 'How?'));
+
+  if (extAdverbs.length > 0) {
+    if (isJa) {
+      const condIdx = tokens.findIndex((t) => t.id === 'cond');
+      const topicIdx = tokens.findIndex(
+        (t) => t.id === 'subject' || t.id === 'opener' || t.id === 'subjectNoun'
+      );
+      const anchorIdx = condIdx !== -1 ? condIdx + 1 : topicIdx !== -1 ? topicIdx + 1 : 0;
+      tokens.splice(anchorIdx, 0, ...extAdverbs);
+    } else if (isDe) {
+      // Find the earliest right-bracket / Mittelfeld anchor to insert Time+Manner BEFORE it
+      const anchorIds = ['intensity', 'adjective', 'place', 'object', 'infVerb', 'sep_prefix_verb'];
+      let insertIdx = -1;
+      for (const aId of anchorIds) {
+        const idx = tokens.findIndex((t) => t.id === aId);
+        if (idx !== -1 && (insertIdx === -1 || idx < insertIdx)) {
+          insertIdx = idx;
+        }
+      }
+      if (insertIdx !== -1) {
+        tokens.splice(insertIdx, 0, ...extAdverbs);
+      } else {
+        tokens.push(...extAdverbs);
+      }
+    } else {
+      tokens.push(...extAdverbs);
+    }
   }
   if (extensions?.addConnector) {
     if (isJa) {

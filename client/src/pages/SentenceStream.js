@@ -762,14 +762,13 @@ const SentenceStream = () => {
     if (step.getOptionGroups) {
       const groups = step.getOptionGroups(picksObj, ctxObj);
       return (
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-0.5">
           {groups.map((grp, gIdx) => (
             <AdaptiveFlowRow
               key={`${keyPrefix}_${step.id}_grp_${grp.id}_${laneSeedVal}`}
               rowKey={`${keyPrefix}_${step.id}_grp_${grp.id}_${laneSeedVal}`}
               items={grp.options}
               step={step}
-              label={grp.label}
               forceDrift={Boolean(grp.forceDrift)}
               driftRight={gIdx % 2 === 1}
               isPaused={isPaused}
@@ -792,11 +791,9 @@ const SentenceStream = () => {
     if (step.closedClass) {
       const driftRows =
         driftOptions.length > 14 ? splitIntoRows(driftOptions, 2) : driftOptions.length > 0 ? [driftOptions] : [];
-      const driftLabel =
-        step.id === 'verb' ? t('stream.actionVerbsLabel', 'Actions') : t('stream.orPickPerson');
 
       return (
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-0.5">
           <AdaptiveFlowRow
             key={`${keyPrefix}_${step.id}_closed_${laneSeedVal}`}
             rowKey={`${keyPrefix}_${step.id}_closed_${laneSeedVal}`}
@@ -817,7 +814,6 @@ const SentenceStream = () => {
               rowKey={`${keyPrefix}_${step.id}_drift_${rIdx}_${laneSeedVal}`}
               items={rowItems}
               step={step}
-              label={rIdx === 0 ? driftLabel : ''}
               forceDrift={true}
               driftRight={rIdx % 2 === 1}
               isPaused={isPaused}
@@ -836,7 +832,7 @@ const SentenceStream = () => {
     const rowCount = options.length > 16 ? 3 : options.length > 8 ? 2 : 1;
     const rows = splitIntoRows(options, rowCount);
     return (
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-0.5">
         {rows.map((rowItems, rIdx) => (
           <AdaptiveFlowRow
             key={`${keyPrefix}_${step.id}_open_${rIdx}_${laneSeedVal}`}
@@ -1466,7 +1462,7 @@ const SentenceStream = () => {
                   data-open={isExpanded ? 'true' : 'false'}
                 >
                   <div className="stream-collapse-inner">
-                    <div className="pt-2 pb-2 space-y-2">
+                    <div className="pt-1 pb-1 space-y-1.5">
                       {isExpanded &&
                         renderStepSearchPanel(step, step.id, picks, streamCtx, handleSelectOption)}
                       {isExpanded &&
@@ -1490,9 +1486,19 @@ const SentenceStream = () => {
 
         {/* Live Extensions + Seamless Next-Sentence Opener River */}
         {assembled.isComplete && editingStepIdx === null && (() => {
+          const isStateLikeSentence =
+            ['describe', 'because', 'opinion_dass', 'have_need', 'negation'].includes(
+              activeBlueprint.id
+            ) ||
+            (activeBlueprint.id === 'free_wind' && picks.verb?.meta?.verbKind === 'linking');
+          const alreadyHasTime =
+            steps.some((s) => s.id === 'time' || s.id === 'extTime') ||
+            picks.opener?.meta?.openerKind === 'time';
+          const alreadyHasManner = steps.some((s) => s.id === 'manner' || s.id === 'extManner');
+
           const canAddConnector = !extensions.addConnector;
-          const canAddTime = !extensions.addTime && !steps.some((s) => s.id === 'time' || s.id === 'extTime');
-          const canAddManner = !extensions.addManner && !steps.some((s) => s.id === 'manner' || s.id === 'extManner');
+          const canAddTime = !extensions.addTime && !alreadyHasTime;
+          const canAddManner = !extensions.addManner && !alreadyHasManner && !isStateLikeSentence;
           const hasAnyExtension = canAddConnector || canAddTime || canAddManner;
 
           const nextHasDrift =

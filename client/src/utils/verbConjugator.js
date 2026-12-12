@@ -1263,9 +1263,16 @@ function conjugateJapanese(raw) {
     politePot = `${stem}できます`;
     volitional = `${stem}しよう`;
     politeVol = `${stem}しましょう`;
-  } else if (dict === '来る' || dict === 'くる' || dict.endsWith('来る')) {
-    const prefix = dict.endsWith('来る') ? dict.slice(0, -2) : '';
-    const k = dict.endsWith('来る') ? '来' : 'く';
+  } else if (
+    dict === '来る' ||
+    dict === 'くる' ||
+    dict.endsWith('来る') ||
+    dict.endsWith('てくる') ||
+    dict.endsWith('でくる')
+  ) {
+    const isKanjiKuru = dict.endsWith('来る');
+    const prefix = isKanjiKuru || dict.endsWith('くる') ? dict.slice(0, -2) : '';
+    const k = isKanjiKuru ? '来' : 'く';
     polite = `${prefix}${k === '来' ? '来ます' : 'きます'}`;
     neg = `${prefix}${k === '来' ? '来ない' : 'こない'}`;
     politeNeg = `${prefix}${k === '来' ? '来ません' : 'きません'}`;

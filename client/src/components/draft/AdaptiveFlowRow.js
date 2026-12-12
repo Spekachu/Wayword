@@ -175,12 +175,6 @@ const AdaptiveFlowRow = ({
 
   return (
     <div ref={wrapRef} className="relative w-full">
-      {label && (
-        <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-slate-400/75 text-center mb-0.5">
-          {label}
-        </p>
-      )}
-
       {/* Hidden single-line width probe so we know accurately whether pills fit without flowing */}
       {!forceDrift && (
         <div
@@ -226,14 +220,14 @@ const AdaptiveFlowRow = ({
           onTouchCancel={() => {
             isTouchingRef.current = false;
           }}
-          className="stream-row-wrap stream-marquee-mask overflow-x-auto no-scrollbar pt-2 pb-1"
+          className="stream-row-wrap stream-marquee-mask overflow-x-auto no-scrollbar pt-1 pb-0.5"
         >
           <div className="flex w-max items-center">
             {[0, 1, 2].map((copyIdx) => (
               <div
                 key={`copy_${copyIdx}`}
                 ref={copyIdx === 0 ? setRef : null}
-                className="flex items-center gap-2.5 pr-2.5 shrink-0"
+                className="flex items-center gap-2 pr-2 shrink-0"
               >
                 {baseSet.map((opt, i) => (
                   <StreamWordPill
@@ -253,7 +247,7 @@ const AdaptiveFlowRow = ({
           </div>
         </div>
       ) : (
-        <div className="flex items-center justify-center gap-2 px-3 sm:px-4 pt-1.5 pb-1">
+        <div className="flex items-center justify-center gap-2 px-3 sm:px-4 pt-1 pb-0.5">
           {items.map((opt, idx) => (
             <StreamWordPill
               key={`${opt.key}_static`}
