@@ -114,6 +114,7 @@ const StreamHeroRiver = React.memo(function StreamHeroRiver({ triples }) {
     x: [0, 0, 0],
     baseTarget: [0, 0, 0],
     stepStartMs: 0,
+    pausedAtMs: 0,
     prevStep: 0,
   });
 
@@ -184,12 +185,22 @@ const StreamHeroRiver = React.memo(function StreamHeroRiver({ triples }) {
 
     m.baseTarget = nextBase;
     m.stepStartMs = performance.now();
+    m.pausedAtMs = 0;
     m.prevStep = step;
   }, [step, triples]);
 
   // Continuous 60/120fps breeze loop (paused off-screen and under prefers-reduced-motion)
   useEffect(() => {
-    if (!inView) return undefined;
+    const m = motionRef.current;
+    if (!inView) {
+      if (!m.pausedAtMs) m.pausedAtMs = performance.now();
+      return undefined;
+    }
+    if (m.pausedAtMs) {
+      // Shift stepStartMs forward by the off-screen pause duration so elapsed resumes seamlessly
+      m.stepStartMs += performance.now() - m.pausedAtMs;
+      m.pausedAtMs = 0;
+    }
     if (
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -204,20 +215,20 @@ const StreamHeroRiver = React.memo(function StreamHeroRiver({ triples }) {
     const tick = (now) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastMs) / 1000));
       lastMs = now;
-      const m = motionRef.current;
+      const mCur = motionRef.current;
 
-      if (m.initialized) {
-        const elapsed = (now - m.stepStartMs) / 1000;
+      if (mCur.initialized) {
+        const elapsed = Math.min(3.6, Math.max(0, (now - mCur.stepStartMs) / 1000));
         const alpha = 1 - Math.exp(-CHASE_RATE * dt);
 
         for (let colIdx = 0; colIdx < 3; colIdx += 1) {
           const dir = colIdx === 1 ? 1 : -1;
-          const movingTarget = m.baseTarget[colIdx] + dir * CRUISE_SPEED * (elapsed - 1.1);
-          m.x[colIdx] += (movingTarget - m.x[colIdx]) * alpha;
+          const movingTarget = mCur.baseTarget[colIdx] + dir * CRUISE_SPEED * (elapsed - 1.1);
+          mCur.x[colIdx] += (movingTarget - mCur.x[colIdx]) * alpha;
 
           const track = trackRefs.current[colIdx];
           if (track) {
-            track.style.transform = `translate3d(${m.x[colIdx].toFixed(2)}px, 0, 0)`;
+            track.style.transform = `translate3d(${mCur.x[colIdx].toFixed(2)}px, 0, 0)`;
           }
         }
       }
