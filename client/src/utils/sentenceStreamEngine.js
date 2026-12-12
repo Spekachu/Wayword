@@ -549,6 +549,8 @@ function takeRotating(arr, count, turn = 0) {
   return out;
 }
 
+let _activeSearchQuery = '';
+
 export function samplePool(
   allWords,
   {
@@ -580,6 +582,25 @@ export function samplePool(
     if (targetLang === 'de' && pos === 'verb' && /^sich\s+/i.test(clean)) return false;
     return true;
   };
+
+  if (_activeSearchQuery) {
+    const q = _activeSearchQuery;
+    const seen = new Set();
+    const matched = [];
+    for (const w of allWords) {
+      if (!isEligible(w)) continue;
+      const t = stripWordNote(w.targetText).toLowerCase();
+      const s = stripWordNote(w.sourceText).toLowerCase();
+      const e = stripWordNote(w.enText || '').toLowerCase();
+      const r = (w.targetReading || '').toLowerCase();
+      if (!t.includes(q) && !s.includes(q) && !e.includes(q) && !r.includes(q)) continue;
+      if (seen.has(t)) continue;
+      seen.add(t);
+      matched.push(w);
+      if (matched.length >= 30) break;
+    }
+    return matched;
+  }
 
   let candidates = allWords.filter((w) => isEligible(w) && CEFR_ORDER.indexOf(w.level) <= maxLevelIdx);
   if (candidates.length < 12) {
@@ -1059,6 +1080,100 @@ export function getBlueprintSteps(blueprintId, lang = 'de', currentPicks = {}, e
   switch (blueprintId) {
     /* 0. Dynamic — Free Wind (Generative Open-Ended Drafting) */
     case 'free_wind': {
+      const buildOpenerPronouns = () =>
+        (PRONOUNS[lang] || PRONOUNS.en).map((p) => ({
+          key: `op_p_${p.key}`,
+          wordId: PRONOUN_WORD_IDS[p.key] || null,
+          text: isJa ? `${p.text}は` : p.text,
+          reading: p.reading ? `${p.reading}は` : '',
+          gloss: p.gloss,
+          grammarNote: isJa ? 'は (topic)' : '',
+          isInflected: isJa,
+          meta: { ...p, openerKind: 'pronoun' },
+        }));
+
+      const buildOpenerTimes = () =>
+        attachClosedWordIds(TIME_EXPRESSIONS[lang] || TIME_EXPRESSIONS.en).map((t) => ({
+          ...t,
+          key: `op_t_${t.key}`,
+          meta: { ...t, openerKind: 'time' },
+        }));
+
+      const buildOpenerQwords = () =>
+        attachClosedWordIds(QUESTION_WORDS[lang] || QUESTION_WORDS.en).map((q) => ({
+          ...q,
+          key: `op_q_${q.key}`,
+          meta: { ...q, openerKind: 'qword' },
+        }));
+
+      const buildOpenerPeople = (ctx) => {
+        if (!ctx?.allWords?.length) return [];
+        const definiteness = ctx.stepDefiniteness?.opener || null;
+        const subjWords = samplePool(ctx.allWords, {
+          pos: 'noun',
+          cefrLevel: ctx.cefrLevel,
+          selectedThemes: ctx.selectedThemes,
+          pickedThemes: ctx.pickedThemes,
+          savedWordIds: ctx.savedWordIds,
+          dueWordIds: ctx.dueWordIds,
+          preferSaved: ctx.preferSaved,
+          filterFn: isAnimateSubjectNoun,
+          limit: 16,
+          seed: ctx.seed + 19,
+          laneTurn: ctx.laneSeeds?.opener || 0,
+          targetLang: lang,
+        });
+        return subjWords.map((w) => {
+          const inf = inflectNoun(w.targetText, lang, 'nominative', w.targetGender, definiteness);
+          const gender = detectNounGender(w.targetText, lang, w.targetGender);
+          return {
+            key: `op_n_${w.id}`,
+            wordId: w.id,
+            text: inf.text,
+            reading: w.targetReading ? `${w.targetReading}${isJa ? 'は' : ''}` : '',
+            gloss: stripWordNote(w.sourceText),
+            grammarNote: inf.note || (isJa ? 'は (topic)' : ''),
+            isInflected: inf.isInflected,
+            meta: { ...w, key: gender === 'f' ? '3sf' : '3sm', gender, isNounSubject: true, openerKind: 'noun_subject' },
+          };
+        });
+      };
+
+      const buildOpenerConds = (ctx) => {
+        if (!ctx?.allWords?.length) return [];
+        const condWords = samplePool(ctx.allWords, {
+          pos: 'phrase',
+          cefrLevel: 'all',
+          selectedThemes: ctx.selectedThemes,
+          pickedThemes: ctx.pickedThemes,
+          savedWordIds: ctx.savedWordIds,
+          dueWordIds: ctx.dueWordIds,
+          preferSaved: ctx.preferSaved,
+          filterFn: (w) => w.cluster === 'conditionals',
+          limit: 12,
+          seed: ctx.seed + 29,
+          laneTurn: ctx.laneSeeds?.opener || 0,
+          targetLang: lang,
+        });
+        return condWords.map((w) => {
+          const cleanTarget = stripWordNote(w.targetText);
+          const cleanSource = stripWordNote(w.sourceText);
+          const punct = isJa ? '、' : ',';
+          return {
+            key: `op_c_${w.id}`,
+            wordId: w.id,
+            text: isJa
+              ? `${cleanTarget}${cleanTarget.endsWith('、') ? '' : punct}`
+              : `${capitalizeFirst(cleanTarget)}${cleanTarget.endsWith(',') ? '' : punct}`,
+            reading: w.targetReading ? `${w.targetReading}${isJa ? '、' : ''}` : '',
+            gloss: `${capitalizeFirst(cleanSource)}${cleanSource.endsWith(',') ? '' : ','}`,
+            grammarNote: '',
+            isInflected: false,
+            meta: { ...w, openerKind: 'cond' },
+          };
+        });
+      };
+
       const openerStep = {
         id: 'opener',
         label: 'Start With',
@@ -1067,93 +1182,15 @@ export function getBlueprintSteps(blueprintId, lang = 'de', currentPicks = {}, e
         supportsDefiniteness: !isJa,
         defaultDefiniteness: 'definite',
         nounRole: 'nominative',
-        getOptions: () => {
-          const pronouns = (PRONOUNS[lang] || PRONOUNS.en).map((p) => ({
-            key: `op_p_${p.key}`,
-            wordId: PRONOUN_WORD_IDS[p.key] || null,
-            text: isJa ? `${p.text}は` : p.text,
-            reading: p.reading ? `${p.reading}は` : '',
-            gloss: p.gloss,
-            grammarNote: isJa ? 'は (topic)' : '',
-            isInflected: isJa,
-            meta: { ...p, openerKind: 'pronoun' },
-          }));
-          const qwords = attachClosedWordIds(QUESTION_WORDS[lang] || QUESTION_WORDS.en).map((q) => ({
-            ...q,
-            key: `op_q_${q.key}`,
-            meta: { ...q, openerKind: 'qword' },
-          }));
-          const times = attachClosedWordIds((TIME_EXPRESSIONS[lang] || TIME_EXPRESSIONS.en).slice(0, 5)).map((t) => ({
-            ...t,
-            key: `op_t_${t.key}`,
-            meta: { ...t, openerKind: 'time' },
-          }));
-          return [...pronouns, ...times, ...qwords];
-        },
-        getDriftOptions: (picks, ctx) => {
-          if (!ctx?.allWords?.length) return [];
-          const definiteness = ctx.stepDefiniteness?.opener || null;
-          const subjWords = samplePool(ctx.allWords, {
-            pos: 'noun',
-            cefrLevel: ctx.cefrLevel,
-            selectedThemes: ctx.selectedThemes,
-            pickedThemes: ctx.pickedThemes,
-            savedWordIds: ctx.savedWordIds,
-            dueWordIds: ctx.dueWordIds,
-            preferSaved: ctx.preferSaved,
-            filterFn: isAnimateSubjectNoun,
-            limit: 14,
-            seed: ctx.seed + 19,
-            laneTurn: ctx.laneSeeds?.opener || 0,
-            targetLang: lang,
-          });
-          const condWords = samplePool(ctx.allWords, {
-            pos: 'phrase',
-            cefrLevel: 'all',
-            selectedThemes: ctx.selectedThemes,
-            pickedThemes: ctx.pickedThemes,
-            savedWordIds: ctx.savedWordIds,
-            dueWordIds: ctx.dueWordIds,
-            preferSaved: ctx.preferSaved,
-            filterFn: (w) => w.cluster === 'conditionals',
-            limit: 8,
-            seed: ctx.seed + 29,
-            laneTurn: ctx.laneSeeds?.opener || 0,
-            targetLang: lang,
-          });
-          const subjOpts = subjWords.map((w) => {
-            const inf = inflectNoun(w.targetText, lang, 'nominative', w.targetGender, definiteness);
-            const gender = detectNounGender(w.targetText, lang, w.targetGender);
-            return {
-              key: `op_n_${w.id}`,
-              wordId: w.id,
-              text: inf.text,
-              reading: w.targetReading ? `${w.targetReading}${isJa ? 'は' : ''}` : '',
-              gloss: stripWordNote(w.sourceText),
-              grammarNote: inf.note || (isJa ? 'は (topic)' : ''),
-              isInflected: inf.isInflected,
-              meta: { ...w, key: gender === 'f' ? '3sf' : '3sm', gender, isNounSubject: true, openerKind: 'noun_subject' },
-            };
-          });
-          const condOpts = condWords.map((w) => {
-            const cleanTarget = stripWordNote(w.targetText);
-            const cleanSource = stripWordNote(w.sourceText);
-            const punct = isJa ? '、' : ',';
-            return {
-              key: `op_c_${w.id}`,
-              wordId: w.id,
-              text: isJa
-                ? `${cleanTarget}${cleanTarget.endsWith('、') ? '' : punct}`
-                : `${capitalizeFirst(cleanTarget)}${cleanTarget.endsWith(',') ? '' : punct}`,
-              reading: w.targetReading ? `${w.targetReading}${isJa ? '、' : ''}` : '',
-              gloss: `${capitalizeFirst(cleanSource)}${cleanSource.endsWith(',') ? '' : ','}`,
-              grammarNote: '',
-              isInflected: false,
-              meta: { ...w, openerKind: 'cond' },
-            };
-          });
-          return seededShuffle([...subjOpts, ...condOpts], ctx.seed + (ctx.laneSeeds?.opener || 0) * 17 + 5);
-        },
+        getOptions: () => [...buildOpenerPronouns(), ...buildOpenerTimes(), ...buildOpenerQwords()],
+        getDriftOptions: (picks, ctx) => [...buildOpenerPeople(ctx), ...buildOpenerConds(ctx)],
+        getOptionGroups: (picks, ctx) => [
+          { id: 'pronouns', label: 'Pronouns', options: buildOpenerPronouns() },
+          { id: 'time', label: 'When?', options: buildOpenerTimes() },
+          { id: 'qwords', label: 'Questions', options: buildOpenerQwords() },
+          { id: 'people', label: 'People & Creatures', options: buildOpenerPeople(ctx), forceDrift: true },
+          { id: 'cond', label: 'If…', options: buildOpenerConds(ctx), forceDrift: true },
+        ].filter((g) => g.options.length > 0),
       };
 
       const openerKind = currentPicks.opener?.meta?.openerKind;
@@ -2771,3 +2808,120 @@ export function assembleSentence(blueprintId, lang, picks = {}, extensions = {})
     punct,
   };
 }
+
+const POS_LABELS = {
+  noun: 'Noun',
+  verb: 'Verb',
+  adjective: 'Adjective',
+  adverb: 'Adverb',
+  pronoun: 'Pronoun',
+  phrase: 'Phrase',
+  preposition: 'Preposition',
+  conjunction: 'Conjunction',
+};
+
+/**
+ * Search for a specific word in the active Draft step.
+ * Returns both valid choices for this step (already inflected/conjugated & selectable)
+ * and dictionary matches that are NOT valid for this slot with a clear explanation.
+ */
+export function searchStepWords(step, rawQuery, picks = {}, ctx = {}) {
+  const q = (rawQuery || '').trim().toLowerCase();
+  if (!step || !q) return { validMatches: [], invalidMatches: [] };
+
+  let rawValid = [];
+  _activeSearchQuery = q;
+  try {
+    const base = step.getOptions ? step.getOptions(picks, ctx) : [];
+    const drift = step.getDriftOptions ? step.getDriftOptions(picks, ctx) : [];
+    rawValid = [...base, ...drift];
+  } finally {
+    _activeSearchQuery = '';
+  }
+
+  const scoreMatch = (fields) => {
+    let best = 0;
+    for (const raw of fields) {
+      const f = (raw || '').toLowerCase().trim();
+      if (!f) continue;
+      if (f === q) return 3;
+      if (f.startsWith(q)) best = Math.max(best, 2);
+      else if (f.includes(q)) best = Math.max(best, 1);
+    }
+    return best;
+  };
+
+  const seenKeys = new Set();
+  const validWordIds = new Set();
+  const validTextSet = new Set();
+  const scoredValid = [];
+
+  for (const opt of rawValid) {
+    const score = scoreMatch([
+      opt.text,
+      opt.reading,
+      opt.gloss,
+      opt.meta?.targetText ? stripWordNote(opt.meta.targetText) : '',
+      opt.meta?.sourceText ? stripWordNote(opt.meta.sourceText) : '',
+      opt.meta?.enText ? stripWordNote(opt.meta.enText) : '',
+    ]);
+    if (score === 0) continue;
+    const dedupeKey = opt.wordId ? `id_${opt.wordId}_${opt.meta?.openerKind || ''}` : `k_${opt.key}`;
+    if (seenKeys.has(dedupeKey)) continue;
+    seenKeys.add(dedupeKey);
+    if (opt.wordId) validWordIds.add(opt.wordId);
+    if (opt.text) validTextSet.add(opt.text.toLowerCase());
+    scoredValid.push({ opt, score });
+  }
+
+  scoredValid.sort((a, b) => b.score - a.score || (a.opt.text?.length || 0) - (b.opt.text?.length || 0));
+  const validMatches = scoredValid.slice(0, 14).map((x) => x.opt);
+
+  // Also check the rest of the dictionary so the user knows whether their word exists
+  // and why it isn't a valid choice for this specific slot
+  const invalidScored = [];
+  const seenInvalid = new Set();
+  const allWords = ctx?.allWords || [];
+  for (const w of allWords) {
+    if (validWordIds.has(w.id)) continue;
+    const targetClean = stripWordNote(w.targetText);
+    const sourceClean = stripWordNote(w.sourceText);
+    const enClean = stripWordNote(w.enText || '');
+    const score = scoreMatch([targetClean, w.targetReading, sourceClean, enClean]);
+    if (score === 0) continue;
+    if (validTextSet.has(targetClean.toLowerCase())) continue;
+    const invKey = targetClean.toLowerCase();
+    if (seenInvalid.has(invKey)) continue;
+    seenInvalid.add(invKey);
+
+    const posName = POS_LABELS[w.pos] || w.pos || 'Word';
+    let reason = `${posName} · not valid here`;
+    if (w.pos === 'verb' && (step.id === 'verb' || step.id === 'infVerb' || step.id === 'c2_verb')) {
+      reason = isIntransitiveWord(w) ? 'Intransitive verb · needs an object verb' : 'Verb · not compatible here';
+    } else if (w.pos === 'noun' && step.id === 'place') {
+      reason = 'Noun · not a place';
+    } else if (w.pos === 'noun' && step.id === 'recipient') {
+      reason = 'Noun · needs a person/creature';
+    } else if (w.pos === 'noun' && (step.id === 'subject' || step.id === 'opener')) {
+      reason = 'Noun · needs a person/creature';
+    }
+
+    invalidScored.push({
+      score,
+      item: {
+        wordId: w.id,
+        text: targetClean,
+        reading: w.targetReading || '',
+        gloss: sourceClean,
+        pos: w.pos,
+        reason,
+      },
+    });
+  }
+
+  invalidScored.sort((a, b) => b.score - a.score || a.item.text.length - b.item.text.length);
+  const invalidMatches = invalidScored.slice(0, 6).map((x) => x.item);
+
+  return { validMatches, invalidMatches };
+}
+

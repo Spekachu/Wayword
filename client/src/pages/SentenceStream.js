@@ -17,6 +17,7 @@ import {
   assembleSentence,
   reconcileDependentPicks,
   inflectNoun,
+  searchStepWords,
 } from '../utils/sentenceStreamEngine';
 import {
   localizeBlueprintGrammarNote,
@@ -32,6 +33,7 @@ import ContentWindow from '../components/ContentWindow';
 import { ActiveStepWind } from '../components/draft/DraftWindOverlays';
 import StreamHeroRiver, { HERO_SENTENCES } from '../components/draft/StreamHeroRiver';
 import StreamWordPill, { hasColor } from '../components/draft/StreamWordPill';
+import AdaptiveFlowRow from '../components/draft/AdaptiveFlowRow';
 import NotebookSheet from '../components/draft/NotebookSheet';
 import {
   FaShuffle,
@@ -113,6 +115,8 @@ const SentenceStream = () => {
   const [stepDefiniteness, setStepDefiniteness] = useState({});
   const [storyLog, setStoryLog] = useState([]);
   const [nextBlueprintRoll, setNextBlueprintRoll] = useState(0);
+  const [searchStepKey, setSearchStepKey] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
   const [copiedId, setCopiedId] = useState(null);
   const [langReadyTick, setLangReadyTick] = useState(0);
 
@@ -604,6 +608,246 @@ const SentenceStream = () => {
     setPausedLanes((prev) => ({ ...prev, [stepId]: !prev[stepId] }));
   };
 
+  // Auto-close step search whenever active step, blueprint, or language changes
+  useEffect(() => {
+    setSearchStepKey(null);
+    setSearchQuery('');
+  }, [activeStepIdx, activeBlueprintId, effectiveTarget]);
+
+  const toggleStepSearch = useCallback((e, key) => {
+    e.stopPropagation();
+    setSearchStepKey((prev) => {
+      if (prev === key) {
+        setSearchQuery('');
+        return null;
+      }
+      setSearchQuery('');
+      return key;
+    });
+  }, []);
+
+  const renderStepSearchPanel = (step, searchKey, picksObj, ctxObj, onPick) => {
+    if (searchStepKey !== searchKey) return null;
+    const trimmed = searchQuery.trim();
+    const { validMatches, invalidMatches } = trimmed
+      ? searchStepWords(step, trimmed, picksObj, ctxObj)
+      : { validMatches: [], invalidMatches: [] };
+
+    return (
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="mx-3 sm:mx-4 mb-2 rounded-xl bg-slate-950/65 border border-white/15 p-2.5 space-y-2.5"
+      >
+        <div className="relative flex items-center">
+          <FaMagnifyingGlass className="absolute left-3 text-xs text-slate-400 pointer-events-none" />
+          <input
+            type="text"
+            autoFocus
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={t(
+              'stream.searchStepPlaceholder',
+              'Search a word in either language…'
+            )}
+            className="w-full pl-8 pr-8 py-1.5 rounded-lg bg-white/[0.07] border border-white/15 focus:border-amber-300/60 focus:outline-none text-xs sm:text-sm text-white placeholder-slate-400"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+              className="absolute right-2.5 p-1 text-slate-400 hover:text-white"
+            >
+              <FaXmark className="text-xs" />
+            </button>
+          )}
+        </div>
+
+        {trimmed && (
+          <div className="space-y-2">
+            {validMatches.length > 0 && (
+              <div className="space-y-1.5">
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-emerald-300 font-bold">
+                  ✓ {t('stream.validChoices', 'Valid choices for this step')} ({validMatches.length})
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {validMatches.map((opt) => (
+                    <StreamWordPill
+                      key={`sv_${step.id}_${opt.key}`}
+                      step={step}
+                      option={opt}
+                      assoc={opt.wordId ? userWordAssociations?.[opt.wordId] : null}
+                      showGloss={showGlosses}
+                      uiLang={uiLang}
+                      isSelected={picksObj[step.id]?.key === opt.key}
+                      onSelectOption={(s, o) => {
+                        onPick(s, o);
+                        setSearchStepKey(null);
+                        setSearchQuery('');
+                      }}
+                      fadeDelayMs={0}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {invalidMatches.length > 0 && (
+              <div className="space-y-1.5 pt-1 border-t border-white/10">
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-amber-300/85 font-bold">
+                  ✕ {t('stream.notValidHere', 'In dictionary, but not valid for this step')}
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {invalidMatches.map((inv) => (
+                    <div
+                      key={`si_${inv.wordId}`}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.04] border border-amber-400/25 text-xs text-slate-300"
+                    >
+                      <span className="font-bold text-slate-200">{inv.text}</span>
+                      {showGlosses && inv.gloss && (
+                        <span className="text-[11px] text-slate-400">· {inv.gloss}</span>
+                      )}
+                      <span className="font-mono text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-200/90">
+                        {inv.reason}
+                      </span>
+                      {inv.wordId && (
+                        <button
+                          type="button"
+                          onClick={(e) => handleInspectWord(e, inv.wordId)}
+                          title={t('stream.inspectWord', 'Inspect word')}
+                          className="p-0.5 text-slate-400 hover:text-amber-200 transition-colors"
+                        >
+                          <FaMagnifyingGlass className="text-[9px]" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {validMatches.length === 0 && invalidMatches.length === 0 && (
+              <p className="text-xs text-slate-400 py-1">
+                {t('stream.noSearchMatches', 'No matching words found.')}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const renderAdaptiveStepRows = ({
+    step,
+    picksObj,
+    ctxObj,
+    isPaused,
+    chosenKey,
+    onPick,
+    keyPrefix,
+    laneSeedVal = 0,
+  }) => {
+    if (!step) return null;
+
+    // 1. Structured multi-row groups (e.g. Free Wind Start With: Pronouns, When?, Questions, People, If…)
+    if (step.getOptionGroups) {
+      const groups = step.getOptionGroups(picksObj, ctxObj);
+      return (
+        <div className="flex flex-col gap-1.5">
+          {groups.map((grp, gIdx) => (
+            <AdaptiveFlowRow
+              key={`${keyPrefix}_${step.id}_grp_${grp.id}_${laneSeedVal}`}
+              rowKey={`${keyPrefix}_${step.id}_grp_${grp.id}_${laneSeedVal}`}
+              items={grp.options}
+              step={step}
+              label={grp.label}
+              forceDrift={Boolean(grp.forceDrift)}
+              driftRight={gIdx % 2 === 1}
+              isPaused={isPaused}
+              chosenKey={chosenKey}
+              showGloss={showGlosses}
+              uiLang={uiLang}
+              userWordAssociations={userWordAssociations}
+              onSelectOption={onPick}
+            />
+          ))}
+        </div>
+      );
+    }
+
+    const options = step.getOptions ? step.getOptions(picksObj, ctxObj) : [];
+    const driftOptions = step.getDriftOptions ? step.getDriftOptions(picksObj, ctxObj) : [];
+
+    // 2. Closed-class steps (Pronouns, Time, Manner, Questions, Modals, Connectors, etc.)
+    //    Adaptive row: sits calmly centered if all fit (e.g. desktop), flows smoothly if overflowing!
+    if (step.closedClass) {
+      const driftRows =
+        driftOptions.length > 14 ? splitIntoRows(driftOptions, 2) : driftOptions.length > 0 ? [driftOptions] : [];
+      const driftLabel =
+        step.id === 'verb' ? t('stream.actionVerbsLabel', 'Actions') : t('stream.orPickPerson');
+
+      return (
+        <div className="flex flex-col gap-1.5">
+          <AdaptiveFlowRow
+            key={`${keyPrefix}_${step.id}_closed_${laneSeedVal}`}
+            rowKey={`${keyPrefix}_${step.id}_closed_${laneSeedVal}`}
+            items={options}
+            step={step}
+            forceDrift={false}
+            driftRight={false}
+            isPaused={isPaused}
+            chosenKey={chosenKey}
+            showGloss={showGlosses}
+            uiLang={uiLang}
+            userWordAssociations={userWordAssociations}
+            onSelectOption={onPick}
+          />
+          {driftRows.map((rowItems, rIdx) => (
+            <AdaptiveFlowRow
+              key={`${keyPrefix}_${step.id}_drift_${rIdx}_${laneSeedVal}`}
+              rowKey={`${keyPrefix}_${step.id}_drift_${rIdx}_${laneSeedVal}`}
+              items={rowItems}
+              step={step}
+              label={rIdx === 0 ? driftLabel : ''}
+              forceDrift={true}
+              driftRight={rIdx % 2 === 1}
+              isPaused={isPaused}
+              chosenKey={chosenKey}
+              showGloss={showGlosses}
+              uiLang={uiLang}
+              userWordAssociations={userWordAssociations}
+              onSelectOption={onPick}
+            />
+          ))}
+        </div>
+      );
+    }
+
+    // 3. Open-class steps (Nouns, Verbs, Adjectives, Places, Recipients)
+    const rowCount = options.length > 16 ? 3 : options.length > 8 ? 2 : 1;
+    const rows = splitIntoRows(options, rowCount);
+    return (
+      <div className="flex flex-col gap-1.5">
+        {rows.map((rowItems, rIdx) => (
+          <AdaptiveFlowRow
+            key={`${keyPrefix}_${step.id}_open_${rIdx}_${laneSeedVal}`}
+            rowKey={`${keyPrefix}_${step.id}_open_${rIdx}_${laneSeedVal}`}
+            items={rowItems}
+            step={step}
+            forceDrift={true}
+            driftRight={rIdx % 2 === 1}
+            isPaused={isPaused}
+            chosenKey={chosenKey}
+            showGloss={showGlosses}
+            uiLang={uiLang}
+            userWordAssociations={userWordAssociations}
+            onSelectOption={onPick}
+          />
+        ))}
+      </div>
+    );
+  };
+
   // Desktop keyboard shortcuts (Space: listen, Shift+Space: slow, Enter: next, R: fresh words)
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -920,27 +1164,8 @@ const SentenceStream = () => {
             const isCompleted = Boolean(chosen) && !isExpanded;
             const isSkipped = Boolean(step.optional && skippedSteps[step.id] && !chosen && !isExpanded);
             const isUpcoming = !chosen && !isExpanded && !isSkipped;
-
-            const options = isExpanded ? step.getOptions(picks, streamCtx) : [];
-            const driftOptions =
-              isExpanded && step.getDriftOptions ? step.getDriftOptions(picks, streamCtx) : [];
-            const hasDriftRiver = (!step.closedClass && options.length > 0) || driftOptions.length > 0;
+            const hasDriftRiver = !step.closedClass || Boolean(step.getDriftOptions) || Boolean(step.getOptionGroups);
             const isLanePaused = Boolean(pausedLanes[step.id]);
-
-            const rowCount = step.closedClass
-              ? 1
-              : options.length > 16
-              ? 3
-              : options.length > 8
-              ? 2
-              : 1;
-            const rows = isExpanded
-              ? step.closedClass
-                ? driftOptions.length > 0
-                  ? [driftOptions]
-                  : []
-                : splitIntoRows(options, rowCount)
-              : [];
             const chosenAssoc = chosen?.wordId ? userWordAssociations?.[chosen.wordId] : null;
             const chosenBg = hasColor(chosenAssoc?.highlightColor) ? chosenAssoc.highlightColor : null;
 
@@ -952,8 +1177,8 @@ const SentenceStream = () => {
                 }}
                 className={`scroll-mt-44 transition-all duration-300 ${
                   isExpanded
-                    ? 'relative my-2 rounded-2xl px-3 sm:px-4 py-3.5 bg-[radial-gradient(ellipse_at_top,rgba(154,48,82,0.36),rgba(92,24,46,0.18)_58%,rgba(45,12,24,0.06)_100%)] border border-white/50 overflow-hidden'
-                    : `py-3 border-b border-white/10 last:border-b-0 ${isUpcoming ? 'opacity-45' : isSkipped ? 'opacity-65 hover:opacity-95' : 'opacity-100'}`
+                    ? 'relative my-2 rounded-2xl px-3 sm:px-4 py-3 bg-[radial-gradient(ellipse_at_top,rgba(154,48,82,0.36),rgba(92,24,46,0.18)_58%,rgba(45,12,24,0.06)_100%)] border border-white/50 overflow-hidden'
+                    : `py-1.5 border-b border-white/10 last:border-b-0 ${isUpcoming ? 'opacity-45' : isSkipped ? 'opacity-65 hover:opacity-95' : 'opacity-100'}`
                 }`}
               >
                 {isExpanded && <ActiveStepWind />}
@@ -973,17 +1198,19 @@ const SentenceStream = () => {
                       else if (isExpanded && chosen) setEditingStepIdx(null);
                     }
                   }}
-                  className={`relative z-10 py-1 flex ${
+                  className={`relative z-10 flex ${
                     isExpanded
-                      ? 'flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-2.5'
-                      : 'flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5'
+                      ? 'py-0.5 flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-2.5'
+                      : 'py-0 flex-wrap items-center justify-between gap-x-2 gap-y-1'
                   } ${
                     isCompleted || isSkipped || (isExpanded && chosen) ? 'cursor-pointer group' : ''
                   }`}
                 >
-                  <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-wrap">
+                  <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-wrap">
                     <span
-                      className={`font-mono text-sm font-semibold tabular-nums w-6 shrink-0 ${
+                      className={`font-mono font-semibold tabular-nums shrink-0 ${
+                        isExpanded ? 'text-sm w-6' : 'text-xs w-5'
+                      } ${
                         isCompleted
                           ? 'text-emerald-300'
                           : isExpanded
@@ -995,8 +1222,8 @@ const SentenceStream = () => {
                     </span>
 
                     <span
-                      className={`text-sm sm:text-base font-bold tracking-tight inline-flex items-center gap-1.5 ${
-                        isExpanded ? 'text-white' : 'text-slate-200'
+                      className={`font-bold tracking-tight inline-flex items-center gap-1.5 ${
+                        isExpanded ? 'text-sm sm:text-base text-white' : 'text-xs sm:text-sm text-slate-300'
                       }`}
                     >
                       <span>
@@ -1035,7 +1262,11 @@ const SentenceStream = () => {
                       )}
                     </span>
 
-                    <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-slate-400">
+                    <span
+                      className={`font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-slate-400 ${
+                        isCompleted ? 'hidden sm:inline' : ''
+                      }`}
+                    >
                       · {localizeGrammarTag(step.grammarTag, uiLang)}
                     </span>
 
@@ -1044,14 +1275,14 @@ const SentenceStream = () => {
                       <div className="inline-flex items-center gap-1.5 flex-wrap">
                         <span
                           style={chosenBg ? { backgroundColor: chosenBg } : undefined}
-                          className={`stream-token-pop inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold border ${
+                          className={`stream-token-pop inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs sm:text-[13px] font-extrabold border ${
                             chosenBg
                               ? 'text-slate-950 border-white/60'
                               : 'bg-amber-300/15 text-amber-100 border-amber-300/35'
                           }`}
                         >
                           {hasDoodleContent(chosenAssoc?.doodle) ? (
-                            <DoodleSvg doodle={chosenAssoc.doodle} className="w-5 h-5" />
+                            <DoodleSvg doodle={chosenAssoc.doodle} className="w-4 h-4" />
                           ) : chosenAssoc?.emoji ? (
                             <span>{chosenAssoc.emoji}</span>
                           ) : null}
@@ -1079,9 +1310,9 @@ const SentenceStream = () => {
                             onClick={(e) => handleInspectWord(e, chosen.wordId)}
                             title={t('stream.inspectWord', 'Inspect word')}
                             aria-label={t('stream.inspectWord', 'Inspect word')}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white/[0.08] hover:bg-amber-300/20 border border-white/15 hover:border-amber-300/50 text-[11px] font-semibold text-slate-200 hover:text-amber-100 active:scale-95 transition-all"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/[0.08] hover:bg-amber-300/20 border border-white/15 hover:border-amber-300/50 text-[10px] sm:text-[11px] font-semibold text-slate-200 hover:text-amber-100 active:scale-95 transition-all"
                           >
-                            <FaMagnifyingGlass className="text-[10px]" />
+                            <FaMagnifyingGlass className="text-[9px]" />
                             <span>{t('stream.inspectWord', 'Inspect word')}</span>
                           </button>
                         )}
@@ -1166,120 +1397,80 @@ const SentenceStream = () => {
                         <span>{t('stream.skipOptional', 'Skip')}</span>
                       </button>
                     )}
+                    {isExpanded && (
+                      <button
+                        type="button"
+                        onClick={(e) => toggleStepSearch(e, step.id)}
+                        title={t('stream.searchStep', 'Search word')}
+                        aria-label={t('stream.searchStep', 'Search word')}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors active:scale-95 ${
+                          searchStepKey === step.id
+                            ? 'bg-amber-300/25 text-amber-100 border border-amber-300/45'
+                            : 'bg-white/[0.07] text-slate-200 hover:text-white hover:bg-white/15'
+                        }`}
+                      >
+                        <FaMagnifyingGlass className="text-[10px]" />
+                        <span>{t('stream.search', 'Search')}</span>
+                      </button>
+                    )}
+                    {isExpanded && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleLanePause(step.id);
+                        }}
+                        title={isLanePaused ? t('stream.resumeRiver') : t('stream.pauseRiver')}
+                        aria-label={isLanePaused ? t('stream.resumeRiver') : t('stream.pauseRiver')}
+                        className={`p-1.5 rounded-lg text-xs transition-colors active:scale-95 ${
+                          isLanePaused
+                            ? 'bg-amber-300/20 text-amber-200'
+                            : 'bg-white/[0.06] text-slate-300 hover:text-white hover:bg-white/12'
+                        }`}
+                      >
+                        {isLanePaused ? (
+                          <FaPlay className="text-[10px]" />
+                        ) : (
+                          <FaPause className="text-[10px]" />
+                        )}
+                      </button>
+                    )}
                     {isExpanded && hasDriftRiver && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            toggleLanePause(step.id);
-                          }}
-                          title={isLanePaused ? t('stream.resumeRiver') : t('stream.pauseRiver')}
-                          aria-label={isLanePaused ? t('stream.resumeRiver') : t('stream.pauseRiver')}
-                          className={`p-1.5 rounded-lg text-xs transition-colors active:scale-95 ${
-                            isLanePaused
-                              ? 'bg-amber-300/20 text-amber-200'
-                              : 'bg-white/[0.06] text-slate-300 hover:text-white hover:bg-white/12'
-                          }`}
-                        >
-                          {isLanePaused ? (
-                            <FaPlay className="text-[10px]" />
-                          ) : (
-                            <FaPause className="text-[10px]" />
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleShuffleLane(step.id);
-                          }}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.07] hover:bg-white/15 text-xs font-semibold text-amber-200 hover:text-white active:scale-95 transition-all"
-                        >
-                          <FaShuffle className="text-[11px]" />
-                          <span>{t('stream.freshWords', 'Fresh words')}</span>
-                        </button>
-                      </>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleShuffleLane(step.id);
+                        }}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.07] hover:bg-white/15 text-xs font-semibold text-amber-200 hover:text-white active:scale-95 transition-all"
+                      >
+                        <FaShuffle className="text-[11px]" />
+                        <span>{t('stream.freshWords', 'Fresh words')}</span>
+                      </button>
                     )}
                   </div>
                 </div>
 
-                {/* Smoothly Expanding / Collapsing Multi-Row Drifting River */}
+                {/* Smoothly Expanding / Collapsing Adaptive Flowing River */}
                 <div
                   className="relative z-10 -mx-3 sm:-mx-4 stream-collapse"
                   data-open={isExpanded ? 'true' : 'false'}
                 >
                   <div className="stream-collapse-inner">
-                    <div className="pt-2 pb-2.5 space-y-2.5">
-                      {/* Static Closed-Class Options (Pronouns, Modals, Question Words) */}
-                      {step.closedClass && (
-                        <div className="flex flex-wrap items-center justify-center gap-1.5 px-3 sm:px-4 py-1">
-                          {options.map((opt, optIdx) => (
-                            <StreamWordPill
-                              key={`${step.id}_${opt.key}`}
-                              step={step}
-                              option={opt}
-                              assoc={opt.wordId ? userWordAssociations?.[opt.wordId] : null}
-                              showGloss={showGlosses}
-                              uiLang={uiLang}
-                              isSelected={chosen?.key === opt.key}
-                              onSelectOption={handleSelectOption}
-                              fadeDelayMs={Math.min(optIdx * 24, 180)}
-                            />
-                          ))}
-                        </div>
-                      )}
-
-                      {/* Drifting River Rows */}
-                      {rows.length > 0 && (
-                        <div
-                          className={`flex flex-col gap-1.5 ${isLanePaused ? 'stream-paused' : ''}`}
-                        >
-                          {step.closedClass && (
-                            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400/80 text-center">
-                              {t('stream.orPickPerson')}
-                            </p>
-                          )}
-                          {rows.map((rowItems, rIdx) => {
-                            const driftRight = rIdx % 2 === 1;
-                            const minHalf = 14;
-                            const repeatTimes = Math.max(1, Math.ceil(minHalf / rowItems.length));
-                            const half = [];
-                            for (let k = 0; k < repeatTimes; k += 1) {
-                              half.push(...rowItems);
-                            }
-                            const loopItems = [...half, ...half];
-                            const durationSec = Math.max(36, half.length * 4.2 + rIdx * 4);
-                            return (
-                              <div
-                                key={`${step.id}_row_${rIdx}_${laneSeeds[step.id] || 0}`}
-                                className="stream-row-wrap stream-marquee-mask overflow-x-auto no-scrollbar pt-2.5 pb-1"
-                              >
-                                <div
-                                  style={{ '--stream-duration': `${durationSec}s` }}
-                                  className={`${
-                                    driftRight ? 'stream-track-right' : 'stream-track-left'
-                                  } gap-2.5 pr-2.5 items-center`}
-                                >
-                                  {loopItems.map((opt, i) => (
-                                    <StreamWordPill
-                                      key={`${opt.key}_${i}`}
-                                      step={step}
-                                      option={opt}
-                                      assoc={opt.wordId ? userWordAssociations?.[opt.wordId] : null}
-                                      showGloss={showGlosses}
-                                      uiLang={uiLang}
-                                      isSelected={chosen?.key === opt.key}
-                                      onSelectOption={handleSelectOption}
-                                      fadeDelayMs={i < rowItems.length ? Math.min(i * 22, 180) : 0}
-                                    />
-                                  ))}
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
+                    <div className="pt-2 pb-2 space-y-2">
+                      {isExpanded &&
+                        renderStepSearchPanel(step, step.id, picks, streamCtx, handleSelectOption)}
+                      {isExpanded &&
+                        renderAdaptiveStepRows({
+                          step,
+                          picksObj: picks,
+                          ctxObj: streamCtx,
+                          isPaused: isLanePaused,
+                          chosenKey: chosen?.key || null,
+                          onPick: handleSelectOption,
+                          keyPrefix: activeBlueprint.id,
+                          laneSeedVal: laneSeeds[step.id] || 0,
+                        })}
                     </div>
                   </div>
                 </div>
@@ -1295,35 +1486,18 @@ const SentenceStream = () => {
           const canAddManner = !extensions.addManner && !steps.some((s) => s.id === 'manner' || s.id === 'extManner');
           const hasAnyExtension = canAddConnector || canAddTime || canAddManner;
 
-          const nextOpts = nextFirstStep ? nextFirstStep.getOptions({}, nextStreamCtx) : [];
-          const nextDriftOpts =
-            nextFirstStep && nextFirstStep.getDriftOptions
-              ? nextFirstStep.getDriftOptions({}, nextStreamCtx)
-              : [];
           const nextHasDrift =
             Boolean(nextFirstStep) &&
-            ((!nextFirstStep.closedClass && nextOpts.length > 0) || nextDriftOpts.length > 0);
-          const nextRowCount = nextFirstStep?.closedClass
-            ? 1
-            : nextOpts.length > 16
-            ? 3
-            : nextOpts.length > 8
-            ? 2
-            : 1;
-          const nextRows = nextFirstStep
-            ? nextFirstStep.closedClass
-              ? nextDriftOpts.length > 0
-                ? [nextDriftOpts]
-                : []
-              : splitIntoRows(nextOpts, nextRowCount)
-            : [];
+            (!nextFirstStep.closedClass ||
+              Boolean(nextFirstStep.getDriftOptions) ||
+              Boolean(nextFirstStep.getOptionGroups));
           const isNextPaused = Boolean(pausedLanes.__next);
 
           return (
-            <div className="stream-fade-in mt-4 space-y-3">
+            <div className="stream-fade-in mt-3 space-y-3">
               {/* Compact + Extend Current Sentence Pills */}
               {hasAnyExtension && (
-                <div className="pt-3 border-t border-white/10 flex flex-wrap items-center gap-2">
+                <div className="pt-2.5 border-t border-white/10 flex flex-wrap items-center gap-2">
                   <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-emerald-300/90 mr-0.5">
                     {t('stream.extendLabel', 'Extend')}
                   </span>
@@ -1362,7 +1536,7 @@ const SentenceStream = () => {
 
               {/* Seamless Next-Sentence Opener River: tap any word to commit above & keep writing */}
               {nextFirstStep && (
-                <section className="relative rounded-2xl px-3 sm:px-4 py-3.5 bg-[radial-gradient(ellipse_at_top,rgba(56,189,248,0.22),rgba(30,58,138,0.14)_60%,rgba(15,23,42,0.06)_100%)] border border-sky-300/35 overflow-hidden">
+                <section className="relative rounded-2xl px-3 sm:px-4 py-3 bg-[radial-gradient(ellipse_at_top,rgba(56,189,248,0.22),rgba(30,58,138,0.14)_60%,rgba(15,23,42,0.06)_100%)] border border-sky-300/35 overflow-hidden">
                   <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-1">
                     <div className="flex items-center gap-2 min-w-0 flex-wrap">
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-300/20 text-sky-200 font-mono text-[10px] font-extrabold uppercase tracking-wider shrink-0">
@@ -1391,99 +1565,68 @@ const SentenceStream = () => {
                           <span>{t('stream.cycleShort', 'Next type')}</span>
                         </button>
                       )}
+                      <button
+                        type="button"
+                        onClick={(e) => toggleStepSearch(e, '__next')}
+                        title={t('stream.searchStep', 'Search word')}
+                        aria-label={t('stream.searchStep', 'Search word')}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors active:scale-95 ${
+                          searchStepKey === '__next'
+                            ? 'bg-amber-300/25 text-amber-100 border border-amber-300/45'
+                            : 'bg-white/[0.07] text-slate-200 hover:text-white hover:bg-white/15'
+                        }`}
+                      >
+                        <FaMagnifyingGlass className="text-[10px]" />
+                        <span>{t('stream.search', 'Search')}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleLanePause('__next')}
+                        title={isNextPaused ? t('stream.resumeRiver') : t('stream.pauseRiver')}
+                        aria-label={isNextPaused ? t('stream.resumeRiver') : t('stream.pauseRiver')}
+                        className={`p-1.5 rounded-lg text-xs transition-colors active:scale-95 ${
+                          isNextPaused
+                            ? 'bg-amber-300/20 text-amber-200'
+                            : 'bg-white/[0.06] text-slate-300 hover:text-white hover:bg-white/12'
+                        }`}
+                      >
+                        {isNextPaused ? (
+                          <FaPlay className="text-[10px]" />
+                        ) : (
+                          <FaPause className="text-[10px]" />
+                        )}
+                      </button>
                       {nextHasDrift && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => toggleLanePause('__next')}
-                            title={isNextPaused ? t('stream.resumeRiver') : t('stream.pauseRiver')}
-                            aria-label={isNextPaused ? t('stream.resumeRiver') : t('stream.pauseRiver')}
-                            className={`p-1.5 rounded-lg text-xs transition-colors active:scale-95 ${
-                              isNextPaused
-                                ? 'bg-amber-300/20 text-amber-200'
-                                : 'bg-white/[0.06] text-slate-300 hover:text-white hover:bg-white/12'
-                            }`}
-                          >
-                            {isNextPaused ? (
-                              <FaPlay className="text-[10px]" />
-                            ) : (
-                              <FaPause className="text-[10px]" />
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleShuffleLane('__next')}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.07] hover:bg-white/15 text-xs font-semibold text-amber-200 hover:text-white active:scale-95 transition-all"
-                          >
-                            <FaShuffle className="text-[11px]" />
-                            <span>{t('stream.freshWords', 'Fresh words')}</span>
-                          </button>
-                        </>
+                        <button
+                          type="button"
+                          onClick={() => handleShuffleLane('__next')}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.07] hover:bg-white/15 text-xs font-semibold text-amber-200 hover:text-white active:scale-95 transition-all"
+                        >
+                          <FaShuffle className="text-[11px]" />
+                          <span>{t('stream.freshWords', 'Fresh words')}</span>
+                        </button>
                       )}
                     </div>
                   </div>
 
-                  <div className="relative z-10 -mx-3 sm:-mx-4 pt-2 pb-1 space-y-2.5">
-                    {nextFirstStep.closedClass && (
-                      <div className="flex flex-wrap items-center justify-center gap-1.5 px-3 sm:px-4 py-1">
-                        {nextOpts.map((opt, optIdx) => (
-                          <StreamWordPill
-                            key={`next_${nextFirstStep.id}_${opt.key}`}
-                            step={nextFirstStep}
-                            option={opt}
-                            assoc={opt.wordId ? userWordAssociations?.[opt.wordId] : null}
-                            showGloss={showGlosses}
-                            uiLang={uiLang}
-                            isSelected={false}
-                            onSelectOption={handleStartNextWithOption}
-                            fadeDelayMs={Math.min(optIdx * 20, 160)}
-                          />
-                        ))}
-                      </div>
+                  <div className="relative z-10 -mx-3 sm:-mx-4 pt-2 pb-1 space-y-2">
+                    {renderStepSearchPanel(
+                      nextFirstStep,
+                      '__next',
+                      {},
+                      nextStreamCtx,
+                      handleStartNextWithOption
                     )}
-
-                    {nextRows.length > 0 && (
-                      <div className={`flex flex-col gap-1.5 ${isNextPaused ? 'stream-paused' : ''}`}>
-                        {nextRows.map((rowItems, rIdx) => {
-                          const driftRight = rIdx % 2 === 1;
-                          const minHalf = 14;
-                          const repeatTimes = Math.max(1, Math.ceil(minHalf / rowItems.length));
-                          const half = [];
-                          for (let k = 0; k < repeatTimes; k += 1) {
-                            half.push(...rowItems);
-                          }
-                          const loopItems = [...half, ...half];
-                          const durationSec = Math.max(36, half.length * 4.2 + rIdx * 4);
-                          return (
-                            <div
-                              key={`next_${nextBlueprint.id}_row_${rIdx}_${laneSeeds.__next || 0}`}
-                              className="stream-row-wrap stream-marquee-mask overflow-x-auto no-scrollbar pt-2 pb-1"
-                            >
-                              <div
-                                style={{ '--stream-duration': `${durationSec}s` }}
-                                className={`${
-                                  driftRight ? 'stream-track-right' : 'stream-track-left'
-                                } gap-2.5 pr-2.5 items-center`}
-                              >
-                                {loopItems.map((opt, i) => (
-                                  <StreamWordPill
-                                    key={`next_${opt.key}_${i}`}
-                                    step={nextFirstStep}
-                                    option={opt}
-                                    assoc={opt.wordId ? userWordAssociations?.[opt.wordId] : null}
-                                    showGloss={showGlosses}
-                                    uiLang={uiLang}
-                                    isSelected={false}
-                                    onSelectOption={handleStartNextWithOption}
-                                    fadeDelayMs={i < rowItems.length ? Math.min(i * 20, 160) : 0}
-                                  />
-                                ))}
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
+                    {renderAdaptiveStepRows({
+                      step: nextFirstStep,
+                      picksObj: {},
+                      ctxObj: nextStreamCtx,
+                      isPaused: isNextPaused,
+                      chosenKey: null,
+                      onPick: handleStartNextWithOption,
+                      keyPrefix: `next_${nextBlueprint.id}`,
+                      laneSeedVal: laneSeeds.__next || 0,
+                    })}
                   </div>
                 </section>
               )}
