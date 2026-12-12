@@ -33,7 +33,6 @@ import { ActiveStepWind } from '../components/draft/DraftWindOverlays';
 import StreamHeroRiver, { HERO_SENTENCES } from '../components/draft/StreamHeroRiver';
 import StreamWordPill, { hasColor } from '../components/draft/StreamWordPill';
 import NotebookSheet from '../components/draft/NotebookSheet';
-import SessionJournal from '../components/draft/SessionJournal';
 import {
   FaShuffle,
   FaPause,
@@ -96,11 +95,8 @@ const SentenceStream = () => {
 
   // Practice-only state (intentionally zero localStorage writes)
   const [streamLevel, setStreamLevel] = useState('all');
-  const [blueprintMode, setBlueprintMode] = useState('auto'); // 'auto' | blueprint.id
-  const [activeBlueprintId, setActiveBlueprintId] = useState(() => {
-    const avail = getBlueprintsForLevel('all');
-    return avail[Math.floor(Math.random() * avail.length)]?.id || 'simple_action';
-  });
+  const [blueprintMode, setBlueprintMode] = useState('free_wind'); // 'auto' | blueprint.id
+  const [activeBlueprintId, setActiveBlueprintId] = useState('free_wind');
   const [selectedThemes, setSelectedThemes] = useState([]);
   const [showThemeDrawer, setShowThemeDrawer] = useState(false);
   const [showMobileOptions, setShowMobileOptions] = useState(false);
@@ -116,6 +112,7 @@ const SentenceStream = () => {
   const [laneSeeds, setLaneSeeds] = useState({});
   const [stepDefiniteness, setStepDefiniteness] = useState({});
   const [storyLog, setStoryLog] = useState([]);
+  const [nextBlueprintRoll, setNextBlueprintRoll] = useState(0);
   const [copiedId, setCopiedId] = useState(null);
   const [langReadyTick, setLangReadyTick] = useState(0);
 
@@ -398,26 +395,86 @@ const SentenceStream = () => {
     ]
   );
 
+  // Upcoming sentence preview (ready to drift seamlessly right below a completed sentence)
+  const nextBlueprint = useMemo(() => {
+    if (blueprintMode !== 'auto') {
+      return BLUEPRINTS.find((b) => b.id === blueprintMode) || activeBlueprint;
+    }
+    if (availableBlueprints.length <= 1) return activeBlueprint;
+    const others = availableBlueprints.filter((b) => b.id !== activeBlueprintId);
+    const idx = Math.abs(seed + nextBlueprintRoll) % others.length;
+    return others[idx] || activeBlueprint;
+  }, [blueprintMode, availableBlueprints, activeBlueprint, activeBlueprintId, seed, nextBlueprintRoll]);
+
+  const nextFirstStep = useMemo(() => {
+    const nextSteps = getBlueprintSteps(nextBlueprint.id, effectiveTarget, {}, {});
+    return nextSteps[0] || null;
+  }, [nextBlueprint.id, effectiveTarget]);
+
+  const nextStreamCtx = useMemo(
+    () => ({
+      allWords,
+      cefrLevel: streamLevel,
+      selectedThemes,
+      pickedThemes: [],
+      savedWordIds,
+      dueWordIds,
+      preferSaved,
+      seed: seed + 1,
+      laneSeeds: nextFirstStep ? { [nextFirstStep.id]: laneSeeds.__next || 0 } : {},
+      stepDefiniteness: {},
+    }),
+    [
+      allWords,
+      streamLevel,
+      selectedThemes,
+      savedWordIds,
+      dueWordIds,
+      preferSaved,
+      seed,
+      nextFirstStep,
+      laneSeeds.__next,
+    ]
+  );
+
+  const buildCurrentSnapshot = useCallback(
+    () => ({
+      id: `${Date.now()}_${Math.random()}`,
+      text: assembled.fullText,
+      gloss: completedJournalGloss || assembled.fullGloss,
+      icon: activeBlueprint.icon,
+      blueprintId: activeBlueprint.id,
+      blueprintTitle: activeBlueprint.shortTitle,
+      lang: effectiveTarget,
+      picks,
+      extensions,
+      skippedSteps,
+      stepDefiniteness,
+    }),
+    [
+      assembled.fullText,
+      assembled.fullGloss,
+      completedJournalGloss,
+      activeBlueprint.icon,
+      activeBlueprint.id,
+      activeBlueprint.shortTitle,
+      effectiveTarget,
+      picks,
+      extensions,
+      skippedSteps,
+      stepDefiniteness,
+    ]
+  );
+
   const handleNextSentence = useCallback(
     (saveToStory = true) => {
       if (saveToStory && assembled.isComplete && assembled.fullText) {
-        setStoryLog((prev) => [
-          {
-            id: `${Date.now()}_${Math.random()}`,
-            text: assembled.fullText,
-            gloss: completedJournalGloss || assembled.fullGloss,
-            icon: activeBlueprint.icon,
-            blueprintTitle: activeBlueprint.shortTitle,
-            lang: effectiveTarget,
-          },
-          ...prev.slice(0, 14),
-        ]);
+        const snap = buildCurrentSnapshot();
+        setStoryLog((prev) => [...prev.slice(-19), snap]);
       }
 
-      if (blueprintMode === 'auto' && availableBlueprints.length > 1) {
-        const others = availableBlueprints.filter((b) => b.id !== activeBlueprintId);
-        const nextBp = others[Math.floor(Math.random() * others.length)];
-        setActiveBlueprintId(nextBp.id);
+      if (blueprintMode === 'auto' && nextBlueprint) {
+        setActiveBlueprintId(nextBlueprint.id);
       }
 
       setPicks({});
@@ -431,15 +488,76 @@ const SentenceStream = () => {
     [
       assembled.isComplete,
       assembled.fullText,
-      assembled.fullGloss,
-      completedJournalGloss,
-      activeBlueprint.icon,
-      activeBlueprint.shortTitle,
+      buildCurrentSnapshot,
       blueprintMode,
-      availableBlueprints,
-      activeBlueprintId,
-      effectiveTarget,
+      nextBlueprint,
     ]
+  );
+
+  // Seamless flow: tapping any word in the next-sentence opener river commits the finished sentence
+  // onto the notebook paper above and immediately starts the next sentence with that pick!
+  const handleStartNextWithOption = useCallback(
+    (step, option) => {
+      speakText(
+        option.sepPrefix ? `${option.text} ${option.sepPrefix}` : option.text,
+        effectiveTarget,
+        1.0,
+        !option.isInflected && option.wordId ? { wordId: option.wordId } : null
+      );
+
+      if (assembled.isComplete && assembled.fullText) {
+        const snap = buildCurrentSnapshot();
+        setStoryLog((prev) => [...prev.slice(-19), snap]);
+      }
+
+      setActiveBlueprintId(nextBlueprint.id);
+      const initialPicks = reconcileDependentPicks(
+        { [step.id]: option },
+        step.id,
+        effectiveTarget,
+        {}
+      );
+      setPicks(initialPicks);
+      setExtensions({});
+      setSkippedSteps({});
+      setStepDefiniteness({});
+      setEditingStepIdx(null);
+      setSeed((s) => s + 1);
+      setLaneSeeds({});
+    },
+    [
+      effectiveTarget,
+      assembled.isComplete,
+      assembled.fullText,
+      buildCurrentSnapshot,
+      nextBlueprint.id,
+    ]
+  );
+
+  // Click any previous sentence line on the notebook paper to load it back into the active editor
+  const handleEditStoryEntry = useCallback(
+    (entryId) => {
+      const target = storyLog.find((e) => e.id === entryId);
+      if (!target) return;
+
+      const currentSnap =
+        assembled.isComplete && assembled.fullText ? buildCurrentSnapshot() : null;
+
+      setStoryLog((prev) => {
+        const filtered = prev.filter((e) => e.id !== entryId);
+        return currentSnap ? [...filtered.slice(-19), currentSnap] : filtered;
+      });
+
+      if (target.blueprintId) {
+        setActiveBlueprintId(target.blueprintId);
+      }
+      setPicks(target.picks || {});
+      setExtensions(target.extensions || {});
+      setSkippedSteps(target.skippedSteps || {});
+      setStepDefiniteness(target.stepDefiniteness || {});
+      setEditingStepIdx(null);
+    },
+    [storyLog, assembled.isComplete, assembled.fullText, buildCurrentSnapshot]
   );
 
   const handleCycleBlueprint = useCallback(() => {
@@ -773,7 +891,7 @@ const SentenceStream = () => {
           </div>
         </div>
 
-        {/* Lined Notebook Writing Sheet */}
+        {/* Unified Growing Lined Notebook Sheet */}
         <NotebookSheet
           steps={steps}
           picks={picks}
@@ -786,10 +904,12 @@ const SentenceStream = () => {
           localizedFullGloss={localizedFullGloss}
           grammarNote={grammarNote}
           copiedId={copiedId}
+          storyLog={storyLog}
           onReset={handleReset}
           onCopy={handleCopy}
-          onNextSentence={handleNextSentence}
           onEditStep={setEditingStepIdx}
+          onEditStoryEntry={handleEditStoryEntry}
+          onClearStory={() => setStoryLog([])}
         />
 
         {/* The River: Open-Canvas Stepping-Stone Steps */}
@@ -1168,18 +1288,43 @@ const SentenceStream = () => {
           })}
         </div>
 
-        {/* Clean Completion Banner + Live Extensions */}
+        {/* Live Extensions + Seamless Next-Sentence Opener River */}
         {assembled.isComplete && editingStepIdx === null && (() => {
           const canAddConnector = !extensions.addConnector;
           const canAddTime = !extensions.addTime && !steps.some((s) => s.id === 'time' || s.id === 'extTime');
           const canAddManner = !extensions.addManner && !steps.some((s) => s.id === 'manner' || s.id === 'extManner');
           const hasAnyExtension = canAddConnector || canAddTime || canAddManner;
 
+          const nextOpts = nextFirstStep ? nextFirstStep.getOptions({}, nextStreamCtx) : [];
+          const nextDriftOpts =
+            nextFirstStep && nextFirstStep.getDriftOptions
+              ? nextFirstStep.getDriftOptions({}, nextStreamCtx)
+              : [];
+          const nextHasDrift =
+            Boolean(nextFirstStep) &&
+            ((!nextFirstStep.closedClass && nextOpts.length > 0) || nextDriftOpts.length > 0);
+          const nextRowCount = nextFirstStep?.closedClass
+            ? 1
+            : nextOpts.length > 16
+            ? 3
+            : nextOpts.length > 8
+            ? 2
+            : 1;
+          const nextRows = nextFirstStep
+            ? nextFirstStep.closedClass
+              ? nextDriftOpts.length > 0
+                ? [nextDriftOpts]
+                : []
+              : splitIntoRows(nextOpts, nextRowCount)
+            : [];
+          const isNextPaused = Boolean(pausedLanes.__next);
+
           return (
-            <div className="stream-fade-in mt-6 pt-5 border-t border-emerald-400/25 space-y-3.5">
+            <div className="stream-fade-in mt-4 space-y-3">
+              {/* Compact + Extend Current Sentence Pills */}
               {hasAnyExtension && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-sky-300/90 mr-0.5">
+                <div className="pt-3 border-t border-white/10 flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-emerald-300/90 mr-0.5">
                     {t('stream.extendLabel', 'Extend')}
                   </span>
                   {canAddConnector && (
@@ -1215,39 +1360,136 @@ const SentenceStream = () => {
                 </div>
               )}
 
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                <div>
-                  <p className="text-sm sm:text-base font-bold text-emerald-200">
-                    {t('stream.completeTitle', '✨ Sentence complete!')}
-                  </p>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    {t(
-                      'stream.completeSubtitle',
-                      'Tap any collapsed step above to swap a word, or hop into the next sentence.'
+              {/* Seamless Next-Sentence Opener River: tap any word to commit above & keep writing */}
+              {nextFirstStep && (
+                <section className="relative rounded-2xl px-3 sm:px-4 py-3.5 bg-[radial-gradient(ellipse_at_top,rgba(56,189,248,0.22),rgba(30,58,138,0.14)_60%,rgba(15,23,42,0.06)_100%)] border border-sky-300/35 overflow-hidden">
+                  <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-1">
+                    <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-300/20 text-sky-200 font-mono text-[10px] font-extrabold uppercase tracking-wider shrink-0">
+                        <FaArrowRight className="text-[9px]" />
+                        <span>{t('stream.nextSentence', 'Next Sentence')}</span>
+                      </span>
+                      <span className="text-sm sm:text-base font-bold text-white tracking-tight">
+                        {nextBlueprint.icon}{' '}
+                        {STEP_LABEL_KEY_MAP[nextFirstStep.label]
+                          ? t(`stream.stepLabels.${STEP_LABEL_KEY_MAP[nextFirstStep.label]}`, nextFirstStep.label)
+                          : nextFirstStep.label}
+                      </span>
+                      <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-slate-300/80">
+                        · {t('stream.tapToContinue', 'Pick a word to continue')}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                      {blueprintMode === 'auto' && availableBlueprints.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => setNextBlueprintRoll((r) => r + 1)}
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/[0.07] hover:bg-white/15 text-xs font-semibold text-sky-200 hover:text-white active:scale-95 transition-all"
+                        >
+                          <FaArrowsRotate className="text-[10px]" />
+                          <span>{t('stream.cycleShort', 'Next type')}</span>
+                        </button>
+                      )}
+                      {nextHasDrift && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => toggleLanePause('__next')}
+                            title={isNextPaused ? t('stream.resumeRiver') : t('stream.pauseRiver')}
+                            aria-label={isNextPaused ? t('stream.resumeRiver') : t('stream.pauseRiver')}
+                            className={`p-1.5 rounded-lg text-xs transition-colors active:scale-95 ${
+                              isNextPaused
+                                ? 'bg-amber-300/20 text-amber-200'
+                                : 'bg-white/[0.06] text-slate-300 hover:text-white hover:bg-white/12'
+                            }`}
+                          >
+                            {isNextPaused ? (
+                              <FaPlay className="text-[10px]" />
+                            ) : (
+                              <FaPause className="text-[10px]" />
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleShuffleLane('__next')}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.07] hover:bg-white/15 text-xs font-semibold text-amber-200 hover:text-white active:scale-95 transition-all"
+                          >
+                            <FaShuffle className="text-[11px]" />
+                            <span>{t('stream.freshWords', 'Fresh words')}</span>
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="relative z-10 -mx-3 sm:-mx-4 pt-2 pb-1 space-y-2.5">
+                    {nextFirstStep.closedClass && (
+                      <div className="flex flex-wrap items-center justify-center gap-1.5 px-3 sm:px-4 py-1">
+                        {nextOpts.map((opt, optIdx) => (
+                          <StreamWordPill
+                            key={`next_${nextFirstStep.id}_${opt.key}`}
+                            step={nextFirstStep}
+                            option={opt}
+                            assoc={opt.wordId ? userWordAssociations?.[opt.wordId] : null}
+                            showGloss={showGlosses}
+                            uiLang={uiLang}
+                            isSelected={false}
+                            onSelectOption={handleStartNextWithOption}
+                            fadeDelayMs={Math.min(optIdx * 20, 160)}
+                          />
+                        ))}
+                      </div>
                     )}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleNextSentence(true)}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold shadow-md shadow-amber-500/20 active:scale-95 transition-all shrink-0"
-                >
-                  <span>{t('stream.nextSentence', 'Next Sentence')}</span>
-                  <FaArrowRight className="text-xs" />
-                </button>
-              </div>
+
+                    {nextRows.length > 0 && (
+                      <div className={`flex flex-col gap-1.5 ${isNextPaused ? 'stream-paused' : ''}`}>
+                        {nextRows.map((rowItems, rIdx) => {
+                          const driftRight = rIdx % 2 === 1;
+                          const minHalf = 14;
+                          const repeatTimes = Math.max(1, Math.ceil(minHalf / rowItems.length));
+                          const half = [];
+                          for (let k = 0; k < repeatTimes; k += 1) {
+                            half.push(...rowItems);
+                          }
+                          const loopItems = [...half, ...half];
+                          const durationSec = Math.max(36, half.length * 4.2 + rIdx * 4);
+                          return (
+                            <div
+                              key={`next_${nextBlueprint.id}_row_${rIdx}_${laneSeeds.__next || 0}`}
+                              className="stream-row-wrap stream-marquee-mask overflow-x-auto no-scrollbar pt-2 pb-1"
+                            >
+                              <div
+                                style={{ '--stream-duration': `${durationSec}s` }}
+                                className={`${
+                                  driftRight ? 'stream-track-right' : 'stream-track-left'
+                                } gap-2.5 pr-2.5 items-center`}
+                              >
+                                {loopItems.map((opt, i) => (
+                                  <StreamWordPill
+                                    key={`next_${opt.key}_${i}`}
+                                    step={nextFirstStep}
+                                    option={opt}
+                                    assoc={opt.wordId ? userWordAssociations?.[opt.wordId] : null}
+                                    showGloss={showGlosses}
+                                    uiLang={uiLang}
+                                    isSelected={false}
+                                    onSelectOption={handleStartNextWithOption}
+                                    fadeDelayMs={i < rowItems.length ? Math.min(i * 20, 160) : 0}
+                                  />
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </section>
+              )}
             </div>
           );
         })()}
-
-        {/* Ephemeral Session Story Journal */}
-        <SessionJournal
-          storyLog={storyLog}
-          showGlosses={showGlosses}
-          copiedId={copiedId}
-          onCopy={handleCopy}
-          onClear={() => setStoryLog([])}
-        />
       </div>
 
       {/* Full Word Card Modal (opened via Inspect Word button in step headers) */}
