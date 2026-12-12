@@ -45,6 +45,8 @@ import {
   FaStar,
   FaXmark,
   FaMagnifyingGlass,
+  FaArrowsRotate,
+  FaPlus,
 } from 'react-icons/fa6';
 
 const ARTICLE_TOGGLE_LABELS = {
@@ -107,6 +109,8 @@ const SentenceStream = () => {
   const [pausedLanes, setPausedLanes] = useState({});
 
   const [picks, setPicks] = useState({});
+  const [extensions, setExtensions] = useState({});
+  const [skippedSteps, setSkippedSteps] = useState({});
   const [editingStepIdx, setEditingStepIdx] = useState(null);
   const [seed, setSeed] = useState(1);
   const [laneSeeds, setLaneSeeds] = useState({});
@@ -139,6 +143,8 @@ const SentenceStream = () => {
   // Reset picks when either native or target language changes (prevents stale glosses)
   useEffect(() => {
     setPicks({});
+    setExtensions({});
+    setSkippedSteps({});
     setStepDefiniteness({});
     setEditingStepIdx(null);
   }, [effectiveTarget, userLanguage]);
@@ -151,6 +157,8 @@ const SentenceStream = () => {
       setActiveBlueprintId((prev) => {
         if (prev !== blueprintMode) {
           setPicks({});
+          setExtensions({});
+          setSkippedSteps({});
           setStepDefiniteness({});
           setEditingStepIdx(null);
         }
@@ -162,6 +170,8 @@ const SentenceStream = () => {
     if (!stillValid && availableBlueprints.length > 0) {
       setActiveBlueprintId(availableBlueprints[0].id);
       setPicks({});
+      setExtensions({});
+      setSkippedSteps({});
       setStepDefiniteness({});
       setEditingStepIdx(null);
     }
@@ -198,14 +208,14 @@ const SentenceStream = () => {
   );
 
   const steps = useMemo(
-    () => getBlueprintSteps(activeBlueprint.id, effectiveTarget),
-    [activeBlueprint.id, effectiveTarget]
+    () => getBlueprintSteps(activeBlueprint.id, effectiveTarget, picks, extensions),
+    [activeBlueprint.id, effectiveTarget, picks, extensions]
   );
 
-  // Determine which step is currently expanded
+  // Determine which step is currently expanded (skip over skipped optional steps)
   const firstUnpickedIdx = useMemo(
-    () => steps.findIndex((s) => !picks[s.id]),
-    [steps, picks]
+    () => steps.findIndex((s) => !picks[s.id] && !(s.optional && skippedSteps[s.id])),
+    [steps, picks, skippedSteps]
   );
 
   const activeStepIdx =
@@ -241,8 +251,8 @@ const SentenceStream = () => {
   );
 
   const assembled = useMemo(
-    () => assembleSentence(activeBlueprint.id, effectiveTarget, picks),
-    [activeBlueprint.id, effectiveTarget, picks]
+    () => assembleSentence(activeBlueprint.id, effectiveTarget, picks, extensions),
+    [activeBlueprint.id, effectiveTarget, picks, extensions]
   );
 
   // Build localized gloss line with `___` representing any unpicked slots so partial/fixed glosses are unambiguous
@@ -306,10 +316,22 @@ const SentenceStream = () => {
           stepDefiniteness
         )
       );
+      setSkippedSteps((prev) => {
+        if (!prev[step.id]) return prev;
+        const next = { ...prev };
+        delete next[step.id];
+        return next;
+      });
       setEditingStepIdx(null);
     },
     [effectiveTarget, stepDefiniteness]
   );
+
+  const handleSkipStep = useCallback((e, stepId) => {
+    e.stopPropagation();
+    setSkippedSteps((prev) => ({ ...prev, [stepId]: true }));
+    setEditingStepIdx(null);
+  }, []);
 
   const handleToggleDefiniteness = useCallback(
     (e, step) => {
@@ -399,6 +421,8 @@ const SentenceStream = () => {
       }
 
       setPicks({});
+      setExtensions({});
+      setSkippedSteps({});
       setStepDefiniteness({});
       setEditingStepIdx(null);
       setSeed((s) => s + 1);
@@ -418,6 +442,21 @@ const SentenceStream = () => {
     ]
   );
 
+  const handleCycleBlueprint = useCallback(() => {
+    if (!availableBlueprints.length) return;
+    const curIdx = availableBlueprints.findIndex((b) => b.id === activeBlueprintId);
+    const nextBp = availableBlueprints[(curIdx + 1) % availableBlueprints.length];
+    if (!nextBp) return;
+    setBlueprintMode(nextBp.id);
+    setActiveBlueprintId(nextBp.id);
+    setPicks({});
+    setExtensions({});
+    setSkippedSteps({});
+    setStepDefiniteness({});
+    setEditingStepIdx(null);
+    setLaneSeeds({});
+  }, [availableBlueprints, activeBlueprintId]);
+
   const handleShuffleLane = useCallback((stepId) => {
     setLaneSeeds((prev) => ({ ...prev, [stepId]: (prev[stepId] || 0) + 1 }));
   }, []);
@@ -431,6 +470,8 @@ const SentenceStream = () => {
 
   const handleReset = useCallback(() => {
     setPicks({});
+    setExtensions({});
+    setSkippedSteps({});
     setStepDefiniteness({});
     setEditingStepIdx(null);
   }, []);
@@ -557,6 +598,36 @@ const SentenceStream = () => {
                 )}
               </button>
             </div>
+          </div>
+
+          {/* Mobile-only Active Sentence Type Pill + 1-Tap Quick-Cycle (always visible outside Options) */}
+          <div className="flex sm:hidden items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => setShowMobileOptions((v) => !v)}
+              className="inline-flex items-center gap-1.5 min-w-0 px-2.5 py-1.5 rounded-lg bg-white/[0.06] border border-white/10 text-xs font-semibold text-white active:scale-95 transition-all"
+            >
+              <span className="shrink-0">{activeBlueprint.icon}</span>
+              <span className="truncate">
+                {t(`stream.blueprints.${activeBlueprint.id}`, activeBlueprint.shortTitle || activeBlueprint.title)}
+              </span>
+              {blueprintMode === 'auto' && (
+                <span className="font-mono text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-300/20 text-amber-200 shrink-0">
+                  {t('stream.mixTag', 'Mix')}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleCycleBlueprint}
+              title={t('stream.cycleType', 'Next sentence type')}
+              aria-label={t('stream.cycleType', 'Next sentence type')}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-300/15 hover:bg-amber-300/25 border border-amber-300/35 text-xs font-bold text-amber-100 active:scale-95 transition-all shrink-0"
+            >
+              <FaArrowsRotate className="text-[11px]" />
+              <span>{t('stream.cycleShort', 'Next type')}</span>
+            </button>
           </div>
 
           {/* Filter & Option Controls: Always open on sm+, smoothly collapsible on mobile */}
@@ -727,7 +798,8 @@ const SentenceStream = () => {
             const chosen = picks[step.id];
             const isExpanded = idx === activeStepIdx;
             const isCompleted = Boolean(chosen) && !isExpanded;
-            const isUpcoming = !chosen && !isExpanded;
+            const isSkipped = Boolean(step.optional && skippedSteps[step.id] && !chosen && !isExpanded);
+            const isUpcoming = !chosen && !isExpanded && !isSkipped;
 
             const options = isExpanded ? step.getOptions(picks, streamCtx) : [];
             const driftOptions =
@@ -761,7 +833,7 @@ const SentenceStream = () => {
                 className={`scroll-mt-44 transition-all duration-300 ${
                   isExpanded
                     ? 'relative my-2 rounded-2xl px-3 sm:px-4 py-3.5 bg-[radial-gradient(ellipse_at_top,rgba(154,48,82,0.36),rgba(92,24,46,0.18)_58%,rgba(45,12,24,0.06)_100%)] border border-white/50 overflow-hidden'
-                    : `py-3 border-b border-white/10 last:border-b-0 ${isUpcoming ? 'opacity-45' : 'opacity-100'}`
+                    : `py-3 border-b border-white/10 last:border-b-0 ${isUpcoming ? 'opacity-45' : isSkipped ? 'opacity-65 hover:opacity-95' : 'opacity-100'}`
                 }`}
               >
                 {isExpanded && <ActiveStepWind />}
@@ -770,14 +842,14 @@ const SentenceStream = () => {
                   role="button"
                   tabIndex={0}
                   onClick={() => {
-                    if (isCompleted) setEditingStepIdx(idx);
+                    if (isCompleted || isSkipped) setEditingStepIdx(idx);
                     else if (isExpanded && chosen) setEditingStepIdx(null);
-                    else if (isUpcoming && idx <= firstUnpickedIdx) setEditingStepIdx(idx);
+                    else if (isUpcoming && (firstUnpickedIdx === -1 || idx <= firstUnpickedIdx)) setEditingStepIdx(idx);
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      if (isCompleted) setEditingStepIdx(idx);
+                      if (isCompleted || isSkipped) setEditingStepIdx(idx);
                       else if (isExpanded && chosen) setEditingStepIdx(null);
                     }
                   }}
@@ -786,7 +858,7 @@ const SentenceStream = () => {
                       ? 'flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-2.5'
                       : 'flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5'
                   } ${
-                    isCompleted || (isExpanded && chosen) ? 'cursor-pointer group' : ''
+                    isCompleted || isSkipped || (isExpanded && chosen) ? 'cursor-pointer group' : ''
                   }`}
                 >
                   <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-wrap">
@@ -799,7 +871,7 @@ const SentenceStream = () => {
                           : 'text-slate-500'
                       }`}
                     >
-                      {isCompleted ? '✓' : `0${idx + 1}`}
+                      {isCompleted ? '✓' : isSkipped ? '–' : `0${idx + 1}`}
                     </span>
 
                     <span
@@ -960,6 +1032,20 @@ const SentenceStream = () => {
                         {t('stream.change', 'Change')}
                       </span>
                     )}
+                    {isSkipped && (
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-slate-400 group-hover:text-amber-200 transition-colors">
+                        + {t('stream.addOptional', 'Add')}
+                      </span>
+                    )}
+                    {isExpanded && step.optional && !chosen && (
+                      <button
+                        type="button"
+                        onClick={(e) => handleSkipStep(e, step.id)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/[0.08] hover:bg-white/15 border border-white/15 text-xs font-semibold text-slate-200 hover:text-white active:scale-95 transition-all"
+                      >
+                        <span>{t('stream.skipOptional', 'Skip')}</span>
+                      </button>
+                    )}
                     {isExpanded && hasDriftRiver && (
                       <>
                         <button
@@ -1082,30 +1168,77 @@ const SentenceStream = () => {
           })}
         </div>
 
-        {/* Clean Completion Banner */}
-        {assembled.isComplete && editingStepIdx === null && (
-          <div className="stream-fade-in mt-6 pt-5 border-t border-emerald-400/25 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div>
-              <p className="text-sm sm:text-base font-bold text-emerald-200">
-                {t('stream.completeTitle', '✨ Sentence complete!')}
-              </p>
-              <p className="text-xs text-slate-400 mt-0.5">
-                {t(
-                  'stream.completeSubtitle',
-                  'Tap any collapsed step above to swap a word, or hop into the next sentence.'
-                )}
-              </p>
+        {/* Clean Completion Banner + Live Extensions */}
+        {assembled.isComplete && editingStepIdx === null && (() => {
+          const canAddConnector = !extensions.addConnector;
+          const canAddTime = !extensions.addTime && !steps.some((s) => s.id === 'time' || s.id === 'extTime');
+          const canAddManner = !extensions.addManner && !steps.some((s) => s.id === 'manner' || s.id === 'extManner');
+          const hasAnyExtension = canAddConnector || canAddTime || canAddManner;
+
+          return (
+            <div className="stream-fade-in mt-6 pt-5 border-t border-emerald-400/25 space-y-3.5">
+              {hasAnyExtension && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-sky-300/90 mr-0.5">
+                    {t('stream.extendLabel', 'Extend')}
+                  </span>
+                  {canAddConnector && (
+                    <button
+                      type="button"
+                      onClick={() => setExtensions((prev) => ({ ...prev, addConnector: true }))}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-400/15 hover:bg-sky-400/25 border border-sky-300/35 text-xs font-bold text-sky-100 active:scale-95 transition-all"
+                    >
+                      <FaPlus className="text-[10px]" />
+                      <span>{t('stream.extendConnector', 'Connector (and / but / because…)')}</span>
+                    </button>
+                  )}
+                  {canAddTime && (
+                    <button
+                      type="button"
+                      onClick={() => setExtensions((prev) => ({ ...prev, addTime: true }))}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.07] hover:bg-white/15 border border-white/15 text-xs font-semibold text-slate-100 active:scale-95 transition-all"
+                    >
+                      <FaPlus className="text-[10px]" />
+                      <span>{t('stream.extendTime', 'When?')}</span>
+                    </button>
+                  )}
+                  {canAddManner && (
+                    <button
+                      type="button"
+                      onClick={() => setExtensions((prev) => ({ ...prev, addManner: true }))}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.07] hover:bg-white/15 border border-white/15 text-xs font-semibold text-slate-100 active:scale-95 transition-all"
+                    >
+                      <FaPlus className="text-[10px]" />
+                      <span>{t('stream.extendManner', 'How?')}</span>
+                    </button>
+                  )}
+                </div>
+              )}
+
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm sm:text-base font-bold text-emerald-200">
+                    {t('stream.completeTitle', '✨ Sentence complete!')}
+                  </p>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    {t(
+                      'stream.completeSubtitle',
+                      'Tap any collapsed step above to swap a word, or hop into the next sentence.'
+                    )}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleNextSentence(true)}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold shadow-md shadow-amber-500/20 active:scale-95 transition-all shrink-0"
+                >
+                  <span>{t('stream.nextSentence', 'Next Sentence')}</span>
+                  <FaArrowRight className="text-xs" />
+                </button>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={() => handleNextSentence(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold shadow-md shadow-amber-500/20 active:scale-95 transition-all shrink-0"
-            >
-              <span>{t('stream.nextSentence', 'Next Sentence')}</span>
-              <FaArrowRight className="text-xs" />
-            </button>
-          </div>
-        )}
+          );
+        })()}
 
         {/* Ephemeral Session Story Journal */}
         <SessionJournal

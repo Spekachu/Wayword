@@ -26,6 +26,8 @@ import {
   INTRANSITIVE_VERBS_EN,
   ADJECTIVE_DOMAINS,
   MANNER_ADVERBS,
+  DITRANSITIVE_VERBS_EN,
+  CLAUSE_CONNECTORS,
 } from './streamGrammarData';
 
 export { CEFR_ORDER, BLUEPRINTS };
@@ -64,6 +66,7 @@ export const stripWordNote = (raw = '') =>
 
 const isTransitiveWord = (w) => TRANSITIVE_VERBS_EN.has(cleanEnBase(w.enText));
 const isIntransitiveWord = (w) => INTRANSITIVE_VERBS_EN.has(cleanEnBase(w.enText));
+const isDitransitiveWord = (w) => Boolean(w?.enText && DITRANSITIVE_VERBS_EN.has(cleanEnBase(w.enText)));
 const isPlaceWord = (w) => PLACE_NOUNS_EN.has(cleanEnBase(w.enText));
 
 const THEME_TO_DOMAINS = {
@@ -344,6 +347,14 @@ export function inflectNoun(
       if (art === 'die') return { text: `keine ${stem}`, note: 'die → keine', isInflected: true };
       return { text: `kein ${stem}`, note: 'das → kein', isInflected: true };
     }
+    if (role === 'dative') {
+      if (isIndef) {
+        if (art === 'die') return { text: `einer ${stem}`, note: 'die → einer (Dative)', isInflected: true };
+        return { text: `einem ${stem}`, note: `${art} → einem (Dative)`, isInflected: true };
+      }
+      if (art === 'die') return { text: `der ${stem}`, note: 'die → der (Dative)', isInflected: true };
+      return { text: `dem ${stem}`, note: `${art} → dem (Dative)`, isInflected: true };
+    }
     if (role === 'place_motion') {
       if (isIndef) {
         if (art === 'der') return { text: `in einen ${stem}`, note: 'Motion → Accusative (in einen)', isInflected: true };
@@ -373,7 +384,7 @@ export function inflectNoun(
       return { text: isIndef ? indef : `the ${bare}`, note: '', isInflected: true };
     }
     if (role === 'kein_acc') return { text: indef, note: '', isInflected: true };
-    if (role === 'place_motion') return { text: isIndef ? `to ${indef}` : `to the ${bare}`, note: '', isInflected: true };
+    if (role === 'dative' || role === 'place_motion') return { text: isIndef ? `to ${indef}` : `to the ${bare}`, note: '', isInflected: true };
     if (role === 'place_static') return { text: isIndef ? `at ${indef}` : `at the ${bare}`, note: '', isInflected: true };
     return { text: bare, note: '', isInflected: false };
   }
@@ -394,7 +405,7 @@ export function inflectNoun(
       const elide = /^[aeiouhâêîôûéèëïü]/i.test(stem);
       return { text: elide ? `d’${stem}` : `de ${stem}`, note: 'Negation → de', isInflected: true };
     }
-    if (role === 'place_motion') {
+    if (role === 'dative' || role === 'place_motion') {
       if (isIndef) return { text: `à ${frIndef}`, note: '', isInflected: true };
       if (art === 'le') return { text: `au ${stem}`, note: 'à + le → au', isInflected: true };
       if (art === 'la') return { text: `à la ${stem}`, note: '', isInflected: true };
@@ -420,7 +431,7 @@ export function inflectNoun(
     if (role === 'kein_acc') {
       return { text: esIndef, note: '', isInflected: true };
     }
-    if (role === 'place_motion') {
+    if (role === 'dative' || role === 'place_motion') {
       if (isIndef) return { text: `a ${esIndef}`, note: '', isInflected: true };
       return { text: art === 'el' ? `al ${stem}` : `a la ${stem}`, note: art === 'el' ? 'a + el → al' : '', isInflected: true };
     }
@@ -451,7 +462,7 @@ export function inflectNoun(
     if (role === 'kein_acc') {
       return { text: itIndef, note: '', isInflected: true };
     }
-    if (role === 'place_motion') {
+    if (role === 'dative' || role === 'place_motion') {
       if (isIndef) return { text: `a ${itIndef}`, note: '', isInflected: true };
       if (art === 'il') return { text: `al ${stem}`, note: 'a + il → al', isInflected: true };
       if (art === 'lo') return { text: `allo ${stem}`, note: 'a + lo → allo', isInflected: true };
@@ -482,7 +493,7 @@ export function inflectNoun(
     if (role === 'kein_acc') {
       return { text: ptIndef, note: '', isInflected: true };
     }
-    if (role === 'place_motion') {
+    if (role === 'dative' || role === 'place_motion') {
       if (isIndef) return { text: `a ${ptIndef}`, note: '', isInflected: true };
       return { text: art === 'o' ? `ao ${stem}` : `à ${stem}`, note: art === 'o' ? 'a + o → ao' : 'a + a → à', isInflected: true };
     }
@@ -503,6 +514,7 @@ export function inflectNoun(
     if (role === 'nominative') return { text: `${clean}は`, note: 'は (topic)', isInflected: true };
     if (role === 'accusative' || role === 'accusative_indef') return { text: `${clean}を`, note: 'を (object)', isInflected: true };
     if (role === 'kein_acc') return { text: `${clean}が`, note: 'が (subject)', isInflected: true };
+    if (role === 'dative') return { text: `${clean}に`, note: 'に (recipient)', isInflected: true };
     if (role === 'place_motion') return { text: `${clean}に`, note: 'に (destination)', isInflected: true };
     if (role === 'place_static') return { text: `${clean}で`, note: 'で (location)', isInflected: true };
     return { text: clean, note: '', isInflected: false };
@@ -755,11 +767,52 @@ function attachClosedWordIds(list) {
 /* ============================================================================
  * STEP DEFINITIONS IN TRUE LEFT-TO-RIGHT SENTENCE ORDER
  * ========================================================================== */
-export function getBlueprintSteps(blueprintId, lang = 'de') {
+export function getBlueprintSteps(blueprintId, lang = 'de', currentPicks = {}, extensions = {}) {
   const isJa = lang === 'ja';
   const isDe = lang === 'de';
   const isEn = lang === 'en';
   const isRomance = ['fr', 'es', 'it', 'pt'].includes(lang);
+
+  const makeRecipientStep = (id = 'recipient', label = 'To Whom?') => ({
+    id,
+    label,
+    grammarTag: isDe ? 'Dative (Optional)' : isJa ? 'Recipient + に (Optional)' : 'Indirect Object (Optional)',
+    closedClass: false,
+    optional: true,
+    supportsDefiniteness: !isJa,
+    defaultDefiniteness: 'definite',
+    nounRole: 'dative',
+    getOptions: (picks, ctx) => {
+      const definiteness = ctx.stepDefiniteness?.[id] || null;
+      const words = samplePool(ctx.allWords, {
+        pos: 'noun',
+        cefrLevel: ctx.cefrLevel,
+        selectedThemes: ctx.selectedThemes,
+        pickedThemes: ctx.pickedThemes,
+        savedWordIds: ctx.savedWordIds,
+        dueWordIds: ctx.dueWordIds,
+        preferSaved: ctx.preferSaved,
+        filterFn: isAnimateSubjectNoun,
+        limit: 18,
+        seed: ctx.seed + 23,
+        laneTurn: ctx.laneSeeds?.[id] || 0,
+        targetLang: lang,
+      });
+      return words.map((w) => {
+        const inf = inflectNoun(w.targetText, lang, 'dative', w.targetGender, definiteness);
+        return {
+          key: `rec_${w.id}`,
+          wordId: w.id,
+          text: inf.text,
+          reading: w.targetReading ? `${w.targetReading}${isJa ? 'に' : ''}` : '',
+          gloss: stripWordNote(w.sourceText),
+          grammarNote: inf.note,
+          isInflected: inf.isInflected,
+          meta: w,
+        };
+      });
+    },
+  });
 
   const makePronounStep = (id = 'subject', label = 'Subject', grammarTag = 'Who?') => ({
     id,
@@ -818,7 +871,8 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
     id = 'object',
     label = 'Object',
     role = 'accusative_indef',
-    grammarTag = isDe ? 'Accusative' : isJa ? 'Object + を' : 'Direct Object'
+    grammarTag = isDe ? 'Accusative' : isJa ? 'Object + を' : 'Direct Object',
+    verbKey = 'verb'
   ) => ({
     id,
     label,
@@ -829,6 +883,11 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
     nounRole: role,
     getOptions: (picks, ctx) => {
       const definiteness = ctx.stepDefiniteness?.[id] || null;
+      const activeVerbMeta = picks[verbKey]?.meta?.enText
+        ? picks[verbKey].meta
+        : verbKey === 'verb' && picks.infVerb?.meta?.enText
+        ? picks.infVerb.meta
+        : null;
       const words = samplePool(ctx.allWords, {
         pos: 'noun',
         cefrLevel: ctx.cefrLevel,
@@ -837,9 +896,9 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
         savedWordIds: ctx.savedWordIds,
         dueWordIds: ctx.dueWordIds,
         preferSaved: ctx.preferSaved,
-        semanticMatchFn: picks.verb?.meta ? (w) => nounMatchesVerb(w, picks.verb.meta) : null,
+        semanticMatchFn: activeVerbMeta ? (w) => nounMatchesVerb(w, activeVerbMeta) : null,
         limit: 27,
-        seed: ctx.seed + 1,
+        seed: ctx.seed + (id === 'c2_object' ? 31 : 1),
         laneTurn: ctx.laneSeeds[id] || 0,
         targetLang: lang,
       });
@@ -908,7 +967,8 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
     getOptions: (picks, ctx) => {
       const gender =
         picks.subjectNoun?.meta?.gender ||
-        (picks.subject?.meta?.key === '3sf' ? 'f' : 'm');
+        picks.opener?.meta?.gender ||
+        (picks.subject?.meta?.key === '3sf' || picks.opener?.meta?.key === '3sf' ? 'f' : 'm');
       const words = samplePool(ctx.allWords, {
         pos: 'adjective',
         cefrLevel: ctx.cefrLevel,
@@ -946,7 +1006,9 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
     id = 'verb',
     label = 'Action',
     mode = 'present',
-    grammarTag = 'Conjugated Verb'
+    grammarTag = 'Conjugated Verb',
+    subjectKey = 'subject',
+    objectKey = 'object'
   ) => ({
     id,
     label,
@@ -956,7 +1018,10 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
     getOptions: (picks, ctx) => {
       // If Subject hasn't been picked yet (e.g. German V2 where Verb is Step 2 before Subject Step 3),
       // show clean 1s preview and auto-reconjugate the moment Subject is picked!
-      const personKey = picks.subject?.meta?.key || '1s';
+      const personKey =
+        picks[subjectKey]?.meta?.key ||
+        (subjectKey === 'subject' ? picks.opener?.meta?.key : null) ||
+        '1s';
       const words = samplePool(ctx.allWords, {
         pos: 'verb',
         cefrLevel: ctx.cefrLevel,
@@ -966,9 +1031,9 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
         dueWordIds: ctx.dueWordIds,
         preferSaved: ctx.preferSaved,
         filterFn: isTransitiveWord,
-        semanticMatchFn: picks.object?.meta ? (w) => verbMatchesNoun(w, picks.object.meta) : null,
+        semanticMatchFn: picks[objectKey]?.meta ? (w) => verbMatchesNoun(w, picks[objectKey].meta) : null,
         limit: 27,
-        seed: ctx.seed + 4,
+        seed: ctx.seed + (id === 'c2_verb' ? 34 : 4),
         laneTurn: ctx.laneSeeds[id] || 0,
         targetLang: lang,
       });
@@ -990,7 +1055,350 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
     },
   });
 
+  const baseSteps = (() => {
   switch (blueprintId) {
+    /* 0. Dynamic — Free Wind (Generative Open-Ended Drafting) */
+    case 'free_wind': {
+      const openerStep = {
+        id: 'opener',
+        label: 'Start With',
+        grammarTag: 'Subject · Time · Question · If…',
+        closedClass: true,
+        supportsDefiniteness: !isJa,
+        defaultDefiniteness: 'definite',
+        nounRole: 'nominative',
+        getOptions: () => {
+          const pronouns = (PRONOUNS[lang] || PRONOUNS.en).map((p) => ({
+            key: `op_p_${p.key}`,
+            wordId: PRONOUN_WORD_IDS[p.key] || null,
+            text: isJa ? `${p.text}は` : p.text,
+            reading: p.reading ? `${p.reading}は` : '',
+            gloss: p.gloss,
+            grammarNote: isJa ? 'は (topic)' : '',
+            isInflected: isJa,
+            meta: { ...p, openerKind: 'pronoun' },
+          }));
+          const qwords = attachClosedWordIds(QUESTION_WORDS[lang] || QUESTION_WORDS.en).map((q) => ({
+            ...q,
+            key: `op_q_${q.key}`,
+            meta: { ...q, openerKind: 'qword' },
+          }));
+          const times = attachClosedWordIds((TIME_EXPRESSIONS[lang] || TIME_EXPRESSIONS.en).slice(0, 5)).map((t) => ({
+            ...t,
+            key: `op_t_${t.key}`,
+            meta: { ...t, openerKind: 'time' },
+          }));
+          return [...pronouns, ...times, ...qwords];
+        },
+        getDriftOptions: (picks, ctx) => {
+          if (!ctx?.allWords?.length) return [];
+          const definiteness = ctx.stepDefiniteness?.opener || null;
+          const subjWords = samplePool(ctx.allWords, {
+            pos: 'noun',
+            cefrLevel: ctx.cefrLevel,
+            selectedThemes: ctx.selectedThemes,
+            pickedThemes: ctx.pickedThemes,
+            savedWordIds: ctx.savedWordIds,
+            dueWordIds: ctx.dueWordIds,
+            preferSaved: ctx.preferSaved,
+            filterFn: isAnimateSubjectNoun,
+            limit: 14,
+            seed: ctx.seed + 19,
+            laneTurn: ctx.laneSeeds?.opener || 0,
+            targetLang: lang,
+          });
+          const condWords = samplePool(ctx.allWords, {
+            pos: 'phrase',
+            cefrLevel: 'all',
+            selectedThemes: ctx.selectedThemes,
+            pickedThemes: ctx.pickedThemes,
+            savedWordIds: ctx.savedWordIds,
+            dueWordIds: ctx.dueWordIds,
+            preferSaved: ctx.preferSaved,
+            filterFn: (w) => w.cluster === 'conditionals',
+            limit: 8,
+            seed: ctx.seed + 29,
+            laneTurn: ctx.laneSeeds?.opener || 0,
+            targetLang: lang,
+          });
+          const subjOpts = subjWords.map((w) => {
+            const inf = inflectNoun(w.targetText, lang, 'nominative', w.targetGender, definiteness);
+            const gender = detectNounGender(w.targetText, lang, w.targetGender);
+            return {
+              key: `op_n_${w.id}`,
+              wordId: w.id,
+              text: inf.text,
+              reading: w.targetReading ? `${w.targetReading}${isJa ? 'は' : ''}` : '',
+              gloss: stripWordNote(w.sourceText),
+              grammarNote: inf.note || (isJa ? 'は (topic)' : ''),
+              isInflected: inf.isInflected,
+              meta: { ...w, key: gender === 'f' ? '3sf' : '3sm', gender, isNounSubject: true, openerKind: 'noun_subject' },
+            };
+          });
+          const condOpts = condWords.map((w) => {
+            const cleanTarget = stripWordNote(w.targetText);
+            const cleanSource = stripWordNote(w.sourceText);
+            const punct = isJa ? '、' : ',';
+            return {
+              key: `op_c_${w.id}`,
+              wordId: w.id,
+              text: isJa
+                ? `${cleanTarget}${cleanTarget.endsWith('、') ? '' : punct}`
+                : `${capitalizeFirst(cleanTarget)}${cleanTarget.endsWith(',') ? '' : punct}`,
+              reading: w.targetReading ? `${w.targetReading}${isJa ? '、' : ''}` : '',
+              gloss: `${capitalizeFirst(cleanSource)}${cleanSource.endsWith(',') ? '' : ','}`,
+              grammarNote: '',
+              isInflected: false,
+              meta: { ...w, openerKind: 'cond' },
+            };
+          });
+          return seededShuffle([...subjOpts, ...condOpts], ctx.seed + (ctx.laneSeeds?.opener || 0) * 17 + 5);
+        },
+      };
+
+      const openerKind = currentPicks.opener?.meta?.openerKind;
+      if (!openerKind) return [openerStep];
+
+      if (isJa) {
+        if (openerKind === 'pronoun' || openerKind === 'noun_subject') {
+          return [
+            openerStep,
+            makeObjectNounStep('object', 'Object', 'accusative', 'Object + を'),
+            makeTransitiveVerbStep('verb', 'Action', 'present', 'Verb (ます)'),
+          ];
+        }
+        return [
+          openerStep,
+          makePronounStep('subject', 'Subject', 'Topic + は'),
+          makeObjectNounStep('object', 'Object', 'accusative', 'Object + を'),
+          makeTransitiveVerbStep('verb', 'Action', 'present', openerKind === 'qword' ? '+ か？' : 'Verb (ます)'),
+        ];
+      }
+
+      if (openerKind === 'qword') {
+        if (isEn) {
+          return [
+            openerStep,
+            makePronounStep('subject', 'Subject', 'Sets do / does'),
+            makeTransitiveVerbStep('verb', 'Action', 'infinitive', 'Base verb'),
+            makeObjectNounStep('object', 'Object', 'accusative'),
+          ];
+        }
+        return [
+          openerStep,
+          makeTransitiveVerbStep('verb', 'Action', 'present', isDe ? 'Position 2 (V2!)' : 'Verb'),
+          makePronounStep('subject', 'Subject', isDe ? 'Position 3 (after Verb!)' : 'Subject'),
+          makeObjectNounStep('object', 'Object', 'accusative'),
+        ];
+      }
+
+      if (openerKind === 'time' || openerKind === 'cond') {
+        if (isDe) {
+          return [
+            openerStep,
+            makeTransitiveVerbStep('verb', 'Action', 'present', 'Position 2 (V2!)'),
+            makePronounStep('subject', 'Subject', 'Position 3 (inverted!)'),
+            makeObjectNounStep('object', 'Object', 'accusative_indef'),
+          ];
+        }
+        return [
+          openerStep,
+          makePronounStep('subject', 'Subject'),
+          makeTransitiveVerbStep('verb', 'Action', 'present', 'Auto-conjugated'),
+          makeObjectNounStep('object', 'Object', 'accusative_indef'),
+        ];
+      }
+
+      // Subject opener (pronoun or animate noun) -> Unified Dynamic Verb river!
+      const freeWindVerbStep = {
+        id: 'verb',
+        label: 'Verb',
+        grammarTag: 'Action · Modal · State · Place',
+        closedClass: true,
+        getOptions: (picks) => {
+          const pKey = picks.opener?.meta?.key || '1s';
+          const modalOpts = (MODALS[lang] || MODALS.en).map((m) => ({
+            key: `fw_m_${m.key}`,
+            wordId: CLOSED_VERB_WORD_IDS[m.key] || null,
+            text: m.forms?.[pKey] || m.forms?.['1s'] || '',
+            gloss: m.gloss,
+            isInflected: true,
+            meta: { ...m, verbKind: 'modal' },
+          }));
+          const beOpt = {
+            key: 'fw_l_be',
+            wordId: 1,
+            text: BE_CONJ[lang]?.[pKey] || 'is',
+            gloss: 'am / is / are',
+            isInflected: true,
+            meta: { key: 'be', verbKind: 'linking' },
+          };
+          const placeOpts = (PLACE_VERBS[lang] || PLACE_VERBS.en)
+            .filter((v) => v.key !== 'be')
+            .slice(0, 3)
+            .map((v) => {
+              const conj = conjugateVerbForPerson(v.base, lang, pKey, 'present');
+              return {
+                key: `fw_pl_${v.key}`,
+                wordId: CLOSED_VERB_WORD_IDS[v.key] || null,
+                text: conj.text,
+                gloss: v.gloss,
+                grammarNote: conj.note,
+                isInflected: true,
+                meta: { ...v, verbKind: 'place' },
+              };
+            });
+          return [beOpt, ...modalOpts, ...placeOpts];
+        },
+        getDriftOptions: (picks, ctx) => {
+          if (!ctx?.allWords?.length) return [];
+          const pKey = picks.opener?.meta?.key || '1s';
+          const words = samplePool(ctx.allWords, {
+            pos: 'verb',
+            cefrLevel: ctx.cefrLevel,
+            selectedThemes: ctx.selectedThemes,
+            pickedThemes: ctx.pickedThemes,
+            savedWordIds: ctx.savedWordIds,
+            dueWordIds: ctx.dueWordIds,
+            preferSaved: ctx.preferSaved,
+            filterFn: (w) => isTransitiveWord(w) || isIntransitiveWord(w),
+            limit: 27,
+            seed: ctx.seed + 41,
+            laneTurn: ctx.laneSeeds?.verb || 0,
+            targetLang: lang,
+          });
+          return words.map((w) => {
+            const conj = conjugateVerbForPerson(w.targetText, lang, pKey, 'present');
+            const verbKind = isDitransitiveWord(w)
+              ? 'ditransitive'
+              : isTransitiveWord(w)
+              ? 'transitive'
+              : 'intransitive';
+            return {
+              key: `fw_v_${w.id}`,
+              wordId: w.id,
+              text: conj.text,
+              sepPrefix: conj.sepPrefix || '',
+              reading: w.targetReading || '',
+              gloss: stripWordNote(w.sourceText),
+              grammarNote: conj.note,
+              isInflected: conj.isInflected,
+              verbMode: 'present',
+              meta: { ...w, verbKind },
+            };
+          });
+        },
+      };
+
+      const verbKind = currentPicks.verb?.meta?.verbKind;
+      if (!verbKind) return [openerStep, freeWindVerbStep];
+
+      if (verbKind === 'modal') {
+        return isDe
+          ? [
+              openerStep,
+              freeWindVerbStep,
+              makeObjectNounStep('object', 'Object', 'accusative_indef', 'Inside bracket (Acc.)'),
+              makeTransitiveVerbStep('infVerb', 'Action', 'infinitive', 'Infinitive at END!'),
+            ]
+          : [
+              openerStep,
+              freeWindVerbStep,
+              makeTransitiveVerbStep('infVerb', 'Action', 'infinitive', 'Infinitive'),
+              makeObjectNounStep('object', 'Object', 'accusative_indef'),
+            ];
+      }
+
+      if (verbKind === 'linking') {
+        return [
+          openerStep,
+          freeWindVerbStep,
+          {
+            id: 'intensity',
+            label: 'Intensity',
+            grammarTag: 'Optional Adverb',
+            closedClass: true,
+            optional: true,
+            getOptions: () => attachClosedWordIds(INTENSIFIERS[lang] || INTENSIFIERS.en),
+          },
+          makeAdjectiveStep(
+            'adjective',
+            'Adjective',
+            isDe ? 'No ending needed!' : isRomance ? 'Agrees with gender' : 'Description'
+          ),
+        ];
+      }
+
+      if (verbKind === 'place') {
+        return [
+          openerStep,
+          freeWindVerbStep,
+          {
+            id: 'place',
+            label: 'Place',
+            grammarTag: isDe ? 'in den/ins (Acc.) · im/in der (Dat.)' : 'Location',
+            closedClass: false,
+            supportsDefiniteness: !isJa,
+            defaultDefiniteness: 'definite',
+            getNounRole: (picks) =>
+              (picks.verb?.meta?.mode || 'motion') === 'motion' ? 'place_motion' : 'place_static',
+            getOptions: (picks, ctx) => {
+              const mode = picks.verb?.meta?.mode || 'motion';
+              const role = mode === 'motion' ? 'place_motion' : 'place_static';
+              const definiteness = ctx.stepDefiniteness?.place || null;
+              const words = samplePool(ctx.allWords, {
+                pos: 'noun',
+                cefrLevel: ctx.cefrLevel,
+                selectedThemes: ctx.selectedThemes,
+                savedWordIds: ctx.savedWordIds,
+                preferSaved: ctx.preferSaved,
+                filterFn: isPlaceWord,
+                limit: 27,
+                seed: ctx.seed + 5,
+                laneTurn: ctx.laneSeeds?.place || 0,
+                targetLang: lang,
+              });
+              return words.map((w) => {
+                const inf = inflectNoun(w.targetText, lang, role, w.targetGender, definiteness);
+                return {
+                  key: `w_${w.id}`,
+                  wordId: w.id,
+                  text: inf.text,
+                  reading: '',
+                  gloss: stripWordNote(w.sourceText),
+                  grammarNote: inf.note,
+                  isInflected: inf.isInflected,
+                  meta: w,
+                };
+              });
+            },
+          },
+        ];
+      }
+
+      if (verbKind === 'intransitive') {
+        return [
+          openerStep,
+          freeWindVerbStep,
+          {
+            id: 'manner',
+            label: 'How?',
+            grammarTag: 'Optional Manner',
+            closedClass: true,
+            optional: true,
+            getOptions: () => attachClosedWordIds(MANNER_ADVERBS[lang] || MANNER_ADVERBS.en),
+          },
+        ];
+      }
+
+      // 'transitive' or 'ditransitive' (recipient step inserted below automatically!)
+      return [
+        openerStep,
+        freeWindVerbStep,
+        makeObjectNounStep('object', 'Object', 'accusative_indef'),
+      ];
+    }
+
     /* 1. A1 — Describing Something */
     case 'describe':
       if (isJa) {
@@ -1574,6 +1982,120 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
     default:
       return [];
   }
+  })();
+
+  // 1. Dynamically bloom an optional Recipient (Indirect Object) step whenever a ditransitive verb is chosen
+  const stepsOut = [...baseSteps];
+  const activeVerbMeta =
+    currentPicks.verb?.meta?.enText
+      ? currentPicks.verb.meta
+      : currentPicks.infVerb?.meta?.enText
+      ? currentPicks.infVerb.meta
+      : null;
+  if (
+    activeVerbMeta &&
+    isDitransitiveWord(activeVerbMeta) &&
+    stepsOut.some((s) => s.id === 'object') &&
+    !stepsOut.some((s) => s.id === 'recipient')
+  ) {
+    const objIdx = stepsOut.findIndex((s) => s.id === 'object');
+    const recStep = makeRecipientStep('recipient', 'To Whom?');
+    // DE & JA place Recipient BEFORE Object; EN & Romance place "to [Recipient]" AFTER Object
+    if (isDe || isJa) {
+      stepsOut.splice(objIdx, 0, recStep);
+    } else {
+      stepsOut.splice(objIdx + 1, 0, recStep);
+    }
+  }
+
+  // 2. Append live user-requested extensions (Time, Manner, Connector + Clause 2)
+  if (extensions?.addTime && !stepsOut.some((s) => s.id === 'extTime' || s.id === 'time')) {
+    stepsOut.push({
+      id: 'extTime',
+      label: 'When?',
+      grammarTag: 'Added Time',
+      closedClass: true,
+      getOptions: () =>
+        attachClosedWordIds(
+          (TIME_EXPRESSIONS[lang] || TIME_EXPRESSIONS.en).map((tItem) => ({
+            ...tItem,
+            text: isJa ? tItem.text : tItem.text.toLowerCase(),
+          }))
+        ),
+    });
+  }
+
+  if (extensions?.addManner && !stepsOut.some((s) => s.id === 'extManner' || s.id === 'manner')) {
+    stepsOut.push({
+      id: 'extManner',
+      label: 'How?',
+      grammarTag: 'Added Manner',
+      closedClass: true,
+      getOptions: () => attachClosedWordIds(MANNER_ADVERBS[lang] || MANNER_ADVERBS.en),
+    });
+  }
+
+  if (extensions?.addConnector) {
+    stepsOut.push({
+      id: 'connector',
+      label: 'Connector',
+      grammarTag: isDe ? 'und/aber (V2) · weil/obwohl (Verb end!)' : 'Join Clause 2',
+      closedClass: true,
+      getOptions: () =>
+        (CLAUSE_CONNECTORS[lang] || CLAUSE_CONNECTORS.en).map((c) => ({
+          ...c,
+          isInflected: false,
+          meta: c,
+        })),
+    });
+    if (currentPicks.connector) {
+      const isDeVerbFinal = isDe && currentPicks.connector?.meta?.deOrder === 'verb_final';
+      stepsOut.push(makePronounStep('c2_subject', 'Clause 2 · Subject', isJa ? 'Topic + は' : 'Who?'));
+      if (isJa || isDeVerbFinal) {
+        stepsOut.push(
+          makeObjectNounStep(
+            'c2_object',
+            'Clause 2 · Object',
+            isJa ? 'accusative' : 'accusative_indef',
+            isJa ? 'Object + を' : 'Accusative',
+            'c2_verb'
+          )
+        );
+        stepsOut.push(
+          makeTransitiveVerbStep(
+            'c2_verb',
+            'Clause 2 · Action',
+            'present',
+            isDeVerbFinal ? 'Verb at END (subordinate!)' : 'Verb (ます)',
+            'c2_subject',
+            'c2_object'
+          )
+        );
+      } else {
+        stepsOut.push(
+          makeTransitiveVerbStep(
+            'c2_verb',
+            'Clause 2 · Action',
+            'present',
+            'Auto-conjugated',
+            'c2_subject',
+            'c2_object'
+          )
+        );
+        stepsOut.push(
+          makeObjectNounStep(
+            'c2_object',
+            'Clause 2 · Object',
+            'accusative_indef',
+            isDe ? 'Accusative' : 'Direct Object',
+            'c2_verb'
+          )
+        );
+      }
+    }
+  }
+
+  return stepsOut;
 }
 
 /* ============================================================================
@@ -1668,6 +2190,80 @@ export function reconcileDependentPicks(picks, changedStepId, lang, stepDefinite
     };
   }
 
+  // When Free Wind opener is changed, re-conjugate verb/modal/be/placeVerb if still a subject opener,
+  // or clear incompatible downstream picks if switching between subject / time / qword / cond
+  if (changedStepId === 'opener' && next.opener?.meta) {
+    const kind = next.opener.meta.openerKind;
+    const isSubjOpener = kind === 'pronoun' || kind === 'noun_subject';
+    if (isSubjOpener && next.opener.meta.key) {
+      const pKey = next.opener.meta.key;
+      if (next.verb?.meta?.verbKind === 'modal' && next.verb.meta.forms) {
+        next.verb = { ...next.verb, text: next.verb.meta.forms[pKey] || next.verb.text };
+      } else if (next.verb?.meta?.verbKind === 'linking') {
+        next.verb = { ...next.verb, text: BE_CONJ[lang]?.[pKey] || next.verb.text };
+      } else if (next.verb?.meta?.verbKind === 'place' && next.verb.meta.base) {
+        const conj = conjugateVerbForPerson(next.verb.meta.base, lang, pKey, 'present');
+        next.verb = { ...next.verb, text: conj.text, grammarNote: conj.note };
+      } else if (next.verb?.meta?.targetText && next.verb.verbMode !== 'infinitive') {
+        const conj = conjugateVerbForPerson(next.verb.meta.targetText, lang, pKey, next.verb.verbMode || 'present');
+        next.verb = {
+          ...next.verb,
+          text: conj.text,
+          sepPrefix: conj.sepPrefix || '',
+          grammarNote: conj.note,
+          isInflected: conj.isInflected,
+        };
+      }
+      if (['fr', 'es', 'it', 'pt'].includes(lang) && next.adjective?.meta?.targetText) {
+        const gender = next.opener.meta.gender || (pKey === '3sf' ? 'f' : 'm');
+        const agreed = agreeRomanceAdjective(next.adjective.meta.targetText, lang, gender);
+        next.adjective = { ...next.adjective, text: agreed.text, grammarNote: agreed.note, isInflected: agreed.isInflected };
+      }
+      delete next.subject;
+    } else if (!isSubjOpener) {
+      delete next.intensity;
+      delete next.adjective;
+      delete next.place;
+      delete next.manner;
+      delete next.infVerb;
+      if (next.verb?.meta?.verbKind && !['transitive', 'ditransitive'].includes(next.verb.meta.verbKind)) {
+        delete next.verb;
+      }
+    }
+  }
+
+  // When Verb changes, clear recipient if no longer ditransitive, and clear incompatible Free Wind slots
+  if (changedStepId === 'verb') {
+    const vMeta = next.verb?.meta;
+    if (!isDitransitiveWord(vMeta)) {
+      delete next.recipient;
+    }
+    const vKind = vMeta?.verbKind;
+    if (vKind) {
+      if (vKind !== 'modal') delete next.infVerb;
+      if (vKind !== 'linking') {
+        delete next.intensity;
+        delete next.adjective;
+      }
+      if (vKind !== 'place') delete next.place;
+      if (vKind !== 'intransitive') delete next.manner;
+      if (!['transitive', 'ditransitive', 'modal'].includes(vKind)) delete next.object;
+    }
+  }
+
+  // When Clause 2 Subject changes, re-conjugate Clause 2 Verb in place
+  if (changedStepId === 'c2_subject' && next.c2_subject?.meta?.key && next.c2_verb?.meta?.targetText) {
+    const pKey = next.c2_subject.meta.key;
+    const conj = conjugateVerbForPerson(next.c2_verb.meta.targetText, lang, pKey, 'present');
+    next.c2_verb = {
+      ...next.c2_verb,
+      text: conj.text,
+      sepPrefix: conj.sepPrefix || '',
+      grammarNote: conj.note,
+      isInflected: conj.isInflected,
+    };
+  }
+
   return next;
 }
 
@@ -1680,7 +2276,7 @@ function capitalizeFirst(str = '') {
   return str[0].toUpperCase() + str.slice(1);
 }
 
-export function assembleSentence(blueprintId, lang, picks = {}) {
+export function assembleSentence(blueprintId, lang, picks = {}, extensions = {}) {
   const isJa = lang === 'ja';
   const isDe = lang === 'de';
   const isEn = lang === 'en';
@@ -1699,6 +2295,8 @@ export function assembleSentence(blueprintId, lang, picks = {}) {
       wordId: p?.wordId,
       grammarNote: override?.grammarNote ?? p?.grammarNote ?? '',
       highlight: Boolean(override?.highlight || p?.grammarNote),
+      attachPrev: override?.attachPrev ?? p?.attachPrev ?? false,
+      attachNext: override?.attachNext ?? p?.attachNext ?? false,
     };
   };
 
@@ -1711,12 +2309,12 @@ export function assembleSentence(blueprintId, lang, picks = {}) {
   });
 
   // Append German separable prefix at clause end if the chosen conjugated verb has one!
-  const maybeSepPrefix = () =>
-    isDe && picks.verb?.sepPrefix
+  const maybeSepPrefix = (verbKey = 'verb') =>
+    isDe && picks[verbKey]?.sepPrefix
       ? [
-          fixed('sep_prefix', picks.verb.sepPrefix, '', {
+          fixed(`sep_prefix_${verbKey}`, picks[verbKey].sepPrefix, '', {
             highlight: true,
-            grammarNote: `Separable prefix „${picks.verb.sepPrefix}“ → end!`,
+            grammarNote: `Separable prefix „${picks[verbKey].sepPrefix}“ → end!`,
           }),
         ]
       : [];
@@ -1725,6 +2323,129 @@ export function assembleSentence(blueprintId, lang, picks = {}) {
   let punct = isJa ? '。' : '.';
 
   switch (blueprintId) {
+    case 'free_wind': {
+      const openerKind = picks.opener?.meta?.openerKind;
+      if (!openerKind) {
+        tokens = [tok('opener', 'Start anywhere…')];
+        break;
+      }
+      if (isJa) {
+        if (openerKind === 'pronoun' || openerKind === 'noun_subject') {
+          tokens = [tok('opener', 'Topicは'), tok('object', 'Objectを'), tok('verb', 'Verbます')];
+        } else if (openerKind === 'qword') {
+          tokens = [
+            tok('subject', 'Whoは'),
+            tok('opener', 'Where / Why'),
+            tok('object', 'Objectを'),
+            tok('verb', 'Verbます'),
+            fixed('ka', 'か', '?', { attachPrev: true }),
+          ];
+          punct = '？';
+        } else {
+          tokens = [
+            tok('opener', 'When / If'),
+            tok('subject', 'Whoは'),
+            tok('object', 'Objectを'),
+            tok('verb', 'Verbます'),
+          ];
+        }
+        break;
+      }
+
+      if (openerKind === 'qword') {
+        punct = '?';
+        if (isEn) {
+          const doAux = ['3sm', '3sf'].includes(picks.subject?.meta?.key) ? 'does' : 'do';
+          tokens = [
+            tok('opener', 'Question'),
+            fixed('do', doAux, doAux, { highlight: true }),
+            tok('subject', 'Who'),
+            tok('verb', 'Action'),
+            tok('object', 'Object'),
+          ];
+        } else {
+          const esOpen = lang === 'es' ? [fixed('open_q', '¿', '', { attachNext: true })] : [];
+          tokens = [
+            ...esOpen,
+            tok('opener', 'Question'),
+            tok('verb', 'Verb'),
+            tok('subject', 'Who'),
+            tok('object', 'Object'),
+            ...maybeSepPrefix('verb'),
+          ];
+        }
+        break;
+      }
+
+      if (openerKind === 'time' || openerKind === 'cond') {
+        if (isDe) {
+          tokens = [
+            tok('opener', 'Time / If'),
+            tok('verb', 'Verb (V2)'),
+            tok('subject', 'Who'),
+            tok('object', 'Object'),
+            ...maybeSepPrefix('verb'),
+          ];
+        } else {
+          tokens = [
+            tok('opener', 'Time / If'),
+            tok('subject', 'Who'),
+            tok('verb', 'Verb'),
+            tok('object', 'Object'),
+          ];
+        }
+        break;
+      }
+
+      const verbKind = picks.verb?.meta?.verbKind;
+      if (!verbKind) {
+        tokens = [tok('opener', 'Subject'), tok('verb', 'Verb')];
+      } else if (verbKind === 'modal') {
+        tokens = isDe
+          ? [
+              tok('opener', 'Subject'),
+              tok('verb', 'Modal'),
+              tok('object', 'Object'),
+              tok('infVerb', 'Verb (End)'),
+            ]
+          : [
+              tok('opener', 'Subject'),
+              tok('verb', 'Modal'),
+              tok('infVerb', 'Action'),
+              tok('object', 'Object'),
+            ];
+      } else if (verbKind === 'linking') {
+        tokens = [
+          tok('opener', 'Subject'),
+          tok('verb', 'is'),
+          ...(picks.intensity ? [tok('intensity', 'very')] : []),
+          tok('adjective', 'Adjective'),
+        ];
+      } else if (verbKind === 'place') {
+        tokens = [
+          tok('opener', 'Subject'),
+          tok('verb', 'go / am'),
+          tok('place', 'Place'),
+          ...maybeSepPrefix('verb'),
+        ];
+      } else if (verbKind === 'intransitive') {
+        tokens = [
+          tok('opener', 'Subject'),
+          tok('verb', 'Verb'),
+          ...(picks.manner ? [tok('manner', 'How?')] : []),
+          ...maybeSepPrefix('verb'),
+        ];
+      } else {
+        tokens = [
+          tok('opener', 'Subject'),
+          tok('verb', 'Verb'),
+          tok('object', 'Object'),
+          ...maybeSepPrefix('verb'),
+        ];
+      }
+      break;
+    }
+
     case 'describe':
       if (isJa) {
         tokens = [
@@ -1939,6 +2660,69 @@ export function assembleSentence(blueprintId, lang, picks = {}) {
 
     default:
       break;
+  }
+
+  // Insert optional Recipient (Indirect Object) in native position if picked
+  if (picks.recipient && !tokens.some((t) => t.id === 'recipient')) {
+    const objIdx = tokens.findIndex((t) => t.id === 'object');
+    if (objIdx !== -1) {
+      const recTok = tok('recipient', 'To Whom?');
+      if (isDe || isJa) {
+        tokens.splice(objIdx, 0, recTok);
+      } else {
+        tokens.splice(objIdx + 1, 0, recTok);
+      }
+    }
+  }
+
+  // Insert live extensions (Time, Manner) in native position, then Connector + Clause 2
+  const insertClause1Adverb = (adverbTok) => {
+    if (isJa) {
+      const topicIdx = tokens.findIndex((t) => t.id === 'subject' || t.id === 'opener' || t.id === 'subjectNoun');
+      tokens.splice(topicIdx !== -1 ? topicIdx + 1 : 0, 0, adverbTok);
+    } else {
+      const sepIdx = tokens.findIndex((t) => t.id === 'sep_prefix_verb');
+      if (sepIdx !== -1) {
+        tokens.splice(sepIdx, 0, adverbTok);
+      } else {
+        tokens.push(adverbTok);
+      }
+    }
+  };
+  if (extensions?.addTime) {
+    insertClause1Adverb(tok('extTime', 'When?'));
+  }
+  if (extensions?.addManner) {
+    insertClause1Adverb(tok('extManner', 'How?'));
+  }
+  if (extensions?.addConnector) {
+    if (isJa) {
+      tokens.push(fixed('ja_clause_comma', '、', '', { attachPrev: true }));
+    }
+    tokens.push(tok('connector', 'and / but / because'));
+    if (picks.connector) {
+      const isDeVerbFinal = isDe && picks.connector?.meta?.deOrder === 'verb_final';
+      tokens.push(tok('c2_subject', 'Subject'));
+      if (isJa || isDeVerbFinal) {
+        tokens.push(tok('c2_object', 'Object'));
+        // In German subordinate clauses, separable prefix re-attaches in front of the verb!
+        if (isDeVerbFinal && picks.c2_verb?.sepPrefix) {
+          tokens.push(
+            tok('c2_verb', 'Verb (End!)', {
+              text: `${picks.c2_verb.sepPrefix}${picks.c2_verb.text}`,
+              highlight: true,
+              grammarNote: 'Subordinate clause → verb moves to the end!',
+            })
+          );
+        } else {
+          tokens.push(tok('c2_verb', 'Verb', isDeVerbFinal ? { highlight: true } : null));
+        }
+      } else {
+        tokens.push(tok('c2_verb', 'Verb'));
+        tokens.push(tok('c2_object', 'Object'));
+        tokens.push(...maybeSepPrefix('c2_verb'));
+      }
+    }
   }
 
   // French "je" elision before vowel/h-muet

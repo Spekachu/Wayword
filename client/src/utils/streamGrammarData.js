@@ -7,6 +7,22 @@ export const CEFR_ORDER = ['a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
 
 export const BLUEPRINTS = [
   {
+    id: 'free_wind',
+    minLevel: 'a1',
+    icon: '🌬️',
+    title: 'Free Wind (Dynamic)',
+    shortTitle: 'Free Wind',
+    grammarNote: {
+      de: 'Open-ended drafting: start with any subject, time word, question, or condition — the next rivers adapt live with V2, Dative, Accusative, and connectors!',
+      ja: 'Open-ended drafting: pick a topic, time, or condition — then layer optional recipients, objects, and matching polite verbs (〜ます).',
+      fr: 'Open-ended drafting: start with any opener and let each pick dynamically shape the next verb, recipient, object, or clause.',
+      es: 'Open-ended drafting: start with any opener and let each pick dynamically shape the next verb, recipient, object, or clause.',
+      it: 'Open-ended drafting: start with any opener and let each pick dynamically shape the next verb, recipient, object, or clause.',
+      pt: 'Open-ended drafting: start with any opener and let each pick dynamically shape the next verb, recipient, object, or clause.',
+      en: 'Open-ended drafting: start with any subject, time word, question, or condition — each pick dynamically opens the next fitting options.',
+    },
+  },
+  {
     id: 'describe',
     minLevel: 'a1',
     icon: '🎨',
@@ -1205,5 +1221,84 @@ export const MANNER_ADVERBS = {
     { key: 'alone', text: '一人で', reading: 'ひとりで', gloss: 'alone' },
   ],
 };
+
+// Verbs that naturally accept an optional Recipient / Indirect Object (Dative in DE, to/à/a in EN/Romance, に in JA)
+export const DITRANSITIVE_VERBS_EN = new Set([
+  'give',
+  'show',
+  'bring',
+  'send',
+  'write',
+  'buy',
+  'explain',
+  'recommend',
+  'promise',
+  'sell',
+  'cook',
+  'bake',
+  'read',
+  'sing',
+]);
+
+// Clause connectors for extending any finished sentence into Clause 2
+// deOrder: 'v2' (coordinating: und/aber/oder) vs 'verb_final' (subordinating: weil/obwohl/während)
+export const CLAUSE_CONNECTORS = {
+  en: [
+    { key: 'and', wordId: 2587, text: 'and', gloss: 'and', deOrder: 'v2' },
+    { key: 'but', wordId: 2588, text: 'but', gloss: 'but', deOrder: 'v2' },
+    { key: 'or', wordId: 2589, text: 'or', gloss: 'or', deOrder: 'v2' },
+    { key: 'because', wordId: 2590, text: 'because', gloss: 'because', deOrder: 'verb_final' },
+    { key: 'while', wordId: 2620, text: 'while', gloss: 'while', deOrder: 'verb_final' },
+    { key: 'although', wordId: 2639, text: 'although', gloss: 'although', deOrder: 'verb_final' },
+    { key: 'therefore', wordId: 2641, text: 'so', gloss: 'so / therefore', deOrder: 'v2' },
+  ],
+  de: [
+    { key: 'and', wordId: 2587, text: 'und', gloss: 'and', deOrder: 'v2' },
+    { key: 'but', wordId: 2588, text: ', aber', gloss: 'but', deOrder: 'v2', attachPrev: true },
+    { key: 'or', wordId: 2589, text: 'oder', gloss: 'or', deOrder: 'v2' },
+    { key: 'because', wordId: 2590, text: ', weil', gloss: 'because', deOrder: 'verb_final', attachPrev: true },
+    { key: 'while', wordId: 2620, text: ', während', gloss: 'while', deOrder: 'verb_final', attachPrev: true },
+    { key: 'although', wordId: 2639, text: ', obwohl', gloss: 'although', deOrder: 'verb_final', attachPrev: true },
+  ],
+  fr: [
+    { key: 'and', wordId: 2587, text: 'et', gloss: 'and', deOrder: 'v2' },
+    { key: 'but', wordId: 2588, text: 'mais', gloss: 'but', deOrder: 'v2' },
+    { key: 'or', wordId: 2589, text: 'ou', gloss: 'or', deOrder: 'v2' },
+    { key: 'because', wordId: 2590, text: 'parce que', gloss: 'because', deOrder: 'v2' },
+    { key: 'while', wordId: 2620, text: 'pendant que', gloss: 'while', deOrder: 'v2' },
+    { key: 'therefore', wordId: 2641, text: 'donc', gloss: 'so / therefore', deOrder: 'v2' },
+  ],
+  es: [
+    { key: 'and', wordId: 2587, text: 'y', gloss: 'and', deOrder: 'v2' },
+    { key: 'but', wordId: 2588, text: 'pero', gloss: 'but', deOrder: 'v2' },
+    { key: 'or', wordId: 2589, text: 'o', gloss: 'or', deOrder: 'v2' },
+    { key: 'because', wordId: 2590, text: 'porque', gloss: 'because', deOrder: 'v2' },
+    { key: 'while', wordId: 2620, text: 'mientras', gloss: 'while', deOrder: 'v2' },
+    { key: 'although', wordId: 2639, text: 'aunque', gloss: 'although', deOrder: 'v2' },
+  ],
+  it: [
+    { key: 'and', wordId: 2587, text: 'e', gloss: 'and', deOrder: 'v2' },
+    { key: 'but', wordId: 2588, text: 'ma', gloss: 'but', deOrder: 'v2' },
+    { key: 'or', wordId: 2589, text: 'o', gloss: 'or', deOrder: 'v2' },
+    { key: 'because', wordId: 2590, text: 'perché', gloss: 'because', deOrder: 'v2' },
+    { key: 'while', wordId: 2620, text: 'mentre', gloss: 'while', deOrder: 'v2' },
+    { key: 'therefore', wordId: 2641, text: 'quindi', gloss: 'so / therefore', deOrder: 'v2' },
+  ],
+  pt: [
+    { key: 'and', wordId: 2587, text: 'e', gloss: 'and', deOrder: 'v2' },
+    { key: 'but', wordId: 2588, text: 'mas', gloss: 'but', deOrder: 'v2' },
+    { key: 'or', wordId: 2589, text: 'ou', gloss: 'or', deOrder: 'v2' },
+    { key: 'because', wordId: 2590, text: 'porque', gloss: 'because', deOrder: 'v2' },
+    { key: 'while', wordId: 2620, text: 'enquanto', gloss: 'while', deOrder: 'v2' },
+    { key: 'therefore', wordId: 2641, text: 'por isso', gloss: 'so / therefore', deOrder: 'v2' },
+  ],
+  ja: [
+    { key: 'and', wordId: 2587, text: 'そして、', reading: 'そして、', gloss: 'and', deOrder: 'v2' },
+    { key: 'but', wordId: 2588, text: 'でも、', reading: 'でも、', gloss: 'but', deOrder: 'v2' },
+    { key: 'because', wordId: 2590, text: 'だから、', reading: 'だから、', gloss: 'so / therefore', deOrder: 'v2' },
+    { key: 'or', wordId: 2589, text: 'または、', reading: 'または、', gloss: 'or', deOrder: 'v2' },
+  ],
+};
+
 
 
