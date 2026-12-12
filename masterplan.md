@@ -24,9 +24,9 @@
    - Tailwind CSS v3 for styling
    - `i18next` for 7-language UI internationalization (`en`, `de`, `fr`, `es`, `it`, `pt`, `ja`)
    - `@use-gesture/react` for 120Hz direct-DOM pan, wheel zoom, trackpad gestures, and touch pinch-to-zoom
-   - Studio Neural TTS MP3 audio (`utils/speech.js` + `Wayword-Audio` GitHub Pages CDN: 38,864 clips covering every word & example sentence across all 7 languages, `0.72×` slow playback, iPhone Silent-Mode Playback bypass, offline `AUDIO_CACHE` in `sw.js`, and Web Speech API fallback)
+   - Studio Neural TTS MP3 audio (`utils/speech.js` + `Wayword-Audio` GitHub Pages CDN: 39,032 clips covering every word & example sentence across all 7 languages, `0.72×` slow playback, iPhone Silent-Mode Playback bypass, offline `AUDIO_CACHE` in `sw.js`, and Web Speech API fallback)
    - Client-side `localStorage` persistence (`wayword_*` keys with automatic one-time migration from legacy `wordWanderer_*` keys via `utils/storageMigration.js`) + QR/URL cross-device sync + JSON backup/restore + Flashcards CSV export
-   - Static curated dataset (`client/src/data/words.json`): 2,776 words, 19,432 translations, and 19,432 contextual example sentences, automatically split at build time (`scripts/splitWordsDataset.js`) into compact `core.json` + 7 lazy per-language chunks
+   - Static curated dataset (`client/src/data/words.json`): 2,788 words, 19,516 translations, and 19,516 contextual example sentences, automatically split at build time (`scripts/splitWordsDataset.js`) into compact `core.json` + 7 lazy per-language chunks
    - Single-source versioning (`client/src/version.js` `APP_VERSION`), imported by `About.js` and automatically synced into `client/public/sw.js` (`APP_CACHE`) on `prestart` / `prebuild` via `client/scripts/syncVersion.js`
 2. **Deployment (Live)**:
    - App: GitHub Pages via `gh-pages` — https://spekachu.github.io/Wayword/
@@ -51,14 +51,14 @@
 - [x] **Dynamic Dataset & Route Splitting**: `core.json` + 7 lazy per-language chunks, on-demand 7-language polyglot loading, and lazy-loaded `EmojiPicker` & secondary routes (`page-stream`, `page-atlas`, `page-about`, `page-sync`)
 
 #### Content & Discovery
-- [x] **2,776 curated words & expressions** (19,432 translations) across 7 languages (`EN, DE, FR, ES, IT, PT, JA`) with kana readings & Hepburn romaji for Japanese (and crisp non-italic Japanese examples)
+- [x] **2,788 curated words & expressions** (19,516 translations) across 7 languages (`EN, DE, FR, ES, IT, PT, JA`) with kana readings & Hepburn romaji for Japanese (and crisp non-italic Japanese examples)
 - [x] **CEFR Levels (`A1–C2`) × 5 Parts of Speech** (`Verbs, Nouns, Adjectives, Phrases, Connectors`) — including Connectors, personal pronouns, modal verbs, and A1 essentials (possessives, numbers, days of week, states of being)
 - [x] **21 Situational Themes** across 4 categories (Everyday Life, People & Work, Nature & Outdoors, Places & Leisure — including **🌈 Colors**) with level-tier filters, domain-first sorting, and gentle CEFR trail progression
 - [x] **Contextual example sentences** for every word in all 7 languages, with studio Neural TTS sentence audio
 - [x] **Noun gender tints** and **Quick Verb Conjugation** modal (including German/French/Spanish/Italian/Portuguese irregular & modal verbs and Japanese godan/ichidan/irregular verbs)
 - [x] **Literal compound breakdowns** & collapsible **7-language polyglot comparison** drawer
 - [x] **Instant global search** across target words, native translations, kana/romaji readings, and literal meanings
-- [x] **Studio Neural TTS Audio**: 38,864 pre-generated Microsoft Neural MP3s (all 7 languages, words + examples) hosted on `Wayword-Audio`, with `0.72×` slow turtle mode, iPhone Silent-Mode bypass, offline `AUDIO_CACHE`, and Web Speech fallback
+- [x] **Studio Neural TTS Audio**: 39,032 pre-generated Microsoft Neural MP3s (all 7 languages, words + examples) hosted on `Wayword-Audio`, with `0.72×` slow turtle mode, iPhone Silent-Mode bypass, offline `AUDIO_CACHE`, and Web Speech fallback
 - [x] Duplicate target translations automatically combined with alternate meanings
 
 #### Sentence Building & Active Grammar
@@ -151,7 +151,7 @@ All words live in `client/src/data/words.json` (and must be mirrored identically
 1. **ID, Themes & Cluster Hygiene**:
    - Assign the next sequential `word_id` (`max(word_id) + 1`, never reuse deleted IDs so user `localStorage` mnemonics/SRS schedules and `Wayword-Audio` filenames never collide).
    - Set `part_of_speech` (`"noun" | "verb" | "adjective" | "phrase" | "connector"`), `level` (`"a1"–"c2"`), and `frequency_score` (`1–100`, higher = more common; governs list ordering within each tier).
-   - **Themes (`themes`)**: Assign only genuinely on-topic IDs from `THEMES`, with the **primary domain first** (`themes[0]`). Prefer 1–2 tight themes over broad multi-theme tagging; `getThemeLeadScore` + `orderBySemanticChain(..., { gentleCefr: true })` in `fetchWords.js` use `themes[0]`, theme specificity, `THEME_CORE_CLUSTERS`, and CEFR level so Theme trails always start with classic, concrete A1/A2 domain words and gently progress to harder/more abstract vocabulary.
+   - **Themes (`themes`)**: Assign only genuinely on-topic IDs from `THEMES`, with the **primary domain first** (`themes[0]`). Pure grammatical function words (personal pronouns, conjunctions/connectors, modal/auxiliary verbs like `to be`/`to have`/`can`/`must`, generic intensifiers like `very`/`quite`/`so`) should use `themes: []` so they live in their CEFR/POS lists without polluting situational themes. For thematic words, prefer 1–2 tight themes over broad multi-theme tagging; `getThemeLeadScore` + `orderBySemanticChain(..., { gentleCefr: true })` in `fetchWords.js` use `themes[0]`, theme specificity, `THEME_CORE_CLUSTERS`, and CEFR level so Theme trails always start with classic, concrete A1/A2 domain words and gently progress to harder/more abstract vocabulary.
    - **Cluster (`cluster`)**: Assign an accurate, domain-aligned semantic sub-group (e.g., `"animals"`, `"colors"`, `"clothes"`, `"outdoors"`, `"plants"`, `"produce"`, `"weather"`, `"health"`, `"pronouns"`, `"daily"`) that matches `THEME_CORE_CLUSTERS` in `fetchWords.js`. Never leave an animal in `"weather"` or a basic color in `"qualities"` — `cluster` governs both Archipelago mini-island grouping and CEFR list semantic chaining.
    - Include `related_ids: []` (kept for schema compatibility).
 

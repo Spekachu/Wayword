@@ -204801,9 +204801,7 @@
     "part_of_speech": "connector",
     "level": "a1",
     "frequency_score": 100,
-    "themes": [
-      "feelings"
-    ],
+    "themes": [],
     "cluster": "pronouns",
     "related_ids": [],
     "qa": 1,
@@ -204866,9 +204864,7 @@
     "part_of_speech": "connector",
     "level": "a1",
     "frequency_score": 99,
-    "themes": [
-      "feelings"
-    ],
+    "themes": [],
     "cluster": "pronouns",
     "related_ids": [],
     "qa": 1,
@@ -204931,9 +204927,7 @@
     "part_of_speech": "connector",
     "level": "a1",
     "frequency_score": 98,
-    "themes": [
-      "family"
-    ],
+    "themes": [],
     "cluster": "pronouns",
     "related_ids": [],
     "qa": 1,
@@ -204996,9 +204990,7 @@
     "part_of_speech": "connector",
     "level": "a1",
     "frequency_score": 98,
-    "themes": [
-      "family"
-    ],
+    "themes": [],
     "cluster": "pronouns",
     "related_ids": [],
     "qa": 1,
@@ -205061,10 +205053,7 @@
     "part_of_speech": "connector",
     "level": "a1",
     "frequency_score": 97,
-    "themes": [
-      "family",
-      "feelings"
-    ],
+    "themes": [],
     "cluster": "pronouns",
     "related_ids": [],
     "qa": 1,
@@ -205127,9 +205116,7 @@
     "part_of_speech": "connector",
     "level": "a1",
     "frequency_score": 94,
-    "themes": [
-      "feelings"
-    ],
+    "themes": [],
     "cluster": "pronouns",
     "related_ids": [],
     "qa": 1,
@@ -205192,9 +205179,7 @@
     "part_of_speech": "connector",
     "level": "a1",
     "frequency_score": 96,
-    "themes": [
-      "family"
-    ],
+    "themes": [],
     "cluster": "pronouns",
     "related_ids": [],
     "qa": 1,
@@ -205257,10 +205242,7 @@
     "part_of_speech": "verb",
     "level": "a1",
     "frequency_score": 97,
-    "themes": [
-      "feelings",
-      "home"
-    ],
+    "themes": [],
     "cluster": "daily",
     "related_ids": [],
     "qa": 1,
@@ -205323,10 +205305,7 @@
     "part_of_speech": "verb",
     "level": "a1",
     "frequency_score": 98,
-    "themes": [
-      "home",
-      "ideas"
-    ],
+    "themes": [],
     "cluster": "daily",
     "related_ids": [],
     "qa": 1,
@@ -205389,10 +205368,7 @@
     "part_of_speech": "verb",
     "level": "a1",
     "frequency_score": 95,
-    "themes": [
-      "office",
-      "home"
-    ],
+    "themes": [],
     "cluster": "daily",
     "related_ids": [],
     "qa": 1,
@@ -205455,10 +205431,7 @@
     "part_of_speech": "verb",
     "level": "a1",
     "frequency_score": 92,
-    "themes": [
-      "ideas",
-      "health"
-    ],
+    "themes": [],
     "cluster": "daily",
     "related_ids": [],
     "qa": 1,
@@ -205521,9 +205494,7 @@
     "part_of_speech": "connector",
     "level": "a2",
     "frequency_score": 86,
-    "themes": [
-      "ideas"
-    ],
+    "themes": [],
     "cluster": "qualities",
     "related_ids": [],
     "qa": 1,
@@ -205586,9 +205557,7 @@
     "part_of_speech": "connector",
     "level": "a1",
     "frequency_score": 94,
-    "themes": [
-      "feelings"
-    ],
+    "themes": [],
     "cluster": "qualities",
     "related_ids": [],
     "qa": 1,
@@ -205651,10 +205620,7 @@
     "part_of_speech": "connector",
     "level": "a1",
     "frequency_score": 90,
-    "themes": [
-      "home",
-      "feelings"
-    ],
+    "themes": [],
     "cluster": "qualities",
     "related_ids": [],
     "qa": 1,
@@ -205717,10 +205683,7 @@
     "part_of_speech": "verb",
     "level": "a2",
     "frequency_score": 91,
-    "themes": [
-      "ideas",
-      "home"
-    ],
+    "themes": [],
     "cluster": "daily",
     "related_ids": [],
     "qa": 1,
@@ -205783,10 +205746,7 @@
     "part_of_speech": "verb",
     "level": "a2",
     "frequency_score": 87,
-    "themes": [
-      "ideas",
-      "feelings"
-    ],
+    "themes": [],
     "cluster": "thinking",
     "related_ids": [],
     "qa": 1,
@@ -205840,6 +205800,772 @@
         "romaji": "mieru",
         "literal_translation": "to be visible / look like",
         "example": "角にある小さなカフェはとても居心地がよくて静かに見えます。",
+        "translation_rank": 1
+      }
+    ]
+  },
+  {
+    "word_id": 2777,
+    "part_of_speech": "phrase",
+    "level": "a2",
+    "frequency_score": 86,
+    "themes": [],
+    "cluster": "conditionals",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "if I have time",
+        "literal_translation": null,
+        "example": "If I have time, I will visit the new museum this afternoon.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "wenn ich Zeit habe",
+        "literal_translation": null,
+        "example": "Wenn ich Zeit habe, besuche ich heute Nachmittag das neue Museum.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "si j’ai le temps",
+        "literal_translation": null,
+        "example": "Si j’ai le temps, je visiterai le nouveau musée cet après-midi.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "si tengo tiempo",
+        "literal_translation": null,
+        "example": "Si tengo tiempo, visitaré el nuevo museo esta tarde.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "se ho tempo",
+        "literal_translation": null,
+        "example": "Se ho tempo, visiterò il nuovo museo oggi pomeriggio.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "se eu tiver tempo",
+        "literal_translation": null,
+        "example": "Se eu tiver tempo, vou visitar o novo museu esta tarde.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "時間があれば",
+        "reading": "じかんがあれば",
+        "romaji": "jikan ga areba",
+        "literal_translation": "time + if there is",
+        "example": "時間があれば、今日の午後に新しい美術館へ行きます。",
+        "translation_rank": 1
+      }
+    ]
+  },
+  {
+    "word_id": 2778,
+    "part_of_speech": "phrase",
+    "level": "a2",
+    "frequency_score": 84,
+    "themes": [
+      "weather"
+    ],
+    "cluster": "conditionals",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "if the weather is nice",
+        "literal_translation": null,
+        "example": "If the weather is nice, we will have a picnic in the park.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "wenn das Wetter gut ist",
+        "literal_translation": null,
+        "example": "Wenn das Wetter gut ist, machen wir ein Picknick im Park.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "s’il fait beau",
+        "literal_translation": "if it makes fine",
+        "example": "S’il fait beau, nous ferons un pique-nique dans le parc.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "si hace buen tiempo",
+        "literal_translation": "if it makes good weather",
+        "example": "Si hace buen tiempo, haremos un picnic en el parque.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "se fa bel tempo",
+        "literal_translation": "if it makes nice weather",
+        "example": "Se fa bel tempo, faremo un picnic nel parco.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "se o tempo estiver bom",
+        "literal_translation": null,
+        "example": "Se o tempo estiver bom, vamos fazer um piquenique no parque.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "天気がよければ",
+        "reading": "てんきがよければ",
+        "romaji": "tenki ga yokereba",
+        "literal_translation": "weather + if good",
+        "example": "天気がよければ、公園でピクニックをしましょう。",
+        "translation_rank": 1
+      }
+    ]
+  },
+  {
+    "word_id": 2779,
+    "part_of_speech": "phrase",
+    "level": "b1",
+    "frequency_score": 80,
+    "themes": [],
+    "cluster": "conditionals",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "if we are ready",
+        "literal_translation": null,
+        "example": "If we are ready, we can leave for the station right now.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "wenn wir bereit sind",
+        "literal_translation": null,
+        "example": "Wenn wir bereit sind, können wir jetzt sofort zum Bahnhof gehen.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "si nous sommes prêts",
+        "literal_translation": null,
+        "example": "Si nous sommes prêts, nous pouvons partir à la gare tout de suite.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "si estamos listos",
+        "literal_translation": null,
+        "example": "Si estamos listos, podemos salir hacia la estación ahora mismo.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "se siamo pronti",
+        "literal_translation": null,
+        "example": "Se siamo pronti, possiamo andare alla stazione subito.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "se estivermos prontos",
+        "literal_translation": null,
+        "example": "Se estivermos prontos, podemos ir para a estação agora mesmo.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "準備ができたら",
+        "reading": "じゅんびができたら",
+        "romaji": "junbi ga dekitara",
+        "literal_translation": "preparation + if ready",
+        "example": "準備ができたら、今すぐ駅へ向かいましょう。",
+        "translation_rank": 1
+      }
+    ]
+  },
+  {
+    "word_id": 2780,
+    "part_of_speech": "phrase",
+    "level": "a2",
+    "frequency_score": 82,
+    "themes": [
+      "weather"
+    ],
+    "cluster": "conditionals",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "if it rains today",
+        "literal_translation": null,
+        "example": "If it rains today, we will stay inside and drink hot tea.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "wenn es heute regnet",
+        "literal_translation": null,
+        "example": "Wenn es heute regnet, bleiben wir drinnen und trinken heißen Tee.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "s’il pleut aujourd’hui",
+        "literal_translation": null,
+        "example": "S’il pleut aujourd’hui, nous resterons à l’intérieur pour boire du thé chaud.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "si llueve hoy",
+        "literal_translation": null,
+        "example": "Si llueve hoy, nos quedaremos en casa a beber té caliente.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "se piove oggi",
+        "literal_translation": null,
+        "example": "Se piove oggi, resteremo in casa a bere un tè caldo.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "se chover hoje",
+        "literal_translation": null,
+        "example": "Se chover hoje, ficamos em casa a beber chá quente.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "今日雨が降ったら",
+        "reading": "きょうあめがふったら",
+        "romaji": "kyō ame ga futtara",
+        "literal_translation": "today + rain + if falls",
+        "example": "今日雨が降ったら、家の中で温かいお茶を飲みます。",
+        "translation_rank": 1
+      }
+    ]
+  },
+  {
+    "word_id": 2781,
+    "part_of_speech": "phrase",
+    "level": "a2",
+    "frequency_score": 83,
+    "themes": [],
+    "cluster": "conditionals",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "if you are free",
+        "literal_translation": null,
+        "example": "If you are free, let us grab coffee together this evening.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "wenn du frei hast",
+        "literal_translation": null,
+        "example": "Wenn du frei hast, lass uns heute Abend zusammen Kaffee trinken.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "si tu es libre",
+        "literal_translation": null,
+        "example": "Si tu es libre, allons prendre un café ensemble ce soir.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "si estás libre",
+        "literal_translation": null,
+        "example": "Si estás libre, tomemos un café juntos esta tarde.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "se sei libero",
+        "literal_translation": null,
+        "example": "Se sei libero, prendiamo un caffè insieme stasera.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "se estiveres livre",
+        "literal_translation": null,
+        "example": "Se estiveres livre, vamos tomar um café juntos hoje à noite.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "暇があれば",
+        "reading": "ひまがあれば",
+        "romaji": "hima ga areba",
+        "literal_translation": "free time + if there is",
+        "example": "暇があれば、今夜一緒にコーヒーを飲みに行きましょう。",
+        "translation_rank": 1
+      }
+    ]
+  },
+  {
+    "word_id": 2782,
+    "part_of_speech": "phrase",
+    "level": "a2",
+    "frequency_score": 81,
+    "themes": [
+      "dining"
+    ],
+    "cluster": "conditionals",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "if I am hungry",
+        "literal_translation": null,
+        "example": "If I am hungry, I usually make a quick warm soup.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "wenn ich Hunger habe",
+        "literal_translation": "if I have hunger",
+        "example": "Wenn ich Hunger habe, mache ich mir meistens schnell eine warme Suppe.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "si j’ai faim",
+        "literal_translation": "if I have hunger",
+        "example": "Si j’ai faim, je prépare généralement une soupe chaude très vite.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "si tengo hambre",
+        "literal_translation": "if I have hunger",
+        "example": "Si tengo hambre, suelo preparar una sopa caliente rápidamente.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "se ho fame",
+        "literal_translation": "if I have hunger",
+        "example": "Se ho fame, di solito preparo velocemente una zuppa calda.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "se eu tiver fome",
+        "literal_translation": "if I have hunger",
+        "example": "Se eu tiver fome, costumo fazer uma sopa quente num instante.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "お腹が空いたら",
+        "reading": "おなかがすいたら",
+        "romaji": "onaka ga suitara",
+        "literal_translation": "stomach + if empties",
+        "example": "お腹が空いたら、よく温かいスープをすぐに作ります。",
+        "translation_rank": 1
+      }
+    ]
+  },
+  {
+    "word_id": 2783,
+    "part_of_speech": "phrase",
+    "level": "a2",
+    "frequency_score": 85,
+    "themes": [],
+    "cluster": "conditionals",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "if you need help",
+        "literal_translation": null,
+        "example": "If you need help, please call me or send a message anytime.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "wenn du Hilfe brauchst",
+        "literal_translation": null,
+        "example": "Wenn du Hilfe brauchst, ruf mich bitte jederzeit an oder schreib mir.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "si tu as besoin d’aide",
+        "literal_translation": null,
+        "example": "Si tu as besoin d’aide, appelle-moi ou envoie-moi un message à tout moment.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "si necesitas ayuda",
+        "literal_translation": null,
+        "example": "Si necesitas ayuda, llámame o envíame un mensaje en cualquier momento.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "se hai bisogno di aiuto",
+        "literal_translation": null,
+        "example": "Se hai bisogno di aiuto, chiamami o mandami un messaggio quando vuoi.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "se precisares de ajuda",
+        "literal_translation": null,
+        "example": "Se precisares de ajuda, liga-me ou envia uma mensagem quando quiseres.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "助けが必要なら",
+        "reading": "たすけがひつようなら",
+        "romaji": "tasuke ga hitsuyō nara",
+        "literal_translation": "help + if necessary",
+        "example": "助けが必要なら、いつでも電話かメッセージをください。",
+        "translation_rank": 1
+      }
+    ]
+  },
+  {
+    "word_id": 2784,
+    "part_of_speech": "phrase",
+    "level": "b1",
+    "frequency_score": 79,
+    "themes": [],
+    "cluster": "conditionals",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "if we leave early",
+        "literal_translation": null,
+        "example": "If we leave early, we will avoid the heavy morning traffic.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "wenn wir früh losfahren",
+        "literal_translation": null,
+        "example": "Wenn wir früh losfahren, vermeiden wir den starken Morgenverkehr.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "si nous partons tôt",
+        "literal_translation": null,
+        "example": "Si nous partons tôt, nous éviterons les embouteillages du matin.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "si salimos temprano",
+        "literal_translation": null,
+        "example": "Si salimos temprano, evitaremos el tráfico intenso de la mañana.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "se partiamo presto",
+        "literal_translation": null,
+        "example": "Se partiamo presto, eviteremo il traffico intenso del mattino.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "se sairmos cedo",
+        "literal_translation": null,
+        "example": "Se sairmos cedo, vamos evitar o trânsito intenso da manhã.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "早く出発すれば",
+        "reading": "はやくしゅっぱつすれば",
+        "romaji": "hayaku shuppatsu sureba",
+        "literal_translation": "early + if depart",
+        "example": "早く出発すれば、朝の渋滞を避けられます。",
+        "translation_rank": 1
+      }
+    ]
+  },
+  {
+    "word_id": 2785,
+    "part_of_speech": "phrase",
+    "level": "b1",
+    "frequency_score": 78,
+    "themes": [
+      "travel"
+    ],
+    "cluster": "conditionals",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "if the train is late",
+        "literal_translation": null,
+        "example": "If the train is late, we will take the bus instead.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "wenn der Zug spät ist",
+        "literal_translation": null,
+        "example": "Wenn der Zug spät ist, nehmen wir stattdessen einfach den Bus.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "si le train est en retard",
+        "literal_translation": null,
+        "example": "Si le train est en retard, nous prendrons le bus à la place.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "si el tren llega tarde",
+        "literal_translation": null,
+        "example": "Si el tren llega tarde, tomaremos el autobús en su lugar.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "se il treno è in ritardo",
+        "literal_translation": null,
+        "example": "Se il treno è in ritardo, prenderemo l’autobus al suo posto.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "se o comboio estiver atrasado",
+        "literal_translation": null,
+        "example": "Se o comboio estiver atrasado, apanhamos o autocarro em vez disso.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "電車が遅れたら",
+        "reading": "でんしゃがおくれたら",
+        "romaji": "densha ga okuretara",
+        "literal_translation": "train + if delayed",
+        "example": "電車が遅れたら、代わりにバスに乗ります。",
+        "translation_rank": 1
+      }
+    ]
+  },
+  {
+    "word_id": 2786,
+    "part_of_speech": "phrase",
+    "level": "a2",
+    "frequency_score": 80,
+    "themes": [
+      "weather"
+    ],
+    "cluster": "conditionals",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "if it is cold outside",
+        "literal_translation": null,
+        "example": "If it is cold outside, remember to wear your warm wool scarf.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "wenn es draußen kalt ist",
+        "literal_translation": null,
+        "example": "Wenn es draußen kalt ist, denk bitte an deinen warmen Wollschal.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "s’il fait froid dehors",
+        "literal_translation": null,
+        "example": "S’il fait froid dehors, n’oublie pas de porter ton écharpe en laine.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "si hace frío afuera",
+        "literal_translation": null,
+        "example": "Si hace frío afuera, recuerda ponerte tu bufanda de lana.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "se fa freddo fuori",
+        "literal_translation": null,
+        "example": "Se fa freddo fuori, ricordati di indossare la tua sciarpa di lana.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "se estiver frio lá fora",
+        "literal_translation": null,
+        "example": "Se estiver frio lá fora, lembra-te de usar o teu cachecol de lã.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "外が寒ければ",
+        "reading": "そとがさむければ",
+        "romaji": "soto ga samukereba",
+        "literal_translation": "outside + if cold",
+        "example": "外が寒ければ、暖かいウールのマフラーを忘れないでください。",
+        "translation_rank": 1
+      }
+    ]
+  },
+  {
+    "word_id": 2787,
+    "part_of_speech": "phrase",
+    "level": "b1",
+    "frequency_score": 77,
+    "themes": [],
+    "cluster": "conditionals",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "if we finish early",
+        "literal_translation": null,
+        "example": "If we finish early, we can stop by the bakery on the way home.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "wenn wir früh fertig sind",
+        "literal_translation": null,
+        "example": "Wenn wir früh fertig sind, können wir auf dem Heimweg bei der Bäckerei vorbeischauen.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "si nous finissons tôt",
+        "literal_translation": null,
+        "example": "Si nous finissons tôt, nous pourrons passer à la boulangerie en rentrant.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "si terminamos temprano",
+        "literal_translation": null,
+        "example": "Si terminamos temprano, podemos pasar por la panadería de camino a casa.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "se finiamo presto",
+        "literal_translation": null,
+        "example": "Se finiamo presto, possiamo passare in panetteria sulla strada di casa.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "se terminarmos cedo",
+        "literal_translation": null,
+        "example": "Se terminarmos cedo, podemos passar na padaria a caminho de casa.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "早く終わったら",
+        "reading": "はやくおわったら",
+        "romaji": "hayaku owattara",
+        "literal_translation": "early + if finishes",
+        "example": "早く終わったら、帰り道にパン屋へ寄りましょう。",
+        "translation_rank": 1
+      }
+    ]
+  },
+  {
+    "word_id": 2788,
+    "part_of_speech": "phrase",
+    "level": "b1",
+    "frequency_score": 82,
+    "themes": [],
+    "cluster": "conditionals",
+    "related_ids": [],
+    "qa": 1,
+    "words_translations": [
+      {
+        "language_code": "en",
+        "translation": "if everything goes well",
+        "literal_translation": null,
+        "example": "If everything goes well, we will arrive at the beach before sunset.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "de",
+        "translation": "wenn alles gut läuft",
+        "literal_translation": "if everything runs well",
+        "example": "Wenn alles gut läuft, kommen wir noch vor Sonnenuntergang am Strand an.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "fr",
+        "translation": "si tout se passe bien",
+        "literal_translation": null,
+        "example": "Si tout se passe bien, nous arriverons à la plage avant le coucher du soleil.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "es",
+        "translation": "si todo sale bien",
+        "literal_translation": null,
+        "example": "Si todo sale bien, llegaremos a la playa antes del atardecer.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "it",
+        "translation": "se tutto va bene",
+        "literal_translation": null,
+        "example": "Se tutto va bene, arriveremo in spiaggia prima del tramonto.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "pt",
+        "translation": "se tudo correr bem",
+        "literal_translation": null,
+        "example": "Se tudo correr bem, chegamos à praia antes do pôr do sol.",
+        "translation_rank": 1
+      },
+      {
+        "language_code": "ja",
+        "translation": "すべてがうまくいけば",
+        "reading": "すべてがうまくいけば",
+        "romaji": "subete ga umaku ikeba",
+        "literal_translation": "everything + if goes well",
+        "example": "すべてがうまくいけば、日没前に海へ着きます。",
         "translation_rank": 1
       }
     ]

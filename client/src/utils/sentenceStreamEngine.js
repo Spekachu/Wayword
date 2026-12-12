@@ -1431,43 +1431,107 @@ export function getBlueprintSteps(blueprintId, lang = 'de') {
       ];
 
     /* 10. B1 — If… Then… (TRUE V2 ORDER IN GERMAN!) */
-    case 'conditional':
+    case 'conditional': {
+      const makeConditionalStep = (grammarTag) => ({
+        id: 'cond',
+        label: 'If-Condition',
+        grammarTag,
+        closedClass: false,
+        getOptions: (picks, ctx) => {
+          const words = samplePool(ctx.allWords, {
+            pos: 'phrase',
+            cefrLevel: 'all',
+            selectedThemes: ctx.selectedThemes,
+            pickedThemes: ctx.pickedThemes,
+            savedWordIds: ctx.savedWordIds,
+            dueWordIds: ctx.dueWordIds,
+            preferSaved: ctx.preferSaved,
+            filterFn: (w) => w.cluster === 'conditionals',
+            limit: 18,
+            seed: ctx.seed + 17,
+            laneTurn: ctx.laneSeeds?.cond || 0,
+            targetLang: lang,
+          });
+          if (!words.length) {
+            return CONDITIONAL_CLAUSES[lang] || CONDITIONAL_CLAUSES.en;
+          }
+          return words.map((w) => {
+            const cleanTarget = stripWordNote(w.targetText);
+            const cleanSource = stripWordNote(w.sourceText);
+            const punct = isJa ? '、' : ',';
+            const displayText = isJa
+              ? `${cleanTarget}${cleanTarget.endsWith('、') ? '' : punct}`
+              : `${capitalizeFirst(cleanTarget)}${cleanTarget.endsWith(',') ? '' : punct}`;
+            const displayGloss = `${capitalizeFirst(cleanSource)}${cleanSource.endsWith(',') ? '' : ','}`;
+            return {
+              key: `cond_${w.id}`,
+              wordId: w.id,
+              text: displayText,
+              reading: w.targetReading ? `${w.targetReading}${isJa ? '、' : ''}` : '',
+              gloss: displayGloss,
+              grammarNote: '',
+              isInflected: false,
+              meta: w,
+            };
+          });
+        },
+      });
+
       if (isJa) {
         return [
-          { id: 'cond', label: 'If-Condition', grammarTag: '〜ば / 〜たら', closedClass: true, getOptions: () => CONDITIONAL_CLAUSES.ja },
+          makeConditionalStep('〜ば / 〜たら'),
           makeObjectNounStep('object', 'Object', 'accusative', 'Object + を'),
           makeTransitiveVerbStep('verb', 'Then Action', 'present', 'Verb (ます)'),
         ];
       }
       if (isDe) {
         return [
-          { id: 'cond', label: 'If-Condition', grammarTag: 'Wenn … (verb-final)', closedClass: true, getOptions: () => CONDITIONAL_CLAUSES.de },
+          makeConditionalStep('Wenn … (verb-final)'),
           makeTransitiveVerbStep('verb', 'Then Action', 'present', 'Verb right after comma (V2!)'),
           makePronounStep('subject', 'Who?', 'After Verb (V2!)'),
           makeObjectNounStep('object', 'Object', 'accusative_indef'),
         ];
       }
       return [
-        { id: 'cond', label: 'If-Condition', grammarTag: 'Condition', closedClass: true, getOptions: () => CONDITIONAL_CLAUSES[lang] || CONDITIONAL_CLAUSES.en },
+        makeConditionalStep('Condition'),
         makePronounStep('subject', 'Who?'),
         makeTransitiveVerbStep('verb', 'Then Action', 'present', 'Auto-conjugated'),
         makeObjectNounStep('object', 'Object', 'accusative_indef'),
       ];
+    }
 
     /* 11. B1 — Opinion (that / dass) */
-    case 'opinion_dass':
+    case 'opinion_dass': {
+      const OPINION_VERB_IDS = {
+        think: 261,
+        think2: 261,
+        believe: 868,
+        hope: 329,
+        know: 262,
+        find: 60,
+        say: 6,
+        hear: 267,
+      };
+      const mapOpinionOpeners = (list) =>
+        (list || []).map((item) => ({
+          ...item,
+          wordId: OPINION_VERB_IDS[item.key] || null,
+          isInflected: true,
+        }));
+
       if (isJa) {
         return [
           makeSubjectNounStep('subjectNoun', 'Topic'),
           makeAdjectiveStep('adjective', 'Opinion (Adjective)', 'Description'),
-          { id: 'opener', label: 'I think / believe', grammarTag: 'と + 思います', closedClass: true, getOptions: () => OPINION_OPENERS.ja },
+          { id: 'opener', label: 'I think / believe', grammarTag: 'と + 思います', closedClass: true, getOptions: () => mapOpinionOpeners(OPINION_OPENERS.ja) },
         ];
       }
       return [
-        { id: 'opener', label: 'Opinion Opener', grammarTag: isDe ? '+ , dass' : '+ that', closedClass: true, getOptions: () => OPINION_OPENERS[lang] || OPINION_OPENERS.en },
+        { id: 'opener', label: 'Opinion Opener', grammarTag: isDe ? '+ , dass' : '+ that', closedClass: true, getOptions: () => mapOpinionOpeners(OPINION_OPENERS[lang] || OPINION_OPENERS.en) },
         makeSubjectNounStep('subjectNoun', 'Topic'),
         makeAdjectiveStep('adjective', 'Opinion (Adjective)', isDe ? '„ist“ jumps to END!' : isRomance ? 'Agrees with gender' : 'Description'),
       ];
+    }
 
     /* 12. B2 — Would / Polite Wish */
     case 'hypothetical':

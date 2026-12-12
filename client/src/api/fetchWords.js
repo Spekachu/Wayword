@@ -732,6 +732,7 @@ export const getAllWordsForStream = (sourceLanguage = 'en', targetLanguage = 'de
       level: raw.level,
       pos: raw.part_of_speech,
       themes: raw.themes || [],
+      cluster: raw.cluster || '',
       targetText: tgt.translation,
       targetReading: tgt.reading || '',
       targetGender: tgt.gender || null,
