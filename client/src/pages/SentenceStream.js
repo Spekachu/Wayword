@@ -48,6 +48,7 @@ import {
   FaMagnifyingGlass,
   FaArrowsRotate,
   FaPlus,
+  FaPen,
 } from 'react-icons/fa6';
 
 const ARTICLE_TOGGLE_LABELS = {
@@ -1161,9 +1162,184 @@ const SentenceStream = () => {
           onClearStory={() => setStoryLog([])}
         />
 
-        {/* The River: Open-Canvas Stepping-Stone Steps */}
+        {/* Live Extensions + Seamless Next-Sentence Opener River (pinned right below paper when complete!) */}
+        {assembled.isComplete && editingStepIdx === null && (() => {
+          const isStateLikeSentence =
+            ['describe', 'because', 'opinion_dass', 'have_need', 'negation'].includes(
+              activeBlueprint.id
+            ) ||
+            (activeBlueprint.id === 'free_wind' && picks.verb?.meta?.verbKind === 'linking');
+          const alreadyHasTime =
+            steps.some((s) => s.id === 'time' || s.id === 'extTime') ||
+            picks.opener?.meta?.openerKind === 'time';
+          const alreadyHasManner = steps.some((s) => s.id === 'manner' || s.id === 'extManner');
+
+          const canAddConnector = !extensions.addConnector;
+          const canAddTime = !extensions.addTime && !alreadyHasTime;
+          const canAddManner = !extensions.addManner && !alreadyHasManner && !isStateLikeSentence;
+          const hasAnyExtension = canAddConnector || canAddTime || canAddManner;
+
+          const nextHasDrift =
+            Boolean(nextFirstStep) &&
+            (!nextFirstStep.closedClass ||
+              Boolean(nextFirstStep.getDriftOptions) ||
+              Boolean(nextFirstStep.getOptionGroups));
+          const isNextPaused = Boolean(pausedLanes.__next);
+
+          return (
+            <div className="stream-fade-in mb-3 space-y-2.5">
+              {/* Compact + Extend Current Sentence Pills */}
+              {hasAnyExtension && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-emerald-300/90 mr-0.5">
+                    {t('stream.extendLabel', 'Extend')}
+                  </span>
+                  {canAddConnector && (
+                    <button
+                      type="button"
+                      onClick={() => setExtensions((prev) => ({ ...prev, addConnector: true }))}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-400/15 hover:bg-sky-400/25 border border-sky-300/35 text-xs font-bold text-sky-100 active:scale-95 transition-all"
+                    >
+                      <FaPlus className="text-[10px]" />
+                      <span>{t('stream.extendConnector', 'Connector (and / but / because…)')}</span>
+                    </button>
+                  )}
+                  {canAddTime && (
+                    <button
+                      type="button"
+                      onClick={() => setExtensions((prev) => ({ ...prev, addTime: true }))}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.07] hover:bg-white/15 border border-white/15 text-xs font-semibold text-slate-100 active:scale-95 transition-all"
+                    >
+                      <FaPlus className="text-[10px]" />
+                      <span>{t('stream.extendTime', 'When?')}</span>
+                    </button>
+                  )}
+                  {canAddManner && (
+                    <button
+                      type="button"
+                      onClick={() => setExtensions((prev) => ({ ...prev, addManner: true }))}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.07] hover:bg-white/15 border border-white/15 text-xs font-semibold text-slate-100 active:scale-95 transition-all"
+                    >
+                      <FaPlus className="text-[10px]" />
+                      <span>{t('stream.extendManner', 'How?')}</span>
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {/* Seamless Next-Sentence Opener River: tap any word to commit above & keep writing */}
+              {nextFirstStep && (
+                <section className="relative rounded-2xl px-3 sm:px-4 py-2.5 bg-[radial-gradient(ellipse_at_top,rgba(56,189,248,0.22),rgba(30,58,138,0.14)_60%,rgba(15,23,42,0.06)_100%)] border border-sky-300/35 overflow-hidden">
+                  <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-0.5">
+                    <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-300/20 text-sky-200 font-mono text-[10px] font-extrabold uppercase tracking-wider shrink-0">
+                        <FaArrowRight className="text-[9px]" />
+                        <span>{t('stream.nextSentence', 'Next Sentence')}</span>
+                      </span>
+                      <span className="text-sm sm:text-base font-bold text-white tracking-tight">
+                        {nextBlueprint.icon}{' '}
+                        {STEP_LABEL_KEY_MAP[nextFirstStep.label]
+                          ? t(`stream.stepLabels.${STEP_LABEL_KEY_MAP[nextFirstStep.label]}`, nextFirstStep.label)
+                          : nextFirstStep.label}
+                      </span>
+                      <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-slate-300/80">
+                        · {t('stream.tapToContinue', 'Pick a word to continue')}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                      {blueprintMode === 'auto' && availableBlueprints.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => setNextBlueprintRoll((r) => r + 1)}
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/[0.07] hover:bg-white/15 text-xs font-semibold text-sky-200 hover:text-white active:scale-95 transition-all"
+                        >
+                          <FaArrowsRotate className="text-[10px]" />
+                          <span>{t('stream.cycleShort', 'Next type')}</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={(e) => toggleStepSearch(e, '__next')}
+                        title={t('stream.searchStep', 'Search word')}
+                        aria-label={t('stream.searchStep', 'Search word')}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors active:scale-95 ${
+                          searchStepKey === '__next'
+                            ? 'bg-amber-300/25 text-amber-100 border border-amber-300/45'
+                            : 'bg-white/[0.07] text-slate-200 hover:text-white hover:bg-white/15'
+                        }`}
+                      >
+                        <FaMagnifyingGlass className="text-[10px]" />
+                        <span>{t('stream.search', 'Search')}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleLanePause('__next')}
+                        title={isNextPaused ? t('stream.resumeRiver') : t('stream.pauseRiver')}
+                        aria-label={isNextPaused ? t('stream.resumeRiver') : t('stream.pauseRiver')}
+                        className={`p-1.5 rounded-lg text-xs transition-colors active:scale-95 ${
+                          isNextPaused
+                            ? 'bg-amber-300/20 text-amber-200'
+                            : 'bg-white/[0.06] text-slate-300 hover:text-white hover:bg-white/12'
+                        }`}
+                      >
+                        {isNextPaused ? (
+                          <FaPlay className="text-[10px]" />
+                        ) : (
+                          <FaPause className="text-[10px]" />
+                        )}
+                      </button>
+                      {nextHasDrift && (
+                        <button
+                          type="button"
+                          onClick={() => handleShuffleLane('__next')}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.07] hover:bg-white/15 text-xs font-semibold text-amber-200 hover:text-white active:scale-95 transition-all"
+                        >
+                          <FaShuffle className="text-[11px]" />
+                          <span>{t('stream.freshWords', 'Fresh words')}</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="relative z-10 -mx-3 sm:-mx-4 pt-1 pb-0.5 space-y-1.5">
+                    {renderStepSearchPanel(
+                      nextFirstStep,
+                      '__next',
+                      {},
+                      nextStreamCtx,
+                      handleStartNextWithOption
+                    )}
+                    {renderAdaptiveStepRows({
+                      step: nextFirstStep,
+                      picksObj: {},
+                      ctxObj: nextStreamCtx,
+                      isPaused: isNextPaused,
+                      chosenKey: null,
+                      onPick: handleStartNextWithOption,
+                      keyPrefix: `next_${nextBlueprint.id}`,
+                      laneSeedVal: laneSeeds.__next || 0,
+                    })}
+                  </div>
+                </section>
+              )}
+            </div>
+          );
+        })()}
+
+        {/* The River: Active Step always pinned right below the paper; upcoming & completed steps below */}
         <div className="space-y-0.5">
-          {steps.map((step, idx) => {
+          {steps
+            .map((step, idx) => ({ step, idx }))
+            .sort((a, b) => {
+              const rank = ({ step, idx }) => {
+                if (idx === activeStepIdx) return 0;
+                const done = Boolean(picks[step.id]) || Boolean(step.optional && skippedSteps[step.id]);
+                return done ? 2 : 1;
+              };
+              return rank(a) - rank(b) || a.idx - b.idx;
+            })
+            .map(({ step, idx }) => {
             const chosen = picks[step.id];
             const isExpanded = idx === activeStepIdx;
             const isCompleted = Boolean(chosen) && !isExpanded;
@@ -1384,8 +1560,13 @@ const SentenceStream = () => {
                       </button>
                     )}
                     {isCompleted && (
-                      <span className="font-mono text-[11px] uppercase tracking-wider text-slate-400 group-hover:text-amber-200 transition-colors">
-                        {t('stream.change', 'Change')}
+                      <span
+                        className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-wider text-slate-400 group-hover:text-amber-200 transition-colors"
+                        aria-label={t('stream.change', 'Change')}
+                        title={t('stream.change', 'Change')}
+                      >
+                        <FaPen className="text-[10px]" />
+                        <span className="hidden sm:inline">{t('stream.change', 'Change')}</span>
                       </span>
                     )}
                     {isSkipped && (
@@ -1483,171 +1664,6 @@ const SentenceStream = () => {
             );
           })}
         </div>
-
-        {/* Live Extensions + Seamless Next-Sentence Opener River */}
-        {assembled.isComplete && editingStepIdx === null && (() => {
-          const isStateLikeSentence =
-            ['describe', 'because', 'opinion_dass', 'have_need', 'negation'].includes(
-              activeBlueprint.id
-            ) ||
-            (activeBlueprint.id === 'free_wind' && picks.verb?.meta?.verbKind === 'linking');
-          const alreadyHasTime =
-            steps.some((s) => s.id === 'time' || s.id === 'extTime') ||
-            picks.opener?.meta?.openerKind === 'time';
-          const alreadyHasManner = steps.some((s) => s.id === 'manner' || s.id === 'extManner');
-
-          const canAddConnector = !extensions.addConnector;
-          const canAddTime = !extensions.addTime && !alreadyHasTime;
-          const canAddManner = !extensions.addManner && !alreadyHasManner && !isStateLikeSentence;
-          const hasAnyExtension = canAddConnector || canAddTime || canAddManner;
-
-          const nextHasDrift =
-            Boolean(nextFirstStep) &&
-            (!nextFirstStep.closedClass ||
-              Boolean(nextFirstStep.getDriftOptions) ||
-              Boolean(nextFirstStep.getOptionGroups));
-          const isNextPaused = Boolean(pausedLanes.__next);
-
-          return (
-            <div className="stream-fade-in mt-3 space-y-3">
-              {/* Compact + Extend Current Sentence Pills */}
-              {hasAnyExtension && (
-                <div className="pt-2.5 border-t border-white/10 flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-emerald-300/90 mr-0.5">
-                    {t('stream.extendLabel', 'Extend')}
-                  </span>
-                  {canAddConnector && (
-                    <button
-                      type="button"
-                      onClick={() => setExtensions((prev) => ({ ...prev, addConnector: true }))}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-400/15 hover:bg-sky-400/25 border border-sky-300/35 text-xs font-bold text-sky-100 active:scale-95 transition-all"
-                    >
-                      <FaPlus className="text-[10px]" />
-                      <span>{t('stream.extendConnector', 'Connector (and / but / because…)')}</span>
-                    </button>
-                  )}
-                  {canAddTime && (
-                    <button
-                      type="button"
-                      onClick={() => setExtensions((prev) => ({ ...prev, addTime: true }))}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.07] hover:bg-white/15 border border-white/15 text-xs font-semibold text-slate-100 active:scale-95 transition-all"
-                    >
-                      <FaPlus className="text-[10px]" />
-                      <span>{t('stream.extendTime', 'When?')}</span>
-                    </button>
-                  )}
-                  {canAddManner && (
-                    <button
-                      type="button"
-                      onClick={() => setExtensions((prev) => ({ ...prev, addManner: true }))}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.07] hover:bg-white/15 border border-white/15 text-xs font-semibold text-slate-100 active:scale-95 transition-all"
-                    >
-                      <FaPlus className="text-[10px]" />
-                      <span>{t('stream.extendManner', 'How?')}</span>
-                    </button>
-                  )}
-                </div>
-              )}
-
-              {/* Seamless Next-Sentence Opener River: tap any word to commit above & keep writing */}
-              {nextFirstStep && (
-                <section className="relative rounded-2xl px-3 sm:px-4 py-3 bg-[radial-gradient(ellipse_at_top,rgba(56,189,248,0.22),rgba(30,58,138,0.14)_60%,rgba(15,23,42,0.06)_100%)] border border-sky-300/35 overflow-hidden">
-                  <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-1">
-                    <div className="flex items-center gap-2 min-w-0 flex-wrap">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-300/20 text-sky-200 font-mono text-[10px] font-extrabold uppercase tracking-wider shrink-0">
-                        <FaArrowRight className="text-[9px]" />
-                        <span>{t('stream.nextSentence', 'Next Sentence')}</span>
-                      </span>
-                      <span className="text-sm sm:text-base font-bold text-white tracking-tight">
-                        {nextBlueprint.icon}{' '}
-                        {STEP_LABEL_KEY_MAP[nextFirstStep.label]
-                          ? t(`stream.stepLabels.${STEP_LABEL_KEY_MAP[nextFirstStep.label]}`, nextFirstStep.label)
-                          : nextFirstStep.label}
-                      </span>
-                      <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-slate-300/80">
-                        · {t('stream.tapToContinue', 'Pick a word to continue')}
-                      </span>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                      {blueprintMode === 'auto' && availableBlueprints.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() => setNextBlueprintRoll((r) => r + 1)}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/[0.07] hover:bg-white/15 text-xs font-semibold text-sky-200 hover:text-white active:scale-95 transition-all"
-                        >
-                          <FaArrowsRotate className="text-[10px]" />
-                          <span>{t('stream.cycleShort', 'Next type')}</span>
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={(e) => toggleStepSearch(e, '__next')}
-                        title={t('stream.searchStep', 'Search word')}
-                        aria-label={t('stream.searchStep', 'Search word')}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors active:scale-95 ${
-                          searchStepKey === '__next'
-                            ? 'bg-amber-300/25 text-amber-100 border border-amber-300/45'
-                            : 'bg-white/[0.07] text-slate-200 hover:text-white hover:bg-white/15'
-                        }`}
-                      >
-                        <FaMagnifyingGlass className="text-[10px]" />
-                        <span>{t('stream.search', 'Search')}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => toggleLanePause('__next')}
-                        title={isNextPaused ? t('stream.resumeRiver') : t('stream.pauseRiver')}
-                        aria-label={isNextPaused ? t('stream.resumeRiver') : t('stream.pauseRiver')}
-                        className={`p-1.5 rounded-lg text-xs transition-colors active:scale-95 ${
-                          isNextPaused
-                            ? 'bg-amber-300/20 text-amber-200'
-                            : 'bg-white/[0.06] text-slate-300 hover:text-white hover:bg-white/12'
-                        }`}
-                      >
-                        {isNextPaused ? (
-                          <FaPlay className="text-[10px]" />
-                        ) : (
-                          <FaPause className="text-[10px]" />
-                        )}
-                      </button>
-                      {nextHasDrift && (
-                        <button
-                          type="button"
-                          onClick={() => handleShuffleLane('__next')}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.07] hover:bg-white/15 text-xs font-semibold text-amber-200 hover:text-white active:scale-95 transition-all"
-                        >
-                          <FaShuffle className="text-[11px]" />
-                          <span>{t('stream.freshWords', 'Fresh words')}</span>
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="relative z-10 -mx-3 sm:-mx-4 pt-2 pb-1 space-y-2">
-                    {renderStepSearchPanel(
-                      nextFirstStep,
-                      '__next',
-                      {},
-                      nextStreamCtx,
-                      handleStartNextWithOption
-                    )}
-                    {renderAdaptiveStepRows({
-                      step: nextFirstStep,
-                      picksObj: {},
-                      ctxObj: nextStreamCtx,
-                      isPaused: isNextPaused,
-                      chosenKey: null,
-                      onPick: handleStartNextWithOption,
-                      keyPrefix: `next_${nextBlueprint.id}`,
-                      laneSeedVal: laneSeeds.__next || 0,
-                    })}
-                  </div>
-                </section>
-              )}
-            </div>
-          );
-        })()}
       </div>
 
       {/* Full Word Card Modal (opened via Inspect Word button in step headers) */}
