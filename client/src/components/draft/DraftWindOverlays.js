@@ -7,7 +7,7 @@ export const ActiveStepWind = React.memo(function ActiveStepWind() {
       viewBox="0 0 800 180"
       preserveAspectRatio="xMidYMid slice"
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 w-full h-full z-0 blur-[2px]"
+      className="pointer-events-none absolute inset-0 w-full h-full z-0 overflow-visible"
     >
       {/* Left upper curl (curls up) */}
       <path
@@ -17,7 +17,7 @@ export const ActiveStepWind = React.memo(function ActiveStepWind() {
         strokeWidth="1.7"
         strokeLinecap="round"
         className="ww-wind-gust"
-        style={{ '--wind-duration': '5.2s', '--wind-delay': '0s', '--wind-opacity': '0.24' }}
+        style={{ '--wind-duration': '5.2s', '--wind-delay': '0s', '--wind-opacity': '0.18' }}
       />
       {/* Mid-left lower curl (curls down) */}
       <path
@@ -27,7 +27,7 @@ export const ActiveStepWind = React.memo(function ActiveStepWind() {
         strokeWidth="1.6"
         strokeLinecap="round"
         className="ww-wind-gust"
-        style={{ '--wind-duration': '6.0s', '--wind-delay': '-2.2s', '--wind-opacity': '0.2' }}
+        style={{ '--wind-duration': '6.0s', '--wind-delay': '-2.2s', '--wind-opacity': '0.16' }}
       />
       {/* Center breeze curl (curls up) */}
       <path
@@ -37,7 +37,7 @@ export const ActiveStepWind = React.memo(function ActiveStepWind() {
         strokeWidth="1.8"
         strokeLinecap="round"
         className="ww-wind-gust"
-        style={{ '--wind-duration': '5.6s', '--wind-delay': '-3.8s', '--wind-opacity': '0.22' }}
+        style={{ '--wind-duration': '5.6s', '--wind-delay': '-3.8s', '--wind-opacity': '0.17' }}
       />
       {/* Mid-right upper curl (curls up) */}
       <path
@@ -47,7 +47,7 @@ export const ActiveStepWind = React.memo(function ActiveStepWind() {
         strokeWidth="1.6"
         strokeLinecap="round"
         className="ww-wind-gust"
-        style={{ '--wind-duration': '4.9s', '--wind-delay': '-1.1s', '--wind-opacity': '0.22' }}
+        style={{ '--wind-duration': '4.9s', '--wind-delay': '-1.1s', '--wind-opacity': '0.17' }}
       />
       {/* Right lower curl (curls down) */}
       <path
@@ -57,7 +57,7 @@ export const ActiveStepWind = React.memo(function ActiveStepWind() {
         strokeWidth="1.5"
         strokeLinecap="round"
         className="ww-wind-gust"
-        style={{ '--wind-duration': '5.8s', '--wind-delay': '-4.5s', '--wind-opacity': '0.2' }}
+        style={{ '--wind-duration': '5.8s', '--wind-delay': '-4.5s', '--wind-opacity': '0.16' }}
       />
     </svg>
   );
@@ -72,7 +72,7 @@ export const HeroEdgeWind = React.memo(function HeroEdgeWind() {
         viewBox="0 0 220 96"
         preserveAspectRatio="xMinYMid slice"
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 w-[30%] sm:w-[24%] h-full z-10 blur-[2px]"
+        className="pointer-events-none absolute inset-y-0 left-0 w-[30%] sm:w-[24%] h-full z-10 overflow-visible"
       >
         <path
           d="M 8 34 C 36 36, 62 31, 80 21 C 92 14, 93 4, 81 3 C 71 2, 66 10, 73 17 C 78 21, 84 19, 83 13"
@@ -81,7 +81,7 @@ export const HeroEdgeWind = React.memo(function HeroEdgeWind() {
           strokeWidth="1.5"
           strokeLinecap="round"
           className="ww-wind-edge"
-          style={{ '--wind-duration': '4.6s', '--wind-delay': '0s', '--wind-opacity': '0.32' }}
+          style={{ '--wind-duration': '4.6s', '--wind-delay': '0s', '--wind-opacity': '0.26' }}
         />
         <path
           d="M 38 56 C 68 58, 96 52, 114 42 C 127 35, 128 24, 116 23 C 106 22, 101 30, 108 37 C 113 41, 119 39, 118 33"
@@ -90,7 +90,7 @@ export const HeroEdgeWind = React.memo(function HeroEdgeWind() {
           strokeWidth="1.65"
           strokeLinecap="round"
           className="ww-wind-edge"
-          style={{ '--wind-duration': '5.3s', '--wind-delay': '-1.9s', '--wind-opacity': '0.26' }}
+          style={{ '--wind-duration': '5.3s', '--wind-delay': '-1.9s', '--wind-opacity': '0.22' }}
         />
         <path
           d="M 14 70 C 44 68, 70 72, 88 80 C 100 86, 100 94, 89 94 C 80 94, 75 87, 82 81 C 86 78, 92 80, 91 85"
@@ -99,7 +99,7 @@ export const HeroEdgeWind = React.memo(function HeroEdgeWind() {
           strokeWidth="1.4"
           strokeLinecap="round"
           className="ww-wind-edge"
-          style={{ '--wind-duration': '4.9s', '--wind-delay': '-3.4s', '--wind-opacity': '0.28' }}
+          style={{ '--wind-duration': '4.9s', '--wind-delay': '-3.4s', '--wind-opacity': '0.22' }}
         />
       </svg>
 
@@ -108,7 +108,7 @@ export const HeroEdgeWind = React.memo(function HeroEdgeWind() {
         viewBox="0 0 220 96"
         preserveAspectRatio="xMinYMid slice"
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 w-[30%] sm:w-[24%] h-full z-10 -scale-x-100 blur-[2px]"
+        className="pointer-events-none absolute inset-y-0 right-0 w-[30%] sm:w-[24%] h-full z-10 -scale-x-100 overflow-visible"
       >
         <path
           d="M 8 34 C 36 36, 62 31, 80 21 C 92 14, 93 4, 81 3 C 71 2, 66 10, 73 17 C 78 21, 84 19, 83 13"

@@ -333,6 +333,79 @@ export const PRONOUNS = {
   ],
 };
 
+export const OBJECT_PRONOUNS = {
+  en: [
+    { key: '1s', text: 'me', gloss: 'me', animate: true },
+    { key: '2s', text: 'you', gloss: 'you', animate: true },
+    { key: '3sm', text: 'him', gloss: 'him', animate: true },
+    { key: '3sf', text: 'her', gloss: 'her', animate: true },
+    { key: '3sn', text: 'it', gloss: 'it', animate: false },
+    { key: '1p', text: 'us', gloss: 'us', animate: true },
+    { key: '3p', text: 'them', gloss: 'them', animate: false },
+  ],
+  de: [
+    { key: '1s', text: 'mich', gloss: 'me', animate: true },
+    { key: '2s', text: 'dich', gloss: 'you', animate: true },
+    { key: '3sm', text: 'ihn', gloss: 'him', animate: true },
+    { key: '3sf', text: 'sie', gloss: 'her', animate: true },
+    { key: '3sn', text: 'es', gloss: 'it', animate: false },
+    { key: '1p', text: 'uns', gloss: 'us', animate: true },
+    { key: '2p', text: 'euch', gloss: 'you all', animate: true },
+    { key: '3p', text: 'sie', gloss: 'them', animate: false },
+  ],
+  fr: [
+    { key: '1s', text: 'me', gloss: 'me', animate: true, clitic: true },
+    { key: '2s', text: 'te', gloss: 'you', animate: true, clitic: true },
+    { key: '3sm', text: 'le', gloss: 'him / it', animate: false, clitic: true },
+    { key: '3sf', text: 'la', gloss: 'her / it', animate: false, clitic: true },
+    { key: '1p', text: 'nous', gloss: 'us', animate: true, clitic: true },
+    { key: '2p', text: 'vous', gloss: 'you', animate: true, clitic: true },
+    { key: '3p', text: 'les', gloss: 'them', animate: false, clitic: true },
+  ],
+  es: [
+    { key: '1s', text: 'me', gloss: 'me', animate: true, clitic: true },
+    { key: '2s', text: 'te', gloss: 'you', animate: true, clitic: true },
+    { key: '3sm', text: 'lo', gloss: 'him / it', animate: false, clitic: true },
+    { key: '3sf', text: 'la', gloss: 'her / it', animate: false, clitic: true },
+    { key: '1p', text: 'nos', gloss: 'us', animate: true, clitic: true },
+    { key: '3p', text: 'los', gloss: 'them', animate: false, clitic: true },
+  ],
+  it: [
+    { key: '1s', text: 'mi', gloss: 'me', animate: true, clitic: true },
+    { key: '2s', text: 'ti', gloss: 'you', animate: true, clitic: true },
+    { key: '3sm', text: 'lo', gloss: 'him / it', animate: false, clitic: true },
+    { key: '3sf', text: 'la', gloss: 'her / it', animate: false, clitic: true },
+    { key: '1p', text: 'ci', gloss: 'us', animate: true, clitic: true },
+    { key: '3p', text: 'li', gloss: 'them', animate: false, clitic: true },
+  ],
+  pt: [
+    { key: '1s', text: 'me', gloss: 'me', animate: true, clitic: true },
+    { key: '2s', text: 'te', gloss: 'you', animate: true, clitic: true },
+    { key: '3sm', text: 'o', gloss: 'him / it', animate: false, clitic: true },
+    { key: '3sf', text: 'a', gloss: 'her / it', animate: false, clitic: true },
+    { key: '1p', text: 'nos', gloss: 'us', animate: true, clitic: true },
+    { key: '3p', text: 'os', gloss: 'them', animate: false, clitic: true },
+  ],
+  ja: [
+    { key: '1s', text: '私を', reading: 'わたしを', gloss: 'me', animate: true },
+    { key: '2s', text: 'あなたを', reading: 'あなたを', gloss: 'you', animate: true },
+    { key: '3sm', text: '彼を', reading: 'かれを', gloss: 'him', animate: true },
+    { key: '3sf', text: '彼女を', reading: 'かのじょを', gloss: 'her', animate: true },
+    { key: '3sn', text: 'それを', reading: 'それを', gloss: 'it', animate: false },
+    { key: '1p', text: '私たちを', reading: 'わたしたちを', gloss: 'us', animate: true },
+    { key: '3p', text: '彼らを', reading: 'かれらを', gloss: 'them', animate: true },
+  ],
+};
+
+export const PERSON_OBJECT_VERBS_EN = new Set([
+  'see', 'find', 'love', 'like', 'know', 'understand', 'remember', 'forget', 'visit',
+  'help', 'invite', 'ask', 'call', 'meet', 'greet', 'thank', 'respect', 'recognize',
+  'hear', 'watch', 'follow', 'support', 'protect', 'trust', 'miss', 'teach', 'persuade',
+  'convince', 'encourage', 'observe', 'admire', 'need', 'want', 'choose', 'expect',
+  'notice', 'avoid', 'carry', 'feed', 'save', 'leave', 'replace', 'recommend', 'describe',
+  'photograph', 'film', 'draw', 'paint', 'appreciate', 'doubt', 'compare', 'answer',
+]);
+
 export const BE_CONJ = {
   en: { '1s': 'am', '2s': 'are', '3sm': 'is', '3sf': 'is', '1p': 'are', '2p': 'are', '3p': 'are' },
   de: { '1s': 'bin', '2s': 'bist', '3sm': 'ist', '3sf': 'ist', '1p': 'sind', '2p': 'seid', '3p': 'sind' },

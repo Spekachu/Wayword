@@ -28,6 +28,8 @@ import {
   MANNER_ADVERBS,
   DITRANSITIVE_VERBS_EN,
   CLAUSE_CONNECTORS,
+  OBJECT_PRONOUNS,
+  PERSON_OBJECT_VERBS_EN,
 } from './streamGrammarData';
 
 export { CEFR_ORDER, BLUEPRINTS };
@@ -894,21 +896,47 @@ export function getBlueprintSteps(blueprintId, lang = 'de', currentPicks = {}, e
     role = 'accusative_indef',
     grammarTag = isDe ? 'Accusative' : isJa ? 'Object + を' : 'Direct Object',
     verbKey = 'verb'
-  ) => ({
-    id,
-    label,
-    grammarTag,
-    closedClass: false,
-    supportsDefiniteness: !isJa && role !== 'kein_acc',
-    defaultDefiniteness: role === 'accusative_indef' ? 'indefinite' : 'definite',
-    nounRole: role,
-    getOptions: (picks, ctx) => {
-      const definiteness = ctx.stepDefiniteness?.[id] || null;
-      const activeVerbMeta = picks[verbKey]?.meta?.enText
+  ) => {
+    const getActiveVerbMeta = (picks) =>
+      picks[verbKey]?.meta?.enText
         ? picks[verbKey].meta
         : verbKey === 'verb' && picks.infVerb?.meta?.enText
         ? picks.infVerb.meta
         : null;
+
+    const buildObjectPronouns = (picks) => {
+      if (role === 'kein_acc') return [];
+      const subjectKey =
+        id === 'c2_object'
+          ? picks.c2_subject?.meta?.key
+          : picks.subject?.meta?.key || picks.opener?.meta?.key || '';
+      const activeVerbMeta = getActiveVerbMeta(picks);
+      const baseVerbEn = activeVerbMeta
+        ? stripWordNote(activeVerbMeta.enText || '').toLowerCase().replace(/^to\s+/, '')
+        : '';
+      const allowsPerson = !baseVerbEn || PERSON_OBJECT_VERBS_EN.has(baseVerbEn);
+      const list = OBJECT_PRONOUNS[lang] || OBJECT_PRONOUNS.en;
+      return list
+        .filter((p) => {
+          if (p.key === subjectKey) return false;
+          if (!allowsPerson && p.animate) return false;
+          return true;
+        })
+        .map((p) => ({
+          key: `obj_p_${p.key}`,
+          wordId: PRONOUN_WORD_IDS[p.key] || null,
+          text: p.text,
+          reading: p.reading || '',
+          gloss: p.gloss,
+          grammarNote: p.clitic ? 'Object pronoun → before verb!' : isDe ? 'Accusative pronoun' : '',
+          isInflected: true,
+          meta: { ...p, isObjectPronoun: true, isCliticObject: Boolean(p.clitic) },
+        }));
+    };
+
+    const buildObjectNouns = (picks, ctx) => {
+      const definiteness = ctx.stepDefiniteness?.[id] || null;
+      const activeVerbMeta = getActiveVerbMeta(picks);
       const words = samplePool(ctx.allWords, {
         pos: 'noun',
         cefrLevel: ctx.cefrLevel,
@@ -936,8 +964,43 @@ export function getBlueprintSteps(blueprintId, lang = 'de', currentPicks = {}, e
           meta: w,
         };
       });
-    },
-  });
+    };
+
+    return {
+      id,
+      label,
+      grammarTag,
+      closedClass: false,
+      supportsDefiniteness: !isJa && role !== 'kein_acc',
+      defaultDefiniteness: role === 'accusative_indef' ? 'indefinite' : 'definite',
+      nounRole: role,
+      getOptions: (picks, ctx) => {
+        const nouns = buildObjectNouns(picks, ctx);
+        if (_activeSearchQuery) {
+          return [...buildObjectPronouns(picks), ...nouns];
+        }
+        return nouns;
+      },
+      getOptionGroups: (picks, ctx) => {
+        const pronouns = buildObjectPronouns(picks);
+        const nouns = buildObjectNouns(picks, ctx);
+        const half = Math.ceil(nouns.length / 2);
+        const row1 = nouns.slice(0, half);
+        const row2 = nouns.slice(half);
+        const groups = [];
+        if (pronouns.length > 0) {
+          groups.push({ id: 'obj_pronouns', options: pronouns, forceDrift: false });
+        }
+        if (row1.length > 0) {
+          groups.push({ id: 'obj_nouns_1', options: row1, forceDrift: true });
+        }
+        if (row2.length > 0) {
+          groups.push({ id: 'obj_nouns_2', options: row2, forceDrift: true });
+        }
+        return groups;
+      },
+    };
+  };
 
   const makeSubjectNounStep = (id = 'subjectNoun', label = 'Topic') => ({
     id,
@@ -2782,15 +2845,40 @@ export function assembleSentence(blueprintId, lang, picks = {}, extensions = {})
     }
   }
 
-  // French "je" elision before vowel/h-muet
+  // Romance clitic object pronouns (fr/es/it/pt) move right BEFORE their verb!
+  if (['fr', 'es', 'it', 'pt'].includes(lang)) {
+    const moveCliticBeforeVerb = (objId, verbIds) => {
+      if (!picks[objId]?.meta?.isCliticObject) return;
+      const objIdx = tokens.findIndex((t) => t.id === objId);
+      if (objIdx === -1) return;
+      let targetIdx = -1;
+      for (const vId of verbIds) {
+        const idx = tokens.findIndex((t) => t.id === vId);
+        if (idx !== -1) {
+          targetIdx = idx;
+          break;
+        }
+      }
+      if (targetIdx !== -1 && objIdx > targetIdx) {
+        const [cliticTok] = tokens.splice(objIdx, 1);
+        tokens.splice(targetIdx, 0, cliticTok);
+      }
+    };
+    moveCliticBeforeVerb('object', ['infVerb', 'verb', 'haveVerb']);
+    moveCliticBeforeVerb('c2_object', ['c2_verb']);
+  }
+
+  // French elision ("je", "me", "te", "le", "la") before vowel/h-muet
   if (lang === 'fr') {
+    const elisionMap = { je: 'j’', me: 'm’', te: 't’', le: 'l’', la: 'l’' };
     for (let i = 0; i < tokens.length - 1; i++) {
+      const lower = tokens[i].text?.toLowerCase();
       if (
-        tokens[i].text?.toLowerCase() === 'je' &&
+        elisionMap[lower] &&
         tokens[i + 1].text &&
         /^[aeiouhâêîôûéèëïü]/i.test(tokens[i + 1].text)
       ) {
-        tokens[i] = { ...tokens[i], text: 'j’', attachNext: true };
+        tokens[i] = { ...tokens[i], text: elisionMap[lower], attachNext: true };
       }
     }
   }

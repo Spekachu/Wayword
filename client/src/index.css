@@ -263,7 +263,6 @@ code {
   opacity: 0;
   animation: ww-wind-gust var(--wind-duration, 5.2s) ease-in-out infinite;
   animation-delay: var(--wind-delay, 0s);
-  will-change: stroke-dashoffset, opacity, transform;
 }
 
 /* Draft header river: compact inward-curling edge wind gusts flowing toward the center */
