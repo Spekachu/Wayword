@@ -13,7 +13,6 @@ const StreamWordPill = React.memo(function StreamWordPill({
   uiLang,
   isSelected,
   onSelectOption,
-  fadeDelayMs = 0,
 }) {
   const bg = hasColor(assoc?.highlightColor) ? assoc.highlightColor : null;
   const hasD1 = hasDoodleContent(assoc?.doodle);
@@ -32,11 +31,8 @@ const StreamWordPill = React.memo(function StreamWordPill({
     <button
       type="button"
       onClick={() => onSelectOption(step, option)}
-      style={{
-        ...(bg ? { backgroundColor: bg } : {}),
-        animationDelay: `${fadeDelayMs}ms`,
-      }}
-      className={`stream-fade-in group relative shrink-0 inline-flex items-center justify-center min-w-[5rem] text-center ${
+      style={bg ? { backgroundColor: bg } : undefined}
+      className={`group relative shrink-0 inline-flex items-center justify-center min-w-[5rem] text-center ${
         hasMain ? 'ml-2 pl-5 pr-3 sm:pl-5 sm:pr-3.5' : 'px-3 sm:px-3.5'
       } py-1.5 rounded-full border transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer select-none ${
         bg

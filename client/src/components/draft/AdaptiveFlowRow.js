@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import StreamWordPill from './StreamWordPill';
 
 /**
@@ -7,15 +7,13 @@ import StreamWordPill from './StreamWordPill';
  * - Smoothly switches to an infinite, bidirectionally swipeable/scrollable flowing river when pills overflow
  *   or when `forceDrift` is true (open-class word rivers).
  *
- * Uses native `scrollLeft` + a 3-copy seamless wrap instead of CSS `translate3d`, so users can
- * swipe/scroll freely both LEFT and RIGHT at any time with native touch momentum and resume drifting
- * from wherever they stopped.
+ * Uses native `scrollLeft` + a 3-copy seamless wrap with cached set width and zero layout-thrashing reads
+ * during animation frames or scrolling.
  */
-const AdaptiveFlowRow = ({
+const AdaptiveFlowRow = React.memo(function AdaptiveFlowRow({
   items = [],
   step,
   rowKey,
-  label = '',
   forceDrift = false,
   driftRight = false,
   isPaused = false,
@@ -24,15 +22,17 @@ const AdaptiveFlowRow = ({
   uiLang = 'en',
   userWordAssociations = null,
   onSelectOption,
-}) => {
+}) {
   const wrapRef = useRef(null);
-  const measureRef = useRef(null);
+  const staticRowRef = useRef(null);
   const scrollerRef = useRef(null);
   const setRef = useRef(null);
 
   const [overflows, setOverflows] = useState(false);
 
-  // Interaction refs so rAF auto-drift pauses while hovering, touching, or coasting from a swipe
+  // Cached metrics & interaction refs (zero layout reads during rAF / scroll)
+  const setWidthRef = useRef(0);
+  const repeatTimesRef = useRef(1);
   const isHoveredRef = useRef(false);
   const isTouchingRef = useRef(false);
   const userScrollCooldownRef = useRef(0);
@@ -44,53 +44,71 @@ const AdaptiveFlowRow = ({
   isPausedRef.current = isPaused;
   driftRightRef.current = driftRight;
 
-  // Detect whether items overflow container width (only needed when !forceDrift)
-  useEffect(() => {
+  const shouldFlow = forceDrift || overflows;
+
+  // Build one base set wide enough to comfortably fill the screen, then render 3 identical copies
+  // so scrollLeft always has a full copy to the LEFT and a full copy to the RIGHT for infinite swiping.
+  const { baseSet, repeatTimes } = useMemo(() => {
+    if (!shouldFlow || !items.length) return { baseSet: [], repeatTimes: 1 };
+    const r = Math.max(1, Math.ceil(8 / items.length));
+    const arr = [];
+    for (let k = 0; k < r; k += 1) {
+      arr.push(...items);
+    }
+    return { baseSet: arr, repeatTimes: r };
+  }, [shouldFlow, items]);
+
+  repeatTimesRef.current = repeatTimes;
+
+  // Measure whether static pills fit on one line without creating a duplicate hidden DOM tree
+  useLayoutEffect(() => {
     if (forceDrift) {
       setOverflows(true);
       return undefined;
     }
+
     const check = () => {
-      if (!wrapRef.current || !measureRef.current) return;
+      if (!wrapRef.current) return;
       const available = wrapRef.current.clientWidth;
-      const needed = measureRef.current.scrollWidth;
-      setOverflows(needed > available - 4);
+      if (!available) return;
+
+      if (!overflows) {
+        if (!staticRowRef.current) return;
+        const needed = staticRowRef.current.scrollWidth;
+        if (needed > available - 4) {
+          setOverflows(true);
+        }
+      } else if (setRef.current) {
+        const w = setRef.current.offsetWidth;
+        setWidthRef.current = w;
+        const singlePassWidth = w / (repeatTimesRef.current || 1);
+        // Hysteresis margin (+32px) accounts for static row horizontal padding and prevents oscillation
+        if (singlePassWidth > 0 && singlePassWidth + 32 <= available - 4) {
+          setOverflows(false);
+        }
+      }
     };
+
     check();
-    const raf = requestAnimationFrame(check);
     let ro = null;
     if (typeof ResizeObserver !== 'undefined' && wrapRef.current) {
       ro = new ResizeObserver(check);
       ro.observe(wrapRef.current);
+      if (setRef.current) ro.observe(setRef.current);
     }
     window.addEventListener('resize', check);
     return () => {
-      cancelAnimationFrame(raf);
       if (ro) ro.disconnect();
       window.removeEventListener('resize', check);
     };
-  }, [forceDrift, items.length, showGloss, rowKey]);
+  }, [forceDrift, overflows, items.length, showGloss, rowKey]);
 
-  const shouldFlow = forceDrift || overflows;
-
-  // Build one base set wide enough to comfortably fill any screen, then render 3 identical copies
-  // so scrollLeft always has a full copy to the LEFT and a full copy to the RIGHT for infinite swiping!
-  let baseSet = [];
-  if (shouldFlow && items.length > 0) {
-    const minItems = 12;
-    const repeatTimes = Math.max(1, Math.ceil(minItems / items.length));
-    for (let k = 0; k < repeatTimes; k += 1) {
-      baseSet.push(...items);
-    }
-  }
-
-  // Keep scrollLeft wrapped cleanly inside the middle copy [0.5 * W, 1.5 * W) in BOTH directions
+  // Keep scrollLeft wrapped cleanly inside the middle copy [0.4 * W, 1.6 * W) in BOTH directions
+  // using cached setWidthRef (zero layout reads).
   const normalizeScroll = useCallback(() => {
     const scroller = scrollerRef.current;
-    const firstSet = setRef.current;
-    if (!scroller || !firstSet) return;
-    const setWidth = firstSet.offsetWidth;
-    if (!setWidth || setWidth < 20) return;
+    const setWidth = setWidthRef.current;
+    if (!scroller || !setWidth || setWidth < 20) return;
 
     if (scroller.scrollLeft < setWidth * 0.4) {
       programmaticScrollRef.current = true;
@@ -101,30 +119,51 @@ const AdaptiveFlowRow = ({
     }
   }, []);
 
-  // Initialize scrollLeft to the middle copy + run calm rAF auto-drift
-  useEffect(() => {
+  // Measure copy width & center scrollLeft on middle copy synchronously before paint
+  useLayoutEffect(() => {
     if (!shouldFlow || !items.length) return undefined;
     const scroller = scrollerRef.current;
     const firstSet = setRef.current;
     if (!scroller || !firstSet) return undefined;
 
+    const syncWidth = (centerScroll = false) => {
+      const w = firstSet.offsetWidth;
+      if (w > 20) {
+        setWidthRef.current = w;
+        if (centerScroll) {
+          programmaticScrollRef.current = true;
+          scroller.scrollLeft = w;
+        }
+      }
+    };
+
+    syncWidth(true);
+    const rafId = requestAnimationFrame(() => syncWidth(true));
+
+    let ro = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => syncWidth(false));
+      ro.observe(firstSet);
+    }
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      if (ro) ro.disconnect();
+    };
+  }, [shouldFlow, items.length, showGloss, rowKey]);
+
+  // Run calm rAF auto-drift using cached setWidthRef (no forced reflow per frame)
+  useEffect(() => {
+    if (!shouldFlow || !items.length) return undefined;
+    const scroller = scrollerRef.current;
+    if (!scroller) return undefined;
+
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-    const initScroll = () => {
-      const w = firstSet.offsetWidth;
-      if (w > 20) {
-        programmaticScrollRef.current = true;
-        scroller.scrollLeft = w;
-      }
-    };
-    initScroll();
-    const initRaf = requestAnimationFrame(initScroll);
-
     let rafId = null;
     let lastTime = performance.now();
-    // Calm river drift speed (~32 px/sec)
     const SPEED_PX_PER_SEC = 32;
 
     const tick = (now) => {
@@ -139,7 +178,7 @@ const AdaptiveFlowRow = ({
         !isTouchingRef.current &&
         !userCoasting &&
         scroller &&
-        firstSet
+        setWidthRef.current > 20
       ) {
         const delta = (driftRightRef.current ? -SPEED_PX_PER_SEC : SPEED_PX_PER_SEC) * dt;
         subPixelRef.current += delta;
@@ -156,7 +195,6 @@ const AdaptiveFlowRow = ({
 
     rafId = requestAnimationFrame(tick);
     return () => {
-      cancelAnimationFrame(initRaf);
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
   }, [shouldFlow, items.length, rowKey, normalizeScroll]);
@@ -166,7 +204,6 @@ const AdaptiveFlowRow = ({
       programmaticScrollRef.current = false;
       return;
     }
-    // User is actively swiping / wheel-scrolling: wrap seamlessly & pause auto-drift briefly
     userScrollCooldownRef.current = performance.now() + 650;
     normalizeScroll();
   }, [normalizeScroll]);
@@ -175,30 +212,6 @@ const AdaptiveFlowRow = ({
 
   return (
     <div ref={wrapRef} className="relative w-full">
-      {/* Hidden single-line width probe so we know accurately whether pills fit without flowing */}
-      {!forceDrift && (
-        <div
-          ref={measureRef}
-          aria-hidden="true"
-          className="pointer-events-none invisible absolute top-0 left-0 flex items-center gap-2 px-4 whitespace-nowrap"
-        >
-          {items.map((opt) => (
-            <div key={`m_${opt.key}`} className="shrink-0">
-              <StreamWordPill
-                step={step}
-                option={opt}
-                assoc={opt.wordId ? userWordAssociations?.[opt.wordId] : null}
-                showGloss={showGloss}
-                uiLang={uiLang}
-                isSelected={false}
-                onSelectOption={() => {}}
-                fadeDelayMs={0}
-              />
-            </div>
-          ))}
-        </div>
-      )}
-
       {shouldFlow ? (
         <div
           ref={scrollerRef}
@@ -239,7 +252,6 @@ const AdaptiveFlowRow = ({
                     uiLang={uiLang}
                     isSelected={chosenKey === opt.key}
                     onSelectOption={onSelectOption}
-                    fadeDelayMs={copyIdx === 1 && i < items.length ? Math.min(i * 18, 140) : 0}
                   />
                 ))}
               </div>
@@ -247,24 +259,28 @@ const AdaptiveFlowRow = ({
           </div>
         </div>
       ) : (
-        <div className="flex items-center justify-center gap-2 px-3 sm:px-4 pt-1 pb-0.5">
-          {items.map((opt, idx) => (
-            <StreamWordPill
-              key={`${opt.key}_static`}
-              step={step}
-              option={opt}
-              assoc={opt.wordId ? userWordAssociations?.[opt.wordId] : null}
-              showGloss={showGloss}
-              uiLang={uiLang}
-              isSelected={chosenKey === opt.key}
-              onSelectOption={onSelectOption}
-              fadeDelayMs={Math.min(idx * 20, 160)}
-            />
-          ))}
+        <div className="w-full overflow-hidden">
+          <div
+            ref={staticRowRef}
+            className="flex w-max mx-auto items-center gap-2 px-3 sm:px-4 pt-1 pb-0.5"
+          >
+            {items.map((opt) => (
+              <StreamWordPill
+                key={`${opt.key}_static`}
+                step={step}
+                option={opt}
+                assoc={opt.wordId ? userWordAssociations?.[opt.wordId] : null}
+                showGloss={showGloss}
+                uiLang={uiLang}
+                isSelected={chosenKey === opt.key}
+                onSelectOption={onSelectOption}
+              />
+            ))}
+          </div>
         </div>
       )}
     </div>
   );
-};
+});
 
 export default AdaptiveFlowRow;

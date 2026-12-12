@@ -76,6 +76,49 @@ function splitIntoRows(items, rowCount) {
   return rows.filter((r) => r.length > 0);
 }
 
+/** Compute adaptive river row descriptors ({ id, options, forceDrift }) for any step */
+function computeStepRows(step, picksObj, ctxObj) {
+  if (!step) return [];
+
+  if (step.getOptionGroups) {
+    return step
+      .getOptionGroups(picksObj, ctxObj)
+      .filter((grp) => grp.options?.length > 0)
+      .map((grp) => ({
+        id: `grp_${grp.id}`,
+        options: grp.options,
+        forceDrift: Boolean(grp.forceDrift),
+      }));
+  }
+
+  const options = step.getOptions ? step.getOptions(picksObj, ctxObj) : [];
+  const driftOptions = step.getDriftOptions ? step.getDriftOptions(picksObj, ctxObj) : [];
+
+  if (step.closedClass) {
+    const out = [];
+    if (options.length > 0) {
+      out.push({ id: 'closed', options, forceDrift: false });
+    }
+    const driftRows =
+      driftOptions.length > 14
+        ? splitIntoRows(driftOptions, 2)
+        : driftOptions.length > 0
+        ? [driftOptions]
+        : [];
+    driftRows.forEach((rowItems, rIdx) => {
+      out.push({ id: `drift_${rIdx}`, options: rowItems, forceDrift: true });
+    });
+    return out;
+  }
+
+  const rowCount = options.length > 16 ? 3 : options.length > 8 ? 2 : 1;
+  return splitIntoRows(options, rowCount).map((rowItems, rIdx) => ({
+    id: `open_${rIdx}`,
+    options: rowItems,
+    forceDrift: true,
+  }));
+}
+
 const SentenceStream = () => {
   const { t, i18n } = useTranslation();
   const {
@@ -447,6 +490,22 @@ const SentenceStream = () => {
     ]
   );
 
+  const activeStep =
+    activeStepIdx >= 0 && steps[activeStepIdx] ? steps[activeStepIdx] : null;
+
+  const activeStepRows = useMemo(
+    () => (activeStep ? computeStepRows(activeStep, picks, streamCtx) : []),
+    [activeStep, picks, streamCtx]
+  );
+
+  const nextStepRows = useMemo(
+    () =>
+      assembled.isComplete && editingStepIdx === null && nextFirstStep
+        ? computeStepRows(nextFirstStep, {}, nextStreamCtx)
+        : [],
+    [assembled.isComplete, editingStepIdx, nextFirstStep, nextStreamCtx]
+  );
+
   const buildCurrentSnapshot = useCallback(
     () => ({
       id: `${Date.now()}_${Math.random()}`,
@@ -743,113 +802,6 @@ const SentenceStream = () => {
             )}
           </div>
         )}
-      </div>
-    );
-  };
-
-  const renderAdaptiveStepRows = ({
-    step,
-    picksObj,
-    ctxObj,
-    isPaused,
-    chosenKey,
-    onPick,
-    keyPrefix,
-    laneSeedVal = 0,
-  }) => {
-    if (!step) return null;
-
-    // 1. Structured multi-row groups (e.g. Free Wind Start With: Pronouns, When?, Questions, People, If…)
-    if (step.getOptionGroups) {
-      const groups = step.getOptionGroups(picksObj, ctxObj);
-      return (
-        <div className="flex flex-col gap-0.5">
-          {groups.map((grp, gIdx) => (
-            <AdaptiveFlowRow
-              key={`${keyPrefix}_${step.id}_grp_${grp.id}_${laneSeedVal}`}
-              rowKey={`${keyPrefix}_${step.id}_grp_${grp.id}_${laneSeedVal}`}
-              items={grp.options}
-              step={step}
-              forceDrift={Boolean(grp.forceDrift)}
-              driftRight={gIdx % 2 === 1}
-              isPaused={isPaused}
-              chosenKey={chosenKey}
-              showGloss={showGlosses}
-              uiLang={uiLang}
-              userWordAssociations={userWordAssociations}
-              onSelectOption={onPick}
-            />
-          ))}
-        </div>
-      );
-    }
-
-    const options = step.getOptions ? step.getOptions(picksObj, ctxObj) : [];
-    const driftOptions = step.getDriftOptions ? step.getDriftOptions(picksObj, ctxObj) : [];
-
-    // 2. Closed-class steps (Pronouns, Time, Manner, Questions, Modals, Connectors, etc.)
-    //    Adaptive row: sits calmly centered if all fit (e.g. desktop), flows smoothly if overflowing!
-    if (step.closedClass) {
-      const driftRows =
-        driftOptions.length > 14 ? splitIntoRows(driftOptions, 2) : driftOptions.length > 0 ? [driftOptions] : [];
-
-      return (
-        <div className="flex flex-col gap-0.5">
-          <AdaptiveFlowRow
-            key={`${keyPrefix}_${step.id}_closed_${laneSeedVal}`}
-            rowKey={`${keyPrefix}_${step.id}_closed_${laneSeedVal}`}
-            items={options}
-            step={step}
-            forceDrift={false}
-            driftRight={false}
-            isPaused={isPaused}
-            chosenKey={chosenKey}
-            showGloss={showGlosses}
-            uiLang={uiLang}
-            userWordAssociations={userWordAssociations}
-            onSelectOption={onPick}
-          />
-          {driftRows.map((rowItems, rIdx) => (
-            <AdaptiveFlowRow
-              key={`${keyPrefix}_${step.id}_drift_${rIdx}_${laneSeedVal}`}
-              rowKey={`${keyPrefix}_${step.id}_drift_${rIdx}_${laneSeedVal}`}
-              items={rowItems}
-              step={step}
-              forceDrift={true}
-              driftRight={rIdx % 2 === 1}
-              isPaused={isPaused}
-              chosenKey={chosenKey}
-              showGloss={showGlosses}
-              uiLang={uiLang}
-              userWordAssociations={userWordAssociations}
-              onSelectOption={onPick}
-            />
-          ))}
-        </div>
-      );
-    }
-
-    // 3. Open-class steps (Nouns, Verbs, Adjectives, Places, Recipients)
-    const rowCount = options.length > 16 ? 3 : options.length > 8 ? 2 : 1;
-    const rows = splitIntoRows(options, rowCount);
-    return (
-      <div className="flex flex-col gap-0.5">
-        {rows.map((rowItems, rIdx) => (
-          <AdaptiveFlowRow
-            key={`${keyPrefix}_${step.id}_open_${rIdx}_${laneSeedVal}`}
-            rowKey={`${keyPrefix}_${step.id}_open_${rIdx}_${laneSeedVal}`}
-            items={rowItems}
-            step={step}
-            forceDrift={true}
-            driftRight={rIdx % 2 === 1}
-            isPaused={isPaused}
-            chosenKey={chosenKey}
-            showGloss={showGlosses}
-            uiLang={uiLang}
-            userWordAssociations={userWordAssociations}
-            onSelectOption={onPick}
-          />
-        ))}
       </div>
     );
   };
@@ -1310,16 +1262,24 @@ const SentenceStream = () => {
                       nextStreamCtx,
                       handleStartNextWithOption
                     )}
-                    {renderAdaptiveStepRows({
-                      step: nextFirstStep,
-                      picksObj: {},
-                      ctxObj: nextStreamCtx,
-                      isPaused: isNextPaused,
-                      chosenKey: null,
-                      onPick: handleStartNextWithOption,
-                      keyPrefix: `next_${nextBlueprint.id}`,
-                      laneSeedVal: laneSeeds.__next || 0,
-                    })}
+                    <div className="flex flex-col gap-0.5">
+                      {nextStepRows.map((row, rIdx) => (
+                        <AdaptiveFlowRow
+                          key={`next_${nextBlueprint.id}_${nextFirstStep.id}_${row.id}_${laneSeeds.__next || 0}`}
+                          rowKey={`next_${nextBlueprint.id}_${nextFirstStep.id}_${row.id}_${laneSeeds.__next || 0}`}
+                          items={row.options}
+                          step={nextFirstStep}
+                          forceDrift={row.forceDrift}
+                          driftRight={rIdx % 2 === 1}
+                          isPaused={isNextPaused}
+                          chosenKey={null}
+                          showGloss={showGlosses}
+                          uiLang={uiLang}
+                          userWordAssociations={userWordAssociations}
+                          onSelectOption={handleStartNextWithOption}
+                        />
+                      ))}
+                    </div>
                   </div>
                 </section>
               )}
@@ -1356,7 +1316,7 @@ const SentenceStream = () => {
                 ref={(el) => {
                   stepRefs.current[step.id] = el;
                 }}
-                className={`scroll-mt-44 transition-all duration-300 ${
+                className={`scroll-mt-44 transition-opacity duration-150 ${
                   isExpanded
                     ? 'relative my-2 rounded-2xl px-3 sm:px-4 py-3 bg-[radial-gradient(ellipse_at_top,rgba(154,48,82,0.36),rgba(92,24,46,0.18)_58%,rgba(45,12,24,0.06)_100%)] border border-white/50 overflow-hidden'
                     : `py-1.5 border-b border-white/10 last:border-b-0 ${isUpcoming ? 'opacity-45' : isSkipped ? 'opacity-65 hover:opacity-95' : 'opacity-100'}`
@@ -1637,29 +1597,30 @@ const SentenceStream = () => {
                   </div>
                 </div>
 
-                {/* Smoothly Expanding / Collapsing Adaptive Flowing River */}
-                <div
-                  className="relative z-10 -mx-3 sm:-mx-4 stream-collapse"
-                  data-open={isExpanded ? 'true' : 'false'}
-                >
-                  <div className="stream-collapse-inner">
-                    <div className="pt-1 pb-1 space-y-1.5">
-                      {isExpanded &&
-                        renderStepSearchPanel(step, step.id, picks, streamCtx, handleSelectOption)}
-                      {isExpanded &&
-                        renderAdaptiveStepRows({
-                          step,
-                          picksObj: picks,
-                          ctxObj: streamCtx,
-                          isPaused: isLanePaused,
-                          chosenKey: chosen?.key || null,
-                          onPick: handleSelectOption,
-                          keyPrefix: activeBlueprint.id,
-                          laneSeedVal: laneSeeds[step.id] || 0,
-                        })}
+                {/* Expanded Adaptive Flowing River */}
+                {isExpanded && (
+                  <div className="relative z-10 -mx-3 sm:-mx-4 pt-1 pb-1 space-y-1.5 stream-fade-in">
+                    {renderStepSearchPanel(step, step.id, picks, streamCtx, handleSelectOption)}
+                    <div className="flex flex-col gap-0.5">
+                      {activeStepRows.map((row, rIdx) => (
+                        <AdaptiveFlowRow
+                          key={`${activeBlueprint.id}_${step.id}_${row.id}_${laneSeeds[step.id] || 0}`}
+                          rowKey={`${activeBlueprint.id}_${step.id}_${row.id}_${laneSeeds[step.id] || 0}`}
+                          items={row.options}
+                          step={step}
+                          forceDrift={row.forceDrift}
+                          driftRight={rIdx % 2 === 1}
+                          isPaused={isLanePaused}
+                          chosenKey={chosen?.key || null}
+                          showGloss={showGlosses}
+                          uiLang={uiLang}
+                          userWordAssociations={userWordAssociations}
+                          onSelectOption={handleSelectOption}
+                        />
+                      ))}
                     </div>
                   </div>
-                </div>
+                )}
               </section>
             );
           })}

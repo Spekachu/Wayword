@@ -109,7 +109,7 @@ function maybeNotifyIosSilentMode() {
   window.dispatchEvent(new CustomEvent('wayword:ios-silent-tip'));
 }
 
-function speakWithWebSpeech(text, langCode = 'de', rate = 1.0, myToken = activePlayToken, playKey = null) {
+function speakWithWebSpeech(text, langCode = 'de', rate = 1.0, myToken = activePlayToken, playKey = null, alreadyCancelled = false) {
   if (!text || typeof window === 'undefined' || !('speechSynthesis' in window)) {
     if (myToken === activePlayToken) {
       clearSafetyTimer();
@@ -145,7 +145,9 @@ function speakWithWebSpeech(text, langCode = 'de', rate = 1.0, myToken = activeP
     if (window.speechSynthesis.paused) {
       window.speechSynthesis.resume();
     }
-    window.speechSynthesis.cancel();
+    if (!alreadyCancelled) {
+      window.speechSynthesis.cancel();
+    }
     window.speechSynthesis.speak(utterance);
   } catch {
     finishIfCurrent();
@@ -258,5 +260,5 @@ export function speakText(text, langCode = 'de', rate = 1.0, options = null) {
     return;
   }
 
-  speakWithWebSpeech(text, langCode, rate, myToken, playKey);
+  speakWithWebSpeech(text, langCode, rate, myToken, playKey, true);
 }

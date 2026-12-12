@@ -146,6 +146,8 @@ const WordMap = () => {
   const liveZoomRef = useRef(zoomLevel);
   const cachedMapRectRef = useRef(null);
   const isGestureLiveRef = useRef(false);
+  const isPinchingRef = useRef(false);
+  const pinchCancelRef = useRef(null);
   if (!isGestureLiveRef.current) {
     livePanRef.current = panOffset;
     liveZoomRef.current = zoomLevel;
@@ -500,6 +502,29 @@ const WordMap = () => {
     [applyLiveTransform]
   );
 
+  const resetPinchState = useCallback(() => {
+    if (pinchCancelRef.current) {
+      const cancelFn = pinchCancelRef.current;
+      pinchCancelRef.current = null;
+      try {
+        cancelFn();
+      } catch {
+        // ignore
+      }
+    }
+    if (!isPinchingRef.current) return;
+    isPinchingRef.current = false;
+    isGestureLiveRef.current = false;
+    cachedMapRectRef.current = null;
+    if (mapRef.current) {
+      mapRef.current.style.transition =
+        'transform 1.05s cubic-bezier(0.45, 0, 0.2, 1)';
+    }
+    setZoomLevel(liveZoomRef.current);
+    setPanOffset(livePanRef.current);
+    setIsGestureActive(false);
+  }, [setZoomLevel, setPanOffset]);
+
   useGesture(
     {
       onWheel: ({ delta: [dx, dy], event, pinching }) => {
@@ -574,11 +599,17 @@ const WordMap = () => {
       },
       onPinchStart: () => {
         cancelAutoPan();
+        isPinchingRef.current = true;
         isGestureLiveRef.current = true;
         cachedMapRectRef.current = mapRef.current?.getBoundingClientRect() || null;
         setIsGestureActive(true);
       },
-      onPinch: ({ delta: [dScale], origin, event }) => {
+      onPinch: ({ delta: [dScale], origin, event, cancel }) => {
+        pinchCancelRef.current = cancel;
+        if (event?.touches && event.touches.length < 2) {
+          resetPinchState();
+          return;
+        }
         if (event?.cancelable) event.preventDefault();
         const prevZoom = liveZoomRef.current;
         const nextZoom = calculateZoom(dScale * 0.55, prevZoom, zoomMin, zoomMax);
@@ -597,6 +628,8 @@ const WordMap = () => {
         applyLiveTransform(nextPan.x, nextPan.y, nextZoom);
       },
       onPinchEnd: () => {
+        pinchCancelRef.current = null;
+        isPinchingRef.current = false;
         isGestureLiveRef.current = false;
         cachedMapRectRef.current = null;
         if (mapRef.current) {
@@ -607,8 +640,15 @@ const WordMap = () => {
         setPanOffset(livePanRef.current);
         setIsGestureActive(false);
       },
-      onDrag: ({ active, last, tap, delta: [dx, dy], movement: [mx, my], timeStamp, pinching }) => {
-        if (pinching || tap) return;
+      onDrag: ({ active, last, tap, delta: [dx, dy], movement: [mx, my], timeStamp, pinching, event }) => {
+        if (tap) return;
+        if (pinching) {
+          if (event?.touches && event.touches.length === 1) {
+            resetPinchState();
+          } else {
+            return;
+          }
+        }
         if (active) {
           if (!isGestureLiveRef.current) {
             cancelAutoPan();
@@ -646,9 +686,46 @@ const WordMap = () => {
       target: mapContainerRef,
       eventOptions: { passive: false },
       drag: { filterTaps: true, threshold: 3, pointer: { touch: true } },
-      pinch: { threshold: 0.005 },
+      pinch: { threshold: 0.005, pointer: { touch: true } },
     }
   );
+
+  useEffect(() => {
+    if (activeContent) {
+      resetPinchState();
+    }
+  }, [activeContent, resetPinchState]);
+
+  useEffect(() => {
+    const onBlur = () => resetPinchState();
+    const onVisibilityChange = () => {
+      if (document.hidden) resetPinchState();
+    };
+    const onTouchCancel = () => resetPinchState();
+    const containerEl = mapContainerRef.current;
+    const onTouchGuard = (e) => {
+      if (isPinchingRef.current && e.touches && e.touches.length < 2) {
+        resetPinchState();
+      }
+    };
+
+    window.addEventListener('blur', onBlur);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('touchcancel', onTouchCancel);
+    if (containerEl) {
+      containerEl.addEventListener('touchstart', onTouchGuard, { passive: true });
+      containerEl.addEventListener('touchend', onTouchGuard, { passive: true });
+    }
+    return () => {
+      window.removeEventListener('blur', onBlur);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('touchcancel', onTouchCancel);
+      if (containerEl) {
+        containerEl.removeEventListener('touchstart', onTouchGuard);
+        containerEl.removeEventListener('touchend', onTouchGuard);
+      }
+    };
+  }, [resetPinchState]);
 
   useEffect(() => {
     return () => {
@@ -954,20 +1031,16 @@ const WordMap = () => {
   // Compute up to two continue flags on this page:
   // 1) Earliest unexplored/unmarked word (when at least one word on this page is completed)
   // 2) Earliest unexplored/unmarked word after the last completed word (when the user skipped ahead)
+  // Never shown on personal collection trails (Due, My Words, Mastered).
   const { firstUnmarkedIdx, afterLastUnmarkedIdx, continueFlagIndices } = useMemo(() => {
-    if (!wordList?.length) {
+    if (!wordList?.length || browseMode === 'marked') {
       return { firstUnmarkedIdx: -1, afterLastUnmarkedIdx: -1, continueFlagIndices: [] };
     }
 
     const isCompleted = (w) => {
       const a = userWordAssociations[w.id];
       const exploredThisLang = Boolean(a?.languageCodes?.includes(userLearningLanguage));
-      if (!exploredThisLang) return false;
-      const hasMnemonic = Boolean(
-        a?.emoji || a?.emoji2 || (a?.highlightColor && a.highlightColor !== '#ffffff')
-      );
-      const mastered = isWordMastered(a, userLearningLanguage);
-      return hasMnemonic || mastered;
+      return exploredThisLang && isWordMarked(a, userLearningLanguage);
     };
 
     let firstUnmarked = -1;
@@ -998,7 +1071,7 @@ const WordMap = () => {
       afterLastUnmarkedIdx: afterLast,
       continueFlagIndices: indices,
     };
-  }, [wordList, userWordAssociations, userLearningLanguage]);
+  }, [wordList, browseMode, userWordAssociations, userLearningLanguage]);
 
   const { listExploredCount, listMasteredCount } = useMemo(() => {
     const ids = bucketWordIds?.length ? bucketWordIds : (wordList || []).map((w) => w.id);
