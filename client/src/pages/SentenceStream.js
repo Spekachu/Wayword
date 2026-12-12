@@ -151,9 +151,14 @@ const SentenceStream = () => {
   }, [effectiveTarget, userLanguage]);
 
   const availableBlueprints = useMemo(() => getBlueprintsForLevel(streamLevel), [streamLevel]);
+  const skipNextBlueprintResetRef = useRef(false);
 
   // Keep activeBlueprintId valid when CEFR level or blueprintMode changes
   useEffect(() => {
+    if (skipNextBlueprintResetRef.current) {
+      skipNextBlueprintResetRef.current = false;
+      return;
+    }
     if (blueprintMode !== 'auto') {
       setActiveBlueprintId((prev) => {
         if (prev !== blueprintMode) {
@@ -553,6 +558,10 @@ const SentenceStream = () => {
       });
 
       if (target.blueprintId) {
+        skipNextBlueprintResetRef.current = true;
+        if (blueprintMode !== 'auto') {
+          setBlueprintMode(target.blueprintId);
+        }
         setActiveBlueprintId(target.blueprintId);
       }
       setPicks(target.picks || {});
@@ -561,7 +570,7 @@ const SentenceStream = () => {
       setStepDefiniteness(target.stepDefiniteness || {});
       setEditingStepIdx(null);
     },
-    [storyLog, assembled.isComplete, assembled.fullText, buildCurrentSnapshot]
+    [storyLog, assembled.isComplete, assembled.fullText, buildCurrentSnapshot, blueprintMode]
   );
 
   const handleCycleBlueprint = useCallback(() => {
@@ -888,7 +897,7 @@ const SentenceStream = () => {
   const heroTriples = HERO_SENTENCES[effectiveTarget] || HERO_SENTENCES.de;
 
   const activeOptionsCount =
-    (blueprintMode !== 'auto' ? 1 : 0) +
+    (blueprintMode !== 'free_wind' ? 1 : 0) +
     (streamLevel !== 'all' ? 1 : 0) +
     selectedThemes.length;
 
