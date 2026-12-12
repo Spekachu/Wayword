@@ -1,10 +1,10 @@
 {
   "files": {
     "main.css": "/Wayword/static/css/main.a8fba56e.css",
-    "main.js": "/Wayword/static/js/main.62ce5162.js",
+    "main.js": "/Wayword/static/js/main.fd8d5ca8.js",
     "page-atlas.js": "/Wayword/static/js/page-atlas.e8be9edb.chunk.js",
-    "page-stream.js": "/Wayword/static/js/page-stream.dc77c689.chunk.js",
-    "page-about.js": "/Wayword/static/js/page-about.6aaa3873.chunk.js",
+    "page-stream.js": "/Wayword/static/js/page-stream.5bfad8f8.chunk.js",
+    "page-about.js": "/Wayword/static/js/page-about.ee102a37.chunk.js",
     "page-sync.js": "/Wayword/static/js/page-sync.a1dc75a1.chunk.js",
     "lang-en.js": "/Wayword/static/js/lang-en.9211b016.chunk.js",
     "lang-de.js": "/Wayword/static/js/lang-de.4c0bca30.chunk.js",
@@ -25,10 +25,10 @@
     "static/js/550.eb922895.chunk.js": "/Wayword/static/js/550.eb922895.chunk.js",
     "index.html": "/Wayword/index.html",
     "main.a8fba56e.css.map": "/Wayword/static/css/main.a8fba56e.css.map",
-    "main.62ce5162.js.map": "/Wayword/static/js/main.62ce5162.js.map",
+    "main.fd8d5ca8.js.map": "/Wayword/static/js/main.fd8d5ca8.js.map",
     "page-atlas.e8be9edb.chunk.js.map": "/Wayword/static/js/page-atlas.e8be9edb.chunk.js.map",
-    "page-stream.dc77c689.chunk.js.map": "/Wayword/static/js/page-stream.dc77c689.chunk.js.map",
-    "page-about.6aaa3873.chunk.js.map": "/Wayword/static/js/page-about.6aaa3873.chunk.js.map",
+    "page-stream.5bfad8f8.chunk.js.map": "/Wayword/static/js/page-stream.5bfad8f8.chunk.js.map",
+    "page-about.ee102a37.chunk.js.map": "/Wayword/static/js/page-about.ee102a37.chunk.js.map",
     "page-sync.a1dc75a1.chunk.js.map": "/Wayword/static/js/page-sync.a1dc75a1.chunk.js.map",
     "alphabet-chart.7c2d6a81.chunk.js.map": "/Wayword/static/js/alphabet-chart.7c2d6a81.chunk.js.map",
     "258.527c45b0.chunk.js.map": "/Wayword/static/js/258.527c45b0.chunk.js.map",
@@ -37,6 +37,6 @@
   },
   "entrypoints": [
     "static/css/main.a8fba56e.css",
-    "static/js/main.62ce5162.js"
+    "static/js/main.fd8d5ca8.js"
   ]
 }
